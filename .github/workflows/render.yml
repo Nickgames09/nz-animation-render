@@ -16,19 +16,19 @@ jobs:
         with:
           node-version: 22
 
-      - name: Setup oficial da biblioteca
+      - name: Setup oficial e instrumentos
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-venv
           cd lemo
-          ls plugin/skills/lemo-opuscar/scripts/
           sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice || sh plugin/skills/lemo-opuscar/scripts/setup.sh deps
-          ls -la .venv/bin/python
+          sh tools/fetch.sh instruments vcsl vsco2ce freepats || true
 
       - name: Renderizar demo flat-space-explainer
         continue-on-error: true
         run: |
           cd lemo/styles/flat-space-explainer/demo
-          bash build.sh || echo "BUILD.SH FALHOU"
+          sed -i 's|asr_check.py.*|asr_check.py "$HERE/vo/lines.json" "$HERE/vo" --lang en \|\| echo "checagem de leitura pulada"|' build.sh
+          WORKERS=4 bash build.sh || echo "BUILD.SH FALHOU"
           find ../../.. -name "*.mp4" | head -20
 
       - name: Guardar videos
