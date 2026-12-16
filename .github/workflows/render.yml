@@ -6,28 +6,28 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Baixar lemo-opuscar
         run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar.git lemo
 
-      - name: Node e Python
+      - name: Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Dependencias
+      - name: Setup oficial da biblioteca
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          cd lemo && npm install --no-audit --no-fund
-          npx -y playwright@1.63.0 install --with-deps chromium || npx -y playwright install --with-deps chromium || true
-          pip install --quiet kokoro-onnx soundfile numpy || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-venv
+          cd lemo
+          ls plugin/skills/lemo-opuscar/scripts/
+          sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice || sh plugin/skills/lemo-opuscar/scripts/setup.sh deps
+          ls -la .venv/bin/python
 
       - name: Renderizar demo flat-space-explainer
         continue-on-error: true
         run: |
           cd lemo/styles/flat-space-explainer/demo
-          cat build.sh
           bash build.sh || echo "BUILD.SH FALHOU"
           find ../../.. -name "*.mp4" | head -20
 
