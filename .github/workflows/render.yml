@@ -6,56 +6,39 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
-      - name: Baixar os repositorios
+      - name: Baixar lemo-opuscar
+        run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar.git lemo
+
+      - name: Inspecionar demo flat-space-explainer
         run: |
-          git clone --depth 1 https://github.com/deenukhan/animation-styles.git estilos
-          git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills.git skills
+          ls -la lemo/styles/flat-space-explainer/
+          find lemo/styles/flat-space-explainer/demo -maxdepth 2 | head -50
+          cat lemo/styles/flat-space-explainer/DEMO.md | head -80
+          ls lemo/*.json lemo/package.json 2>/dev/null; cat lemo/package.json 2>/dev/null | head -40
 
       - name: Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: estilos/package-lock.json
 
-      - name: Instalar dependencias do repo 1
-        working-directory: estilos
-        run: npm ci
-
-      - name: Renderizar TODOS os 39 estilos do repo 1
-        working-directory: estilos
-        run: npm run render -- all
-
-      - name: Preparar repo 2
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          bash skills/kit/setup.sh || true
-
-      - name: Renderizar estilos do repo 2
+      - name: Tentar renderizar o demo
         continue-on-error: true
         run: |
-          mkdir -p repo2-out
-          for d in skills/skills/*/; do
-            nome=$(basename "$d")
-            echo "=== $nome ==="
-            spec=$(ls "$d"*.json 2>/dev/null | head -1)
-            if [ -f "$d/build.py" ] && [ -n "$spec" ]; then
-              timeout 600 python3 "$d/build.py" "$spec" || echo "FALHOU $nome"
-            else
-              echo "SEM BUILD/SPEC $nome"
-            fi
-            find . -maxdepth 3 -name "*.mp4" -newer skills/README.md -exec cp -n {} repo2-out/ \; 2>/dev/null || true
-          done
-          ls -la repo2-out/ || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          cd lemo
+          if [ -f package.json ]; then npm install --no-audit --no-fund || true; fi
+          cd styles/flat-space-explainer/demo
+          ls -la
+          if [ -f package.json ]; then npm install --no-audit --no-fund && npm run | head -30; fi
+          for s in render build start; do npm run $s --if-present || true; done
+          find ../../.. -name "*.mp4" -mmin -30 | head
 
-      - name: Guardar os videos
+      - name: Guardar videos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: todos-estilos
-          path: |
-            estilos/out/
-            repo2-out/
+          name: lemo-teste
+          path: lemo/**/*.mp4
           if-no-files-found: warn
