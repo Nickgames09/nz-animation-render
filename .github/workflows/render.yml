@@ -11,29 +11,25 @@ jobs:
       - name: Baixar lemo-opuscar
         run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar.git lemo
 
-      - name: Inspecionar demo flat-space-explainer
-        run: |
-          ls -la lemo/styles/flat-space-explainer/
-          find lemo/styles/flat-space-explainer/demo -maxdepth 2 | head -50
-          cat lemo/styles/flat-space-explainer/DEMO.md | head -80
-          ls lemo/*.json lemo/package.json 2>/dev/null; cat lemo/package.json 2>/dev/null | head -40
-
-      - name: Node
+      - name: Node e Python
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Tentar renderizar o demo
-        continue-on-error: true
+      - name: Dependencias
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          cd lemo
-          if [ -f package.json ]; then npm install --no-audit --no-fund || true; fi
-          cd styles/flat-space-explainer/demo
-          ls -la
-          if [ -f package.json ]; then npm install --no-audit --no-fund && npm run | head -30; fi
-          for s in render build start; do npm run $s --if-present || true; done
-          find ../../.. -name "*.mp4" -mmin -30 | head
+          cd lemo && npm install --no-audit --no-fund
+          npx -y playwright@1.63.0 install --with-deps chromium || npx -y playwright install --with-deps chromium || true
+          pip install --quiet kokoro-onnx soundfile numpy || true
+
+      - name: Renderizar demo flat-space-explainer
+        continue-on-error: true
+        run: |
+          cd lemo/styles/flat-space-explainer/demo
+          cat build.sh
+          bash build.sh || echo "BUILD.SH FALHOU"
+          find ../../.. -name "*.mp4" | head -20
 
       - name: Guardar videos
         if: always()
