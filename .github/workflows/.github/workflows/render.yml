@@ -1,0 +1,42 @@
+name: Render animacao NZ
+
+on:
+  workflow_dispatch:
+    inputs:
+      estilo:
+        description: "Estilo (numero ou nome, ex.: 33 ou ukiyo-e)"
+        required: true
+        default: "33"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositorio de estilos
+        run: git clone --depth 1 https://github.com/deenukhan/animation-styles.git estilos
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: estilos/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: estilos
+        run: npm ci
+
+      - name: Listar estilos
+        working-directory: estilos
+        run: npm run list
+
+      - name: Renderizar
+        working-directory: estilos
+        run: npm run render -- "${{ inputs.estilo }}"
+
+      - name: Guardar o video
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-renderizado
+          path: estilos/out/
+          if-no-files-found: error
