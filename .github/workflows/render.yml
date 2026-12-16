@@ -2,36 +2,52 @@ name: Render animacao NZ
 
 on:
   workflow_dispatch:
-    inputs:
-      estilo:
-        description: "Estilo (numero ou nome, ex.: 33 ou ukiyo-e)"
-        required: true
-        default: "33"
 
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar o repositorio de estilos
-        run: git clone --depth 1 https://github.com/deenukhan/animation-styles.git estilos
+      - name: Baixar os repositorios
+        run: |
+          git clone --depth 1 https://github.com/deenukhan/animation-styles.git estilos
+          git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills.git skills
+
       - name: Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: estilos/package-lock.json
-      - name: Instalar dependencias
+
+      - name: Instalar dependencias do repo 1
         working-directory: estilos
         run: npm ci
-      - name: Listar estilos
+
+      - name: Renderizar 5 estilos do repo 1
         working-directory: estilos
-        run: npm run list
-      - name: Renderizar
-        working-directory: estilos
-        run: npm run render -- "${{ inputs.estilo }}"
-      - name: Guardar o video
+        run: npm run render -- 17 51 62 64 21
+
+      - name: Preparar repo 2
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          bash skills/kit/setup.sh || true
+          ls skills/kit/vendor/ || true
+
+      - name: Renderizar kurzgesagt do repo 2
+        continue-on-error: true
+        run: |
+          cat > teste.kurz.json <<'JSON'
+          {"lines": ["Cabem todos os planetas", "entre a Terra e a Lua?", "No ponto mais longe, sim."], "tag": "Cabem todos", "out": "kurzgesagt-teste.mp4"}
+          JSON
+          python3 skills/skills/kurzgesagt/build.py teste.kurz.json
+          ls -la *.mp4 || true
+
+      - name: Guardar os videos
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: video-renderizado
-          path: estilos/out/
-          if-no-files-found: error
+          name: videos-teste
+          path: |
+            estilos/out/
+            *.mp4
+          if-no-files-found: warn
