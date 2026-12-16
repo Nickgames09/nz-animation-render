@@ -6,6 +6,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Baixar os repositorios
         run: |
@@ -23,31 +24,38 @@ jobs:
         working-directory: estilos
         run: npm ci
 
-      - name: Renderizar 5 estilos do repo 1
+      - name: Renderizar TODOS os 39 estilos do repo 1
         working-directory: estilos
-        run: npm run render -- 17 51 62 64 21
+        run: npm run render -- all
 
       - name: Preparar repo 2
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           bash skills/kit/setup.sh || true
-          ls skills/kit/vendor/ || true
 
-      - name: Renderizar kurzgesagt do repo 2
+      - name: Renderizar estilos do repo 2
         continue-on-error: true
         run: |
-          cat > teste.kurz.json <<'JSON'
-          {"lines": ["Cabem todos os planetas", "entre a Terra e a Lua?", "No ponto mais longe, sim."], "tag": "Cabem todos", "out": "kurzgesagt-teste.mp4"}
-          JSON
-          python3 skills/skills/kurzgesagt/build.py teste.kurz.json
-          ls -la *.mp4 || true
+          mkdir -p repo2-out
+          for d in skills/skills/*/; do
+            nome=$(basename "$d")
+            echo "=== $nome ==="
+            spec=$(ls "$d"*.json 2>/dev/null | head -1)
+            if [ -f "$d/build.py" ] && [ -n "$spec" ]; then
+              timeout 600 python3 "$d/build.py" "$spec" || echo "FALHOU $nome"
+            else
+              echo "SEM BUILD/SPEC $nome"
+            fi
+            find . -maxdepth 3 -name "*.mp4" -newer skills/README.md -exec cp -n {} repo2-out/ \; 2>/dev/null || true
+          done
+          ls -la repo2-out/ || true
 
       - name: Guardar os videos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: videos-teste
+          name: todos-estilos
           path: |
             estilos/out/
-            *.mp4
+            repo2-out/
           if-no-files-found: warn
