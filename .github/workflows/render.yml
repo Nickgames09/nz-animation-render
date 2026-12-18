@@ -3,12 +3,14 @@ on: {workflow_dispatch: {}}
 jobs:
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Instalar base
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg chromium-browser || sudo apt-get install -y ffmpeg chromium
+          sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil python3-numpy chromium-browser || sudo apt-get install -y ffmpeg python3-pil python3-numpy chromium
+          python3 -c "import PIL, numpy; print('Pillow', PIL.__version__, 'numpy', numpy.__version__)"
           git clone --depth 1 https://github.com/doorlessai/explainer-video.git explainer
           cd explainer && npm install
       - name: Cena NZ original
@@ -16,9 +18,9 @@ jobs:
           mkdir -p explainer/nz out
           cat > explainer/nz/cena.html <<'HTML'
           <!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#160f08}canvas{display:block;width:1080px;height:1920px}</style><canvas id=c width=1080 height=1920></canvas><script>
-          const x=document.getElementById('c').getContext('2d');window.DUR=30;window.EXPLAINER_META={duration:30};
+          const x=document.getElementById('c').getContext('2d');window.DUR=30;window.EXPLAINER_META={duration:30,aspect:'9:16',fps:60};
           const S=[["MEL DE 3 MIL ANOS","ainda pode ser comido"],["POTES NO EGITO ANTIGO","guardaram mel por milênios"],["QUASE NADA DE ÁGUA","micróbio não consegue viver"],["É ÁCIDO NATURAL","pH perto de 3,9"],["A ABELHA SELA","cera fecha o pote"],["MAS ÁGUA ESTRAGA","tampa fechada sempre"]];
-          function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+          function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
           function hex(cx,cy,r,fill){x.beginPath();for(let i=0;i<6;i++){let a=Math.PI/3*i+Math.PI/6,px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='rgba(255,210,90,.5)';x.lineWidth=4;x.stroke()}
           function jar(cx,cy,s,t){x.save();x.translate(cx,cy+Math.sin(t*2)*8);x.scale(s,s);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=50;x.shadowOffsetY=35;rr(-190,-260,380,560,70);let g=x.createLinearGradient(-190,0,190,0);g.addColorStop(0,'#8a4b00');g.addColorStop(.35,'#ffb703');g.addColorStop(.55,'#ffd60a');g.addColorStop(1,'#9c5700');x.fillStyle=g;x.fill();x.shadowBlur=0;rr(-150,-330,300,95,35);x.fillStyle='#5b3413';x.fill();x.fillStyle='rgba(255,255,255,.35)';rr(-135,-210,55,430,28);x.fill();x.fillStyle='#fff3c4';x.font='900 92px Arial';x.textAlign='center';x.fillText('MEL',0,55);x.restore()}
           function bee(cx,cy,t){x.save();x.translate(cx+Math.sin(t*3)*25,cy+Math.cos(t*4)*18);x.rotate(Math.sin(t*3)*.12);x.fillStyle='rgba(220,245,255,.85)';x.beginPath();x.ellipse(-35,-55,70,28,-.6,0,7);x.ellipse(45,-58,70,28,.6,0,7);x.fill();x.fillStyle='#ffd60a';x.beginPath();x.ellipse(0,0,95,68,0,0,7);x.fill();x.fillStyle='#241505';[-38,5,48].forEach(o=>x.fillRect(o,-64,24,128));x.fillStyle='#fff';x.beginPath();x.arc(58,-18,17,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(63,-18,8,0,7);x.fill();x.restore()}
@@ -34,14 +36,19 @@ jobs:
           x.restore();x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=10;x.font='900 82px Arial';let words=S[i][0].split(' '),lines=['',''];words.forEach(w=>{if((lines[0]+' '+w).length<17)lines[0]+=' '+w;else lines[1]+=' '+w});lines.forEach((l,k)=>{x.strokeText(l.trim(),540,250+k*95);x.fillText(l.trim(),540,250+k*95)});
           x.font='800 58px Arial';x.fillStyle='#ffd60a';x.strokeText(S[i][1],540,1585);x.fillText(S[i][1],540,1585);
           x.fillStyle='rgba(255,255,255,.25)';rr(140,1780,800,14,7);x.fill();x.fillStyle='#ffb703';rr(140,1780,800*t/30,14,7);x.fill()};
-          window.seekTo(0);window.READY=true;
+          window.__EXPLAINER_READCHECK__=sec=>{window.seekTo(sec);let i=Math.min(5,Math.floor(sec/5));return{width:1080,height:1920,texts:[{text:S[i][0],x0:60,y0:150,x1:1020,y1:380,alpha:1,role:'title'},{text:S[i][1],x0:60,y0:1500,x1:1020,y1:1650,alpha:1,role:'subtitle'}]}};
+          window.READY=true;try{window.seekTo(0)}catch(e){console.error(e)}window.READY=true;
           </script>
           HTML
       - name: Render vertical 60fps
         run: |
           cd explainer
           node core/render/readcheck.mjs nz/cena.html --aspect 9:16 || true
-          node core/render/render-video.mjs nz/cena.html --aspect 9:16 --fps 60 --out ../out/nz-explainer-mel.mp4 --poster ../out/nz-explainer-mel-capa.png
+          node core/render/render-video.mjs nz/cena.html --aspect 9:16 --fps 60 --out ../out/nz-explainer-mel.mp4 --poster ../out/nz-explainer-mel-capa.webp
           ls -lh ../out
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 ../out/nz-explainer-mel.mp4 || true
       - uses: actions/upload-artifact@v4
-        with: {name: nz-explainer-prototipo, path: out/}
+        with:
+          name: nz-explainer-prototipo
+          path: out/
+          if-no-files-found: error
