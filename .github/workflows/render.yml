@@ -1,399 +1,47 @@
-name: Render animacao NZ
-
-on:
-  workflow_dispatch:
-
+name: Render explainer NZ
+on: {workflow_dispatch: {}}
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
-      - name: Baixar lemo-opuscar
-        run: git clone --depth 1 https://github.com/lemomo-ai/lemo-opuscar.git lemo
-
-      - name: Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Setup oficial lemo-opuscar
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Instalar base
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-venv
-          cd lemo
-          sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice
-          sh tools/fetch.sh instruments vcsl vsco2ce freepats || true
-
-      - name: Criar filme NZ vertical original
+          sudo apt-get update && sudo apt-get install -y ffmpeg chromium-browser || sudo apt-get install -y ffmpeg chromium
+          git clone --depth 1 https://github.com/doorlessai/explainer-video.git explainer
+          cd explainer && npm install
+      - name: Cena NZ original
         run: |
-          mkdir -p lemo/nz-film/vo lemo/nz-film/out
-          cat > lemo/nz-film/index.html <<'NZ_FILM_EOF'
-          <!doctype html>
-          <html lang="pt-BR"><head><meta charset="utf-8">
-          <title>NZ — Cabem todos os planetas?</title>
-          <style>
-          html,body{margin:0;background:#171A45;overflow:hidden}
-          svg{display:block}
-          text{font-family:Arial,Helvetica,sans-serif}
-          </style></head><body>
-          <svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
-          <script>
-          // Original NZ film in the flat-space-explainer grammar: solid shapes, one shade
-          // step, hard glow rings, a lens guide, a scale ribbon and continuous zooms.
-          // No demo text, layout, character art or music is reused.
-          const NS='http://www.w3.org/2000/svg';
-          const C={night:'#171A45',n2:'#22265E',n3:'#30367C',mist:'#A8AEE0',blue:'#4D7CFE',blueD:'#3560D8',mint:'#3FD8AE',mintD:'#22B38C',coral:'#FF6B5E',coralD:'#DE463C',sun:'#FFC84A',sunD:'#F2A12F',cream:'#FFF4E2',creamD:'#EAD8B8',rock:'#9A8268',rockD:'#75604C'};
-          let svg,defs,uid=0;
-          const r1=v=>Math.round(v*10)/10;
-          const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-          const lerp=(a,b,k)=>a+(b-a)*k;
-          const seg=(t,a,b)=>clamp((t-a)/(b-a));
-          const eio=k=>{k=clamp(k);return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
-          const eo=k=>1-Math.pow(1-clamp(k),3);
-          const back=k=>{k=clamp(k)-1;return 1+k*k*(2.4*k+1.4)};
-          const spr=(t,t0,w=15,d=7)=>{const x=t-t0;return x<=0?0:1-Math.exp(-d*x)*(Math.cos(w*x)+(d/w)*Math.sin(w*x))};
-          const bump=(t,a,b,c,d)=>eio(seg(t,a,b))*(1-eio(seg(t,c,d)));
-          function el(tag,a={},p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
-          function g(p,a={}){return el('g',a,p)}
-          function text(p,x,y,s,a={}){const e=el('text',{x:r1(x),y:r1(y),...a},p);e.textContent=s;return e}
-          function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-          function stars(p,t){
-            const R=rng(42);
-            for(let i=0;i<190;i++){
-              const x=R()*1080,y=R()*1920,k=R();
-              if(x>330&&x<750&&y>180&&y<1660&&R()<.72)continue;
-              const tw=.82+.18*Math.sin(t*.7+i*1.7);
-              el('circle',{cx:r1(x),cy:r1(y),r:r1((k<.75?1.5:2.7)*tw),fill:k<.55?C.mist:k<.86?C.cream:C.sun},p);
-            }
-            for(const [x,y,r] of [[130,330,13],[940,690,10],[170,1320,11],[930,1490,14]]){
-              const q=r*(.9+.1*Math.sin(t*.8+x));
-              el('path',{d:`M${x},${y-q}Q${x+q*.18},${y-q*.18} ${x+q},${y}Q${x+q*.18},${y+q*.18} ${x},${y+q}Q${x-q*.18},${y+q*.18} ${x-q},${y}Q${x-q*.18},${y-q*.18} ${x},${y-q}Z`,fill:C.cream},p);
-            }
-          }
-          function halo(p,x,y,r){el('circle',{cx:x,cy:y,r:r*1.34,fill:C.n2},p);el('circle',{cx:x,cy:y,r:r*1.16,fill:C.n3},p)}
-          function planet(p,x,y,r,base,shade,kind){
-            const G=g(p);halo(G,x,y,r);
-            el('circle',{cx:x,cy:y,r,fill:shade},G);
-            const id='p'+(uid++),cp=el('clipPath',{id},defs);el('circle',{cx:x,cy:y,r},cp);
-            const inner=g(G,{'clip-path':`url(#${id})`});
-            el('circle',{cx:x-r*.14,cy:y-r*.13,r,fill:base},inner);
-            if(kind==='earth'){
-              for(const [dx,dy,rx,ry] of [[-.35,-.25,.42,.25],[.28,-.38,.34,.22],[.08,.28,.48,.28],[-.48,.38,.28,.18]])
-                el('ellipse',{cx:x+dx*r,cy:y+dy*r,rx:rx*r,ry:ry*r,fill:C.mint,transform:`rotate(${-18+dx*30} ${x+dx*r} ${y+dy*r})`},inner);
-              el('path',{d:`M${x-r},${y-r*.72}Q${x},${y-r*1.02} ${x+r},${y-r*.72}L${x+r},${y-r}L${x-r},${y-r}Z`,fill:C.cream},inner);
-            }else if(kind==='jupiter'||kind==='saturn'){
-              const cols=kind==='jupiter'?[C.creamD,C.coral,C.cream,C.sunD,C.creamD]:[C.sun,C.creamD,C.sunD,C.cream,C.sunD];
-              cols.forEach((col,i)=>el('rect',{x:x-r,y:y-r+i*r*.4,width:2*r,height:r*.22,fill:col},inner));
-              if(kind==='jupiter')el('ellipse',{cx:x+r*.34,cy:y+r*.28,rx:r*.28,ry:r*.15,fill:C.coralD},inner);
-            }else if(kind==='venus'){
-              for(let i=0;i<4;i++)el('path',{d:`M${x-r},${y-r*.55+i*r*.34}Q${x-r*.2},${y-r*.78+i*r*.34} ${x+r*.25},${y-r*.48+i*r*.34}T${x+r},${y-r*.55+i*r*.34}`,fill:'none',stroke:C.cream,'stroke-width':Math.max(2,r*.08),'stroke-linecap':'round'},inner);
-            }else if(kind==='mars'||kind==='mercury'){
-              const R=rng(kind==='mars'?8:5);
-              for(let i=0;i<12;i++){const a=R()*6.28,d=R()*r*.72;el('circle',{cx:x+Math.cos(a)*d,cy:y+Math.sin(a)*d,r:Math.max(1.5,r*(.05+R()*.08)),fill:shade},inner)}
-            }else if(kind==='moon'){
-              const R=rng(12);
-              for(let i=0;i<15;i++){const a=R()*6.28,d=R()*r*.74;el('circle',{cx:x+Math.cos(a)*d,cy:y+Math.sin(a)*d,r:r*(.06+R()*.1),fill:C.creamD},inner)}
-            }else{
-              for(let i=0;i<3;i++)el('path',{d:`M${x-r},${y-r*.35+i*r*.34}Q${x},${y-r*.55+i*r*.34} ${x+r},${y-r*.35+i*r*.34}`,fill:'none',stroke:C.cream,'stroke-width':Math.max(2,r*.06),'stroke-linecap':'round'},inner);
-            }
-            el('circle',{cx:x,cy:y,r,fill:'none',stroke:shade,'stroke-width':Math.max(1.5,r*.025)},G);
-            return G;
-          }
-          function guide(p,x,y,s,t,look=1){
-            const bob=Math.sin(t*1.7)*7,tilt=Math.sin(t*1.1)*3;
-            const G=g(p,{transform:`translate(${x},${y+bob}) rotate(${tilt}) scale(${s})`});
-            el('path',{d:'M-34,54Q-58,96 -30,112',fill:'none',stroke:C.sunD,'stroke-width':17,'stroke-linecap':'round'},G);
-            el('path',{d:'M34,54Q66,30 82,2',fill:'none',stroke:C.sunD,'stroke-width':17,'stroke-linecap':'round'},G);
-            el('circle',{cx:0,cy:22,r:58,fill:C.sunD},G);
-            el('circle',{cx:-8,cy:12,r:58,fill:C.sun},G);
-            el('path',{d:'M-8,-48Q4,-82 34,-88',fill:'none',stroke:C.sunD,'stroke-width':9,'stroke-linecap':'round'},G);
-            el('circle',{cx:38,cy:-89,r:11,fill:C.coral},G);
-            const blink=bump(t%4.6,3.9,4.02,4.12,4.28);
-            el('circle',{cx:8,cy:8,r:34,fill:C.cream},G);
-            el('ellipse',{cx:8+look*7,cy:8,rx:25,ry:Math.max(2,25*(1-blink*.9)),fill:C.night},G);
-            el('circle',{cx:1+look*7,cy:-1,r:7*(1-blink),fill:C.cream},G);
-            el('path',{d:'M-24,52Q0,68 26,50',fill:'none',stroke:C.night,'stroke-width':6,'stroke-linecap':'round'},G);
-            el('circle',{cx:-42,cy:42,r:10,fill:C.coral},G);
-            return G;
-          }
-          const PLANETS=[
-           {name:'Mercúrio',d:4880,base:C.rock,shade:C.rockD,kind:'mercury'},
-           {name:'Vênus',d:12104,base:C.sunD,shade:'#C97E1D',kind:'venus'},
-           {name:'Marte',d:6792,base:C.coral,shade:C.coralD,kind:'mars'},
-           {name:'Júpiter',d:142984,base:C.cream,shade:C.creamD,kind:'jupiter'},
-           {name:'Saturno',d:120536,base:C.sun,shade:C.sunD,kind:'saturn'},
-           {name:'Urano',d:51118,base:C.mint,shade:C.mintD,kind:'uranus'},
-           {name:'Netuno',d:49528,base:C.blue,shade:C.blueD,kind:'neptune'}
-          ];
-          const TOTAL=PLANETS.reduce((a,p)=>a+p.d,0);
-          function caption(p,t){
-            const cues=[
-              [0.25,4.0,[['Cabem',0],['todos',0],['os',0],['planetas',1]]],
-              [4.0,6.1,[['Quase',0],['sempre,',0],['não.',1]]],
-              [6.1,8.4,[['Some',0],['os',0],['diâmetros',1],['dos',0],['outros',0]]],
-              [8.4,11.1,[['sete:',1],['388',1],['mil',0],['quilômetros.',0]]],
-              [11.1,13.7,[['Na',0],['distância',0],['média,',1],['o',0],['espaço',0]]],
-              [13.7,16.1,[['livre',0],['é',0],['menor:',0],['376',1],['mil.',0]]],
-              [16.1,19.1,[['Mas',0],['a',0],['Lua',1],['se',0],['afasta',1]]],
-              [19.1,21.2,[['e',0],['se',0],['aproxima.',1]]],
-              [21.2,24.1,[['Perto',0],['do',0],['ponto',0],['mais',0],['distante,',1]]],
-              [24.1,26.4,[['sobram',0],['quase',0],['400',1],['mil',0],['quilômetros.',0]]],
-              [26.4,28.7,[['Aí',0],['sim:',0],['todos',1],['cabem,',1],['enfileirados.',0]]],
-              [28.7,30.4,[['Você',0],['imaginava',0],['que',0],['a',0],['Lua',1]]],
-              [30.4,31.9,[['ficava',0],['tão',0],['longe?',1]]]
-            ];
-            const cue=cues.find(c=>t>=c[0]&&t<c[1]);if(!cue)return;
-            const words=cue[2],size=words.length>4?52:60;
-            const y=1768+18*(1-eo(seg(t,cue[0],cue[0]+.18)));
-            // Um único <text> centralizado com tspans: quem mede e espaça as palavras
-            // é o layout do navegador (sem largura estimada => sem palavras coladas).
-            const line=el('text',{x:540,y:r1(y),'text-anchor':'middle','font-size':size,'font-weight':800,stroke:'#101235','stroke-width':7,'paint-order':'stroke','stroke-linejoin':'round','xml:space':'preserve'},p);
-            words.forEach((w,i)=>{
-              const ts=el('tspan',{fill:w[1]?C.sun:'#FFFFFF'},line);
-              ts.textContent=w[0]+(i<words.length-1?' ':'');
-            });
-          }
-          function ribbon(p,t){
-            const x=76,y0=330,y1=1510;
-            el('rect',{x:x-5,y:y0,width:10,height:y1-y0,rx:5,fill:C.n3},p);
-            const k=clamp(t/32);
-            el('rect',{x:x-5,y:y0,width:10,height:(y1-y0)*k,rx:5,fill:C.sun},p);
-            const stops=[[0,'Terra'],[110,'planetas'],[220,'Lua'],[330,'apogeu']];
-            stops.forEach(([dy,lab],i)=>{
-              const y=y0+dy*3.58,on=t>=i*8;
-              el('circle',{cx:x,cy:y,r:on?17:12,fill:on?C.sun:C.n3,stroke:C.cream,'stroke-width':on?4:2},p);
-              text(p,x+28,y+7,lab,{'font-size':24,'font-weight':700,fill:on?C.cream:C.mist});
-            });
-            text(p,x,270,'ESCALA',{'font-size':22,'font-weight':800,fill:C.mist,'letter-spacing':4,'text-anchor':'middle'});
-          }
-          function bracket(p,x,y0,y1,label,sub,color){
-            // Chave encostada na margem direita (x=896, fora dos halos dos planetas) e
-            // rótulo girado ao longo dela: nada sobrepõe Saturno/Júpiter nem os nomes.
-            el('path',{d:`M${x-24},${y0}H${x}V${y1}H${x-24}`,fill:'none',stroke:color,'stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'},p);
-            const mid=(y0+y1)/2;
-            text(p,x+52,mid,label,{'font-size':36,'font-weight':800,fill:C.cream,'text-anchor':'middle',transform:`rotate(-90 ${x+52} ${mid})`});
-            text(p,x+92,mid,sub,{'font-size':23,'font-weight':700,fill:C.mist,'text-anchor':'middle',transform:`rotate(-90 ${x+92} ${mid})`});
-          }
-          window.render=function(t){
-            svg=document.getElementById('s');svg.innerHTML='';uid=0;defs=el('defs');
-            el('rect',{x:0,y:0,width:1080,height:1920,fill:C.night});
-            const zoom=1+.035*eio(seg(t,0,4))-.025*eio(seg(t,27,31.5));
-            const world=g(svg,{transform:`translate(540,960) scale(${zoom}) translate(-540,-960)`});
-            stars(world,t);
-            ribbon(world,t);
-            const moonFar=eio(seg(t,16.1,24.1));
-            const earthY=292,earthR=104;
-            const moonY=lerp(1508,1572,moonFar),moonR=72;
-            const gapTop=earthY+earthR+18,gapBottom=moonY-moonR-18;
-            const fit=eio(seg(t,21.2,27.2));
-            const colScale=lerp(.92,1,fit)*(1-.1*bump(t,0,1.2,3.2,4.2));
-            const colH=930*colScale;
-            const colTop=lerp(gapTop+8,gapTop+(gapBottom-gapTop-colH)/2,fit);
-            let cursor=colTop;
-            const positions=PLANETS.map(pl=>{
-              const h=colH*pl.d/TOTAL;const pos={...pl,h,y:cursor+h/2,r:Math.max(7,h/2)};cursor+=h;return pos;
-            });
-            const sight=eio(seg(t,.5,2));
-            for(let i=0;i<14;i++){
-              const k=i/13;if(k>sight)break;
-              const x=lerp(842,650,k),y=lerp(430,650,k)+Math.sin(k*7-t*2)*8;
-              el('circle',{cx:x,cy:y,r:5+4*Math.sin(k*Math.PI),fill:C.sun},world);
-            }
-            guide(world,862,452,.92,t,-1);
-            planet(world,540,earthY,earthR,C.blue,C.blueD,'earth');
-            const hasTitle=t<11.1||(t>=16.1&&t<21.2)||t>=26.2;
-            if(!hasTitle)text(world,540,140,'TERRA',{'font-size':30,'font-weight':800,fill:C.cream,'letter-spacing':5,'text-anchor':'middle'});
-            planet(world,540,moonY,moonR,C.cream,C.creamD,'moon');
-            text(world,540,moonY+128,'LUA',{'font-size':30,'font-weight':800,fill:C.cream,'letter-spacing':5,'text-anchor':'middle'});
-            if(t>15.5){
-              const k=eio(seg(t,15.5,17));
-              el('ellipse',{cx:540,cy:930,rx:430*k,ry:690*k,fill:'none',stroke:C.n3,'stroke-width':5,'stroke-dasharray':'4 18','stroke-linecap':'round'},world);
-            }
-            positions.forEach((pl,i)=>{
-              const appear=spr(t,4.4+i*.72);
-              pl.rNow=pl.r*Math.max(.01,appear);
-              if(appear<=0)return;
-              planet(world,540,pl.y,pl.rNow,pl.base,pl.shade,pl.kind);
-            });
-            // Rótulos depois de TODOS os corpos: nenhum planeta pinta por cima de um nome
-            // (antes Júpiter cobria o rótulo de Mercúrio).
-            positions.forEach((pl,i)=>{
-              if(spr(t,4.4+i*.72)<=0)return;
-              const r=pl.rNow;
-              if(pl.d>40000){
-                const lx=540+r+34;
-                el('line',{x1:540+r+8,y1:pl.y,x2:lx-8,y2:pl.y,stroke:C.sun,'stroke-width':3,'stroke-linecap':'round'},world);
-                text(world,lx,pl.y+8,pl.name,{'font-size':29,'font-weight':800,fill:C.cream,stroke:'#101235','stroke-width':5,'paint-order':'stroke','stroke-linejoin':'round'});
-                if(pl.name==='Saturno')text(world,lx,pl.y+42,'sem os anéis',{'font-size':22,'font-weight':700,fill:C.mist,stroke:'#101235','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'});
-              }else if(t>8){
-                // Pequenos (Mercúrio/Vênus/Marte) ficam colados no topo da coluna:
-                // nomes escalonados à esquerda, com guia diagonal até cada planeta.
-                const ly=colTop-14+i*46,lx=452;
-                el('line',{x1:lx+10,y1:ly-8,x2:540-r-6,y2:pl.y,stroke:C.sun,'stroke-width':3,'stroke-linecap':'round'},world);
-                el('circle',{cx:540-r-6,cy:pl.y,r:4,fill:C.sun},world);
-                text(world,lx,ly,pl.name,{'font-size':26,'font-weight':800,fill:C.cream,'text-anchor':'end',stroke:'#101235','stroke-width':5,'paint-order':'stroke','stroke-linejoin':'round'});
-              }
-            });
-            if(t<4.2){
-              const k=back(seg(t,.4,1.1));
-              el('circle',{cx:540,cy:900,r:250*k,fill:'none',stroke:C.coral,'stroke-width':12},world);
-              el('line',{x1:365,y1:1075,x2:715,y2:725,stroke:C.coral,'stroke-width':16,'stroke-linecap':'round'},world);
-              text(world,540,112,'CABEM TODOS?',{'font-size':60,'font-weight':900,fill:C.cream,'text-anchor':'middle','letter-spacing':-1});
-            }
-            if(t>=4.2&&t<11.1){
-              const shown=PLANETS.filter((_,i)=>t>=4.4+i*.72).reduce((a,p)=>a+p.d,0);
-              text(world,540,56,'SOMA DOS SETE',{'font-size':25,'font-weight':800,fill:C.mist,'letter-spacing':4,'text-anchor':'middle'});
-              text(world,540,126,Math.round(shown/1000)+' mil km',{'font-size':60,'font-weight':900,fill:C.sun,'text-anchor':'middle'});
-            }
-            if(t>=11.1&&t<16.1){
-              bracket(world,896,gapTop,gapBottom,'376 mil km','espaço livre médio',C.coral);
-              const k=back(seg(t,13.5,14.2));
-              el('circle',{cx:540,cy:gapBottom+34,r:42*k,fill:C.coral},world);
-              text(world,540,gapBottom+50,'!',{'font-size':58,'font-weight':900,fill:C.cream,'text-anchor':'middle'});
-            }
-            if(t>=16.1&&t<21.2){
-              const dist=Math.round(384.4+(405.5-384.4)*moonFar);
-              text(world,540,56,'DISTÂNCIA DA LUA',{'font-size':25,'font-weight':800,fill:C.mist,'letter-spacing':4,'text-anchor':'middle'});
-              text(world,540,126,dist+' mil km',{'font-size':60,'font-weight':900,fill:C.sun,'text-anchor':'middle'});
-            }
-            if(t>=21.2){
-              bracket(world,896,gapTop,gapBottom,'≈397 mil km','perto do apogeu',C.mint);
-              if(t>=26.2&&t<28.7){
-                const k=back(seg(t,26.2,27));
-                el('circle',{cx:540,cy:930,r:500*k,fill:'none',stroke:C.mint,'stroke-width':8,'stroke-dasharray':'3 16','stroke-linecap':'round'},world);
-                text(world,540,112,'TODOS CABEM',{'font-size':58,'font-weight':900,fill:C.mint,'text-anchor':'middle'});
-              }
-            }
-            if(t>=28.7){
-              text(world,540,112,'A LUA ESTÁ LONGE',{'font-size':52,'font-weight':900,fill:C.cream,'text-anchor':'middle'});
-              const seal=g(world,{transform:'translate(540,1810) scale(.72)'});
-              el('circle',{cx:0,cy:0,r:54,fill:C.cream},seal);
-              text(seal,0,18,'NZ',{'font-size':52,'font-weight':900,fill:C.night,'text-anchor':'middle'});
-            }
-            caption(svg,t);
-          };
-          window.DUR=32;
-          window.EV=[];
-          window.render(0);
-          window.READY=true;
-          </script></body></html>
-          NZ_FILM_EOF
-          cat > lemo/nz-film/lines.json <<'NZ_LINES_EOF'
-          [{"id":"v1","lang":"pt-br","speed":1.0,"text":"Cabem todos os planetas entre a Terra e a Lua?","voice":"pm_alex"},{"id":"v2","lang":"pt-br","speed":1.0,"text":"Quase sempre, não.","voice":"pm_alex"},{"id":"v3","lang":"pt-br","speed":1.02,"text":"Some os diâmetros dos outros sete: trezentos e oitenta e oito mil quilômetros.","voice":"pm_alex"},{"id":"v4","lang":"pt-br","speed":1.02,"text":"Na distância média, o espaço livre é menor: trezentos e setenta e seis mil.","voice":"pm_alex"},{"id":"v5","lang":"pt-br","speed":1.0,"text":"Mas a Lua se afasta e se aproxima.","voice":"pm_alex"},{"id":"v6","lang":"pt-br","speed":1.02,"text":"Perto do ponto mais distante, sobram quase quatrocentos mil quilômetros.","voice":"pm_alex"},{"id":"v7","lang":"pt-br","speed":1.0,"text":"Aí sim: todos cabem, enfileirados.","voice":"pm_alex"},{"id":"v8","lang":"pt-br","speed":1.0,"text":"Você imaginava que a Lua ficava tão longe?","voice":"pm_alex"}]
-          NZ_LINES_EOF
-          cat > lemo/nz-film/mix.py <<'NZ_MIX_EOF'
-          import json, math, os, sys
-          import numpy as np
-          import soundfile as sf
-
-          SR = 48000
-          DUR = 32.0
-          STARTS = {"v1":0.25,"v2":4.0,"v3":6.1,"v4":11.1,"v5":16.1,"v6":21.2,"v7":26.4,"v8":28.7}
-          vo_dir, out = sys.argv[1], sys.argv[2]
-          n = int(DUR * SR)
-          t = np.arange(n) / SR
-          rng = np.random.default_rng(42)
-
-          # Original stereo bed: soft plucks, bass and decorrelated air.
-          left = np.zeros(n); right = np.zeros(n)
-          chords = [(220.0,261.63,329.63),(174.61,220.0,261.63),(196.0,246.94,293.66),(164.81,220.0,329.63)]
-          for bar in range(13):
-              start = bar * 2.5
-              chord = chords[bar % len(chords)]
-              for j, freq in enumerate(chord):
-                  s = int((start + j * 0.42) * SR)
-                  length = int(1.7 * SR)
-                  if s >= n: continue
-                  length = min(length, n - s)
-                  tt = np.arange(length) / SR
-                  tone = (np.sin(2*np.pi*freq*tt) + .35*np.sin(4*np.pi*freq*tt)) * np.exp(-2.4*tt)
-                  pan = .35 + .15*j
-                  left[s:s+length] += tone * (1-pan) * .055
-                  right[s:s+length] += tone * pan * .055
-              s = int(start * SR); length = min(int(2.3*SR), n-s)
-              tt = np.arange(length)/SR
-              bass = np.sin(2*np.pi*(chord[0]/2)*tt) * np.exp(-1.1*tt) * .045
-              left[s:s+length] += bass; right[s:s+length] += bass
-
-          for ch in range(2):
-              noise = rng.normal(0, 1, n)
-              # crude one-pole low-pass, different phase per channel for width
-              y = np.empty(n); acc = 0.0
-              for i, x in enumerate(noise):
-                  acc += .012 * (x-acc); y[i] = acc
-              y *= .018 * (0.7 + 0.3*np.sin(2*np.pi*.07*t + ch*1.7))
-              if ch == 0: left += y
-              else: right += y
-
-          def add_event(start, kind, pan=.5):
-              s = int(start*SR)
-              if kind == 'pop':
-                  length=int(.16*SR); tt=np.arange(length)/SR
-                  sig=np.sin(2*np.pi*(620-900*tt)*tt)*np.exp(-18*tt)*.12
-              elif kind == 'whoosh':
-                  length=int(.8*SR); tt=np.arange(length)/SR
-                  sig=rng.normal(0,1,length)*np.sin(np.pi*tt/.8)**2*.035
-                  # moving brightness via amplitude-modulated high component
-                  sig += np.sin(2*np.pi*(300+900*tt)*tt)*np.sin(np.pi*tt/.8)**2*.018
-              else: # lock
-                  length=int(.55*SR); tt=np.arange(length)/SR
-                  sig=(np.sin(2*np.pi*880*tt)+.5*np.sin(2*np.pi*1318*tt))*np.exp(-7*tt)*.07
-              length=min(length,n-s)
-              if length>0:
-                  left[s:s+length] += sig[:length]*(1-pan)
-                  right[s:s+length] += sig[:length]*pan
-
-          for i in range(7): add_event(4.4+i*.72,'pop',.25+.08*i)
-          for x in [0.4,11.1,16.1,21.2,26.2]: add_event(x,'whoosh',.5)
-          add_event(26.4,'lock',.5); add_event(28.7,'lock',.35)
-
-          mix = np.column_stack([left,right])
-          voice = np.zeros((n,2))
-          for vid,start in STARTS.items():
-              path=os.path.join(vo_dir,vid+'.wav')
-              a,sr=sf.read(path,always_2d=True)
-              if sr != SR:
-                  idx=np.linspace(0,len(a)-1,int(len(a)*SR/sr))
-                  a=np.column_stack([np.interp(idx,np.arange(len(a)),a[:,c]) for c in range(a.shape[1])])
-              if a.shape[1]==1: a=np.repeat(a,2,axis=1)
-              s=int(start*SR); length=min(len(a),n-s)
-              voice[s:s+length]+=a[:length]*.92
-              print(vid,'start',start,'dur',round(len(a)/SR,2))
-
-          # Gentle ducking where narration is present.
-          env=np.max(np.abs(voice),axis=1)
-          # smooth envelope in 20 ms blocks
-          block=960
-          blocks=np.array([env[i:i+block].max() if i<n else 0 for i in range(0,n,block)])
-          duck_blocks=np.clip(1-blocks*1.8,.42,1)
-          duck=np.repeat(duck_blocks,block)[:n]
-          mix = mix*duck[:,None] + voice
-          mix *= np.minimum(1,np.minimum(t/.25,(DUR-t)/.7))[:,None]
-          peak=np.max(np.abs(mix))
-          if peak>.89: mix*= .89/peak
-          sf.write(out,mix,SR,subtype='PCM_16')
-          print('mix',out,'peak',round(float(np.max(np.abs(mix))),3))
-          NZ_MIX_EOF
-
-      - name: Narracao pt-BR Kokoro
+          mkdir -p explainer/nz out
+          cat > explainer/nz/cena.html <<'HTML'
+          <!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#160f08}canvas{display:block;width:1080px;height:1920px}</style><canvas id=c width=1080 height=1920></canvas><script>
+          const x=document.getElementById('c').getContext('2d');window.DUR=30;window.EXPLAINER_META={duration:30};
+          const S=[["MEL DE 3 MIL ANOS","ainda pode ser comido"],["POTES NO EGITO ANTIGO","guardaram mel por milênios"],["QUASE NADA DE ÁGUA","micróbio não consegue viver"],["É ÁCIDO NATURAL","pH perto de 3,9"],["A ABELHA SELA","cera fecha o pote"],["MAS ÁGUA ESTRAGA","tampa fechada sempre"]];
+          function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+          function hex(cx,cy,r,fill){x.beginPath();for(let i=0;i<6;i++){let a=Math.PI/3*i+Math.PI/6,px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='rgba(255,210,90,.5)';x.lineWidth=4;x.stroke()}
+          function jar(cx,cy,s,t){x.save();x.translate(cx,cy+Math.sin(t*2)*8);x.scale(s,s);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=50;x.shadowOffsetY=35;rr(-190,-260,380,560,70);let g=x.createLinearGradient(-190,0,190,0);g.addColorStop(0,'#8a4b00');g.addColorStop(.35,'#ffb703');g.addColorStop(.55,'#ffd60a');g.addColorStop(1,'#9c5700');x.fillStyle=g;x.fill();x.shadowBlur=0;rr(-150,-330,300,95,35);x.fillStyle='#5b3413';x.fill();x.fillStyle='rgba(255,255,255,.35)';rr(-135,-210,55,430,28);x.fill();x.fillStyle='#fff3c4';x.font='900 92px Arial';x.textAlign='center';x.fillText('MEL',0,55);x.restore()}
+          function bee(cx,cy,t){x.save();x.translate(cx+Math.sin(t*3)*25,cy+Math.cos(t*4)*18);x.rotate(Math.sin(t*3)*.12);x.fillStyle='rgba(220,245,255,.85)';x.beginPath();x.ellipse(-35,-55,70,28,-.6,0,7);x.ellipse(45,-58,70,28,.6,0,7);x.fill();x.fillStyle='#ffd60a';x.beginPath();x.ellipse(0,0,95,68,0,0,7);x.fill();x.fillStyle='#241505';[-38,5,48].forEach(o=>x.fillRect(o,-64,24,128));x.fillStyle='#fff';x.beginPath();x.arc(58,-18,17,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(63,-18,8,0,7);x.fill();x.restore()}
+          window.seekTo=t=>{let i=Math.min(5,Math.floor(t/5)),u=(t-i*5)/5,e=1-Math.pow(1-u,3);let g=x.createRadialGradient(540,760,80,540,960,1250);g.addColorStop(0,'#4a2b08');g.addColorStop(.55,'#241505');g.addColorStop(1,'#0d0702');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+          for(let k=0;k<42;k++){let px=(k*173)%1150-35,py=(k*241)%1900;hex(px,py,42+((k*37)%35),'rgba(255,183,3,.07)')}
+          for(let k=0;k<70;k++){x.fillStyle='rgba(255,214,90,.55)';x.beginPath();x.arc((k*149+t*(12+k%20))%1120-20,(k*211)%1750,3+(k%4),0,7);x.fill()}
+          x.save();x.translate(540,900);x.scale(.92+.13*e,.92+.13*e);x.translate(-540,-900);
+          if(i==1){x.fillStyle='#c98b3d';x.beginPath();x.moveTo(90,1280);x.lineTo(540,520);x.lineTo(990,1280);x.closePath();x.fill();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(540,520);x.lineTo(990,1280);x.lineTo(540,1280);x.fill()}
+          if(i==2){for(let k=0;k<16;k++){let a=t*.7+k;x.strokeStyle='rgba(120,220,255,.8)';x.lineWidth=6;x.beginPath();x.arc(540+Math.cos(a)*330,900+Math.sin(a)*330,28,0,7);x.stroke()}}
+          if(i==3){x.fillStyle='#17351f';rr(180,1120,720,90,45);x.fill();x.fillStyle='#7CFC90';rr(180,1120,720*Math.min(1,u*1.4)*.39,90,45);x.fill()}
+          jar(540,i==1?1030:900,i==0?1.08:.92,t);bee(790,560,t);
+          if(i==5){x.strokeStyle='rgba(120,220,255,.9)';x.lineWidth=10;for(let k=0;k<5;k++){let yy=330+((t*180+k*90)%420);x.beginPath();x.moveTo(350+k*95,yy);x.lineTo(335+k*95,yy+55);x.stroke()}}
+          x.restore();x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=10;x.font='900 82px Arial';let words=S[i][0].split(' '),lines=['',''];words.forEach(w=>{if((lines[0]+' '+w).length<17)lines[0]+=' '+w;else lines[1]+=' '+w});lines.forEach((l,k)=>{x.strokeText(l.trim(),540,250+k*95);x.fillText(l.trim(),540,250+k*95)});
+          x.font='800 58px Arial';x.fillStyle='#ffd60a';x.strokeText(S[i][1],540,1585);x.fillText(S[i][1],540,1585);
+          x.fillStyle='rgba(255,255,255,.25)';rr(140,1780,800,14,7);x.fill();x.fillStyle='#ffb703';rr(140,1780,800*t/30,14,7);x.fill()};
+          window.seekTo(0);window.READY=true;
+          </script>
+          HTML
+      - name: Render vertical 60fps
         run: |
-          cd lemo
-          .venv/bin/python core/tts/tts.py nz-film/lines.json nz-film/vo
-          cat nz-film/vo/dur.json
-
-      - name: Renderizar 1080x1920
-        run: |
-          cd lemo
-          node core/render/video.mjs nz-film --size 1080x1920 --fps 30 --workers 4 --out nz-film/out/video.mp4
-          .venv/bin/python nz-film/mix.py nz-film/vo nz-film/out/mix.wav
-          LEMO_COLOR=bt709 sh core/render/mux.sh nz-film/out/video.mp4 nz-film/out/mix.wav nz-film/nz-lemo-prototipo-planetas.mp4 30 0
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of default=noprint_wrappers=1 nz-film/nz-lemo-prototipo-planetas.mp4
-
-      - name: Guardar prototipo
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nz-prototipo-planetas
-          path: |
-            lemo/nz-film/nz-lemo-prototipo-planetas.mp4
-            lemo/nz-film/vo/dur.json
-          if-no-files-found: warn
+          cd explainer
+          node core/render/readcheck.mjs nz/cena.html --aspect 9:16 || true
+          node core/render/render-video.mjs nz/cena.html --aspect 9:16 --fps 60 --out ../out/nz-explainer-mel.mp4 --poster ../out/nz-explainer-mel-capa.png
+          ls -lh ../out
+      - uses: actions/upload-artifact@v4
+        with: {name: nz-explainer-prototipo, path: out/}
