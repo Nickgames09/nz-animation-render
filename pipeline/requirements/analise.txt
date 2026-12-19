@@ -1,0 +1,3 @@
+# faster-whisper MIT; pesos Whisper MIT. Rhubarb e FFmpeg sao binarios
+# instalados pelo workflow (subprocesso), nao entram aqui.
+faster-whisper==1.2.1

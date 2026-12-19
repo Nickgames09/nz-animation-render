@@ -1,0 +1,160 @@
+# NZ — teste comparativo de motores (HyperFrames, motlab, givemotion, shortcast, shotlist)
+# Copiar para .github/workflows/nz-engines-test.yml no repo Nickgames09/nz-animation-render,
+# com a pasta engines/ na raiz do repo. Disparo manual apenas. Nada é postado; saída = artefatos.
+# Terceiros só rodam aqui (Actions na conta do Nicolas), sempre clonados e pinados por commit.
+name: nz-engines-test
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Motor (all = os cinco, em paralelo)"
+        type: choice
+        default: all
+        options: [all, hyperframes, motlab, givemotion, shortcast, shotlist]
+permissions:
+  contents: read
+concurrency:
+  group: nz-engines-test-${{ inputs.engine }}
+  cancel-in-progress: false
+jobs:
+  render:
+    name: ${{ matrix.engine }}
+    if: ${{ inputs.engine == 'all' || inputs.engine == matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: hyperframes
+            repo: https://github.com/heygen-com/hyperframes.git
+            sha: ac9c73981209c5bb683ce13ebe97b4dc8f48b6c5
+            node: "22"
+          - engine: motlab
+            repo: https://github.com/staryone/motlab.git
+            sha: 947330e9630d8638347d7e72af10e18586cc1fef
+            node: "24"
+          - engine: givemotion
+            repo: https://github.com/givemotion/givemotion.git
+            sha: d7847c8b1e27486c06dbb05d97bb3646f4c12eb9
+            node: "22"
+          - engine: shortcast
+            repo: https://github.com/rkstory1/shortcast.git
+            sha: 7e1f7ec7e022dcbe0530d21133204502e5ff9bc8
+            node: "22"
+          - engine: shotlist
+            repo: https://github.com/Liamrjohnston/shotlist.git
+            sha: 86fe963da5f0552f087996329f5ad10cc7033d25
+            node: "22"
+    env:
+      ENGINE: ${{ matrix.engine }}
+      OUT: out/${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Ferramentas base (ffmpeg, Chrome do runner)
+        run: |
+          set -euxo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1; node --version
+          which google-chrome || which chromium || which chromium-browser || true
+          mkdir -p "$OUT"
+      - name: Clonar terceiro pinado por commit (sem LFS)
+        env:
+          REPO: ${{ matrix.repo }}
+          SHA: ${{ matrix.sha }}
+        run: |
+          set -euxo pipefail
+          GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none "$REPO" "vendor/$ENGINE"
+          git -C "vendor/$ENGINE" checkout --detach "$SHA"
+          test "$(git -C "vendor/$ENGINE" rev-parse HEAD)" = "$SHA"
+          git -C "vendor/$ENGINE" log -1 --oneline | tee "$OUT/pin.txt"
+          ls "vendor/$ENGINE"/LICENSE* >> "$OUT/pin.txt" || true
+
+      - name: Render HyperFrames (scaffold init + cena NZ, CLI pinada 0.10.51)
+        if: matrix.engine == 'hyperframes'
+        run: |
+          set -euxo pipefail
+          npx -y hyperframes@0.10.51 --help > "$OUT/cli-help.txt" 2>&1 || true
+          npx -y hyperframes@0.10.51 init /tmp/hf-nz-mel
+          cp engines/hyperframes/index.html /tmp/hf-nz-mel/index.html
+          start=$(date +%s)
+          (cd /tmp/hf-nz-mel && npx -y hyperframes@0.10.51 render) 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+          mp4=$(find /tmp/hf-nz-mel -name '*.mp4' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+          test -n "$mp4"; cp "$mp4" "$OUT/nz-mel-hyperframes.mp4"
+
+      - name: Render motlab (do clone pinado, check de movimento + render)
+        if: matrix.engine == 'motlab'
+        run: |
+          set -euxo pipefail
+          (cd "vendor/$ENGINE" && npm ci --no-audit --no-fund)
+          node "vendor/$ENGINE/bin/motlab.js" doctor 2>&1 | tee "$OUT/doctor.log" || true
+          node "vendor/$ENGINE/bin/motlab.js" check engines/motlab 2>&1 | tee "$OUT/check.log" || true
+          start=$(date +%s)
+          node "vendor/$ENGINE/bin/motlab.js" render engines/motlab "$PWD/$OUT/nz-mel-motlab.mp4" --scale 1 --parallel 2 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+
+      - name: Render givemotion (do clone pinado, zero deps)
+        if: matrix.engine == 'givemotion'
+        run: |
+          set -euxo pipefail
+          node "vendor/$ENGINE/src/cli.js" doctor 2>&1 | tee "$OUT/doctor.log" || true
+          node "vendor/$ENGINE/src/cli.js" check engines/givemotion/index.html 2>&1 | tee "$OUT/check.log" || true
+          node "vendor/$ENGINE/src/cli.js" snapshot engines/givemotion/index.html 2>&1 | tee "$OUT/snapshot.log" || true
+          start=$(date +%s)
+          node "vendor/$ENGINE/src/cli.js" render engines/givemotion/index.html -o "$OUT/nz-mel-givemotion.mp4" 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+          find engines/givemotion -name 'sheet.png' -exec cp {} "$OUT/givemotion-sheet.png" \; || true
+
+      - name: Render shortcast (template Remotion do clone + shots/timeline NZ, sem voz paga)
+        if: matrix.engine == 'shortcast'
+        env:
+          CONC: "2"
+          NOFLASH: "1"
+          ID: Clean
+        run: |
+          set -euxo pipefail
+          cp -r "vendor/$ENGINE/templates/remotion" /tmp/shortcast-nz
+          cp engines/shortcast/shots.tsx /tmp/shortcast-nz/src/shots.tsx
+          cp engines/shortcast/timeline.json /tmp/shortcast-nz/src/timeline.json
+          cp engines/shortcast/audio.json /tmp/shortcast-nz/src/audio.json
+          (cd /tmp/shortcast-nz && npm install --no-audit --no-fund)
+          start=$(date +%s)
+          (cd /tmp/shortcast-nz && node render.mjs 1) 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+          cp /tmp/shortcast-nz/out/master-1x.mp4 "$OUT/nz-mel-shortcast.mp4"
+
+      - name: Render shotlist (clone + composição NzMel, Remotion pinado pelo lockfile)
+        if: matrix.engine == 'shotlist'
+        run: |
+          set -euxo pipefail
+          cp engines/shotlist/NzMel.tsx "vendor/$ENGINE/src/shots/NzMel.tsx"
+          cp engines/shotlist/Root.tsx "vendor/$ENGINE/src/Root.tsx"
+          (cd "vendor/$ENGINE" && npm ci --no-audit --no-fund)
+          start=$(date +%s)
+          (cd "vendor/$ENGINE" && npx remotion render src/index.ts NzMel "$GITHUB_WORKSPACE/$OUT/nz-mel-shotlist.mp4" --concurrency=2) 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+
+      - name: QA do artefato (ffprobe + folha de contato 6 cenas)
+        if: always()
+        run: |
+          set -uxo pipefail
+          mp4=$(ls "$OUT"/*.mp4 2>/dev/null | head -1 || true)
+          if [ -z "$mp4" ]; then echo "SEM MP4 — ver render.log" | tee "$OUT/QA-FALHOU.txt"; exit 1; fi
+          ffprobe -v error -show_format -show_streams -of json "$mp4" | tee "$OUT/ffprobe.json"
+          ffmpeg -v error -y -i "$mp4" -vf "fps=1/3,scale=270:480,tile=6x1" -frames:v 1 "$OUT/contact-sheet.png"
+          ffmpeg -v error -y -i "$mp4" -vf "fps=2,scale=180:320,tile=9x4" -frames:v 1 "$OUT/contact-sheet-denso.png"
+          ls -lh "$OUT"
+          cat "$OUT/time.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          echo "engine=$ENGINE arquivo=$mp4" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-mel-${{ matrix.engine }}
+          path: out/${{ matrix.engine }}
+          retention-days: 14
+          if-no-files-found: warn

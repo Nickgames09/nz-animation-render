@@ -1,0 +1,11 @@
+{
+  "fps": 30, "width": 1080, "height": 1920, "duration_s": 18,
+  "scenes": [
+    {"n":1,"start":0,"end":3,"caption":["ESSE POTE DE MEL","custou uma VIDA INTEIRA?"],"keyword":"VIDA INTEIRA?"},
+    {"n":2,"start":3,"end":6,"caption":["UMA ABELHA FAZ SÓ","1/12 DE COLHER DE CHÁ"],"keyword":"1/12"},
+    {"n":3,"start":6,"end":9,"caption":["EM CADA VIAGEM","50 A 100 FLORES"],"keyword":"50 A 100 FLORES"},
+    {"n":4,"start":9,"end":12,"caption":["ELA VENTILA COM AS ASAS","pra água EVAPORAR"],"keyword":"EVAPORAR"},
+    {"n":5,"start":12,"end":15,"caption":["A COLMEIA INTEIRA","até virar MEL"],"keyword":"MEL"},
+    {"n":6,"start":15,"end":18,"caption":["CADA COLHERADA","é trabalho de MILHARES"],"keyword":"MILHARES"}
+  ]
+}

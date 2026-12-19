@@ -1,0 +1,5 @@
+# Modelos baixados no runner e amostras geradas: nunca commitar.
+.cache-models/
+out/
+__pycache__/
+*.pyc

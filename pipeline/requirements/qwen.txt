@@ -1,0 +1,5 @@
+# Apache-2.0. O workflow instala torch/torchaudio CPU ANTES deste arquivo
+# para nao baixar wheels CUDA gigantes no runner sem GPU.
+# qwen-tts 0.1.1 fixa transformers==4.57.3 e accelerate==1.12.0 (upstream).
+qwen-tts==0.1.1
+soundfile>=0.12,<0.14

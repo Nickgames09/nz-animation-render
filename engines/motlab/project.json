@@ -1,0 +1,5 @@
+{
+  "fps": 30,
+  "scenes": ["scenes/01.html","scenes/02.html","scenes/03.html","scenes/04.html","scenes/05.html","scenes/06.html"],
+  "audio": []
+}

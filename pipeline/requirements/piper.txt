@@ -1,0 +1,3 @@
+# Engine GPL-3.0: usar SOMENTE como subprocesso/CLI, nunca importar/linkar
+# em codigo fechado. Voz pt_BR-faber-medium: dataset CC0 (conferir MODEL_CARD).
+piper-tts==1.8.0
