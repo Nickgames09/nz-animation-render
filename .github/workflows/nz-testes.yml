@@ -3,17 +3,17 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair zip e mostrar conteudo
+      - name: Extrair zip
         run: |
           set -eu
           rm -rf /tmp/nz && mkdir -p /tmp/nz
           unzip -o nz-testes-ferramentas-2026-12-19.zip -d /tmp/nz
-          echo "=== ARVORE ==="
           find /tmp/nz -type f | sort
           SRC=/tmp/nz
           if [ ! -d "$SRC/engines" ] && [ ! -d "$SRC/pipeline" ]; then
@@ -21,20 +21,20 @@ jobs:
             if [ -n "$D" ]; then SRC=$(dirname "$D"); fi
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "=== READMEs e YMLs ==="
-          find "$SRC" -type f \( -iname '*.md' -o -iname '*.yml' -o -iname '*.yaml' -o -iname '*.txt' \) | sort | while read -r f; do echo "----- $f -----"; head -n 400 "$f"; echo; done
-      - name: Copiar engines e pipeline e commitar
+      - name: Copiar pastas e workflows e commitar
         run: |
           set -eu
-          mkdir -p engines pipeline
+          mkdir -p engines pipeline .github/workflows
           if [ -d "$SRC/engines" ]; then cp -a "$SRC/engines/." engines/; fi
           if [ -d "$SRC/pipeline" ]; then cp -a "$SRC/pipeline/." pipeline/; fi
+          cp -v engines/workflows/nz-engines-test.yml .github/workflows/nz-engines-test.yml
+          cp -v pipeline/.github/workflows/nz-pipeline-tts-test.yml .github/workflows/nz-pipeline-tts-test.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add engines pipeline
+          git add engines pipeline .github/workflows/nz-engines-test.yml .github/workflows/nz-pipeline-tts-test.yml
           git status --short
-          if git diff --cached --quiet; then echo "sem mudancas"; else git commit -m "testes nz: extrai engines/pipeline do zip"; git push; fi
-      - name: Artefato do conteudo extraido
+          if git diff --cached --quiet; then echo "sem mudancas"; else git commit -m "testes nz: copia workflows engines/pipeline"; git push; fi
+      - name: Artefato extraido
         uses: actions/upload-artifact@v4
         with:
           name: nz-testes-extraido
