@@ -1,0 +1,221 @@
+name: NZ Engines Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Qual motor testar"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - hyperframes
+          - remotion
+          - manim
+          - motioncanvas
+          - givemotion
+          - shotlist
+          - qa
+
+permissions:
+  contents: read
+
+jobs:
+  hyperframes:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'hyperframes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar ffmpeg e Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -version | head -1
+      - name: Instalar HyperFrames (npm, sem chave)
+        working-directory: engines/hyperframes
+        run: |
+          npm init -y > /dev/null 2>&1 || true
+          npm install hyperframes 2>&1 | tail -5 || npm install @hyperframes/cli 2>&1 | tail -5 || echo "FALHOU instalar hyperframes - ver log"
+          npx --yes hyperframes --version || npx --yes hyperframes --help | head -30 || true
+      - name: Renderizar cena de teste
+        working-directory: engines/hyperframes
+        run: |
+          mkdir -p out
+          timeout 600 npx --yes hyperframes render scene.html -o out/hyperframes-test.mp4 2>&1 | tail -40 || echo "render falhou (codigo $?)"
+          ls -lh out/ || true
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/hyperframes-test.mp4 || echo "sem mp4 valido"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hyperframes-test
+          path: engines/hyperframes/out/
+          if-no-files-found: warn
+
+  remotion:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'remotion' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && ffmpeg -version | head -1
+      - name: Criar projeto Remotion minimo e renderizar
+        working-directory: engines
+        run: |
+          mkdir -p remotion-test/src remotion-test/out
+          cd remotion-test
+          npm init -y > /dev/null
+          npm install remotion @remotion/cli react react-dom 2>&1 | tail -3
+          cat > src/index.tsx <<'TSX'
+          import {registerRoot, Composition, AbsoluteFill, useCurrentFrame, interpolate} from 'remotion';
+          const Scene = () => {
+            const f = useCurrentFrame();
+            const x = interpolate(f, [0, 90], [100, 900]);
+            return (<AbsoluteFill style={{backgroundColor:'#0b1020'}}>
+              <div style={{position:'absolute', left:x, top:400, width:120, height:120, borderRadius:60, backgroundColor:'#ffd166'}} />
+              <div style={{position:'absolute', left:80, top:80, color:'white', fontSize:64, fontFamily:'sans-serif'}}>Remotion OK</div>
+            </AbsoluteFill>);
+          };
+          const Root = () => (<Composition id="Test" component={Scene} durationInFrames={90} fps={30} width={1280} height={720} />);
+          registerRoot(Root);
+          TSX
+          npx remotion render src/index.tsx Test out/remotion-test.mp4 --codec=h264 2>&1 | tail -20
+          ls -lh out/
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/remotion-test.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remotion-test
+          path: engines/remotion-test/out/
+          if-no-files-found: warn
+
+  manim:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'manim' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar deps de sistema do Manim
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev > /dev/null
+      - name: Instalar manim e renderizar
+        working-directory: engines
+        run: |
+          pip install -q manim 2>&1 | tail -3
+          mkdir -p manim-test && cd manim-test
+          cat > scene.py <<'PY'
+          from manim import *
+          class Test(Scene):
+              def construct(self):
+                  c = Circle(color=YELLOW).shift(LEFT*3)
+                  t = Text("Manim OK", font_size=48).to_edge(UP)
+                  self.play(Write(t), Create(c))
+                  self.play(c.animate.shift(RIGHT*6), run_time=2)
+                  self.wait(0.5)
+          PY
+          manim render -qm --format=mp4 scene.py Test 2>&1 | tail -15
+          find media -name '*.mp4' -exec ls -lh {} \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manim-test
+          path: engines/manim-test/media/
+          if-no-files-found: warn
+
+  motioncanvas:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'motioncanvas' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Scaffold Motion Canvas e renderizar
+        working-directory: engines
+        run: |
+          npm create --yes @motion-canvas@latest motioncanvas-test -- --template default 2>&1 | tail -10 || echo "scaffold falhou"
+          cd motioncanvas-test || exit 0
+          npm install 2>&1 | tail -3
+          ls -la
+          timeout 600 npm run build 2>&1 | tail -30 || echo "build/render falhou ou precisa de browser - ver log"
+          find . -path ./node_modules -prune -o -name '*.mp4' -print -o -name '*.webm' -print -o -name '*.png' -print | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motioncanvas-test
+          path: |
+            engines/motioncanvas-test/output/
+            engines/motioncanvas-test/dist/
+          if-no-files-found: warn
+
+  givemotion:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'givemotion' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Testar Give Motion (MIT)
+        working-directory: engines/givemotion
+        run: |
+          pip install -q givemotion 2>&1 | tail -3 || pip install -q "git+https://github.com/wenchao-cao/Give-Motion" 2>&1 | tail -5 || echo "FALHOU instalar givemotion"
+          python -c "import givemotion; print('givemotion import OK', getattr(givemotion,'__version__','?'))" || echo "import falhou"
+          python test_givemotion.py || echo "script de teste falhou - ver log"
+          ls -lh out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: givemotion-test
+          path: engines/givemotion/out/
+          if-no-files-found: warn
+
+  shotlist-qa:
+    if: ${{ inputs.engine == 'all' || inputs.engine == 'shotlist' || inputs.engine == 'qa' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Shotlist - validar e gerar storyboard
+        working-directory: engines/shotlist
+        run: |
+          python shotlist.py exemplo-shotlist.json --out out/ || echo "shotlist falhou"
+          ls -lh out/ || true
+      - name: QA - gerar video dummy e analisar
+        working-directory: engines/qa
+        run: |
+          mkdir -p out
+          ffmpeg -y -v error -f lavfi -i color=c=navy:s=1280x720:d=3:r=30 -f lavfi -i sine=frequency=440:d=3 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac out/dummy.mp4
+          python qa_video.py out/dummy.mp4 --json out/qa-report.json || echo "qa falhou"
+          cat out/qa-report.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shotlist-qa-test
+          path: |
+            engines/shotlist/out/
+            engines/qa/out/
+          if-no-files-found: warn
