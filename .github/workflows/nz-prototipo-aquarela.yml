@@ -1,5 +1,5 @@
 name: NZ prototipo aquarela polvo
-on:
+"on":
   workflow_dispatch: {}
   push:
     paths:
@@ -17,341 +17,294 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/deenukhan/animation-styles.git styles
           cd styles && npm install --no-audit --no-fund
-      - name: Cena NZ original no estilo 11 Watercolour
+      - name: Cena NZ original no estilo 11 Watercolour (base64)
         run: |
-          cat > styles/src/films/polvo.tsx <<'TSXEOF'
-import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
-
-// NZ original film in the deenukhan/animation-styles "11 Watercolour" technique:
-// transparent multiply washes, pigment pooling at wet edges, paper grain, no ink line.
-// Story: an octopus squeezes through a tiny hole in a rock (ANIMAL_ACAO, hook-first).
-const W = 1080;
-const H = 1920;
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const mm = { mixBlendMode: "multiply" } as const;
-const round = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const region = { x: "-20%", y: "-20%", width: "140%", height: "140%" } as const;
-
-// Beat boundaries (seconds), matched to narration line starts.
-const B = [0, 4.42, 8.34, 12.17, 15.96, 19.97, 23.31, 27.46, 33];
-
-const wcFilter = (id: string, seed: number, scale: number, blur: number, edge: number) => (
-  <filter id={id} {...region} colorInterpolationFilters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency={0.011} numOctaves={4} seed={seed} result="warp" />
-    <feDisplacementMap in="SourceGraphic" in2="warp" scale={scale} xChannelSelector="R" yChannelSelector="G" result="shape" />
-    <feGaussianBlur in="shape" stdDeviation={blur} result="soft" />
-    <feGaussianBlur in="soft" stdDeviation={15} result="wide" />
-    <feComposite in="soft" in2="wide" operator="arithmetic" k1={0} k2={1} k3={-edge} k4={0} result="rimmed" />
-    <feTurbulence type="fractalNoise" baseFrequency={0.5} numOctaves={3} seed={seed + 3} result="grain" />
-    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.34" result="ga" />
-    <feComposite in="rimmed" in2="ga" operator="in" />
-  </filter>
-);
-
-const rng = (seed: number) => {
-  let s = seed * 9301 + 49297;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-};
-
-// One octopus arm as a tapering wavy path from (x,y) toward angle/length, curling at the tip.
-const armPath = (x: number, y: number, ang: number, len: number, curl: number, t: number, ph: number) => {
-  const n = 22;
-  let d = "";
-  for (let i = 0; i <= n; i++) {
-    const u = i / n;
-    const a = ang + curl * u * u + Math.sin(t * 2.2 + ph + u * 5) * 0.16 * u;
-    const px = x + Math.cos(a) * len * u + Math.sin(u * 9 + t * 3 + ph) * 14 * u;
-    const py = y + Math.sin(a) * len * u + Math.cos(u * 7 + t * 2.4 + ph) * 12 * u;
-    d += `${i === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)} `;
-  }
-  return d;
-};
-
-type OctoProps = {
-  x: number; y: number; s: number; t: number;
-  squash?: number; // 1 normal, <1 squeezed horizontally
-  reach?: number; // 0..1 arms reaching right (toward hole)
-  look?: number; // -1..1 pupil direction
-  blink?: number; // 0 open, 1 closed
-  hue?: string; hue2?: string;
-  arms?: number;
-};
-
-const Octopus: React.FC<OctoProps> = ({ x, y, s, t, squash = 1, reach = 0, look = 0, blink = 0, hue = "#c94f6d", hue2 = "#8e2f4f", arms = 8 }) => {
-  const bob = Math.sin(t * 1.7) * 10;
-  const breathe = 1 + Math.sin(t * 2.3) * 0.02;
-  const armEls = [];
-  for (let i = 0; i < arms; i++) {
-    const spread = arms === 1 ? 0 : i / (arms - 1);
-    const baseAng = Math.PI * (0.15 + 0.7 * spread); // fan downward
-    const ang = baseAng + reach * (0.15 - baseAng) * (i < 3 ? 1 : 0.35);
-    const len = 330 + Math.sin(i * 2.7) * 55 + reach * (i < 3 ? 190 : 40);
-    const ax = (spread - 0.5) * 300 * squash;
-    const ay = 150;
-    armEls.push(
-      <g key={i}>
-        <path d={armPath(ax, ay, ang, len, (spread - 0.5) * 2.4, t, i * 1.3)} stroke={hue2} strokeWidth={64} opacity={0.55} {...round} />
-        <path d={armPath(ax, ay, ang, len, (spread - 0.5) * 2.4, t, i * 1.3)} stroke={hue} strokeWidth={46} opacity={0.9} {...round} />
-      </g>,
-    );
-  }
-  return (
-    <g transform={`translate(${x} ${y + bob}) scale(${s * squash * breathe} ${s / Math.sqrt(squash)})`}>
-      <g style={mm} filter="url(#wc-octo)">{armEls}</g>
-      <g style={mm} filter="url(#wc-octo)">
-        <path d="M-215,150 C-250,-60 -190,-300 0,-330 C190,-300 250,-60 215,150 C150,205 -150,205 -215,150 Z" fill={hue} opacity={0.92} />
-        <path d="M-215,150 C-250,-60 -190,-300 0,-330 C60,-320 110,-290 140,-240 C60,-190 -90,-160 -170,-60 C-200,0 -205,80 -215,150 Z" fill={hue2} opacity={0.45} />
-        <ellipse cx={-95} cy={-215} rx={80} ry={52} fill="#ffffff" opacity={0.35} />
-        {[-140, -60, 30, 120, -105, 75].map((sx, i) => (
-          <circle key={i} cx={sx} cy={-250 + (i % 3) * 85} r={17 + (i % 2) * 9} fill={hue2} opacity={0.5} />
-        ))}
-      </g>
-      {/* eyes */}
-      {[-88, 88].map((ex, i) => (
-        <g key={i} transform={`translate(${ex} -28)`}>
-          <ellipse rx={47} ry={47 * (1 - blink * 0.92)} fill="#fff8ee" />
-          {blink < 0.6 ? <circle cx={look * 16} cy={2} r={21} fill="#2b1635" /> : null}
-          {blink < 0.6 ? <circle cx={look * 16 + 7} cy={-6} r={7} fill="#ffffff" /> : null}
-        </g>
-      ))}
-      <path d="M-34,58 Q0,86 34,58" stroke="#5e1f38" strokeWidth={13} {...round} />
-      <ellipse cx={-150} cy={42} rx={34} ry={20} fill="#ff9db4" opacity={0.65} />
-      <ellipse cx={150} cy={42} rx={34} ry={20} fill="#ff9db4" opacity={0.65} />
-    </g>
-  );
-};
-
-const Bubbles: React.FC<{ t: number; n?: number; seed?: number }> = ({ t, n = 26, seed = 5 }) => {
-  const r = rng(seed);
-  const els = [];
-  for (let i = 0; i < n; i++) {
-    const bx = 60 + r() * 960;
-    const speed = 55 + r() * 90;
-    const by = 1980 - ((r() * 2100 + t * speed) % 2100);
-    const br = 5 + r() * 17;
-    els.push(<circle key={i} cx={bx + Math.sin(t * 2 + i) * 12} cy={by} r={br} fill="#ffffff" opacity={0.34} stroke="#bfe6f5" strokeWidth={3} />);
-  }
-  return <g>{els}</g>;
-};
-
-const Kelp: React.FC<{ x: number; h: number; t: number; c: string; ph: number }> = ({ x, h, t, c, ph }) => {
-  let d = `M${x},1920 `;
-  for (let i = 1; i <= 10; i++) {
-    const u = i / 10;
-    d += `L${(x + Math.sin(t * 1.4 + ph + u * 4.5) * 46 * u).toFixed(1)},${(1920 - h * u).toFixed(1)} `;
-  }
-  return <path d={d} stroke={c} strokeWidth={34} opacity={0.75} {...round} />;
-};
-
-const RockWall: React.FC<{ holeX: number; holeY: number; holeR: number; t: number }> = ({ holeX, holeY, holeR, t }) => (
-  <g style={mm} filter="url(#wc-rock)">
-    <path d={`M${holeX - 330},1920 L${holeX - 300},700 Q${holeX - 260},330 ${holeX + 60},300 L1180,260 L1180,1920 Z`} fill="#5d6b8c" opacity={0.95} />
-    <path d={`M${holeX - 300},1920 L${holeX - 270},760 Q${holeX - 120},520 ${holeX + 120},560 L1180,520 L1180,1920 Z`} fill="#46536f" opacity={0.8} />
-    <ellipse cx={holeX + 190} cy={640} rx={210} ry={120} fill="#7d8fb3" opacity={0.55} />
-    <ellipse cx={holeX + 60} cy={1560} rx={260} ry={150} fill="#39465e" opacity={0.6} />
-    <circle cx={holeX} cy={holeY} r={holeR} fill="#f7e8c8" />
-    <circle cx={holeX} cy={holeY} r={holeR * 0.72} fill="#ffe9ad" />
-    {Array.from({ length: 9 }).map((_, i) => (
-      <circle key={i} cx={holeX - 180 + (i % 3) * 190} cy={520 + Math.floor(i / 3) * 430 + Math.sin(t + i) * 4} r={16 + (i % 4) * 8} fill="#93a7c9" opacity={0.5} />
-    ))}
-  </g>
-);
-
-const Sea: React.FC<{ t: number; deep?: number }> = ({ t, deep = 0 }) => (
-  <>
-    <g style={mm} filter="url(#wc-bg)">
-      <rect x={-80} y={-80} width={W + 160} height={H + 160} fill="url(#sea-g)" />
-      <ellipse cx={240} cy={300} rx={420} ry={200} fill="#2e7fb8" opacity={0.4} />
-      <ellipse cx={880} cy={900} rx={380} ry={300} fill="#155e8a" opacity={0.35 + deep * 0.2} />
-      <ellipse cx={300} cy={1500} rx={460} ry={280} fill="#0d4a73" opacity={0.35} />
-    </g>
-    {/* light rays */}
-    <g opacity={0.16 + Math.sin(t * 0.8) * 0.04}>
-      {[120, 360, 620, 860].map((rx, i) => (
-        <path key={i} d={`M${rx},-40 L${rx + 130},-40 L${rx + 330},1500 L${rx + 60},1500 Z`} fill="#fff3c4" />
-      ))}
-    </g>
-    {/* distant rocks + sand */}
-    <g style={mm} filter="url(#wc-rock)">
-      <path d="M-60,1920 L-40,1560 Q220,1420 430,1560 Q640,1700 760,1600 L1140,1700 L1140,1920 Z" fill="#8a7a5c" opacity={0.9} />
-      <path d="M-60,1920 L-20,1720 Q360,1600 720,1740 Q960,1820 1140,1760 L1140,1920 Z" fill="#c9b183" opacity={0.95} />
-      <ellipse cx={180} cy={1560} rx={190} ry={90} fill="#5d6b8c" opacity={0.7} />
-    </g>
-    <g style={mm} filter="url(#wc-bg)">
-      <Kelp x={90} h={760} t={t} c="#2e8b6e" ph={0} />
-      <Kelp x={165} h={560} t={t} c="#3fae7c" ph={2} />
-      <Kelp x={985} h={640} t={t} c="#2e8b6e" ph={4} />
-      {/* coral */}
-      <path d="M120,1840 q30,-130 90,-150 M165,1770 q70,-60 130,-55 M150,1810 q-60,-70 -95,-75" stroke="#ff8fa3" strokeWidth={30} opacity={0.9} {...round} />
-      <path d="M900,1860 q25,-110 80,-135 M935,1800 q60,-55 115,-50" stroke="#ffb26b" strokeWidth={28} opacity={0.9} {...round} />
-    </g>
-    {/* little fish silhouettes */}
-    {[0, 1, 2].map((i) => {
-      const fx = ((t * (46 + i * 17) + i * 420) % 1350) - 160;
-      const fy = 430 + i * 190 + Math.sin(t * 2 + i * 2) * 26;
-      return (
-        <g key={i} transform={`translate(${fx} ${fy})`} opacity={0.55}>
-          <path d="M0,0 Q42,-26 88,0 Q42,26 0,0 Z M88,0 L122,-24 L122,24 Z" fill="#123c5c" />
-        </g>
-      );
-    })}
-  </>
-);
-
-export const PolvoAquarela: React.FC = () => {
-  const f = useCurrentFrame();
-  const t = f / 30;
-  const scene = B.findIndex((b, i) => t >= b && t < B[i + 1]);
-  const st = t - B[scene];
-  const sd = B[scene + 1] - B[scene];
-  const u = Math.min(1, st / sd);
-  const ease = (a: number, b: number) => interpolate(u, [0, 1], [a, b], { ...clamp, easing: (v: number) => 1 - Math.pow(1 - v, 3) });
-  const blink = (t % 3.7) > 3.55 ? Math.sin(((t % 3.7) - 3.55) / 0.15 * Math.PI) : 0;
-  // camera push-in per scene + tiny drift
-  const camS = ease(1.04, 1.13);
-  const camX = Math.sin(t * 0.5) * 12;
-  const camY = Math.cos(t * 0.42) * 10;
-
-  let content: React.ReactNode = null;
-  if (scene === 0) {
-    // HOOK: already squeezing, one arm through the tiny hole
-    content = (
-      <>
-        <Sea t={t} />
-        <RockWall holeX={845} holeY={880} holeR={86} t={t} />
-        <Octopus x={ease(360, 470)} y={900} s={1.18} t={t} squash={ease(0.94, 0.8)} reach={0.95} look={1} blink={blink} />
-        <path d={armPath(700, 860, -0.06, 300, 0.5, t, 9)} stroke="#c94f6d" strokeWidth={44} opacity={0.95} {...round} />
-      </>
-    );
-  } else if (scene === 1) {
-    // Wide: big octopus vs tiny hole, dashed measure ring
-    content = (
-      <>
-        <Sea t={t} />
-        <RockWall holeX={870} holeY={1010} holeR={64} t={t} />
-        <Octopus x={400} y={920} s={1.3} t={t} reach={0.25} look={1} blink={blink} />
-        <circle cx={870} cy={1010} r={118 + Math.sin(t * 4) * 8} fill="none" stroke="#ffffff" strokeWidth={7} strokeDasharray="22 18" opacity={0.95} />
-      </>
-    );
-  } else if (scene === 2) {
-    // No bones: ghost skeleton that isn't there, body wobbles like jelly
-    const wob = 1 + Math.sin(t * 6) * 0.05;
-    content = (
-      <>
-        <Sea t={t} deep={0.5} />
-        <g transform={`translate(540 950) scale(${wob} ${2 - wob}) translate(-540 -950)`}>
-          <Octopus x={540} y={950} s={1.42} t={t} look={0} blink={blink} hue="#d96a8b" hue2="#a13d5f" />
-        </g>
-        <g opacity={0.85}>
-          <circle cx={540} cy={700} r={120} fill="none" stroke="#ffffff" strokeWidth={8} strokeDasharray="16 16" />
-          <path d="M455,615 L625,785 M625,615 L455,785" stroke="#ff5d5d" strokeWidth={16} {...round} />
-        </g>
-      </>
-    );
-  } else if (scene === 3) {
-    // Macro beak: the only hard part, ring gauge around it
-    content = (
-      <>
-        <Sea t={t} deep={0.7} />
-        <Octopus x={540} y={560} s={1.55} t={t} look={0} blink={blink} arms={6} />
-        <g style={mm} filter="url(#wc-octo)">
-          <path d="M540,1010 C470,1010 430,1080 452,1150 C478,1230 602,1230 628,1150 C650,1080 610,1010 540,1010 Z" fill="#3a2430" />
-          <path d="M452,1150 C500,1195 580,1195 628,1150 C600,1265 480,1265 452,1150 Z" fill="#241520" />
-          <ellipse cx={505} cy={1075} rx={34} ry={52} fill="#ffffff" opacity={0.28} />
-        </g>
-        <circle cx={540} cy={1140} r={215 + Math.sin(t * 3.4) * 10} fill="none" stroke="#ffd166" strokeWidth={10} strokeDasharray="30 20" />
-      </>
-    );
-  } else if (scene === 4) {
-    // Arms threading through, one by one, anchoring on the other side
-    const nThrough = 1 + Math.floor(u * 4);
-    content = (
-      <>
-        <Sea t={t} />
-        <RockWall holeX={800} holeY={920} holeR={78} t={t} />
-        <Octopus x={380} y={940} s={1.22} t={t} squash={0.92} reach={1} look={1} blink={blink} />
-        {Array.from({ length: nThrough }).map((_, i) => (
-          <path key={i} d={armPath(800, 900 + i * 26, -0.25 + i * 0.16, 260, 0.9, t, i * 2)} stroke="#c94f6d" strokeWidth={40} opacity={0.95} {...round} />
-        ))}
-      </>
-    );
-  } else if (scene === 5) {
-    // Body pours through like a ribbon
-    const px = ease(430, 800);
-    const sq = interpolate(u, [0, 0.45, 1], [0.9, 0.42, 0.62], clamp);
-    content = (
-      <>
-        <Sea t={t} />
-        <RockWall holeX={800} holeY={920} holeR={78} t={t} />
-        <Octopus x={px} y={920} s={1.22} t={t} squash={sq} reach={1} look={1} blink={blink} />
-        <path d={armPath(830, 880, -0.1, 300, 1.1, t, 3)} stroke="#c94f6d" strokeWidth={42} opacity={0.95} {...round} />
-        <path d={armPath(830, 960, 0.25, 280, 1.2, t, 5)} stroke="#c94f6d" strokeWidth={42} opacity={0.95} {...round} />
-      </>
-    );
-  } else if (scene === 6) {
-    // PAYOFF: reforms round on the other side, pop + bubbles burst
-    const pop = interpolate(u, [0, 0.22, 0.4, 1], [0.55, 1.12, 1, 1.04], clamp);
-    content = (
-      <>
-        <Sea t={t} />
-        <path d="M-60,1920 L-40,700 Q120,420 300,520 L360,1920 Z" fill="#46536f" opacity={0.9} style={mm} filter="url(#wc-rock)" />
-        <circle cx={215} cy={920} r={78} fill="#ffe9ad" />
-        <Octopus x={620} y={940} s={1.34 * pop} t={t} look={0} blink={blink} />
-        <Bubbles t={t * 2.2} n={34} seed={11} />
-      </>
-    );
-  } else {
-    // CTA / loop: waves at camera, hole behind (mirrors scene 1 composition)
-    const wave = Math.sin(t * 5) * 0.5;
-    content = (
-      <>
-        <Sea t={t} />
-        <RockWall holeX={855} holeY={860} holeR={80} t={t} />
-        <Octopus x={450} y={950} s={1.26} t={t} look={0} blink={blink} />
-        <path d={armPath(720, 700, -1.15 + wave * 0.35, 330, 1.4, t, 7)} stroke="#c94f6d" strokeWidth={46} opacity={0.97} {...round} />
-      </>
-    );
-  }
-
-  return (
-    <div style={{ width: W, height: H, background: "#fbf8f0", overflow: "hidden" }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-        <defs>
-          {wcFilter("wc-bg", 4, 34, 3.5, 0.3)}
-          {wcFilter("wc-rock", 9, 20, 2.6, 0.38)}
-          {wcFilter("wc-octo", 14, 13, 2.1, 0.42)}
-          <filter id="wc-paper" {...region}>
-            <feTurbulence type="fractalNoise" baseFrequency={0.06} numOctaves={4} seed={7} result="n" />
-            <feDiffuseLighting in="n" surfaceScale={2.2} diffuseConstant={1.05} lightingColor="#fff">
-              <feDistantLight azimuth={230} elevation={62} />
-            </feDiffuseLighting>
-          </filter>
-          <linearGradient id="sea-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7fc4e8" />
-            <stop offset="0.45" stopColor="#2e7fb8" />
-            <stop offset="1" stopColor="#0d4a73" />
-          </linearGradient>
-        </defs>
-        <g transform={`translate(${540 + camX} ${960 + camY}) scale(${camS}) translate(-540 -960)`}>
-          {content}
-          <Bubbles t={t} />
-        </g>
-        <rect width={W} height={H} filter="url(#wc-paper)" opacity={0.55} style={mm} />
-        {/* taped paper border, signature of the watercolour style */}
-        <path fillRule="evenodd" d={`M0,0H${W}V${H}H0Z M40,40H${W - 40}V${H - 40}H40Z`} fill="#fbf8f0" />
-        <g opacity={0.9}>
-          <rect x={-6} y={6} width={W + 12} height={50} fill="#e5d9b5" transform="rotate(-0.35 540 30)" />
-          <rect x={-6} y={H - 56} width={W + 12} height={50} fill="#e5d9b5" transform={`rotate(0.3 540 ${H - 30})`} />
-        </g>
-      </svg>
-    </div>
-  );
-};
-TSXEOF
+          base64 -d > styles/src/films/polvo.tsx <<'B64EOF'
+          aW1wb3J0IFJlYWN0IGZyb20gInJlYWN0IjsKaW1wb3J0IHsgaW50ZXJwb2xhdGUsIHVzZUN1cnJl
+          bnRGcmFtZSB9IGZyb20gInJlbW90aW9uIjsKCi8vIE5aIG9yaWdpbmFsIGZpbG0gaW4gdGhlIGRl
+          ZW51a2hhbi9hbmltYXRpb24tc3R5bGVzICIxMSBXYXRlcmNvbG91ciIgdGVjaG5pcXVlOgovLyB0
+          cmFuc3BhcmVudCBtdWx0aXBseSB3YXNoZXMsIHBpZ21lbnQgcG9vbGluZyBhdCB3ZXQgZWRnZXMs
+          IHBhcGVyIGdyYWluLCBubyBpbmsgbGluZS4KLy8gU3Rvcnk6IGFuIG9jdG9wdXMgc3F1ZWV6ZXMg
+          dGhyb3VnaCBhIHRpbnkgaG9sZSBpbiBhIHJvY2sgKEFOSU1BTF9BQ0FPLCBob29rLWZpcnN0KS4K
+          Y29uc3QgVyA9IDEwODA7CmNvbnN0IEggPSAxOTIwOwpjb25zdCBjbGFtcCA9IHsgZXh0cmFwb2xh
+          dGVMZWZ0OiAiY2xhbXAiLCBleHRyYXBvbGF0ZVJpZ2h0OiAiY2xhbXAiIH0gYXMgY29uc3Q7CmNv
+          bnN0IG1tID0geyBtaXhCbGVuZE1vZGU6ICJtdWx0aXBseSIgfSBhcyBjb25zdDsKY29uc3Qgcm91
+          bmQgPSB7IGZpbGw6ICJub25lIiwgc3Ryb2tlTGluZWNhcDogInJvdW5kIiwgc3Ryb2tlTGluZWpv
+          aW46ICJyb3VuZCIgfSBhcyBjb25zdDsKY29uc3QgcmVnaW9uID0geyB4OiAiLTIwJSIsIHk6ICIt
+          MjAlIiwgd2lkdGg6ICIxNDAlIiwgaGVpZ2h0OiAiMTQwJSIgfSBhcyBjb25zdDsKCi8vIEJlYXQg
+          Ym91bmRhcmllcyAoc2Vjb25kcyksIG1hdGNoZWQgdG8gbmFycmF0aW9uIGxpbmUgc3RhcnRzLgpj
+          b25zdCBCID0gWzAsIDQuNDIsIDguMzQsIDEyLjE3LCAxNS45NiwgMTkuOTcsIDIzLjMxLCAyNy40
+          NiwgMzNdOwoKY29uc3Qgd2NGaWx0ZXIgPSAoaWQ6IHN0cmluZywgc2VlZDogbnVtYmVyLCBzY2Fs
+          ZTogbnVtYmVyLCBibHVyOiBudW1iZXIsIGVkZ2U6IG51bWJlcikgPT4gKAogIDxmaWx0ZXIgaWQ9
+          e2lkfSB7Li4ucmVnaW9ufSBjb2xvckludGVycG9sYXRpb25GaWx0ZXJzPSJzUkdCIj4KICAgIDxm
+          ZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PXswLjAxMX0gbnVt
+          T2N0YXZlcz17NH0gc2VlZD17c2VlZH0gcmVzdWx0PSJ3YXJwIiAvPgogICAgPGZlRGlzcGxhY2Vt
+          ZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IndhcnAiIHNjYWxlPXtzY2FsZX0geENoYW5u
+          ZWxTZWxlY3Rvcj0iUiIgeUNoYW5uZWxTZWxlY3Rvcj0iRyIgcmVzdWx0PSJzaGFwZSIgLz4KICAg
+          IDxmZUdhdXNzaWFuQmx1ciBpbj0ic2hhcGUiIHN0ZERldmlhdGlvbj17Ymx1cn0gcmVzdWx0PSJz
+          b2Z0IiAvPgogICAgPGZlR2F1c3NpYW5CbHVyIGluPSJzb2Z0IiBzdGREZXZpYXRpb249ezE1fSBy
+          ZXN1bHQ9IndpZGUiIC8+CiAgICA8ZmVDb21wb3NpdGUgaW49InNvZnQiIGluMj0id2lkZSIgb3Bl
+          cmF0b3I9ImFyaXRobWV0aWMiIGsxPXswfSBrMj17MX0gazM9ey1lZGdlfSBrND17MH0gcmVzdWx0
+          PSJyaW1tZWQiIC8+CiAgICA8ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZy
+          ZXF1ZW5jeT17MC41fSBudW1PY3RhdmVzPXszfSBzZWVkPXtzZWVkICsgM30gcmVzdWx0PSJncmFp
+          biIgLz4KICAgIDxmZUNvbG9yTWF0cml4IGluPSJncmFpbiIgdmFsdWVzPSIwIDAgMCAwIDAgIDAg
+          MCAwIDAgMCAgMCAwIDAgMCAwICAyLjYgMCAwIDAgLTAuMzQiIHJlc3VsdD0iZ2EiIC8+CiAgICA8
+          ZmVDb21wb3NpdGUgaW49InJpbW1lZCIgaW4yPSJnYSIgb3BlcmF0b3I9ImluIiAvPgogIDwvZmls
+          dGVyPgopOwoKY29uc3Qgcm5nID0gKHNlZWQ6IG51bWJlcikgPT4gewogIGxldCBzID0gc2VlZCAq
+          IDkzMDEgKyA0OTI5NzsKICByZXR1cm4gKCkgPT4gewogICAgcyA9IChzICogOTMwMSArIDQ5Mjk3
+          KSAlIDIzMzI4MDsKICAgIHJldHVybiBzIC8gMjMzMjgwOwogIH07Cn07CgovLyBPbmUgb2N0b3B1
+          cyBhcm0gYXMgYSB0YXBlcmluZyB3YXZ5IHBhdGggZnJvbSAoeCx5KSB0b3dhcmQgYW5nbGUvbGVu
+          Z3RoLCBjdXJsaW5nIGF0IHRoZSB0aXAuCmNvbnN0IGFybVBhdGggPSAoeDogbnVtYmVyLCB5OiBu
+          dW1iZXIsIGFuZzogbnVtYmVyLCBsZW46IG51bWJlciwgY3VybDogbnVtYmVyLCB0OiBudW1iZXIs
+          IHBoOiBudW1iZXIpID0+IHsKICBjb25zdCBuID0gMjI7CiAgbGV0IGQgPSAiIjsKICBmb3IgKGxl
+          dCBpID0gMDsgaSA8PSBuOyBpKyspIHsKICAgIGNvbnN0IHUgPSBpIC8gbjsKICAgIGNvbnN0IGEg
+          PSBhbmcgKyBjdXJsICogdSAqIHUgKyBNYXRoLnNpbih0ICogMi4yICsgcGggKyB1ICogNSkgKiAw
+          LjE2ICogdTsKICAgIGNvbnN0IHB4ID0geCArIE1hdGguY29zKGEpICogbGVuICogdSArIE1hdGgu
+          c2luKHUgKiA5ICsgdCAqIDMgKyBwaCkgKiAxNCAqIHU7CiAgICBjb25zdCBweSA9IHkgKyBNYXRo
+          LnNpbihhKSAqIGxlbiAqIHUgKyBNYXRoLmNvcyh1ICogNyArIHQgKiAyLjQgKyBwaCkgKiAxMiAq
+          IHU7CiAgICBkICs9IGAke2kgPT09IDAgPyAiTSIgOiAiTCJ9JHtweC50b0ZpeGVkKDEpfSwke3B5
+          LnRvRml4ZWQoMSl9IGA7CiAgfQogIHJldHVybiBkOwp9OwoKdHlwZSBPY3RvUHJvcHMgPSB7CiAg
+          eDogbnVtYmVyOyB5OiBudW1iZXI7IHM6IG51bWJlcjsgdDogbnVtYmVyOwogIHNxdWFzaD86IG51
+          bWJlcjsgLy8gMSBub3JtYWwsIDwxIHNxdWVlemVkIGhvcml6b250YWxseQogIHJlYWNoPzogbnVt
+          YmVyOyAvLyAwLi4xIGFybXMgcmVhY2hpbmcgcmlnaHQgKHRvd2FyZCBob2xlKQogIGxvb2s/OiBu
+          dW1iZXI7IC8vIC0xLi4xIHB1cGlsIGRpcmVjdGlvbgogIGJsaW5rPzogbnVtYmVyOyAvLyAwIG9w
+          ZW4sIDEgY2xvc2VkCiAgaHVlPzogc3RyaW5nOyBodWUyPzogc3RyaW5nOwogIGFybXM/OiBudW1i
+          ZXI7Cn07Cgpjb25zdCBPY3RvcHVzOiBSZWFjdC5GQzxPY3RvUHJvcHM+ID0gKHsgeCwgeSwgcywg
+          dCwgc3F1YXNoID0gMSwgcmVhY2ggPSAwLCBsb29rID0gMCwgYmxpbmsgPSAwLCBodWUgPSAiI2M5
+          NGY2ZCIsIGh1ZTIgPSAiIzhlMmY0ZiIsIGFybXMgPSA4IH0pID0+IHsKICBjb25zdCBib2IgPSBN
+          YXRoLnNpbih0ICogMS43KSAqIDEwOwogIGNvbnN0IGJyZWF0aGUgPSAxICsgTWF0aC5zaW4odCAq
+          IDIuMykgKiAwLjAyOwogIGNvbnN0IGFybUVscyA9IFtdOwogIGZvciAobGV0IGkgPSAwOyBpIDwg
+          YXJtczsgaSsrKSB7CiAgICBjb25zdCBzcHJlYWQgPSBhcm1zID09PSAxID8gMCA6IGkgLyAoYXJt
+          cyAtIDEpOwogICAgY29uc3QgYmFzZUFuZyA9IE1hdGguUEkgKiAoMC4xNSArIDAuNyAqIHNwcmVh
+          ZCk7IC8vIGZhbiBkb3dud2FyZAogICAgY29uc3QgYW5nID0gYmFzZUFuZyArIHJlYWNoICogKDAu
+          MTUgLSBiYXNlQW5nKSAqIChpIDwgMyA/IDEgOiAwLjM1KTsKICAgIGNvbnN0IGxlbiA9IDMzMCAr
+          IE1hdGguc2luKGkgKiAyLjcpICogNTUgKyByZWFjaCAqIChpIDwgMyA/IDE5MCA6IDQwKTsKICAg
+          IGNvbnN0IGF4ID0gKHNwcmVhZCAtIDAuNSkgKiAzMDAgKiBzcXVhc2g7CiAgICBjb25zdCBheSA9
+          IDE1MDsKICAgIGFybUVscy5wdXNoKAogICAgICA8ZyBrZXk9e2l9PgogICAgICAgIDxwYXRoIGQ9
+          e2FybVBhdGgoYXgsIGF5LCBhbmcsIGxlbiwgKHNwcmVhZCAtIDAuNSkgKiAyLjQsIHQsIGkgKiAx
+          LjMpfSBzdHJva2U9e2h1ZTJ9IHN0cm9rZVdpZHRoPXs2NH0gb3BhY2l0eT17MC41NX0gey4uLnJv
+          dW5kfSAvPgogICAgICAgIDxwYXRoIGQ9e2FybVBhdGgoYXgsIGF5LCBhbmcsIGxlbiwgKHNwcmVh
+          ZCAtIDAuNSkgKiAyLjQsIHQsIGkgKiAxLjMpfSBzdHJva2U9e2h1ZX0gc3Ryb2tlV2lkdGg9ezQ2
+          fSBvcGFjaXR5PXswLjl9IHsuLi5yb3VuZH0gLz4KICAgICAgPC9nPiwKICAgICk7CiAgfQogIHJl
+          dHVybiAoCiAgICA8ZyB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoJHt4fSAke3kgKyBib2J9KSBzY2Fs
+          ZSgke3MgKiBzcXVhc2ggKiBicmVhdGhlfSAke3MgLyBNYXRoLnNxcnQoc3F1YXNoKX0pYH0+CiAg
+          ICAgIDxnIHN0eWxlPXttbX0gZmlsdGVyPSJ1cmwoI3djLW9jdG8pIj57YXJtRWxzfTwvZz4KICAg
+          ICAgPGcgc3R5bGU9e21tfSBmaWx0ZXI9InVybCgjd2Mtb2N0bykiPgogICAgICAgIDxwYXRoIGQ9
+          Ik0tMjE1LDE1MCBDLTI1MCwtNjAgLTE5MCwtMzAwIDAsLTMzMCBDMTkwLC0zMDAgMjUwLC02MCAy
+          MTUsMTUwIEMxNTAsMjA1IC0xNTAsMjA1IC0yMTUsMTUwIFoiIGZpbGw9e2h1ZX0gb3BhY2l0eT17
+          MC45Mn0gLz4KICAgICAgICA8cGF0aCBkPSJNLTIxNSwxNTAgQy0yNTAsLTYwIC0xOTAsLTMwMCAw
+          LC0zMzAgQzYwLC0zMjAgMTEwLC0yOTAgMTQwLC0yNDAgQzYwLC0xOTAgLTkwLC0xNjAgLTE3MCwt
+          NjAgQy0yMDAsMCAtMjA1LDgwIC0yMTUsMTUwIFoiIGZpbGw9e2h1ZTJ9IG9wYWNpdHk9ezAuNDV9
+          IC8+CiAgICAgICAgPGVsbGlwc2UgY3g9ey05NX0gY3k9ey0yMTV9IHJ4PXs4MH0gcnk9ezUyfSBm
+          aWxsPSIjZmZmZmZmIiBvcGFjaXR5PXswLjM1fSAvPgogICAgICAgIHtbLTE0MCwgLTYwLCAzMCwg
+          MTIwLCAtMTA1LCA3NV0ubWFwKChzeCwgaSkgPT4gKAogICAgICAgICAgPGNpcmNsZSBrZXk9e2l9
+          IGN4PXtzeH0gY3k9ey0yNTAgKyAoaSAlIDMpICogODV9IHI9ezE3ICsgKGkgJSAyKSAqIDl9IGZp
+          bGw9e2h1ZTJ9IG9wYWNpdHk9ezAuNX0gLz4KICAgICAgICApKX0KICAgICAgPC9nPgogICAgICB7
+          LyogZXllcyAqL30KICAgICAge1stODgsIDg4XS5tYXAoKGV4LCBpKSA9PiAoCiAgICAgICAgPGcg
+          a2V5PXtpfSB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoJHtleH0gLTI4KWB9PgogICAgICAgICAgPGVs
+          bGlwc2Ugcng9ezQ3fSByeT17NDcgKiAoMSAtIGJsaW5rICogMC45Mil9IGZpbGw9IiNmZmY4ZWUi
+          IC8+CiAgICAgICAgICB7YmxpbmsgPCAwLjYgPyA8Y2lyY2xlIGN4PXtsb29rICogMTZ9IGN5PXsy
+          fSByPXsyMX0gZmlsbD0iIzJiMTYzNSIgLz4gOiBudWxsfQogICAgICAgICAge2JsaW5rIDwgMC42
+          ID8gPGNpcmNsZSBjeD17bG9vayAqIDE2ICsgN30gY3k9ey02fSByPXs3fSBmaWxsPSIjZmZmZmZm
+          IiAvPiA6IG51bGx9CiAgICAgICAgPC9nPgogICAgICApKX0KICAgICAgPHBhdGggZD0iTS0zNCw1
+          OCBRMCw4NiAzNCw1OCIgc3Ryb2tlPSIjNWUxZjM4IiBzdHJva2VXaWR0aD17MTN9IHsuLi5yb3Vu
+          ZH0gLz4KICAgICAgPGVsbGlwc2UgY3g9ey0xNTB9IGN5PXs0Mn0gcng9ezM0fSByeT17MjB9IGZp
+          bGw9IiNmZjlkYjQiIG9wYWNpdHk9ezAuNjV9IC8+CiAgICAgIDxlbGxpcHNlIGN4PXsxNTB9IGN5
+          PXs0Mn0gcng9ezM0fSByeT17MjB9IGZpbGw9IiNmZjlkYjQiIG9wYWNpdHk9ezAuNjV9IC8+CiAg
+          ICA8L2c+CiAgKTsKfTsKCmNvbnN0IEJ1YmJsZXM6IFJlYWN0LkZDPHsgdDogbnVtYmVyOyBuPzog
+          bnVtYmVyOyBzZWVkPzogbnVtYmVyIH0+ID0gKHsgdCwgbiA9IDI2LCBzZWVkID0gNSB9KSA9PiB7
+          CiAgY29uc3QgciA9IHJuZyhzZWVkKTsKICBjb25zdCBlbHMgPSBbXTsKICBmb3IgKGxldCBpID0g
+          MDsgaSA8IG47IGkrKykgewogICAgY29uc3QgYnggPSA2MCArIHIoKSAqIDk2MDsKICAgIGNvbnN0
+          IHNwZWVkID0gNTUgKyByKCkgKiA5MDsKICAgIGNvbnN0IGJ5ID0gMTk4MCAtICgocigpICogMjEw
+          MCArIHQgKiBzcGVlZCkgJSAyMTAwKTsKICAgIGNvbnN0IGJyID0gNSArIHIoKSAqIDE3OwogICAg
+          ZWxzLnB1c2goPGNpcmNsZSBrZXk9e2l9IGN4PXtieCArIE1hdGguc2luKHQgKiAyICsgaSkgKiAx
+          Mn0gY3k9e2J5fSByPXticn0gZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT17MC4zNH0gc3Ryb2tlPSIj
+          YmZlNmY1IiBzdHJva2VXaWR0aD17M30gLz4pOwogIH0KICByZXR1cm4gPGc+e2Vsc308L2c+Owp9
+          OwoKY29uc3QgS2VscDogUmVhY3QuRkM8eyB4OiBudW1iZXI7IGg6IG51bWJlcjsgdDogbnVtYmVy
+          OyBjOiBzdHJpbmc7IHBoOiBudW1iZXIgfT4gPSAoeyB4LCBoLCB0LCBjLCBwaCB9KSA9PiB7CiAg
+          bGV0IGQgPSBgTSR7eH0sMTkyMCBgOwogIGZvciAobGV0IGkgPSAxOyBpIDw9IDEwOyBpKyspIHsK
+          ICAgIGNvbnN0IHUgPSBpIC8gMTA7CiAgICBkICs9IGBMJHsoeCArIE1hdGguc2luKHQgKiAxLjQg
+          KyBwaCArIHUgKiA0LjUpICogNDYgKiB1KS50b0ZpeGVkKDEpfSwkeygxOTIwIC0gaCAqIHUpLnRv
+          Rml4ZWQoMSl9IGA7CiAgfQogIHJldHVybiA8cGF0aCBkPXtkfSBzdHJva2U9e2N9IHN0cm9rZVdp
+          ZHRoPXszNH0gb3BhY2l0eT17MC43NX0gey4uLnJvdW5kfSAvPjsKfTsKCmNvbnN0IFJvY2tXYWxs
+          OiBSZWFjdC5GQzx7IGhvbGVYOiBudW1iZXI7IGhvbGVZOiBudW1iZXI7IGhvbGVSOiBudW1iZXI7
+          IHQ6IG51bWJlciB9PiA9ICh7IGhvbGVYLCBob2xlWSwgaG9sZVIsIHQgfSkgPT4gKAogIDxnIHN0
+          eWxlPXttbX0gZmlsdGVyPSJ1cmwoI3djLXJvY2spIj4KICAgIDxwYXRoIGQ9e2BNJHtob2xlWCAt
+          IDMzMH0sMTkyMCBMJHtob2xlWCAtIDMwMH0sNzAwIFEke2hvbGVYIC0gMjYwfSwzMzAgJHtob2xl
+          WCArIDYwfSwzMDAgTDExODAsMjYwIEwxMTgwLDE5MjAgWmB9IGZpbGw9IiM1ZDZiOGMiIG9wYWNp
+          dHk9ezAuOTV9IC8+CiAgICA8cGF0aCBkPXtgTSR7aG9sZVggLSAzMDB9LDE5MjAgTCR7aG9sZVgg
+          LSAyNzB9LDc2MCBRJHtob2xlWCAtIDEyMH0sNTIwICR7aG9sZVggKyAxMjB9LDU2MCBMMTE4MCw1
+          MjAgTDExODAsMTkyMCBaYH0gZmlsbD0iIzQ2NTM2ZiIgb3BhY2l0eT17MC44fSAvPgogICAgPGVs
+          bGlwc2UgY3g9e2hvbGVYICsgMTkwfSBjeT17NjQwfSByeD17MjEwfSByeT17MTIwfSBmaWxsPSIj
+          N2Q4ZmIzIiBvcGFjaXR5PXswLjU1fSAvPgogICAgPGVsbGlwc2UgY3g9e2hvbGVYICsgNjB9IGN5
+          PXsxNTYwfSByeD17MjYwfSByeT17MTUwfSBmaWxsPSIjMzk0NjVlIiBvcGFjaXR5PXswLjZ9IC8+
+          CiAgICA8Y2lyY2xlIGN4PXtob2xlWH0gY3k9e2hvbGVZfSByPXtob2xlUn0gZmlsbD0iI2Y3ZThj
+          OCIgLz4KICAgIDxjaXJjbGUgY3g9e2hvbGVYfSBjeT17aG9sZVl9IHI9e2hvbGVSICogMC43Mn0g
+          ZmlsbD0iI2ZmZTlhZCIgLz4KICAgIHtBcnJheS5mcm9tKHsgbGVuZ3RoOiA5IH0pLm1hcCgoXywg
+          aSkgPT4gKAogICAgICA8Y2lyY2xlIGtleT17aX0gY3g9e2hvbGVYIC0gMTgwICsgKGkgJSAzKSAq
+          IDE5MH0gY3k9ezUyMCArIE1hdGguZmxvb3IoaSAvIDMpICogNDMwICsgTWF0aC5zaW4odCArIGkp
+          ICogNH0gcj17MTYgKyAoaSAlIDQpICogOH0gZmlsbD0iIzkzYTdjOSIgb3BhY2l0eT17MC41fSAv
+          PgogICAgKSl9CiAgPC9nPgopOwoKY29uc3QgU2VhOiBSZWFjdC5GQzx7IHQ6IG51bWJlcjsgZGVl
+          cD86IG51bWJlciB9PiA9ICh7IHQsIGRlZXAgPSAwIH0pID0+ICgKICA8PgogICAgPGcgc3R5bGU9
+          e21tfSBmaWx0ZXI9InVybCgjd2MtYmcpIj4KICAgICAgPHJlY3QgeD17LTgwfSB5PXstODB9IHdp
+          ZHRoPXtXICsgMTYwfSBoZWlnaHQ9e0ggKyAxNjB9IGZpbGw9InVybCgjc2VhLWcpIiAvPgogICAg
+          ICA8ZWxsaXBzZSBjeD17MjQwfSBjeT17MzAwfSByeD17NDIwfSByeT17MjAwfSBmaWxsPSIjMmU3
+          ZmI4IiBvcGFjaXR5PXswLjR9IC8+CiAgICAgIDxlbGxpcHNlIGN4PXs4ODB9IGN5PXs5MDB9IHJ4
+          PXszODB9IHJ5PXszMDB9IGZpbGw9IiMxNTVlOGEiIG9wYWNpdHk9ezAuMzUgKyBkZWVwICogMC4y
+          fSAvPgogICAgICA8ZWxsaXBzZSBjeD17MzAwfSBjeT17MTUwMH0gcng9ezQ2MH0gcnk9ezI4MH0g
+          ZmlsbD0iIzBkNGE3MyIgb3BhY2l0eT17MC4zNX0gLz4KICAgIDwvZz4KICAgIHsvKiBsaWdodCBy
+          YXlzICovfQogICAgPGcgb3BhY2l0eT17MC4xNiArIE1hdGguc2luKHQgKiAwLjgpICogMC4wNH0+
+          CiAgICAgIHtbMTIwLCAzNjAsIDYyMCwgODYwXS5tYXAoKHJ4LCBpKSA9PiAoCiAgICAgICAgPHBh
+          dGgga2V5PXtpfSBkPXtgTSR7cnh9LC00MCBMJHtyeCArIDEzMH0sLTQwIEwke3J4ICsgMzMwfSwx
+          NTAwIEwke3J4ICsgNjB9LDE1MDAgWmB9IGZpbGw9IiNmZmYzYzQiIC8+CiAgICAgICkpfQogICAg
+          PC9nPgogICAgey8qIGRpc3RhbnQgcm9ja3MgKyBzYW5kICovfQogICAgPGcgc3R5bGU9e21tfSBm
+          aWx0ZXI9InVybCgjd2Mtcm9jaykiPgogICAgICA8cGF0aCBkPSJNLTYwLDE5MjAgTC00MCwxNTYw
+          IFEyMjAsMTQyMCA0MzAsMTU2MCBRNjQwLDE3MDAgNzYwLDE2MDAgTDExNDAsMTcwMCBMMTE0MCwx
+          OTIwIFoiIGZpbGw9IiM4YTdhNWMiIG9wYWNpdHk9ezAuOX0gLz4KICAgICAgPHBhdGggZD0iTS02
+          MCwxOTIwIEwtMjAsMTcyMCBRMzYwLDE2MDAgNzIwLDE3NDAgUTk2MCwxODIwIDExNDAsMTc2MCBM
+          MTE0MCwxOTIwIFoiIGZpbGw9IiNjOWIxODMiIG9wYWNpdHk9ezAuOTV9IC8+CiAgICAgIDxlbGxp
+          cHNlIGN4PXsxODB9IGN5PXsxNTYwfSByeD17MTkwfSByeT17OTB9IGZpbGw9IiM1ZDZiOGMiIG9w
+          YWNpdHk9ezAuN30gLz4KICAgIDwvZz4KICAgIDxnIHN0eWxlPXttbX0gZmlsdGVyPSJ1cmwoI3dj
+          LWJnKSI+CiAgICAgIDxLZWxwIHg9ezkwfSBoPXs3NjB9IHQ9e3R9IGM9IiMyZThiNmUiIHBoPXsw
+          fSAvPgogICAgICA8S2VscCB4PXsxNjV9IGg9ezU2MH0gdD17dH0gYz0iIzNmYWU3YyIgcGg9ezJ9
+          IC8+CiAgICAgIDxLZWxwIHg9ezk4NX0gaD17NjQwfSB0PXt0fSBjPSIjMmU4YjZlIiBwaD17NH0g
+          Lz4KICAgICAgey8qIGNvcmFsICovfQogICAgICA8cGF0aCBkPSJNMTIwLDE4NDAgcTMwLC0xMzAg
+          OTAsLTE1MCBNMTY1LDE3NzAgcTcwLC02MCAxMzAsLTU1IE0xNTAsMTgxMCBxLTYwLC03MCAtOTUs
+          LTc1IiBzdHJva2U9IiNmZjhmYTMiIHN0cm9rZVdpZHRoPXszMH0gb3BhY2l0eT17MC45fSB7Li4u
+          cm91bmR9IC8+CiAgICAgIDxwYXRoIGQ9Ik05MDAsMTg2MCBxMjUsLTExMCA4MCwtMTM1IE05MzUs
+          MTgwMCBxNjAsLTU1IDExNSwtNTAiIHN0cm9rZT0iI2ZmYjI2YiIgc3Ryb2tlV2lkdGg9ezI4fSBv
+          cGFjaXR5PXswLjl9IHsuLi5yb3VuZH0gLz4KICAgIDwvZz4KICAgIHsvKiBsaXR0bGUgZmlzaCBz
+          aWxob3VldHRlcyAqL30KICAgIHtbMCwgMSwgMl0ubWFwKChpKSA9PiB7CiAgICAgIGNvbnN0IGZ4
+          ID0gKCh0ICogKDQ2ICsgaSAqIDE3KSArIGkgKiA0MjApICUgMTM1MCkgLSAxNjA7CiAgICAgIGNv
+          bnN0IGZ5ID0gNDMwICsgaSAqIDE5MCArIE1hdGguc2luKHQgKiAyICsgaSAqIDIpICogMjY7CiAg
+          ICAgIHJldHVybiAoCiAgICAgICAgPGcga2V5PXtpfSB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoJHtm
+          eH0gJHtmeX0pYH0gb3BhY2l0eT17MC41NX0+CiAgICAgICAgICA8cGF0aCBkPSJNMCwwIFE0Miwt
+          MjYgODgsMCBRNDIsMjYgMCwwIFogTTg4LDAgTDEyMiwtMjQgTDEyMiwyNCBaIiBmaWxsPSIjMTIz
+          YzVjIiAvPgogICAgICAgIDwvZz4KICAgICAgKTsKICAgIH0pfQogIDwvPgopOwoKZXhwb3J0IGNv
+          bnN0IFBvbHZvQXF1YXJlbGE6IFJlYWN0LkZDID0gKCkgPT4gewogIGNvbnN0IGYgPSB1c2VDdXJy
+          ZW50RnJhbWUoKTsKICBjb25zdCB0ID0gZiAvIDMwOwogIGNvbnN0IHNjZW5lID0gQi5maW5kSW5k
+          ZXgoKGIsIGkpID0+IHQgPj0gYiAmJiB0IDwgQltpICsgMV0pOwogIGNvbnN0IHN0ID0gdCAtIEJb
+          c2NlbmVdOwogIGNvbnN0IHNkID0gQltzY2VuZSArIDFdIC0gQltzY2VuZV07CiAgY29uc3QgdSA9
+          IE1hdGgubWluKDEsIHN0IC8gc2QpOwogIGNvbnN0IGVhc2UgPSAoYTogbnVtYmVyLCBiOiBudW1i
+          ZXIpID0+IGludGVycG9sYXRlKHUsIFswLCAxXSwgW2EsIGJdLCB7IC4uLmNsYW1wLCBlYXNpbmc6
+          ICh2OiBudW1iZXIpID0+IDEgLSBNYXRoLnBvdygxIC0gdiwgMykgfSk7CiAgY29uc3QgYmxpbmsg
+          PSAodCAlIDMuNykgPiAzLjU1ID8gTWF0aC5zaW4oKCh0ICUgMy43KSAtIDMuNTUpIC8gMC4xNSAq
+          IE1hdGguUEkpIDogMDsKICAvLyBjYW1lcmEgcHVzaC1pbiBwZXIgc2NlbmUgKyB0aW55IGRyaWZ0
+          CiAgY29uc3QgY2FtUyA9IGVhc2UoMS4wNCwgMS4xMyk7CiAgY29uc3QgY2FtWCA9IE1hdGguc2lu
+          KHQgKiAwLjUpICogMTI7CiAgY29uc3QgY2FtWSA9IE1hdGguY29zKHQgKiAwLjQyKSAqIDEwOwoK
+          ICBsZXQgY29udGVudDogUmVhY3QuUmVhY3ROb2RlID0gbnVsbDsKICBpZiAoc2NlbmUgPT09IDAp
+          IHsKICAgIC8vIEhPT0s6IGFscmVhZHkgc3F1ZWV6aW5nLCBvbmUgYXJtIHRocm91Z2ggdGhlIHRp
+          bnkgaG9sZQogICAgY29udGVudCA9ICgKICAgICAgPD4KICAgICAgICA8U2VhIHQ9e3R9IC8+CiAg
+          ICAgICAgPFJvY2tXYWxsIGhvbGVYPXs4NDV9IGhvbGVZPXs4ODB9IGhvbGVSPXs4Nn0gdD17dH0g
+          Lz4KICAgICAgICA8T2N0b3B1cyB4PXtlYXNlKDM2MCwgNDcwKX0geT17OTAwfSBzPXsxLjE4fSB0
+          PXt0fSBzcXVhc2g9e2Vhc2UoMC45NCwgMC44KX0gcmVhY2g9ezAuOTV9IGxvb2s9ezF9IGJsaW5r
+          PXtibGlua30gLz4KICAgICAgICA8cGF0aCBkPXthcm1QYXRoKDcwMCwgODYwLCAtMC4wNiwgMzAw
+          LCAwLjUsIHQsIDkpfSBzdHJva2U9IiNjOTRmNmQiIHN0cm9rZVdpZHRoPXs0NH0gb3BhY2l0eT17
+          MC45NX0gey4uLnJvdW5kfSAvPgogICAgICA8Lz4KICAgICk7CiAgfSBlbHNlIGlmIChzY2VuZSA9
+          PT0gMSkgewogICAgLy8gV2lkZTogYmlnIG9jdG9wdXMgdnMgdGlueSBob2xlLCBkYXNoZWQgbWVh
+          c3VyZSByaW5nCiAgICBjb250ZW50ID0gKAogICAgICA8PgogICAgICAgIDxTZWEgdD17dH0gLz4K
+          ICAgICAgICA8Um9ja1dhbGwgaG9sZVg9ezg3MH0gaG9sZVk9ezEwMTB9IGhvbGVSPXs2NH0gdD17
+          dH0gLz4KICAgICAgICA8T2N0b3B1cyB4PXs0MDB9IHk9ezkyMH0gcz17MS4zfSB0PXt0fSByZWFj
+          aD17MC4yNX0gbG9vaz17MX0gYmxpbms9e2JsaW5rfSAvPgogICAgICAgIDxjaXJjbGUgY3g9ezg3
+          MH0gY3k9ezEwMTB9IHI9ezExOCArIE1hdGguc2luKHQgKiA0KSAqIDh9IGZpbGw9Im5vbmUiIHN0
+          cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlV2lkdGg9ezd9IHN0cm9rZURhc2hhcnJheT0iMjIgMTgiIG9w
+          YWNpdHk9ezAuOTV9IC8+CiAgICAgIDwvPgogICAgKTsKICB9IGVsc2UgaWYgKHNjZW5lID09PSAy
+          KSB7CiAgICAvLyBObyBib25lczogZ2hvc3Qgc2tlbGV0b24gdGhhdCBpc24ndCB0aGVyZSwgYm9k
+          eSB3b2JibGVzIGxpa2UgamVsbHkKICAgIGNvbnN0IHdvYiA9IDEgKyBNYXRoLnNpbih0ICogNikg
+          KiAwLjA1OwogICAgY29udGVudCA9ICgKICAgICAgPD4KICAgICAgICA8U2VhIHQ9e3R9IGRlZXA9
+          ezAuNX0gLz4KICAgICAgICA8ZyB0cmFuc2Zvcm09e2B0cmFuc2xhdGUoNTQwIDk1MCkgc2NhbGUo
+          JHt3b2J9ICR7MiAtIHdvYn0pIHRyYW5zbGF0ZSgtNTQwIC05NTApYH0+CiAgICAgICAgICA8T2N0
+          b3B1cyB4PXs1NDB9IHk9ezk1MH0gcz17MS40Mn0gdD17dH0gbG9vaz17MH0gYmxpbms9e2JsaW5r
+          fSBodWU9IiNkOTZhOGIiIGh1ZTI9IiNhMTNkNWYiIC8+CiAgICAgICAgPC9nPgogICAgICAgIDxn
+          IG9wYWNpdHk9ezAuODV9PgogICAgICAgICAgPGNpcmNsZSBjeD17NTQwfSBjeT17NzAwfSByPXsx
+          MjB9IGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlV2lkdGg9ezh9IHN0cm9rZURh
+          c2hhcnJheT0iMTYgMTYiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNNDU1LDYxNSBMNjI1LDc4NSBN
+          NjI1LDYxNSBMNDU1LDc4NSIgc3Ryb2tlPSIjZmY1ZDVkIiBzdHJva2VXaWR0aD17MTZ9IHsuLi5y
+          b3VuZH0gLz4KICAgICAgICA8L2c+CiAgICAgIDwvPgogICAgKTsKICB9IGVsc2UgaWYgKHNjZW5l
+          ID09PSAzKSB7CiAgICAvLyBNYWNybyBiZWFrOiB0aGUgb25seSBoYXJkIHBhcnQsIHJpbmcgZ2F1
+          Z2UgYXJvdW5kIGl0CiAgICBjb250ZW50ID0gKAogICAgICA8PgogICAgICAgIDxTZWEgdD17dH0g
+          ZGVlcD17MC43fSAvPgogICAgICAgIDxPY3RvcHVzIHg9ezU0MH0geT17NTYwfSBzPXsxLjU1fSB0
+          PXt0fSBsb29rPXswfSBibGluaz17Ymxpbmt9IGFybXM9ezZ9IC8+CiAgICAgICAgPGcgc3R5bGU9
+          e21tfSBmaWx0ZXI9InVybCgjd2Mtb2N0bykiPgogICAgICAgICAgPHBhdGggZD0iTTU0MCwxMDEw
+          IEM0NzAsMTAxMCA0MzAsMTA4MCA0NTIsMTE1MCBDNDc4LDEyMzAgNjAyLDEyMzAgNjI4LDExNTAg
+          QzY1MCwxMDgwIDYxMCwxMDEwIDU0MCwxMDEwIFoiIGZpbGw9IiMzYTI0MzAiIC8+CiAgICAgICAg
+          ICA8cGF0aCBkPSJNNDUyLDExNTAgQzUwMCwxMTk1IDU4MCwxMTk1IDYyOCwxMTUwIEM2MDAsMTI2
+          NSA0ODAsMTI2NSA0NTIsMTE1MCBaIiBmaWxsPSIjMjQxNTIwIiAvPgogICAgICAgICAgPGVsbGlw
+          c2UgY3g9ezUwNX0gY3k9ezEwNzV9IHJ4PXszNH0gcnk9ezUyfSBmaWxsPSIjZmZmZmZmIiBvcGFj
+          aXR5PXswLjI4fSAvPgogICAgICAgIDwvZz4KICAgICAgICA8Y2lyY2xlIGN4PXs1NDB9IGN5PXsx
+          MTQwfSByPXsyMTUgKyBNYXRoLnNpbih0ICogMy40KSAqIDEwfSBmaWxsPSJub25lIiBzdHJva2U9
+          IiNmZmQxNjYiIHN0cm9rZVdpZHRoPXsxMH0gc3Ryb2tlRGFzaGFycmF5PSIzMCAyMCIgLz4KICAg
+          ICAgPC8+CiAgICApOwogIH0gZWxzZSBpZiAoc2NlbmUgPT09IDQpIHsKICAgIC8vIEFybXMgdGhy
+          ZWFkaW5nIHRocm91Z2gsIG9uZSBieSBvbmUsIGFuY2hvcmluZyBvbiB0aGUgb3RoZXIgc2lkZQog
+          ICAgY29uc3QgblRocm91Z2ggPSAxICsgTWF0aC5mbG9vcih1ICogNCk7CiAgICBjb250ZW50ID0g
+          KAogICAgICA8PgogICAgICAgIDxTZWEgdD17dH0gLz4KICAgICAgICA8Um9ja1dhbGwgaG9sZVg9
+          ezgwMH0gaG9sZVk9ezkyMH0gaG9sZVI9ezc4fSB0PXt0fSAvPgogICAgICAgIDxPY3RvcHVzIHg9
+          ezM4MH0geT17OTQwfSBzPXsxLjIyfSB0PXt0fSBzcXVhc2g9ezAuOTJ9IHJlYWNoPXsxfSBsb29r
+          PXsxfSBibGluaz17Ymxpbmt9IC8+CiAgICAgICAge0FycmF5LmZyb20oeyBsZW5ndGg6IG5UaHJv
+          dWdoIH0pLm1hcCgoXywgaSkgPT4gKAogICAgICAgICAgPHBhdGgga2V5PXtpfSBkPXthcm1QYXRo
+          KDgwMCwgOTAwICsgaSAqIDI2LCAtMC4yNSArIGkgKiAwLjE2LCAyNjAsIDAuOSwgdCwgaSAqIDIp
+          fSBzdHJva2U9IiNjOTRmNmQiIHN0cm9rZVdpZHRoPXs0MH0gb3BhY2l0eT17MC45NX0gey4uLnJv
+          dW5kfSAvPgogICAgICAgICkpfQogICAgICA8Lz4KICAgICk7CiAgfSBlbHNlIGlmIChzY2VuZSA9
+          PT0gNSkgewogICAgLy8gQm9keSBwb3VycyB0aHJvdWdoIGxpa2UgYSByaWJib24KICAgIGNvbnN0
+          IHB4ID0gZWFzZSg0MzAsIDgwMCk7CiAgICBjb25zdCBzcSA9IGludGVycG9sYXRlKHUsIFswLCAw
+          LjQ1LCAxXSwgWzAuOSwgMC40MiwgMC42Ml0sIGNsYW1wKTsKICAgIGNvbnRlbnQgPSAoCiAgICAg
+          IDw+CiAgICAgICAgPFNlYSB0PXt0fSAvPgogICAgICAgIDxSb2NrV2FsbCBob2xlWD17ODAwfSBo
+          b2xlWT17OTIwfSBob2xlUj17Nzh9IHQ9e3R9IC8+CiAgICAgICAgPE9jdG9wdXMgeD17cHh9IHk9
+          ezkyMH0gcz17MS4yMn0gdD17dH0gc3F1YXNoPXtzcX0gcmVhY2g9ezF9IGxvb2s9ezF9IGJsaW5r
+          PXtibGlua30gLz4KICAgICAgICA8cGF0aCBkPXthcm1QYXRoKDgzMCwgODgwLCAtMC4xLCAzMDAs
+          IDEuMSwgdCwgMyl9IHN0cm9rZT0iI2M5NGY2ZCIgc3Ryb2tlV2lkdGg9ezQyfSBvcGFjaXR5PXsw
+          Ljk1fSB7Li4ucm91bmR9IC8+CiAgICAgICAgPHBhdGggZD17YXJtUGF0aCg4MzAsIDk2MCwgMC4y
+          NSwgMjgwLCAxLjIsIHQsIDUpfSBzdHJva2U9IiNjOTRmNmQiIHN0cm9rZVdpZHRoPXs0Mn0gb3Bh
+          Y2l0eT17MC45NX0gey4uLnJvdW5kfSAvPgogICAgICA8Lz4KICAgICk7CiAgfSBlbHNlIGlmIChz
+          Y2VuZSA9PT0gNikgewogICAgLy8gUEFZT0ZGOiByZWZvcm1zIHJvdW5kIG9uIHRoZSBvdGhlciBz
+          aWRlLCBwb3AgKyBidWJibGVzIGJ1cnN0CiAgICBjb25zdCBwb3AgPSBpbnRlcnBvbGF0ZSh1LCBb
+          MCwgMC4yMiwgMC40LCAxXSwgWzAuNTUsIDEuMTIsIDEsIDEuMDRdLCBjbGFtcCk7CiAgICBjb250
+          ZW50ID0gKAogICAgICA8PgogICAgICAgIDxTZWEgdD17dH0gLz4KICAgICAgICA8cGF0aCBkPSJN
+          LTYwLDE5MjAgTC00MCw3MDAgUTEyMCw0MjAgMzAwLDUyMCBMMzYwLDE5MjAgWiIgZmlsbD0iIzQ2
+          NTM2ZiIgb3BhY2l0eT17MC45fSBzdHlsZT17bW19IGZpbHRlcj0idXJsKCN3Yy1yb2NrKSIgLz4K
+          ICAgICAgICA8Y2lyY2xlIGN4PXsyMTV9IGN5PXs5MjB9IHI9ezc4fSBmaWxsPSIjZmZlOWFkIiAv
+          PgogICAgICAgIDxPY3RvcHVzIHg9ezYyMH0geT17OTQwfSBzPXsxLjM0ICogcG9wfSB0PXt0fSBs
+          b29rPXswfSBibGluaz17Ymxpbmt9IC8+CiAgICAgICAgPEJ1YmJsZXMgdD17dCAqIDIuMn0gbj17
+          MzR9IHNlZWQ9ezExfSAvPgogICAgICA8Lz4KICAgICk7CiAgfSBlbHNlIHsKICAgIC8vIENUQSAv
+          IGxvb3A6IHdhdmVzIGF0IGNhbWVyYSwgaG9sZSBiZWhpbmQgKG1pcnJvcnMgc2NlbmUgMSBjb21w
+          b3NpdGlvbikKICAgIGNvbnN0IHdhdmUgPSBNYXRoLnNpbih0ICogNSkgKiAwLjU7CiAgICBjb250
+          ZW50ID0gKAogICAgICA8PgogICAgICAgIDxTZWEgdD17dH0gLz4KICAgICAgICA8Um9ja1dhbGwg
+          aG9sZVg9ezg1NX0gaG9sZVk9ezg2MH0gaG9sZVI9ezgwfSB0PXt0fSAvPgogICAgICAgIDxPY3Rv
+          cHVzIHg9ezQ1MH0geT17OTUwfSBzPXsxLjI2fSB0PXt0fSBsb29rPXswfSBibGluaz17Ymxpbmt9
+          IC8+CiAgICAgICAgPHBhdGggZD17YXJtUGF0aCg3MjAsIDcwMCwgLTEuMTUgKyB3YXZlICogMC4z
+          NSwgMzMwLCAxLjQsIHQsIDcpfSBzdHJva2U9IiNjOTRmNmQiIHN0cm9rZVdpZHRoPXs0Nn0gb3Bh
+          Y2l0eT17MC45N30gey4uLnJvdW5kfSAvPgogICAgICA8Lz4KICAgICk7CiAgfQoKICByZXR1cm4g
+          KAogICAgPGRpdiBzdHlsZT17eyB3aWR0aDogVywgaGVpZ2h0OiBILCBiYWNrZ3JvdW5kOiAiI2Zi
+          ZjhmMCIsIG92ZXJmbG93OiAiaGlkZGVuIiB9fT4KICAgICAgPHN2ZyB3aWR0aD17V30gaGVpZ2h0
+          PXtIfSB2aWV3Qm94PXtgMCAwICR7V30gJHtIfWB9PgogICAgICAgIDxkZWZzPgogICAgICAgICAg
+          e3djRmlsdGVyKCJ3Yy1iZyIsIDQsIDM0LCAzLjUsIDAuMyl9CiAgICAgICAgICB7d2NGaWx0ZXIo
+          IndjLXJvY2siLCA5LCAyMCwgMi42LCAwLjM4KX0KICAgICAgICAgIHt3Y0ZpbHRlcigid2Mtb2N0
+          byIsIDE0LCAxMywgMi4xLCAwLjQyKX0KICAgICAgICAgIDxmaWx0ZXIgaWQ9IndjLXBhcGVyIiB7
+          Li4ucmVnaW9ufT4KICAgICAgICAgICAgPGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2Ui
+          IGJhc2VGcmVxdWVuY3k9ezAuMDZ9IG51bU9jdGF2ZXM9ezR9IHNlZWQ9ezd9IHJlc3VsdD0ibiIg
+          Lz4KICAgICAgICAgICAgPGZlRGlmZnVzZUxpZ2h0aW5nIGluPSJuIiBzdXJmYWNlU2NhbGU9ezIu
+          Mn0gZGlmZnVzZUNvbnN0YW50PXsxLjA1fSBsaWdodGluZ0NvbG9yPSIjZmZmIj4KICAgICAgICAg
+          ICAgICA8ZmVEaXN0YW50TGlnaHQgYXppbXV0aD17MjMwfSBlbGV2YXRpb249ezYyfSAvPgogICAg
+          ICAgICAgICA8L2ZlRGlmZnVzZUxpZ2h0aW5nPgogICAgICAgICAgPC9maWx0ZXI+CiAgICAgICAg
+          ICA8bGluZWFyR3JhZGllbnQgaWQ9InNlYS1nIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+
+          CiAgICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcENvbG9yPSIjN2ZjNGU4IiAvPgogICAg
+          ICAgICAgICA8c3RvcCBvZmZzZXQ9IjAuNDUiIHN0b3BDb2xvcj0iIzJlN2ZiOCIgLz4KICAgICAg
+          ICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wQ29sb3I9IiMwZDRhNzMiIC8+CiAgICAgICAgICA8
+          L2xpbmVhckdyYWRpZW50PgogICAgICAgIDwvZGVmcz4KICAgICAgICA8ZyB0cmFuc2Zvcm09e2B0
+          cmFuc2xhdGUoJHs1NDAgKyBjYW1YfSAkezk2MCArIGNhbVl9KSBzY2FsZSgke2NhbVN9KSB0cmFu
+          c2xhdGUoLTU0MCAtOTYwKWB9PgogICAgICAgICAge2NvbnRlbnR9CiAgICAgICAgICA8QnViYmxl
+          cyB0PXt0fSAvPgogICAgICAgIDwvZz4KICAgICAgICA8cmVjdCB3aWR0aD17V30gaGVpZ2h0PXtI
+          fSBmaWx0ZXI9InVybCgjd2MtcGFwZXIpIiBvcGFjaXR5PXswLjU1fSBzdHlsZT17bW19IC8+CiAg
+          ICAgICAgey8qIHRhcGVkIHBhcGVyIGJvcmRlciwgc2lnbmF0dXJlIG9mIHRoZSB3YXRlcmNvbG91
+          ciBzdHlsZSAqL30KICAgICAgICA8cGF0aCBmaWxsUnVsZT0iZXZlbm9kZCIgZD17YE0wLDBIJHtX
+          fVYke0h9SDBaIE00MCw0MEgke1cgLSA0MH1WJHtIIC0gNDB9SDQwWmB9IGZpbGw9IiNmYmY4ZjAi
+          IC8+CiAgICAgICAgPGcgb3BhY2l0eT17MC45fT4KICAgICAgICAgIDxyZWN0IHg9ey02fSB5PXs2
+          fSB3aWR0aD17VyArIDEyfSBoZWlnaHQ9ezUwfSBmaWxsPSIjZTVkOWI1IiB0cmFuc2Zvcm09InJv
+          dGF0ZSgtMC4zNSA1NDAgMzApIiAvPgogICAgICAgICAgPHJlY3QgeD17LTZ9IHk9e0ggLSA1Nn0g
+          d2lkdGg9e1cgKyAxMn0gaGVpZ2h0PXs1MH0gZmlsbD0iI2U1ZDliNSIgdHJhbnNmb3JtPXtgcm90
+          YXRlKDAuMyA1NDAgJHtIIC0gMzB9KWB9IC8+CiAgICAgICAgPC9nPgogICAgICA8L3N2Zz4KICAg
+          IDwvZGl2PgogICk7Cn07Cg==
+          B64EOF
           python3 - <<'PYEOF'
           import pathlib
           p=pathlib.Path('styles/src/films/index.ts'); s=p.read_text()
