@@ -1,0 +1,383 @@
+name: NZ prototipo aquarela polvo
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/nz-prototipo-aquarela.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Clonar deenukhan/animation-styles (39 estilos) e instalar
+        run: |
+          git clone --depth 1 https://github.com/deenukhan/animation-styles.git styles
+          cd styles && npm install --no-audit --no-fund
+      - name: Cena NZ original no estilo 11 Watercolour
+        run: |
+          cat > styles/src/films/polvo.tsx <<'TSXEOF'
+import React from "react";
+import { interpolate, useCurrentFrame } from "remotion";
+
+// NZ original film in the deenukhan/animation-styles "11 Watercolour" technique:
+// transparent multiply washes, pigment pooling at wet edges, paper grain, no ink line.
+// Story: an octopus squeezes through a tiny hole in a rock (ANIMAL_ACAO, hook-first).
+const W = 1080;
+const H = 1920;
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const mm = { mixBlendMode: "multiply" } as const;
+const round = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const region = { x: "-20%", y: "-20%", width: "140%", height: "140%" } as const;
+
+// Beat boundaries (seconds), matched to narration line starts.
+const B = [0, 4.42, 8.34, 12.17, 15.96, 19.97, 23.31, 27.46, 33];
+
+const wcFilter = (id: string, seed: number, scale: number, blur: number, edge: number) => (
+  <filter id={id} {...region} colorInterpolationFilters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency={0.011} numOctaves={4} seed={seed} result="warp" />
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale={scale} xChannelSelector="R" yChannelSelector="G" result="shape" />
+    <feGaussianBlur in="shape" stdDeviation={blur} result="soft" />
+    <feGaussianBlur in="soft" stdDeviation={15} result="wide" />
+    <feComposite in="soft" in2="wide" operator="arithmetic" k1={0} k2={1} k3={-edge} k4={0} result="rimmed" />
+    <feTurbulence type="fractalNoise" baseFrequency={0.5} numOctaves={3} seed={seed + 3} result="grain" />
+    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.34" result="ga" />
+    <feComposite in="rimmed" in2="ga" operator="in" />
+  </filter>
+);
+
+const rng = (seed: number) => {
+  let s = seed * 9301 + 49297;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+};
+
+// One octopus arm as a tapering wavy path from (x,y) toward angle/length, curling at the tip.
+const armPath = (x: number, y: number, ang: number, len: number, curl: number, t: number, ph: number) => {
+  const n = 22;
+  let d = "";
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const a = ang + curl * u * u + Math.sin(t * 2.2 + ph + u * 5) * 0.16 * u;
+    const px = x + Math.cos(a) * len * u + Math.sin(u * 9 + t * 3 + ph) * 14 * u;
+    const py = y + Math.sin(a) * len * u + Math.cos(u * 7 + t * 2.4 + ph) * 12 * u;
+    d += `${i === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)} `;
+  }
+  return d;
+};
+
+type OctoProps = {
+  x: number; y: number; s: number; t: number;
+  squash?: number; // 1 normal, <1 squeezed horizontally
+  reach?: number; // 0..1 arms reaching right (toward hole)
+  look?: number; // -1..1 pupil direction
+  blink?: number; // 0 open, 1 closed
+  hue?: string; hue2?: string;
+  arms?: number;
+};
+
+const Octopus: React.FC<OctoProps> = ({ x, y, s, t, squash = 1, reach = 0, look = 0, blink = 0, hue = "#c94f6d", hue2 = "#8e2f4f", arms = 8 }) => {
+  const bob = Math.sin(t * 1.7) * 10;
+  const breathe = 1 + Math.sin(t * 2.3) * 0.02;
+  const armEls = [];
+  for (let i = 0; i < arms; i++) {
+    const spread = arms === 1 ? 0 : i / (arms - 1);
+    const baseAng = Math.PI * (0.15 + 0.7 * spread); // fan downward
+    const ang = baseAng + reach * (0.15 - baseAng) * (i < 3 ? 1 : 0.35);
+    const len = 330 + Math.sin(i * 2.7) * 55 + reach * (i < 3 ? 190 : 40);
+    const ax = (spread - 0.5) * 300 * squash;
+    const ay = 150;
+    armEls.push(
+      <g key={i}>
+        <path d={armPath(ax, ay, ang, len, (spread - 0.5) * 2.4, t, i * 1.3)} stroke={hue2} strokeWidth={64} opacity={0.55} {...round} />
+        <path d={armPath(ax, ay, ang, len, (spread - 0.5) * 2.4, t, i * 1.3)} stroke={hue} strokeWidth={46} opacity={0.9} {...round} />
+      </g>,
+    );
+  }
+  return (
+    <g transform={`translate(${x} ${y + bob}) scale(${s * squash * breathe} ${s / Math.sqrt(squash)})`}>
+      <g style={mm} filter="url(#wc-octo)">{armEls}</g>
+      <g style={mm} filter="url(#wc-octo)">
+        <path d="M-215,150 C-250,-60 -190,-300 0,-330 C190,-300 250,-60 215,150 C150,205 -150,205 -215,150 Z" fill={hue} opacity={0.92} />
+        <path d="M-215,150 C-250,-60 -190,-300 0,-330 C60,-320 110,-290 140,-240 C60,-190 -90,-160 -170,-60 C-200,0 -205,80 -215,150 Z" fill={hue2} opacity={0.45} />
+        <ellipse cx={-95} cy={-215} rx={80} ry={52} fill="#ffffff" opacity={0.35} />
+        {[-140, -60, 30, 120, -105, 75].map((sx, i) => (
+          <circle key={i} cx={sx} cy={-250 + (i % 3) * 85} r={17 + (i % 2) * 9} fill={hue2} opacity={0.5} />
+        ))}
+      </g>
+      {/* eyes */}
+      {[-88, 88].map((ex, i) => (
+        <g key={i} transform={`translate(${ex} -28)`}>
+          <ellipse rx={47} ry={47 * (1 - blink * 0.92)} fill="#fff8ee" />
+          {blink < 0.6 ? <circle cx={look * 16} cy={2} r={21} fill="#2b1635" /> : null}
+          {blink < 0.6 ? <circle cx={look * 16 + 7} cy={-6} r={7} fill="#ffffff" /> : null}
+        </g>
+      ))}
+      <path d="M-34,58 Q0,86 34,58" stroke="#5e1f38" strokeWidth={13} {...round} />
+      <ellipse cx={-150} cy={42} rx={34} ry={20} fill="#ff9db4" opacity={0.65} />
+      <ellipse cx={150} cy={42} rx={34} ry={20} fill="#ff9db4" opacity={0.65} />
+    </g>
+  );
+};
+
+const Bubbles: React.FC<{ t: number; n?: number; seed?: number }> = ({ t, n = 26, seed = 5 }) => {
+  const r = rng(seed);
+  const els = [];
+  for (let i = 0; i < n; i++) {
+    const bx = 60 + r() * 960;
+    const speed = 55 + r() * 90;
+    const by = 1980 - ((r() * 2100 + t * speed) % 2100);
+    const br = 5 + r() * 17;
+    els.push(<circle key={i} cx={bx + Math.sin(t * 2 + i) * 12} cy={by} r={br} fill="#ffffff" opacity={0.34} stroke="#bfe6f5" strokeWidth={3} />);
+  }
+  return <g>{els}</g>;
+};
+
+const Kelp: React.FC<{ x: number; h: number; t: number; c: string; ph: number }> = ({ x, h, t, c, ph }) => {
+  let d = `M${x},1920 `;
+  for (let i = 1; i <= 10; i++) {
+    const u = i / 10;
+    d += `L${(x + Math.sin(t * 1.4 + ph + u * 4.5) * 46 * u).toFixed(1)},${(1920 - h * u).toFixed(1)} `;
+  }
+  return <path d={d} stroke={c} strokeWidth={34} opacity={0.75} {...round} />;
+};
+
+const RockWall: React.FC<{ holeX: number; holeY: number; holeR: number; t: number }> = ({ holeX, holeY, holeR, t }) => (
+  <g style={mm} filter="url(#wc-rock)">
+    <path d={`M${holeX - 330},1920 L${holeX - 300},700 Q${holeX - 260},330 ${holeX + 60},300 L1180,260 L1180,1920 Z`} fill="#5d6b8c" opacity={0.95} />
+    <path d={`M${holeX - 300},1920 L${holeX - 270},760 Q${holeX - 120},520 ${holeX + 120},560 L1180,520 L1180,1920 Z`} fill="#46536f" opacity={0.8} />
+    <ellipse cx={holeX + 190} cy={640} rx={210} ry={120} fill="#7d8fb3" opacity={0.55} />
+    <ellipse cx={holeX + 60} cy={1560} rx={260} ry={150} fill="#39465e" opacity={0.6} />
+    <circle cx={holeX} cy={holeY} r={holeR} fill="#f7e8c8" />
+    <circle cx={holeX} cy={holeY} r={holeR * 0.72} fill="#ffe9ad" />
+    {Array.from({ length: 9 }).map((_, i) => (
+      <circle key={i} cx={holeX - 180 + (i % 3) * 190} cy={520 + Math.floor(i / 3) * 430 + Math.sin(t + i) * 4} r={16 + (i % 4) * 8} fill="#93a7c9" opacity={0.5} />
+    ))}
+  </g>
+);
+
+const Sea: React.FC<{ t: number; deep?: number }> = ({ t, deep = 0 }) => (
+  <>
+    <g style={mm} filter="url(#wc-bg)">
+      <rect x={-80} y={-80} width={W + 160} height={H + 160} fill="url(#sea-g)" />
+      <ellipse cx={240} cy={300} rx={420} ry={200} fill="#2e7fb8" opacity={0.4} />
+      <ellipse cx={880} cy={900} rx={380} ry={300} fill="#155e8a" opacity={0.35 + deep * 0.2} />
+      <ellipse cx={300} cy={1500} rx={460} ry={280} fill="#0d4a73" opacity={0.35} />
+    </g>
+    {/* light rays */}
+    <g opacity={0.16 + Math.sin(t * 0.8) * 0.04}>
+      {[120, 360, 620, 860].map((rx, i) => (
+        <path key={i} d={`M${rx},-40 L${rx + 130},-40 L${rx + 330},1500 L${rx + 60},1500 Z`} fill="#fff3c4" />
+      ))}
+    </g>
+    {/* distant rocks + sand */}
+    <g style={mm} filter="url(#wc-rock)">
+      <path d="M-60,1920 L-40,1560 Q220,1420 430,1560 Q640,1700 760,1600 L1140,1700 L1140,1920 Z" fill="#8a7a5c" opacity={0.9} />
+      <path d="M-60,1920 L-20,1720 Q360,1600 720,1740 Q960,1820 1140,1760 L1140,1920 Z" fill="#c9b183" opacity={0.95} />
+      <ellipse cx={180} cy={1560} rx={190} ry={90} fill="#5d6b8c" opacity={0.7} />
+    </g>
+    <g style={mm} filter="url(#wc-bg)">
+      <Kelp x={90} h={760} t={t} c="#2e8b6e" ph={0} />
+      <Kelp x={165} h={560} t={t} c="#3fae7c" ph={2} />
+      <Kelp x={985} h={640} t={t} c="#2e8b6e" ph={4} />
+      {/* coral */}
+      <path d="M120,1840 q30,-130 90,-150 M165,1770 q70,-60 130,-55 M150,1810 q-60,-70 -95,-75" stroke="#ff8fa3" strokeWidth={30} opacity={0.9} {...round} />
+      <path d="M900,1860 q25,-110 80,-135 M935,1800 q60,-55 115,-50" stroke="#ffb26b" strokeWidth={28} opacity={0.9} {...round} />
+    </g>
+    {/* little fish silhouettes */}
+    {[0, 1, 2].map((i) => {
+      const fx = ((t * (46 + i * 17) + i * 420) % 1350) - 160;
+      const fy = 430 + i * 190 + Math.sin(t * 2 + i * 2) * 26;
+      return (
+        <g key={i} transform={`translate(${fx} ${fy})`} opacity={0.55}>
+          <path d="M0,0 Q42,-26 88,0 Q42,26 0,0 Z M88,0 L122,-24 L122,24 Z" fill="#123c5c" />
+        </g>
+      );
+    })}
+  </>
+);
+
+export const PolvoAquarela: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = f / 30;
+  const scene = B.findIndex((b, i) => t >= b && t < B[i + 1]);
+  const st = t - B[scene];
+  const sd = B[scene + 1] - B[scene];
+  const u = Math.min(1, st / sd);
+  const ease = (a: number, b: number) => interpolate(u, [0, 1], [a, b], { ...clamp, easing: (v: number) => 1 - Math.pow(1 - v, 3) });
+  const blink = (t % 3.7) > 3.55 ? Math.sin(((t % 3.7) - 3.55) / 0.15 * Math.PI) : 0;
+  // camera push-in per scene + tiny drift
+  const camS = ease(1.04, 1.13);
+  const camX = Math.sin(t * 0.5) * 12;
+  const camY = Math.cos(t * 0.42) * 10;
+
+  let content: React.ReactNode = null;
+  if (scene === 0) {
+    // HOOK: already squeezing, one arm through the tiny hole
+    content = (
+      <>
+        <Sea t={t} />
+        <RockWall holeX={845} holeY={880} holeR={86} t={t} />
+        <Octopus x={ease(360, 470)} y={900} s={1.18} t={t} squash={ease(0.94, 0.8)} reach={0.95} look={1} blink={blink} />
+        <path d={armPath(700, 860, -0.06, 300, 0.5, t, 9)} stroke="#c94f6d" strokeWidth={44} opacity={0.95} {...round} />
+      </>
+    );
+  } else if (scene === 1) {
+    // Wide: big octopus vs tiny hole, dashed measure ring
+    content = (
+      <>
+        <Sea t={t} />
+        <RockWall holeX={870} holeY={1010} holeR={64} t={t} />
+        <Octopus x={400} y={920} s={1.3} t={t} reach={0.25} look={1} blink={blink} />
+        <circle cx={870} cy={1010} r={118 + Math.sin(t * 4) * 8} fill="none" stroke="#ffffff" strokeWidth={7} strokeDasharray="22 18" opacity={0.95} />
+      </>
+    );
+  } else if (scene === 2) {
+    // No bones: ghost skeleton that isn't there, body wobbles like jelly
+    const wob = 1 + Math.sin(t * 6) * 0.05;
+    content = (
+      <>
+        <Sea t={t} deep={0.5} />
+        <g transform={`translate(540 950) scale(${wob} ${2 - wob}) translate(-540 -950)`}>
+          <Octopus x={540} y={950} s={1.42} t={t} look={0} blink={blink} hue="#d96a8b" hue2="#a13d5f" />
+        </g>
+        <g opacity={0.85}>
+          <circle cx={540} cy={700} r={120} fill="none" stroke="#ffffff" strokeWidth={8} strokeDasharray="16 16" />
+          <path d="M455,615 L625,785 M625,615 L455,785" stroke="#ff5d5d" strokeWidth={16} {...round} />
+        </g>
+      </>
+    );
+  } else if (scene === 3) {
+    // Macro beak: the only hard part, ring gauge around it
+    content = (
+      <>
+        <Sea t={t} deep={0.7} />
+        <Octopus x={540} y={560} s={1.55} t={t} look={0} blink={blink} arms={6} />
+        <g style={mm} filter="url(#wc-octo)">
+          <path d="M540,1010 C470,1010 430,1080 452,1150 C478,1230 602,1230 628,1150 C650,1080 610,1010 540,1010 Z" fill="#3a2430" />
+          <path d="M452,1150 C500,1195 580,1195 628,1150 C600,1265 480,1265 452,1150 Z" fill="#241520" />
+          <ellipse cx={505} cy={1075} rx={34} ry={52} fill="#ffffff" opacity={0.28} />
+        </g>
+        <circle cx={540} cy={1140} r={215 + Math.sin(t * 3.4) * 10} fill="none" stroke="#ffd166" strokeWidth={10} strokeDasharray="30 20" />
+      </>
+    );
+  } else if (scene === 4) {
+    // Arms threading through, one by one, anchoring on the other side
+    const nThrough = 1 + Math.floor(u * 4);
+    content = (
+      <>
+        <Sea t={t} />
+        <RockWall holeX={800} holeY={920} holeR={78} t={t} />
+        <Octopus x={380} y={940} s={1.22} t={t} squash={0.92} reach={1} look={1} blink={blink} />
+        {Array.from({ length: nThrough }).map((_, i) => (
+          <path key={i} d={armPath(800, 900 + i * 26, -0.25 + i * 0.16, 260, 0.9, t, i * 2)} stroke="#c94f6d" strokeWidth={40} opacity={0.95} {...round} />
+        ))}
+      </>
+    );
+  } else if (scene === 5) {
+    // Body pours through like a ribbon
+    const px = ease(430, 800);
+    const sq = interpolate(u, [0, 0.45, 1], [0.9, 0.42, 0.62], clamp);
+    content = (
+      <>
+        <Sea t={t} />
+        <RockWall holeX={800} holeY={920} holeR={78} t={t} />
+        <Octopus x={px} y={920} s={1.22} t={t} squash={sq} reach={1} look={1} blink={blink} />
+        <path d={armPath(830, 880, -0.1, 300, 1.1, t, 3)} stroke="#c94f6d" strokeWidth={42} opacity={0.95} {...round} />
+        <path d={armPath(830, 960, 0.25, 280, 1.2, t, 5)} stroke="#c94f6d" strokeWidth={42} opacity={0.95} {...round} />
+      </>
+    );
+  } else if (scene === 6) {
+    // PAYOFF: reforms round on the other side, pop + bubbles burst
+    const pop = interpolate(u, [0, 0.22, 0.4, 1], [0.55, 1.12, 1, 1.04], clamp);
+    content = (
+      <>
+        <Sea t={t} />
+        <path d="M-60,1920 L-40,700 Q120,420 300,520 L360,1920 Z" fill="#46536f" opacity={0.9} style={mm} filter="url(#wc-rock)" />
+        <circle cx={215} cy={920} r={78} fill="#ffe9ad" />
+        <Octopus x={620} y={940} s={1.34 * pop} t={t} look={0} blink={blink} />
+        <Bubbles t={t * 2.2} n={34} seed={11} />
+      </>
+    );
+  } else {
+    // CTA / loop: waves at camera, hole behind (mirrors scene 1 composition)
+    const wave = Math.sin(t * 5) * 0.5;
+    content = (
+      <>
+        <Sea t={t} />
+        <RockWall holeX={855} holeY={860} holeR={80} t={t} />
+        <Octopus x={450} y={950} s={1.26} t={t} look={0} blink={blink} />
+        <path d={armPath(720, 700, -1.15 + wave * 0.35, 330, 1.4, t, 7)} stroke="#c94f6d" strokeWidth={46} opacity={0.97} {...round} />
+      </>
+    );
+  }
+
+  return (
+    <div style={{ width: W, height: H, background: "#fbf8f0", overflow: "hidden" }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        <defs>
+          {wcFilter("wc-bg", 4, 34, 3.5, 0.3)}
+          {wcFilter("wc-rock", 9, 20, 2.6, 0.38)}
+          {wcFilter("wc-octo", 14, 13, 2.1, 0.42)}
+          <filter id="wc-paper" {...region}>
+            <feTurbulence type="fractalNoise" baseFrequency={0.06} numOctaves={4} seed={7} result="n" />
+            <feDiffuseLighting in="n" surfaceScale={2.2} diffuseConstant={1.05} lightingColor="#fff">
+              <feDistantLight azimuth={230} elevation={62} />
+            </feDiffuseLighting>
+          </filter>
+          <linearGradient id="sea-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#7fc4e8" />
+            <stop offset="0.45" stopColor="#2e7fb8" />
+            <stop offset="1" stopColor="#0d4a73" />
+          </linearGradient>
+        </defs>
+        <g transform={`translate(${540 + camX} ${960 + camY}) scale(${camS}) translate(-540 -960)`}>
+          {content}
+          <Bubbles t={t} />
+        </g>
+        <rect width={W} height={H} filter="url(#wc-paper)" opacity={0.55} style={mm} />
+        {/* taped paper border, signature of the watercolour style */}
+        <path fillRule="evenodd" d={`M0,0H${W}V${H}H0Z M40,40H${W - 40}V${H - 40}H40Z`} fill="#fbf8f0" />
+        <g opacity={0.9}>
+          <rect x={-6} y={6} width={W + 12} height={50} fill="#e5d9b5" transform="rotate(-0.35 540 30)" />
+          <rect x={-6} y={H - 56} width={W + 12} height={50} fill="#e5d9b5" transform={`rotate(0.3 540 ${H - 30})`} />
+        </g>
+      </svg>
+    </div>
+  );
+};
+TSXEOF
+          python3 - <<'PYEOF'
+          import pathlib
+          p=pathlib.Path('styles/src/films/index.ts'); s=p.read_text()
+          s=s.replace('export const FILMS: Film[] = [];',
+            'import { PolvoAquarela } from "./polvo";\nexport const FILMS: Film[] = [{ id: "nz-polvo-aquarela", component: PolvoAquarela, durationInFrames: 990, width: 1080, height: 1920 }];')
+          p.write_text(s); print(p.read_text()[-400:])
+          PYEOF
+      - name: Render vertical 1080x1920 30fps
+        run: |
+          mkdir -p out
+          cd styles
+          npx remotion render src/index.ts nz-polvo-aquarela ../out/nz-polvo-aquarela-raw.mp4 --codec=h264 --pixel-format=yuv420p --crf=16 --muted
+          ls -lh ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-polvo-aquarela
+          path: out/
+          if-no-files-found: error
+      - name: Publicar MP4 em branch de saida (download sem token)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b nz-render-output
+          git config user.name "nz-render"
+          git config user.email "nz-render@users.noreply.github.com"
+          git add nz-polvo-aquarela-raw.mp4
+          git commit -qm "render nz-polvo-aquarela"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" nz-render-output
