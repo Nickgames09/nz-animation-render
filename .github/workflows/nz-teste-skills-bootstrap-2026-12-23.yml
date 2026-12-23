@@ -24,6 +24,7 @@ jobs:
           echo "SRC=$SRC"
           cp -a "$SRC"/. ./
           rm -rf __MACOSX
+          mv .github/workflows/nz-teste-skills-2026-12-23.yml ./nz-teste-skills-2026-12-23.workflow.yml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
