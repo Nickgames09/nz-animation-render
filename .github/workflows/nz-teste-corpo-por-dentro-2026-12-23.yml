@@ -1,0 +1,59 @@
+name: NZ teste corpo-por-dentro 2026-12-23
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nz-teste-corpo-por-dentro-2026-12-23.yml'
+      - 'nz-teste-corpo-por-dentro/**'
+jobs:
+  corpo-por-dentro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Tema original NZ agulha de costura (repo MIT, so no runner)
+        run: |
+          set +e
+          mkdir -p out
+          log() { echo "=== $1 $(date +%s)" | tee -a out/corpo.log; }
+          log deps
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out/corpo.log 2>&1
+          pip install -q uv >>out/corpo.log 2>&1; echo "uv exit $?" | tee -a out/corpo.log
+          node --version | tee -a out/corpo.log; ffmpeg -version 2>/dev/null | head -1 | tee -a out/corpo.log
+          log clone-pinned
+          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git skill >>out/corpo.log 2>&1
+          (cd skill && git checkout -q 02c6325cbee8c7df178236d42eb2fa599a69aa57 && git log -1 --oneline) | tee -a out/corpo.log
+          cp skill/LICENSE out/LICENSE-reel-corpo-por-dentro.txt
+          log novo-projeto
+          python3 skill/scripts/novo.py "$PWD/nz-agulha" --modelo corte-de-papel >>out/corpo.log 2>&1; echo "novo exit $?" | tee -a out/corpo.log
+          cp nz-teste-corpo-por-dentro/tema.js nz-agulha/hf/src/tema.js
+          cp nz-teste-corpo-por-dentro/roteiro.md out/
+          python3 -c "import json; p='nz-agulha/hf/src/config.json'; c=json.load(open(p)); c['dur']=29; json.dump(c, open(p,'w'))"
+          cat nz-agulha/hf/src/config.json | tee -a out/corpo.log
+          cd nz-agulha
+          log folhas-de-contato
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out/geral.png 0-1739/90 >>../out/corpo.log 2>&1; echo "ver-geral exit $?" | tee -a ../out/corpo.log
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out/gancho.png 0,4,7,8,9,12,16,24,40,64,90,104,112 >>../out/corpo.log 2>&1; echo "ver-gancho exit $?" | tee -a ../out/corpo.log
+          log montar-render
+          timeout 1200 uv run --no-project --with numpy --with pillow python scripts/montar.py . --render --saida nz-agulha-bruto.mp4 >>../out/corpo.log 2>&1; echo "montar exit $?" | tee -a ../out/corpo.log
+          cd ..
+          log coletar
+          find nz-agulha -name '*.mp4' -exec ls -la {} \; | tee -a out/corpo.log
+          MP4=$(find nz-agulha -name '*.mp4' -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+          if [ -n "$MP4" ]; then
+            cp "$MP4" out/nz-agulha-bruto.mp4
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out/nz-agulha-bruto.mp4 | tee -a out/corpo.log
+            ffmpeg -y -v error -i out/nz-agulha-bruto.mp4 -vf "fps=1/2,scale=270:480,tile=5x3" -frames:v 1 out/contact-sheet.jpg >>out/corpo.log 2>&1; echo "sheet exit $?" | tee -a out/corpo.log
+            ffmpeg -y -v error -i out/nz-agulha-bruto.mp4 -af loudnorm=print_format=json -f null - 2>>out/corpo.log
+          else
+            echo "SEM MP4 — ver log acima" | tee -a out/corpo.log
+          fi
+          ls -laR out | tee -a out/corpo.log
+          log fim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-teste-corpo-por-dentro, path: out/, retention-days: 7 }
