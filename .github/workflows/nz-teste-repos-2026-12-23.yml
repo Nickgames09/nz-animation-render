@@ -1,0 +1,113 @@
+name: NZ teste repos 2026-12-23
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nz-teste-repos-2026-12-23.yml'
+      - 'nz-teste-repos-2026-12-23/**'
+jobs:
+  rigby2d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Smoke test Rigby2D headless sem GPU
+        run: |
+          set +e
+          mkdir -p out
+          log() { echo "=== $1 $(date +%s)" | tee -a out/rigby.log; }
+          log clone
+          git clone --depth 1 https://github.com/jaisurya-dev-art/rigby2d.git rigby2d >>out/rigby.log 2>&1
+          cd rigby2d && git log -1 --oneline | tee -a ../out/rigby.log && cd ..
+          log npm-install
+          (cd rigby2d && npm install --no-audit --no-fund) >>out/rigby.log 2>&1; echo "npm exit $?" | tee -a out/rigby.log
+          log psd
+          pip install -q pillow psd-tools >>out/rigby.log 2>&1
+          cp nz-teste-repos-2026-12-23/make_psd.py nz-teste-repos-2026-12-23/wave.py .
+          python3 make_psd.py 2>&1 | tee -a out/rigby.log
+          R="node rigby2d/bin/rigby.js"
+          log help; $R --help >>out/rigby.log 2>&1; $R render --help >>out/rigby.log 2>&1
+          log autorig-dry; $R autorig nz-personagem.psd --dry-run 2>&1 | tee -a out/rigby.log; echo "dry exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          log autorig; $R autorig nz-personagem.psd --out nz-personagem.rigby --force 2>&1 | tee -a out/rigby.log; echo "autorig exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          log inspect-validate
+          $R inspect nz-personagem.rigby 2>&1 | tee -a out/rigby.log
+          $R rig nz-personagem.rigby 2>&1 | tee -a out/rigby.log
+          $R validate nz-personagem.rigby 2>&1 | tee -a out/rigby.log; echo "validate exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          log wave-script
+          $R run nz-personagem.rigby --script wave.py --out nz-wave.rigby --force 2>&1 | tee -a out/rigby.log; echo "run exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          ls -la *.rigby 2>/dev/null | tee -a out/rigby.log
+          PROJ=nz-wave.rigby; [ -f "$PROJ" ] || PROJ=nz-personagem.rigby
+          $R pose "$PROJ" --animation wave --time 0.5 2>&1 | tee -a out/rigby.log
+          log playwright
+          (cd rigby2d && npx playwright install --with-deps chromium) >>out/rigby.log 2>&1; echo "playwright exit $?" | tee -a out/rigby.log
+          log render-webm-software
+          timeout 600 $R render "$PROJ" --animation wave --out out/nz-rigby-wave.webm --width 540 --height 960 --fps 30 --background '#101828' --engine chromium --allow-software --force 2>&1 | tee -a out/rigby.log; echo "render exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          log render-png-software
+          timeout 600 $R render "$PROJ" --animation wave --out out/png/ --format png --width 540 --height 960 --fps 30 --background '#101828' --engine chromium --allow-software --force 2>&1 | tee -a out/rigby.log; echo "png exit ${PIPESTATUS[0]}" | tee -a out/rigby.log
+          cp -f nz-personagem.psd "$PROJ" out/ 2>/dev/null
+          ls -laR out | tee -a out/rigby.log
+          log fim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-teste-rigby2d, path: out/, retention-days: 7 }
+  video-ci-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Gates sobre video NZ publico + controle negativo
+        run: |
+          set +e
+          mkdir -p out
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out/gates.log 2>&1
+          git clone --depth 1 https://github.com/anbulang/video-ci-gates.git gates >>out/gates.log 2>&1
+          (cd gates && git log -1 --oneline) | tee -a out/gates.log
+          pip install -q -e ./gates numpy pillow yt-dlp >>out/gates.log 2>&1; echo "pip exit $?" | tee -a out/gates.log
+          echo "=== download Lumi Ep8 publico $(date +%s)" | tee -a out/gates.log
+          yt-dlp -f "bv*[height<=1920]+ba/b" --merge-output-format mp4 -o nz-lumi-ep8.mp4 "https://youtube.com/shorts/Vgd3J0j6Y9Y" >>out/gates.log 2>&1; echo "ytdlp exit $?" | tee -a out/gates.log
+          ls -la *.mp4 2>/dev/null | tee -a out/gates.log
+          if [ -f nz-lumi-ep8.mp4 ]; then
+            echo "=== audit lumi $(date +%s)" | tee -a out/gates.log
+            python3 -m video_ci_gates audit nz-lumi-ep8.mp4 --min-frozen-sec 0.5 2>&1 | tee -a out/gates.log; echo "audit-lumi exit ${PIPESTATUS[0]}" | tee -a out/gates.log
+          fi
+          echo "=== controle negativo: video congelado sintetico" | tee -a out/gates.log
+          ffmpeg -y -f lavfi -i color=c=purple:s=540x960:r=30:d=3 -f lavfi -i sine=frequency=440:d=3 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest congelado.mp4 >>out/gates.log 2>&1
+          python3 -m video_ci_gates audit congelado.mp4 --min-frozen-sec 0.5 2>&1 | tee -a out/gates.log; echo "audit-congelado exit ${PIPESTATUS[0]}" | tee -a out/gates.log
+          echo "=== ink-demo" | tee -a out/gates.log
+          python3 -m video_ci_gates ink-demo --out-png out/layout_diag.png 2>&1 | tee -a out/gates.log; echo "ink exit ${PIPESTATUS[0]}" | tee -a out/gates.log
+          ls -la out | tee -a out/gates.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-teste-video-ci-gates, path: out/, retention-days: 7 }
+  reel-skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Cena original NZ shape-morph
+        run: |
+          set +e
+          mkdir -p out
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out/reel.log 2>&1
+          git clone --depth 1 https://github.com/satyaxbt/reel-skills.git reel >>out/reel.log 2>&1
+          (cd reel && git log -1 --oneline) | tee -a out/reel.log
+          cp -r reel/template reel/nz-polvo
+          cp nz-teste-repos-2026-12-23/brief.js nz-teste-repos-2026-12-23/story.js reel/nz-polvo/
+          cd reel
+          echo "=== stills $(date +%s)" | tee -a ../out/reel.log
+          timeout 600 node scripts/render-video.mjs nz-polvo/index.html --stills 1.5,5.5,9.5 --stills-dir ../out/stills 2>&1 | tee -a ../out/reel.log; echo "stills exit ${PIPESTATUS[0]}" | tee -a ../out/reel.log
+          echo "=== render 1080x1920 $(date +%s)" | tee -a ../out/reel.log
+          timeout 900 node scripts/render-video.mjs nz-polvo/index.html --out ../out/nz-reel-polvo.mp4 --size 1080x1920 --query scale=1.5 2>&1 | tee -a ../out/reel.log; echo "render exit ${PIPESTATUS[0]}" | tee -a ../out/reel.log
+          echo "=== qa deles" | tee -a ../out/reel.log
+          node scripts/qa-video.mjs ../out/nz-reel-polvo.mp4 --sheet ../out/sheet.jpg 2>&1 | tee -a ../out/reel.log; echo "qa exit ${PIPESTATUS[0]}" | tee -a ../out/reel.log
+          ls -laR ../out | tee -a ../out/reel.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-teste-reel-skills, path: out/, retention-days: 7 }
