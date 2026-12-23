@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-    workflows: write
+  actions: write
 jobs:
   extrair:
     runs-on: ubuntu-latest
