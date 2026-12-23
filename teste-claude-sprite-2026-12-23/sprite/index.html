@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>NZ sprite — a tartaruga que não cabe no casco</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #06384a; }
+      canvas { display: block; }
+    </style>
+    <!-- ply2d instalado pelo npm no Actions (versão exata no package.json).
+         Import direto do dist publicado: sem bundler, sem CDN. -->
+    <script type="importmap">
+      { "imports": { "ply2d": "./node_modules/ply2d/dist/index.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" width="1080" height="1920"></canvas>
+    <script type="module" src="./src/scene.js"></script>
+  </body>
+</html>

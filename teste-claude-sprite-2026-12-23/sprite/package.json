@@ -1,0 +1,1 @@
+{"dependencies":{"playwright":"1.49.1","ply2d":"0.1.1"},"description":"Teste NZ Sprite Stacking (ply2d): tartaruga marinha pixel girando em cena subaquatica, frames deterministicos 1080x1920","engines":{"node":">=20"},"name":"nz-sprite-tartaruga","private":true,"scripts":{"capture":"node capture.mjs"},"type":"module","version":"0.1.0"}

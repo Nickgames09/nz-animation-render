@@ -1,0 +1,119 @@
+# Fragmento de job do GitHub Actions — teste Sprite Stacking / ply2d (NZ animações).
+# "A tartaruga que não cabe no casco" · 1080x1920 · 22 s · 30 fps (660 frames).
+# Colar dentro de `jobs:` de um workflow do repo nz-animation-render, com esta
+# pasta commitada no caminho de SPRITE_DIR abaixo (ajustar se entrar em outro).
+# O código de terceiros (danielwh2/ply2d, MIT) só roda aqui no Actions, nunca
+# localmente. Nada pago, nenhum secret é usado por este job.
+#
+# Render determinístico: capture.mjs chama window.renderFrame(t) frame a frame
+# no Chromium headless (Playwright) — sem autoSpin, sem relógio. O mp4 bruto
+# sai com faixa de silêncio (o finalizar.py espera áudio no bruto para o
+# ducking; a Voz C + legenda limpa + -14 LUFS entram depois, fora do job).
+
+  sprite-tartaruga:
+    name: sprite stacking ply2d — tartaruga marinha (teste)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Caminho desta pasta dentro do repo nz-animation-render.
+      SPRITE_DIR: teste-claude-sprite-2026-12-23/sprite
+      # ply2d fixado por versão exata também no package.json (0.1.1, MIT).
+      # API conferida na leitura do repo no commit
+      # d375859b6950fd9b33c91dbf69a991bbf1e4a784 (createVolume/createSpriteStack/
+      # setPose/render/paused); o passo de verificação abaixo falha cedo se o
+      # dist publicado divergir dessa superfície.
+      PLY2D_VERSION: 0.1.1
+    steps:
+      - name: Checkout do repo NZ (onde está a cena)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Instalar ply2d (versão exata) + Playwright
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: |
+          npm install --no-audit --no-fund --loglevel=error
+          node -e "const v=require('./node_modules/ply2d/package.json').version; console.log('ply2d', v); if (v !== process.env.PLY2D_VERSION) process.exit(1);"
+
+      - name: Verificar a API usada no dist instalado
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: |
+          for simbolo in createSpriteStack createVolume setPose render; do
+            grep -rq "$simbolo" node_modules/ply2d/dist/ \
+              || { echo "ERRO: $simbolo não encontrado no dist do ply2d $PLY2D_VERSION"; exit 1; }
+            echo "ok: $simbolo"
+          done
+          ls node_modules/ply2d/dist/index.js
+
+      - name: Chromium do Playwright
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: npx playwright install --with-deps chromium
+
+      # Smoke de 2 s: falha cedo (import, API, Chromium) e mostra o custo por
+      # frame no log antes de capturar os 660 frames.
+      - name: Smoke de captura (2 s, 60 frames)
+        working-directory: ${{ env.SPRITE_DIR }}
+        env:
+          SMOKE_SECONDS: "2"
+        run: |
+          node capture.mjs frames-smoke 2>&1 | tee capture-smoke.log
+          ls frames-smoke/ | head -3
+          ffprobe -v error -show_entries stream=width,height -of csv=p=0 frames-smoke/f0000.png
+
+      - name: Captura completa (22 s, 660 frames a 30 fps)
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: |
+          node capture.mjs frames 2>&1 | tee capture.log
+          ls frames/ | wc -l
+
+      - name: Montar mp4 bruto (30 fps, silêncio para o ducking da finalização)
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: |
+          mkdir -p out
+          ffmpeg -hide_banner -y -framerate 30 -i frames/f%04d.png \
+            -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
+            -t 22 -map 0:v -map 1:a -r 30 \
+            -c:v libx264 -profile:v high -preset medium -crf 16 -pix_fmt yuv420p \
+            -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+            -c:a aac -b:a 128k -ar 48000 -movflags +faststart \
+            out/nz-sprite-tartaruga-bruto.mp4 2>&1 | tee out/ffmpeg.log
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            out/nz-sprite-tartaruga-bruto.mp4 | tee out/ffprobe.log
+
+      - name: Contact sheet (1 frame por segundo, grade 5x5)
+        working-directory: ${{ env.SPRITE_DIR }}
+        run: |
+          ffmpeg -hide_banner -y -i out/nz-sprite-tartaruga-bruto.mp4 \
+            -vf "fps=1,scale=270:480,tile=5x5:margin=4:padding=4" \
+            -frames:v 1 out/contact-sheet.jpg
+
+      - name: Coletar mp4, contact sheet e logs em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v "$SPRITE_DIR/out/nz-sprite-tartaruga-bruto.mp4" out/ 2>/dev/null || true
+          cp -v "$SPRITE_DIR/out/contact-sheet.jpg" out/ 2>/dev/null || true
+          cp -v "$SPRITE_DIR/out/"*.log out/ 2>/dev/null || true
+          cp -v "$SPRITE_DIR/capture.log" "$SPRITE_DIR/capture-smoke.log" out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-sprite-tartaruga
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
