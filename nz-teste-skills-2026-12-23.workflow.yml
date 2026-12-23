@@ -1,0 +1,344 @@
+name: NZ teste skills 2026-12-23
+env:
+  PIECE_DIR: nz-teste-skills/animate/piece
+  SKILL_REPO: https://github.com/cth9191/animate.git
+  SKILL_COMMIT: 7e5eb56feb2dd573f890e1b7b34748af43d58263
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nz-teste-skills-2026-12-23.yml'
+      - 'nz-teste-skills/**'
+jobs:
+  toon-pov-1890:
+    name: toon-pov teste 1890 (9:16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PIECE_SRC: nz-teste-skills/toon-pov/piece
+      PIECE_DIR: toon-pov/pieces/nz-1890
+      TOON_POV_COMMIT: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+    steps:
+      - name: Checkout do repo (peça + wavs + timings)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Clonar toon-pov no commit fixado
+        run: |
+          git clone https://github.com/haiderfarooq3/toon-pov.git toon-pov
+          git -C toon-pov checkout "$TOON_POV_COMMIT"
+          test "$(git -C toon-pov rev-parse HEAD)" = "$TOON_POV_COMMIT"
+
+      - name: npm install + Playwright Chromium
+        working-directory: toon-pov
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Copiar a peça para dentro do toon-pov
+        run: |
+          mkdir -p toon-pov/pieces out
+          cp -r "$PIECE_SRC" "$PIECE_DIR"
+          ls -la "$PIECE_DIR" "$PIECE_DIR/voice"
+
+      - name: Montar voice.json (e voice/voice.wav) a partir de timings.json + wavs
+        run: |
+          python3 - <<'PY'
+          import json, shutil, subprocess, sys
+          from pathlib import Path
+
+          piece = Path("toon-pov/pieces/nz-1890")
+          timings_path = piece / "voice" / "timings.json"
+          script = json.loads((piece / "voice" / "script.json").read_text(encoding="utf-8"))
+          if not timings_path.exists():
+              sys.exit(f"faltando {timings_path} (timings + wavs precisam vir junto da peca)")
+          timings = json.loads(timings_path.read_text(encoding="utf-8"))
+          lines_in = timings.get("lines") or []
+          if not lines_in:
+              sys.exit("timings.json sem lines")
+
+          def norm_take(line):
+              take = line.get("take") or f"voice/{line['id']}.wav"
+              name = Path(take).name
+              # aceita "voice/x.wav", "x.wav" ou caminho qualquer terminando no wav
+              return f"voice/{name}"
+
+          lines = []
+          for line in lines_in:
+              for field in ("id", "text", "t0", "t1", "words"):
+                  if field not in line:
+                      sys.exit(f"linha sem campo {field}: {line!r}")
+              if not line["words"]:
+                  sys.exit(f"linha {line['id']} sem words")
+              take = norm_take(line)
+              if not (piece / take).exists():
+                  sys.exit(f"wav nao encontrado: {piece / take}")
+              lines.append({
+                  "id": line["id"], "text": line["text"],
+                  "t0": round(float(line["t0"]), 3), "t1": round(float(line["t1"]), 3),
+                  "take": take,
+                  "words": [{"w": w["w"], "t0": round(float(w["t0"]), 3),
+                             "t1": round(float(w["t1"]), 3)} for w in line["words"]],
+              })
+
+          script_ids = [l["id"] for l in script["lines"]]
+          if [l["id"] for l in lines] != script_ids:
+              sys.exit(f"ids do timings {[l['id'] for l in lines]} != script {script_ids}")
+
+          complete = all(isinstance(timings.get(k), (int, float))
+                         for k in ("duration", "lead", "tail"))
+          if complete:
+              shutil.copyfile(timings_path, piece / "voice.json")
+              duration = float(timings["duration"])
+              print("timings.json ja estava no formato final: copiado para voice.json")
+          else:
+              lead = float(timings.get("lead", script.get("lead", lines[0]["t0"])))
+              tail = float(timings.get("tail", script.get("tail", 1.0)))
+              duration = round(max(l["t1"] for l in lines) + tail, 3)
+              voice = {"duration": duration, "lead": lead, "tail": tail, "lines": lines}
+              (piece / "voice.json").write_text(
+                  json.dumps(voice, ensure_ascii=False, indent=1), encoding="utf-8")
+              print(f"voice.json montado: {len(lines)} linhas, duration={duration}s")
+
+          # voice/voice.wav: cada take entra no seu t0 (o export le esse arquivo unico)
+          inputs, filters = [], []
+          for i, line in enumerate(lines):
+              inputs += ["-i", str(piece / line["take"])]
+              ms = int(round(line["t0"] * 1000))
+              filters.append(
+                  f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  f"adelay={ms}|{ms}[a{i}]")
+          mix = "".join(f"[a{i}]" for i in range(len(lines)))
+          filters.append(
+              f"{mix}amix=inputs={len(lines)}:normalize=0:duration=longest,"
+              f"apad,atrim=0:{duration}[out]")
+          subprocess.run(
+              ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
+               "-filter_complex", ";".join(filters), "-map", "[out]",
+               "-ar", "48000", str(piece / "voice" / "voice.wav")],
+              check=True)
+          print("voice/voice.wav montado")
+          PY
+
+      - name: Check (safe zone, layout, determinismo)
+        id: check
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+
+      - name: Still sheet (todas as cenas)
+        run: |
+          node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
+            --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
+
+      - name: Export 1080x1920
+        run: |
+          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nz-1890.mp4 \
+            --format 9:16 2>&1 | tee out/export.log
+          cp "$PIECE_DIR/voice.json" out/voice.json
+          ls -la out
+
+      - name: Upload dos artefatos (mp4, srt, sheet, logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toon-pov-1890
+          path: out/
+          if-no-files-found: warn
+
+      - name: Falhar o job se o check reprovou (artefatos ja subiram)
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "check reprovou — ver out/check.log e out/sheet.png no artefato"
+          exit 1
+  toonshorts-roundfolk:
+    name: toonshorts roundfolk — borboleta UV (teste)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120          # generoso: render em CPU (SwiftShader, sem GPU), 360 frames
+    permissions:
+      contents: read
+    env:
+      # Caminho desta pasta dentro do repo nz-animation-render.
+      TOONSHORTS_DIR: nz-teste-skills/toonshorts
+      # Commit pinned do toonshorts-skill (MIT) — não trocar sem revisar o diff.
+      TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
+      CHROME: /usr/bin/google-chrome
+      # tools/lib.js repassa CHROME_ARGS ao puppeteer; sem --no-sandbox o Chrome dos
+      # runners Ubuntu atuais costuma não subir. O lib já liga --enable-unsafe-swiftshader.
+      CHROME_ARGS: --no-sandbox --disable-dev-shm-usage
+      # Garantia de nada pago: mesmo que existam secrets no repo, este job não os recebe.
+      ELEVENLABS_API_KEY: ""
+      EXA_API_KEY: ""
+    steps:
+      - name: Checkout do repo NZ (onde está o film.js adaptado)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg + fonte para o contact sheet
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Conferir o Chrome do runner
+        run: |
+          if [ ! -x "$CHROME" ]; then
+            echo "ERRO: $CHROME não existe nesta imagem do runner."
+            echo "Instalar chromium e ajustar a env CHROME do job."
+            exit 1
+          fi
+          "$CHROME" --version
+
+      - name: Clonar toonshorts-skill no commit pinned
+        run: |
+          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
+          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
+          git -C toonshorts-skill rev-parse HEAD
+
+      # Equivalente à parte gratuita do scripts/setup.sh (lido no clone): ele verifica
+      # ffmpeg/node/Chrome (feito acima), instala three + puppeteer-core uma vez em
+      # kits/base e linka node_modules/tools/lib para dentro de cada exemplo.
+      # As seções opcionais Exa/ElevenLabs do setup.sh ficam de fora de propósito.
+      - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
+        run: |
+          cd toonshorts-skill/kits/base
+          npm ci --no-audit --no-fund --loglevel=error
+          cd ../../examples/roundfolk
+          ln -s ../../kits/base/node_modules node_modules
+          ln -s ../../kits/base/tools tools
+          ln -s ../../kits/base/lib lib
+          ls node_modules/three/package.json node_modules/puppeteer-core/package.json
+
+      - name: Aplicar a adaptação NZ sobre o exemplo roundfolk
+        run: |
+          cp "$TOONSHORTS_DIR/film/src/film.js" toonshorts-skill/examples/roundfolk/src/film.js
+          cp "$TOONSHORTS_DIR/film/film.html"   toonshorts-skill/examples/roundfolk/film.html
+          # Os demais src/ (util, folk, world, pops, post) e o cues.json de 12 s
+          # vêm intactos do clone pinned — diff nosso = só film.js (+ título do html).
+
+      - name: Gerar trilha por código (score.js, sem amostras nem serviço pago)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          mkdir -p out
+          node tools/score.js cues.json out/score.wav 2>&1 | tee out/score.log
+
+      # Smoke de 2 s com o MESMO nome de saída do render completo: o render.js é
+      # restart-safe (stamp do código + frames em disco), então esses 60 frames são
+      # reaproveitados depois. Serve para falhar cedo e mostrar o custo/frame no log
+      # antes de comprometer o job inteiro. Se passar de ~15 s/frame, cancelar:
+      # 360 frames não cabem no timeout (ver REGISTRO.md).
+      - name: Smoke render (2 s) — custo por frame em CPU
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-toonshorts-borboleta-uv.mp4 out/score.wav --to 2 \
+            2>&1 | tee out/render-smoke.log
+
+      - name: Render completo (12 s, 360 frames a 30 fps)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-toonshorts-borboleta-uv.mp4 out/score.wav \
+            2>&1 | tee out/render.log
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,duration \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            out/nz-toonshorts-borboleta-uv.mp4 | tee out/ffprobe.log
+
+      - name: Contact sheet (1 frame por segundo, grade 3x4)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          ffmpeg -hide_banner -y -i out/nz-toonshorts-borboleta-uv.mp4 \
+            -vf "fps=1,scale=270:480,tile=3x4:margin=4:padding=4" \
+            -frames:v 1 out/contact-sheet.jpg
+
+      - name: Coletar mp4, contact sheet e logs em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v toonshorts-skill/examples/roundfolk/out/nz-toonshorts-borboleta-uv.mp4 out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/contact-sheet.jpg out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/*.log out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-toonshorts-borboleta-uv
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
+  animate-gato-cut-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg e fonte manuscrita (fallback sem a fonte)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-comic-neue || sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Clonar a skill animate no commit pinned
+        run: |
+          git clone --quiet "$SKILL_REPO" /tmp/animate-skill
+          git -C /tmp/animate-skill checkout --quiet "$SKILL_COMMIT"
+          test "$(git -C /tmp/animate-skill rev-parse HEAD)" = "$SKILL_COMMIT"
+          echo "SKILL=/tmp/animate-skill/plugins/animate/skills/animate" >> "$GITHUB_ENV"
+
+      - name: Playwright global + Chromium com dependências
+        run: |
+          npm install -g playwright
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Build da piece (gera piece/index.html e valida sintaxe)
+        run: |
+          mkdir -p out
+          set -o pipefail
+          node "$SKILL/tools/build.mjs" "$PIECE_DIR" 2>&1 | tee out/build.log
+
+      - name: Export 9:16 (frames + score sintetizado -> final.mp4)
+        run: |
+          set -o pipefail
+          node "$SKILL/tools/export.mjs" "$PIECE_DIR" --workers 4 --no-captions 2>&1 | tee out/export.log
+
+      - name: Coletar mp4, logs e contact sheet em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v "$PIECE_DIR/renders/final.mp4" out/nz-gato-escuro-cut-paper.mp4 || true
+          cp -v "$PIECE_DIR/index.html" out/piece-index.html || true
+          # contact sheet: 1 frame a cada 2s (48 frames @24fps) = 14 quadros
+          ffmpeg -y -hide_banner -loglevel error \
+            -i "$PIECE_DIR/frames/f%04d.png" \
+            -vf "select='not(mod(n\,48))',scale=270:480,tile=7x2" \
+            -frames:v 1 out/contact-sheet.png || true
+          ffprobe -hide_banner out/nz-gato-escuro-cut-paper.mp4 2>&1 | tee out/ffprobe.log || true
+          ls -la out
+
+      - name: Upload do resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: animate-gato-cut-paper
+          path: out/
+          if-no-files-found: error

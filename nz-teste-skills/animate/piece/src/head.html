@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O gato que enxerga no escuro — NZ animações</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1714; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  NZ ANIMAÇÕES — teste da skill animate (cth9191/animate, MIT,
+//  commit 7e5eb56feb2dd573f890e1b7b34748af43d58263), estilo cut-paper.
+//  "O gato que enxerga no escuro" — 9:16, 28.0s @ 120 BPM, 24fps.
+//  4 eras de 7s ligadas por 3 morphs: a lua vira o olho, a pupila
+//  dilatada vira o globo ocular, a fonte de luz vira o sol da manhã.
+//  Fato: gatos enxergam com pouca luz (pupila dilata + tapetum
+//  lucidum reflete a luz atrás da retina); NÃO enxergam no escuro total.
+//  Sem voz embutida: a narração pt-BR (roteiro.md) entra depois, fora
+//  daqui; a trilha é só o score sintetizado do kit. Nada pago.
+//  Build (no Actions): node <skill>/tools/build.mjs <esta pasta piece>
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;   // 0.5 / 0.25 / 0.125s = 12 / 6 / 3 frames
+const DURATION = 28.0;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };          // UI 9:16; conteúdo em x 60–940, y 250–1500
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive';
+const CX = 470;                                               // centro da legenda (à esquerda da faixa de UI)
+
+// eras: [t0, t1, cena]. Fronteiras com BRIDGE (src/bridges.js) fazem morph.
+const ERA_LIST = [
+  [0, 7, () => sceneNoite()],
+  [7, 14, () => scenePupila()],
+  [14, 21, () => sceneTapetum()],
+  [21, 28, () => sceneManha()],
+];
+const SHOTS = [
+  //  key        era  t0    t1    título
+  ['noite',      0,   0.0,  7.0,  'gato grande na janela, lua, olhos acesos'],
+  ['pupila',     1,   7.0,  14.0, 'close dos olhos: a pupila dilata'],
+  ['tapetum',    2,   14.0, 21.0, 'corte do olho: retina e tapetum refletem a luz'],
+  ['manha',      3,   21.0, 28.0, 'sol da manhã, gato dorme, pupila fecha no cartão'],
+];
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [],                    // sem cortes secos: só morphs
+  morphs: [7.0, 14.0, 21.0],   // centros dos morphs (grade de colcheias)
+  cues: { poster: 3.75, pupila: 8.0, luz: 11.2, raio: 15.0, reflexo: 18.2, fecha: 24.8, flores: 25.2 },
+  acts: [
+    { name: '1 Noite',   role: 'build',  t0: 0.0,  t1: 7.0 },
+    { name: '2 Pupila',  role: 'build',  t0: 7.0,  t1: 14.0 },
+    { name: '3 Tapetum', role: 'turn',   t0: 14.0, t1: 21.0 },
+    { name: '4 Manhã',   role: 'gift',   t0: 21.0, t1: 28.0 },
+  ],
+  board: [
+    { t: 2.0,  title: 'gato na janela à noite', sound: 'pad grave, motivo de 3 notas', next: 'poster: pouca luz' },
+    { t: 5.5,  title: 'olhos acesos, pouca luz', sound: 'pad segue', next: 'a lua vira o olho' },
+    { t: 9.5,  title: 'pupila dilatando', sound: 'notas subindo', next: 'entra mais luz' },
+    { t: 12.5, title: 'pupila bem aberta', sound: 'brilho leve', next: 'a pupila vira o globo ocular' },
+    { t: 16.5, title: 'raios entram no olho', sound: 'pad claro', next: 'o tapetum devolve a luz' },
+    { t: 19.5, title: 'reflexo no tapetum', sound: 'chime no reflexo', next: 'a luz vira o sol' },
+    { t: 23.0, title: 'manhã, gato dormindo', sound: 'acorde quente + sub', next: 'pupila fecha no cartão' },
+    { t: 26.5, title: 'flores e pupila fechada', sound: 'notas finais', next: 'loop para a noite' },
+  ],
+  // narração pt-BR (tempos-alvo; gravação entra depois — ver roteiro.md).
+  // Também alimenta o ducking do score e o SRT opcional do export.
+  narration: [
+    { t0: 0.20,  t1: 3.60,  text: 'Com pouquíssima luz, o gato já enxerga à noite.' },
+    { t0: 3.75,  t1: 6.85,  text: 'Mas no escuro total, ele também não vê nada.' },
+    { t0: 7.60,  t1: 10.90, text: 'Com menos luz, a pupila dele se abre bem grande.' },
+    { t0: 11.05, t1: 13.85, text: 'Assim, entra bem mais luz no olho.' },
+    { t0: 14.55, t1: 18.00, text: 'Atrás da retina, uma camada reflete a luz: o tapetum.' },
+    { t0: 18.15, t1: 20.85, text: 'A luz volta, e o olho ganha outra chance.' },
+    { t0: 21.60, t1: 27.30, text: 'Por isso os olhos brilham à noite. De manhã, a pupila fecha de novo.' },
+  ],
+};
+window.TIMELINE = TIMELINE;
