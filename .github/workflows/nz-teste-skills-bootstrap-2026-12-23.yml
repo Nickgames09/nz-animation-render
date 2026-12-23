@@ -1,0 +1,35 @@
+name: NZ teste skills bootstrap 2026-12-23
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote e commitar
+        run: |
+          set -e
+          rm -rf /tmp/nz
+          mkdir -p /tmp/nz
+          unzip -o nz-teste-skills-2026-12-23-pacote.zip -d /tmp/nz
+          find /tmp/nz -maxdepth 4 -print | head -n 200
+          SRC=/tmp/nz
+          if [ ! -d "$SRC/.github/workflows" ]; then
+            FOUND=$(find /tmp/nz -type d -path '*/.github/workflows' | head -n 1)
+            SRC=$(dirname "$(dirname "$FOUND")")
+          fi
+          echo "SRC=$SRC"
+          cp -a "$SRC"/. ./
+          rm -rf __MACOSX
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "sem mudancas"
+            exit 0
+          fi
+          git commit -m "Teste NZ skills 2026-12-23: arquivos extraidos"
+          git push
