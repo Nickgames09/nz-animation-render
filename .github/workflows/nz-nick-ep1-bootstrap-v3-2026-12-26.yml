@@ -1,0 +1,39 @@
+name: nz-nick-ep1-bootstrap-v3
+on:
+  push:
+    paths:
+      - '.github/workflows/nz-nick-ep1-bootstrap-v3-2026-12-26.yml'
+      - 'nz-nick-ep1-pacote-v3.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote v3 na raiz e commitar
+        run: |
+          set -e
+          unzip -l nz-nick-ep1-pacote-v3.zip
+          unzip -o nz-nick-ep1-pacote-v3.zip
+          echo '--- arquivos extraidos ---'
+          find nz-nick-ep1 -type f | sort | head -n 200
+          ls -la .github/workflows/ | grep -i ep1 || true
+          if [ -f .github/workflows/nz-nick-ep1-v3.yml ]; then
+            cp .github/workflows/nz-nick-ep1-v3.yml nz-nick-ep1/nz-nick-ep1-v3.yml
+            echo 'workflow v3 copiado para nz-nick-ep1/nz-nick-ep1-v3.yml'
+          else
+            echo 'AVISO: .github/workflows/nz-nick-ep1-v3.yml nao encontrado no zip'
+            find . -name '*ep1*v3*.yml' -o -name '*ep1*v3*.yaml' | sort
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . ':!.github' ':!nz-nick-ep1-pacote-v3.zip'
+          git status --short
+          if git diff --cached --quiet; then
+            echo 'sem mudancas'
+            exit 0
+          fi
+          git commit -m "Extrai nz-nick-ep1-pacote-v3.zip na raiz (bootstrap v3)"
+          git push
