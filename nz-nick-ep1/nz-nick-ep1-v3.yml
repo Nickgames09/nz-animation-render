@@ -1,0 +1,165 @@
+name: NZ Nick RPG Ep1 estreia toon-pov
+env:
+  PIECE_DIR: nz-teste-skills/animate/piece
+  SKILL_REPO: https://github.com/cth9191/animate.git
+  SKILL_COMMIT: 7e5eb56feb2dd573f890e1b7b34748af43d58263
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nz-nick-ep1-v3.yml'
+      - 'nz-nick-ep1-v3/**'
+jobs:
+  nick-ep1:
+    name: toon-pov teste 1890 (9:16)
+    runs-on: ubuntu-24.04  # Playwright 1.58 nao suporta chromium ubuntu26.04
+    timeout-minutes: 30
+    env:
+      PIECE_SRC: nz-nick-ep1-v3/piece
+      PIECE_DIR: toon-pov/pieces/nz-nick
+      TOON_POV_COMMIT: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+    steps:
+      - name: Checkout do repo (peça + wavs + timings)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Clonar toon-pov no commit fixado
+        run: |
+          git clone https://github.com/haiderfarooq3/toon-pov.git toon-pov
+          git -C toon-pov checkout "$TOON_POV_COMMIT"
+          test "$(git -C toon-pov rev-parse HEAD)" = "$TOON_POV_COMMIT"
+
+      - name: npm install + Playwright Chromium
+        working-directory: toon-pov
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Copiar a peça para dentro do toon-pov
+        run: |
+          for f in "$PIECE_SRC"/voice/*.wav.b64; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
+          mkdir -p toon-pov/pieces out
+          cp -r "$PIECE_SRC" "$PIECE_DIR"
+          ls -la "$PIECE_DIR" "$PIECE_DIR/voice"
+
+      - name: Montar voice.json (e voice/voice.wav) a partir de timings.json + wavs
+        run: |
+          python3 - <<'PY'
+          import json, shutil, subprocess, sys
+          from pathlib import Path
+
+          piece = Path("toon-pov/pieces/nz-nick")
+          timings_path = piece / "voice" / "timings.json"
+          script = json.loads((piece / "voice" / "script.json").read_text(encoding="utf-8"))
+          if not timings_path.exists():
+              sys.exit(f"faltando {timings_path} (timings + wavs precisam vir junto da peca)")
+          timings = json.loads(timings_path.read_text(encoding="utf-8"))
+          lines_in = timings.get("lines") or []
+          if not lines_in:
+              sys.exit("timings.json sem lines")
+
+          def norm_take(line):
+              take = line.get("take") or f"voice/{line['id']}.wav"
+              name = Path(take).name
+              # aceita "voice/x.wav", "x.wav" ou caminho qualquer terminando no wav
+              return f"voice/{name}"
+
+          lines = []
+          for line in lines_in:
+              for field in ("id", "text", "t0", "t1", "words"):
+                  if field not in line:
+                      sys.exit(f"linha sem campo {field}: {line!r}")
+              if not line["words"]:
+                  sys.exit(f"linha {line['id']} sem words")
+              take = norm_take(line)
+              if not (piece / take).exists():
+                  sys.exit(f"wav nao encontrado: {piece / take}")
+              lines.append({
+                  "id": line["id"], "text": line["text"],
+                  "t0": round(float(line["t0"]), 3), "t1": round(float(line["t1"]), 3),
+                  "take": take,
+                  "words": [{"w": w["w"], "t0": round(float(w["t0"]), 3),
+                             "t1": round(float(w["t1"]), 3)} for w in line["words"]],
+              })
+
+          script_ids = [l["id"] for l in script["lines"]]
+          if [l["id"] for l in lines] != script_ids:
+              sys.exit(f"ids do timings {[l['id'] for l in lines]} != script {script_ids}")
+
+          complete = all(isinstance(timings.get(k), (int, float))
+                         for k in ("duration", "lead", "tail"))
+          if complete:
+              shutil.copyfile(timings_path, piece / "voice.json")
+              duration = float(timings["duration"])
+              print("timings.json ja estava no formato final: copiado para voice.json")
+          else:
+              lead = float(timings.get("lead", script.get("lead", lines[0]["t0"])))
+              tail = float(timings.get("tail", script.get("tail", 1.0)))
+              duration = round(max(l["t1"] for l in lines) + tail, 3)
+              voice = {"duration": duration, "lead": lead, "tail": tail, "lines": lines}
+              (piece / "voice.json").write_text(
+                  json.dumps(voice, ensure_ascii=False, indent=1), encoding="utf-8")
+              print(f"voice.json montado: {len(lines)} linhas, duration={duration}s")
+
+          # voice/voice.wav: cada take entra no seu t0 (o export le esse arquivo unico)
+          inputs, filters = [], []
+          for i, line in enumerate(lines):
+              inputs += ["-i", str(piece / line["take"])]
+              ms = int(round(line["t0"] * 1000))
+              filters.append(
+                  f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  f"adelay={ms}|{ms}[a{i}]")
+          mix = "".join(f"[a{i}]" for i in range(len(lines)))
+          filters.append(
+              f"{mix}amix=inputs={len(lines)}:normalize=0:duration=longest,"
+              f"apad,atrim=0:{duration}[out]")
+          subprocess.run(
+              ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
+               "-filter_complex", ";".join(filters), "-map", "[out]",
+               "-ar", "48000", str(piece / "voice" / "voice.wav")],
+              check=True)
+          print("voice/voice.wav montado")
+          PY
+
+      - name: Check (safe zone, layout, determinismo)
+        id: check
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+
+      - name: Still sheet (todas as cenas)
+        run: |
+          node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
+            --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
+
+      - name: Export 1080x1920
+        run: |
+          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nick-ep1-v3.mp4 \
+            --format 9:16 2>&1 | tee out/export.log
+          cp "$PIECE_DIR/voice.json" out/voice.json
+          ls -la out
+
+      - name: Upload dos artefatos (mp4, srt, sheet, logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nick-ep1-v3
+          path: out/
+          if-no-files-found: warn
+
+      - name: Falhar o job se o check reprovou (artefatos ja subiram)
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "check reprovou — ver out/check.log e out/sheet.png no artefato"
+          exit 1
