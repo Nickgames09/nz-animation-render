@@ -1,0 +1,57 @@
+name: nz-nick-ep1-bootstrap-v5
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nz-nick-ep1-pacote-v5.zip'
+      - '.github/workflows/nz-nick-ep1-bootstrap-v5-2026-12-26.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  workflows: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract v5 package at root and install workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          unzip -l nz-nick-ep1-pacote-v5.zip
+          unzip -o nz-nick-ep1-pacote-v5.zip -d .
+          SRC=$(find . -path './.github/workflows' -prune -o -type f -name 'nz-nick-ep1-v5.yml' -print | head -n 1)
+          if [ -n "$SRC" ]; then
+            mkdir -p .github/workflows
+            cp "$SRC" .github/workflows/nz-nick-ep1-v5.yml
+            echo "Installed workflow from $SRC"
+          else
+            echo "nz-nick-ep1-v5.yml not found outside .github/workflows"
+            find . -type f \( -name '*.yml' -o -name '*.yaml' \) | sort
+          fi
+          ls -la
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if ! git diff --cached --quiet; then
+            git commit -m 'Extract Nick Ep1 v5 package and install workflow'
+            git push origin HEAD:main
+          else
+            echo 'Nothing to commit'
+          fi
+          if [ -f .github/workflows/nz-nick-ep1-v5.yml ]; then
+            sleep 5
+            for i in 1 2 3 4 5 6; do
+              if gh workflow run nz-nick-ep1-v5.yml --ref main; then
+                echo 'Dispatched nz-nick-ep1-v5'
+                break
+              fi
+              echo "Dispatch attempt $i failed, retrying"
+              sleep 10
+            done
+          fi
