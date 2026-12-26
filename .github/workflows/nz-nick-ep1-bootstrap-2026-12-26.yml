@@ -1,0 +1,27 @@
+name: nz-nick-ep1-bootstrap-2026-12-26
+on:
+  push:
+    paths:
+      - "nz-nick-ep1-pacote.zip"
+      - ".github/workflows/nz-nick-ep1-bootstrap-2026-12-26.yml"
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote
+        run: |
+          set -e
+          unzip -o nz-nick-ep1-pacote.zip -d .
+          ls -la
+          ls -la .github/workflows/
+          ls -la nz-nick-ep1/
+          cp .github/workflows/nz-nick-ep1.yml nz-nick-ep1/nz-nick-ep1.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nz-nick-ep1
+          git status --short
+          git diff --cached --quiet || git commit -m "Extrai pacote nz-nick-ep1"
+          git push
