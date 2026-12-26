@@ -1,0 +1,26 @@
+name: nz-nick-ep1-bootstrap-v4
+on:
+  push:
+    paths:
+      - "nz-nick-ep1-pacote-v4.zip"
+      - ".github/workflows/nz-nick-ep1-bootstrap-v4-2026-12-26.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extrair zip na raiz
+        run: |
+          if [ ! -f nz-nick-ep1-pacote-v4.zip ]; then echo "zip ainda nao enviado"; exit 0; fi
+          unzip -o nz-nick-ep1-pacote-v4.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!.github'
+          if git diff --cached --quiet; then echo "sem mudancas"; exit 0; fi
+          git commit -m "Extrai pacote nz-nick-ep1-v4 na raiz"
+          git push
