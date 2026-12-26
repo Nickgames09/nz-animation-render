@@ -20,13 +20,15 @@ jobs:
         run: |
           set -e
           unzip -o nz-nick-rpg-v3-pacote.zip
-          ls -la nz-nick-rpg
+          echo "===WORKFLOW-BEGIN==="
+          cat .github/workflows/nz-nick-rpg-v3.yml
+          echo "===WORKFLOW-END==="
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/nz-nick-rpg-v3.yml nz-nick-rpg
+          git add nz-nick-rpg
           if git diff --cached --quiet; then
             echo "Sem mudancas para commitar."
           else
-            git commit -m "Extrai pacote Nick RPG v3"
+            git commit -m "Extrai pacote Nick RPG v3 (pasta nz-nick-rpg)"
             git push
           fi
