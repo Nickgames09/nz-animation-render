@@ -1,0 +1,343 @@
+name: NZ grade 2026-12-27 (curiosidades)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+# Fragmento de JOB pronto para colar num workflow unico da grade 2026-12-27
+# (Nickgames09/nz-animation-render). Base: job comprovado do teste
+# corpo-por-dentro de 2026-12-23 (run 51342939350). Requer no repo:
+#   nz-2026-12-27-09h/tema.js  e  nz-2026-12-27-09h/roteiro.md
+# Artifact: nz-2026-12-27-09h (logs sempre, retencao 7 dias).
+  nz-2026-12-27-09h-estalar-dedos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Estalar os dedos da artrose (repo MIT, so no runner)
+        run: |
+          set +e
+          mkdir -p out-09h
+          log() { echo "=== $1 $(date +%s)" | tee -a out-09h/estalar.log; }
+          log deps
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out-09h/estalar.log 2>&1
+          pip install -q uv >>out-09h/estalar.log 2>&1; echo "uv exit $?" | tee -a out-09h/estalar.log
+          node --version | tee -a out-09h/estalar.log; ffmpeg -version 2>/dev/null | head -1 | tee -a out-09h/estalar.log
+          log clone-pinned
+          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git skill-09h >>out-09h/estalar.log 2>&1
+          (cd skill-09h && git checkout -q 02c6325cbee8c7df178236d42eb2fa599a69aa57 && git log -1 --oneline) | tee -a out-09h/estalar.log
+          cp skill-09h/LICENSE out-09h/LICENSE-reel-corpo-por-dentro.txt
+          log novo-projeto
+          python3 skill-09h/scripts/novo.py "$PWD/nz-estalar" --modelo corte-de-papel >>out-09h/estalar.log 2>&1; echo "novo exit $?" | tee -a out-09h/estalar.log
+          cp nz-2026-12-27-09h/tema.js nz-estalar/hf/src/tema.js
+          cp nz-2026-12-27-09h/roteiro.md out-09h/
+          python3 -c "import json; p='nz-estalar/hf/src/config.json'; c=json.load(open(p)); c['dur']=29; json.dump(c, open(p,'w'))"
+          cat nz-estalar/hf/src/config.json | tee -a out-09h/estalar.log
+          cd nz-estalar
+          log folhas-de-contato
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out-09h/geral.png 0-1739/90 >>../out-09h/estalar.log 2>&1; echo "ver-geral exit $?" | tee -a ../out-09h/estalar.log
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out-09h/gancho.png 0,4,7,8,9,12,16,24,40,64,90,104,112 >>../out-09h/estalar.log 2>&1; echo "ver-gancho exit $?" | tee -a ../out-09h/estalar.log
+          log montar-render
+          timeout 1500 uv run --no-project --with numpy --with pillow python scripts/montar.py . --render --saida nz-estalar-bruto.mp4 >>../out-09h/estalar.log 2>&1; echo "montar exit $?" | tee -a ../out-09h/estalar.log
+          cd ..
+          log coletar
+          find nz-estalar -name '*.mp4' -exec ls -la {} \; | tee -a out-09h/estalar.log
+          MP4=$(find nz-estalar -name '*.mp4' -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+          if [ -n "$MP4" ]; then
+            cp "$MP4" out-09h/nz-estalar-bruto.mp4
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out-09h/nz-estalar-bruto.mp4 | tee -a out-09h/estalar.log
+            ffmpeg -y -v error -i out-09h/nz-estalar-bruto.mp4 -vf "fps=1/2,scale=270:480,tile=5x3" -frames:v 1 out-09h/contact-sheet.jpg >>out-09h/estalar.log 2>&1; echo "sheet exit $?" | tee -a out-09h/estalar.log
+            ffmpeg -y -v error -i out-09h/nz-estalar-bruto.mp4 -af loudnorm=print_format=json -f null - 2>>out-09h/estalar.log
+          else
+            echo "SEM MP4 - ver log acima" | tee -a out-09h/estalar.log
+          fi
+          ls -laR out-09h | tee -a out-09h/estalar.log
+          log fim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-2026-12-27-09h, path: out-09h/, retention-days: 7 }
+
+# Fragmento de job do GitHub Actions — NZ 2026-12-27 12h30 "Polvo vs Golfinho"
+# (toonshorts roundfolk). Colar dentro de `jobs:` de um workflow do repo
+# nz-animation-render. Pressupõe esta pasta commitada no repo no caminho
+# TOONSHORTS_DIR abaixo (ajustar se entrar com outro caminho).
+# Nada pago: sem ElevenLabs, sem Exa. Trilha por código (tools/score.js).
+# O código de terceiros (toonshorts-skill, MIT) só roda aqui no Actions, nunca local.
+# DURAÇÃO: o filme tem window.DUR = 27.985 s (soma real da Voz C). O cues.json do
+# exemplo roundfolk é fixo em 12 s; em vez de mexer no schema dele, geramos a
+# trilha de 12 s e fazemos loop com ffmpeg até 28,5 s com fade-out — o render.js
+# corta no DUR do filme. Se um dia o cues aceitar duração, trocar o loop por ele.
+
+  nz-2026-12-27-12h30:
+    name: NZ 2026-12-27 12h30 — polvo vs golfinho (toonshorts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120          # render CPU (SwiftShader): ~840 frames, estimativa 60-80 min
+    permissions:
+      contents: read
+    env:
+      TOONSHORTS_DIR: 2026-12-27/12h30-polvo-vs-golfinho
+      TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
+      CHROME: /usr/bin/google-chrome
+      CHROME_ARGS: --no-sandbox --disable-dev-shm-usage
+      ELEVENLABS_API_KEY: ""
+      EXA_API_KEY: ""
+    steps:
+      - name: Checkout do repo NZ (onde está o film.js adaptado)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg + fonte para o contact sheet
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Conferir o Chrome do runner
+        run: |
+          if [ ! -x "$CHROME" ]; then
+            echo "ERRO: $CHROME não existe nesta imagem do runner."
+            echo "Instalar chromium e ajustar a env CHROME do job."
+            exit 1
+          fi
+          "$CHROME" --version
+
+      - name: Clonar toonshorts-skill no commit pinned
+        run: |
+          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
+          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
+          git -C toonshorts-skill rev-parse HEAD
+
+      - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
+        run: |
+          cd toonshorts-skill/kits/base
+          npm ci --no-audit --no-fund --loglevel=error
+          cd ../../examples/roundfolk
+          ln -s ../../kits/base/node_modules node_modules
+          ln -s ../../kits/base/tools tools
+          ln -s ../../kits/base/lib lib
+          ls node_modules/three/package.json node_modules/puppeteer-core/package.json
+
+      - name: Aplicar a adaptação NZ sobre o exemplo roundfolk
+        run: |
+          cp "$TOONSHORTS_DIR/film/src/film.js" toonshorts-skill/examples/roundfolk/src/film.js
+          cp "$TOONSHORTS_DIR/film/film.html"   toonshorts-skill/examples/roundfolk/film.html
+          # Os demais src/ (util, folk, world, pops, post) e o cues.json de 12 s
+          # vêm intactos do clone pinned — diff nosso = só film.js (+ título do html).
+
+      - name: Gerar trilha por código e estender até a duração do filme (27.985 s)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          mkdir -p out
+          node tools/score.js cues.json out/score-12s.wav 2>&1 | tee out/score.log
+          # cues.json é fixo em 12 s: loop da trilha até 28,5 s com fade-out de 1,2 s.
+          ffmpeg -hide_banner -y -stream_loop -1 -i out/score-12s.wav \
+            -af "atrim=0:28.5,afade=t=out:st=27.3:d=1.2" -ar 48000 out/score.wav
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/score.wav
+
+      # Smoke de 2 s com o MESMO nome de saída: o render.js é restart-safe
+      # (stamp do código + frames em disco), então os 60 frames são reaproveitados.
+      # Se passar de ~7 s/frame no log, cancelar: 840 frames não cabem no timeout.
+      - name: Smoke render (2 s) — custo por frame em CPU
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-2026-12-27-12h30-polvo-vs-golfinho.mp4 out/score.wav --to 2 \
+            2>&1 | tee out/render-smoke.log
+
+      - name: Render completo (27.985 s, 840 frames a 30 fps)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-2026-12-27-12h30-polvo-vs-golfinho.mp4 out/score.wav \
+            2>&1 | tee out/render.log
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,duration \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            out/nz-2026-12-27-12h30-polvo-vs-golfinho.mp4 | tee out/ffprobe.log
+
+      - name: Contact sheet (1 frame por segundo, grade 4x7)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          ffmpeg -hide_banner -y -i out/nz-2026-12-27-12h30-polvo-vs-golfinho.mp4 \
+            -vf "fps=1,scale=270:480,tile=4x7:margin=4:padding=4" \
+            -frames:v 1 out/contact-sheet.jpg
+
+      - name: Coletar mp4, contact sheet e logs em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v toonshorts-skill/examples/roundfolk/out/nz-2026-12-27-12h30-polvo-vs-golfinho.mp4 out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/contact-sheet.jpg out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/*.log out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-27-12h30
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
+
+# Fragmento de job para colar sob `jobs:` no workflow do repo Nickgames09/nz-animation-render.
+# Base: receita comprovada do teste toon-pov 1890 (2026-12-23), corrigida para ubuntu-24.04.
+# Pré-requisito: a pasta piece/ (story.js, piece.json, voice/*.wav, voice/script.json,
+# voice/timings.json, voice/captions.json) no repo no caminho PIECE_SRC abaixo.
+# Sem Kokoro e sem whisper: a voz chega pronta (Voz C speed 110) em wavs + timings.json.
+# O script Python monta piece/voice.json e voice/voice.wav (o export lê esse arquivo único).
+  nz-2026-12-27-17h:
+    name: NZ 2026-12-27 17h tardígrado toon-pov (9:16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIECE_SRC: nz-engine/build/2026-12-27/17h-tardigrado/piece
+      PIECE_DIR: toon-pov/pieces/nz-2026-12-27-17h
+      TOON_POV_COMMIT: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+    steps:
+      - name: Checkout do repo (peça + wavs + timings)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Clonar toon-pov no commit fixado
+        run: |
+          git clone https://github.com/haiderfarooq3/toon-pov.git toon-pov
+          git -C toon-pov checkout "$TOON_POV_COMMIT"
+          test "$(git -C toon-pov rev-parse HEAD)" = "$TOON_POV_COMMIT"
+
+      - name: npm install + Playwright Chromium
+        working-directory: toon-pov
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Copiar a peça para dentro do toon-pov
+        run: |
+          mkdir -p toon-pov/pieces out
+          cp -r "$PIECE_SRC" "$PIECE_DIR"
+          ls -la "$PIECE_DIR" "$PIECE_DIR/voice"
+
+      - name: Montar voice.json (e voice/voice.wav) a partir de timings.json + wavs
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, sys
+          from pathlib import Path
+
+          piece = Path(os.environ["PIECE_DIR"])
+          timings_path = piece / "voice" / "timings.json"
+          script = json.loads((piece / "voice" / "script.json").read_text(encoding="utf-8"))
+          if not timings_path.exists():
+              sys.exit(f"faltando {timings_path} (timings + wavs precisam vir junto da peca)")
+          timings = json.loads(timings_path.read_text(encoding="utf-8"))
+          lines_in = timings.get("lines") or []
+          if not lines_in:
+              sys.exit("timings.json sem lines")
+
+          def norm_take(line):
+              take = line.get("take") or f"voice/{line['id']}.wav"
+              return f"voice/{Path(take).name}"
+
+          lines = []
+          for line in lines_in:
+              for field in ("id", "text", "t0", "t1", "words"):
+                  if field not in line:
+                      sys.exit(f"linha sem campo {field}: {line!r}")
+              if not line["words"]:
+                  sys.exit(f"linha {line['id']} sem words")
+              take = norm_take(line)
+              if not (piece / take).exists():
+                  sys.exit(f"wav nao encontrado: {piece / take}")
+              lines.append({
+                  "id": line["id"], "text": line["text"],
+                  "t0": round(float(line["t0"]), 3), "t1": round(float(line["t1"]), 3),
+                  "take": take,
+                  "words": [{"w": w["w"], "t0": round(float(w["t0"]), 3),
+                             "t1": round(float(w["t1"]), 3)} for w in line["words"]],
+              })
+
+          script_ids = [l["id"] for l in script["lines"]]
+          if [l["id"] for l in lines] != script_ids:
+              sys.exit(f"ids do timings {[l['id'] for l in lines]} != script {script_ids}")
+
+          complete = all(isinstance(timings.get(k), (int, float))
+                         for k in ("duration", "lead", "tail"))
+          if complete:
+              shutil.copyfile(timings_path, piece / "voice.json")
+              duration = float(timings["duration"])
+              print("timings.json ja estava no formato final: copiado para voice.json")
+          else:
+              lead = float(timings.get("lead", script.get("lead", lines[0]["t0"])))
+              tail = float(timings.get("tail", script.get("tail", 1.0)))
+              duration = round(max(l["t1"] for l in lines) + tail, 3)
+              voice = {"duration": duration, "lead": lead, "tail": tail, "lines": lines}
+              (piece / "voice.json").write_text(
+                  json.dumps(voice, ensure_ascii=False, indent=1), encoding="utf-8")
+              print(f"voice.json montado: {len(lines)} linhas, duration={duration}s")
+
+          inputs, filters = [], []
+          for i, line in enumerate(lines):
+              inputs += ["-i", str(piece / line["take"])]
+              ms = int(round(line["t0"] * 1000))
+              filters.append(
+                  f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  f"adelay={ms}|{ms}[a{i}]")
+          mix = "".join(f"[a{i}]" for i in range(len(lines)))
+          filters.append(
+              f"{mix}amix=inputs={len(lines)}:normalize=0:duration=longest,"
+              f"apad,atrim=0:{duration}[out]")
+          subprocess.run(
+              ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
+               "-filter_complex", ";".join(filters), "-map", "[out]",
+               "-ar", "48000", str(piece / "voice" / "voice.wav")],
+              check=True)
+          print("voice/voice.wav montado")
+          PY
+
+      - name: Check (safe zone, layout, determinismo)
+        id: check
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+
+      - name: Still sheet (todas as cenas)
+        run: |
+          node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
+            --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
+
+      - name: Export 1080x1920
+        run: |
+          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nz-2026-12-27-17h.mp4 \
+            --format 9:16 2>&1 | tee out/export.log
+          cp "$PIECE_DIR/voice.json" out/voice.json
+          ls -la out
+
+      - name: Upload dos artefatos (mp4, srt, sheet, logs sempre)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-27-17h
+          path: out/
+          if-no-files-found: warn
+
+      - name: Falhar o job se o check reprovou (artefatos já subiram)
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "check reprovou — ver out/check.log e out/sheet.png no artefato"
+          exit 1
