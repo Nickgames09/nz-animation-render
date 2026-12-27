@@ -1,0 +1,41 @@
+{
+ "lead": 0.15,
+ "tail": 0.8,
+ "lines": [
+  {
+   "id": "espaco",
+   "text": "Esse animalzinho já sobreviveu no espaço aberto."
+  },
+  {
+   "id": "tardigrado",
+   "text": "Ele é o tardígrado, menor que um milímetro."
+  },
+  {
+   "id": "vacuo",
+   "text": "Em 2007, foi exposto ao vácuo do espaço.",
+   "say": "Em dois mil e sete, foi exposto ao vácuo do espaço."
+  },
+  {
+   "id": "dez",
+   "text": "Foram 10 dias sem ar, tomando radiação solar.",
+   "say": "Foram dez dias sem ar, tomando radiação solar."
+  },
+  {
+   "id": "segredo",
+   "text": "O segredo: ele seca e desliga quase tudo."
+  },
+  {
+   "id": "frio",
+   "text": "Nesse modo, aguenta até -272 graus.",
+   "say": "Nesse modo, aguenta até menos duzentos e setenta e dois graus."
+  },
+  {
+   "id": "volta",
+   "text": "De volta, bastou água: ele acordou, andou e reproduziu."
+  },
+  {
+   "id": "vivo",
+   "text": "Você aguentaria? Comenta uma palavra: VIVO ou MORTO."
+  }
+ ]
+}
