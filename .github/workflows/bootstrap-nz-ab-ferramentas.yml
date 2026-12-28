@@ -17,8 +17,10 @@ jobs:
       - name: Extrair pacote na raiz e commitar na branch
         run: |
           unzip -o nz-ab-ferramentas-pacote.zip
+          mkdir -p nz-ab-ferramentas/github-workflow
+          cp .github/workflows/nz-ab-ferramentas.yml nz-ab-ferramentas/github-workflow/nz-ab-ferramentas.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- ':!.github'
           git diff --cached --quiet || git commit -m "Extrai nz-ab-ferramentas-pacote.zip na raiz (bootstrap nz-ab-ferramentas)"
           git push origin HEAD:nz-ab-ferramentas
