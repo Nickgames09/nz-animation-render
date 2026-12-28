@@ -89,13 +89,18 @@ const Character: React.FC<CharProps> = ({ t, p, scale = 1.32, armL = 0.2, armR =
         <Box p={[0, 0.95, 0.07]} s={[0.42, 0.3, 0.03]} c="#0f5b66" />
         <Box p={[0, 1.42, 0.07]} s={[0.08, 0.3, 0.03]} c="#ffd66e" flat />
         {holdEyes ? ([-1, 1] as const).map((side) => (
+          // QA v4: manga pendurada vazia + antebraco solto liam 4 bracos.
+          // v5: segmentos ombro->cotovelo (manga curta horizontal) e
+          // cotovelo->mao no MESMO plano z, cotovelo sobreposto as duas
+          // pontas, mao no canto externo do olho com dedos paralelos
+          // apontando p/ dentro sobre a palpebra (nao no cabelo).
           <group key={side}>
-            <Box p={[side * 0.47, 1.34, 0.02]} r={[0, 0, side * 0.55]} s={[0.18, 0.5, 0.08]} c="#14707e" />
-            <Disc p={[side * 0.56, 1.52, 0.06]} s={[0.19, 0.19, 1]} c="#14707e" />
-            <Box p={[side * 0.45, 1.76, 0.1]} r={[0, 0, side * 0.42]} s={[0.12, 0.56, 0.06]} c="#f0bd93" />
-            <Disc p={[side * 0.33, 2.02, 0.16]} s={[0.16, 0.16, 1]} c="#f0bd93" />
-            {[-0.05, 0, 0.05].map((dx) => (
-              <Box key={dx} p={[side * 0.29 + dx, 2.08, 0.17]} r={[0, 0, side * 0.9]} s={[0.035, 0.12, 0.03]} c="#f0bd93" flat />))}
+            <Box p={[side * 0.48, 1.46, 0.1]} r={[0, 0, side * -1.29]} s={[0.2, 0.36, 0.1]} c="#14707e" />
+            <Box p={[side * 0.49, 1.73, 0.14]} r={[0, 0, side * 0.4]} s={[0.13, 0.68, 0.08]} c="#f0bd93" />
+            <Disc p={[side * 0.62, 1.42, 0.15]} s={[0.21, 0.21, 1]} c="#14707e" />
+            <Disc p={[side * 0.36, 2.04, 0.18]} s={[0.15, 0.15, 1]} c="#f0bd93" />
+            {[0, 1, 2].map((i) => (
+              <Box key={i} p={[side * 0.3, 2.05 - i * 0.05, 0.19]} r={[0, 0, side * 1.25]} s={[0.032, 0.13, 0.03]} c="#f0bd93" flat />))}
           </group>)) : <>{arm(-1, armL)}{arm(1, armR)}</>}
         <group position={[0, 1.92, 0]} rotation={[0, 0, Math.sin(t * 0.9 + seed) * 0.03]}>
           <Disc p={[0, 0, -0.03]} s={[0.84, 0.84, 1]} c="#fffaf0" />
@@ -128,19 +133,25 @@ const GiantEye: React.FC<{ p: [number, number, number]; s?: number; dry?: number
     <Sph s={[2.7, 2.15, 1.15]} c={mixCol("#ffffff", "#ffd9d2", dry)} />
     {dry > 0.05 && Array.from({ length: 9 }, (_, i) => {
       const a = (i / 9) * Math.PI * 2 + 0.4;
-      return <Box key={i} p={[Math.cos(a) * 0.92, Math.sin(a) * 0.72, 0.52]} r={[0, 0, a + 1.2]}
-        s={[0.035, 0.55, 0.02]} c="#d64541" o={dry * 0.85} flat />; })}
+      return <Box key={i} p={[Math.cos(a) * 1.0, Math.sin(a) * 0.8, 0.52]} r={[0, 0, a + 1.2]}
+        s={[0.025, 0.34, 0.02]} c="#d64541" o={dry * 0.6} flat />; })}
     <Disc p={[Math.sin(t * 1.3) * 0.08, 0, 0.56]} s={[1.25, 1.25, 1]} c="#2e7d9c" flat />
     <Disc p={[Math.sin(t * 1.3) * 0.08, 0, 0.58]} s={[0.62, 0.62, 1]} c="#14202a" flat />
     <Disc p={[0.24, 0.3, 0.6]} s={[0.24, 0.24, 1]} c="#ffffff" flat />
     {/* filme lacrimal: camada azul translucida que encolhe ao secar */}
     {film > 0.02 && <Disc p={[0, -0.12, 0.62]} s={[2.45 * film, 1.75 * film, 1]} c="#7ec8e3" o={0.38} flat />}
-    {/* palpebra superior descendo (lid 0..1) */}
+    {/* palpebra superior descendo (lid 0..1). QA v4: esfera solida lia
+        pao de hamburguer. v5: meia-lua frontal (semicirculo) cuja margem
+        reta com cilios desce e cuja altura CRESCE, topo acompanhando o
+        contorno do globo — cortina, nao domo. */}
     {lid > 0.02 && (
-    <group position={[0, lerp(0.88, 0.02, lid), 0.34]}>
-      <Sph s={[2.78, 1.55, 0.95]} c="#f0bd93" />
-      {[-0.95, -0.6, -0.25, 0.1, 0.45, 0.8, 1.05].map((x) => (
-        <Box key={x} p={[x, -0.72 + Math.abs(x) * 0.22, 0.5]} r={[0, 0, x * 0.35]} s={[0.04, 0.15, 0.03]} c="#33241a" flat />))}
+    <group position={[0, lerp(0.92, -0.5, lid), 0.64]}>
+      <mesh scale={[2.62, lerp(0.55, 3.0, lid), 1]}>
+        <circleGeometry args={[0.5, 36, 0, Math.PI]} />
+        {mat("#f0bd93", 1, true)}
+      </mesh>
+      {[-1.05, -0.7, -0.35, 0, 0.35, 0.7, 1.05].map((x) => (
+        <Box key={x} p={[x, -0.07, 0.02]} r={[0, 0, x * 0.3]} s={[0.04, 0.14, 0.03]} c="#33241a" flat />))}
     </group>)}
   </group>);
 
@@ -339,9 +350,11 @@ const Shot4: React.FC<{ t: number }> = ({ t }) => {
       <GiantEye p={[-0.68, 1.42, 0]} s={0.82} t={t} dry={0.05} film={0.95} />
       {/* as 3 camadinhas: folhas curvas translucidas sobre o olho (rotulos DOM) */}
       {layers.map((c, i) => (
-        <Sph key={c} p={[-0.68, lerp(3.05 - i * 0.3, 2.38 - i * 0.1, u), 0.42]}
+        // QA v4: discos pontudos flutuando longe do olho. v5: nascem mais
+        // perto, mais espessos/opacos e assentam abraçando o topo do globo.
+        <Sph key={c} p={[-0.68, lerp(2.78 - i * 0.26, 2.32 - i * 0.12, u), 0.5]}
           r={[0, Math.sin(t * 1.5 + i) * 0.05, Math.sin(t * 2 + i * 2) * 0.02]}
-          s={[2.05 - i * 0.14, 0.24, 0.72]} c={c} o={0.85} />))}
+          s={[1.9 - i * 0.12, 0.3, 0.72]} c={c} o={0.92} />))}
       {/* poeira varrida para o canto */}
       <Particles t={t} n={18} area={[1.6, 2.2, 0.8]} base={[lerp(-0.4, 2.5, u), 1.1, 1.0]}
         fall={0.7} size={0.05} c="#c9b18a" seed={15} />
