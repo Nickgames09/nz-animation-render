@@ -292,8 +292,8 @@ function mudGround(groundY, camX, base, dark, wet) {
 }
 function puddle(cx, cy, rx, ry, t) {
   const g = ctx.createRadialGradient(cx, cy, 20, cx, cy, rx);
-  g.addColorStop(0, "rgba(190,235,240,0.95)");
-  g.addColorStop(0.75, "rgba(90,170,190,0.9)");
+  g.addColorStop(0, "rgba(120,190,205,0.95)");
+  g.addColorStop(0.75, "rgba(55,130,150,0.92)");
   g.addColorStop(1, "rgba(60,130,150,0.55)");
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -366,7 +366,7 @@ function heronSilhouette(x, y, s, flap, color) {
   for (const sd of [-1, 1]) { // asas batendo
     ctx.save(); ctx.rotate(sd * flap);
     ctx.beginPath();
-    ctx.ellipse(-30, sd * -95, 150, 34, sd * -0.55, 0, 6.29);
+    ctx.ellipse(-20, sd * -72, 122, 27, sd * -0.42, 0, 6.29);
     ctx.fill(); ctx.restore();
   }
   ctx.strokeStyle = color; ctx.lineWidth = 9; ctx.lineCap = "round";
@@ -461,9 +461,9 @@ function drawBackground(scene, t, p) {
     ctx.restore();
     canopy(900, 620 + camY * 0.6, 1.6, "#3a7a44", t);
     canopy(150, 480 + camY * 0.6, 1.2, "#2f6e3e", t + 2);
-    const hx = lerp(-260, 330, easeOut(Math.min(1, p * 1.5)));
-    const hy = lerp(240, 430, easeOut(Math.min(1, p * 1.5))) + Math.sin(t * 2.2) * 16;
-    heronSilhouette(hx, hy, 1.05, Math.sin(t * 5.2) * 0.38, "rgba(52,44,52,0.88)");
+    const hx = lerp(-200, 250, easeOut(Math.min(1, p * 1.5)));
+    const hy = lerp(220, 350, easeOut(Math.min(1, p * 1.5))) + Math.sin(t * 2.2) * 14;
+    heronSilhouette(hx, hy, 0.72, Math.sin(t * 5.2) * 0.30, "rgba(52,44,52,0.82)");
   }
 
   mudGround(groundY, camX, scene === 3 ? "#8a683e" : "#6f5638",
@@ -508,8 +508,8 @@ function fishPose(scene, t, lt, p) {
     case 0: { // salto para a raiz diagonal, pousa e sobe um trecho
       const u = easeOut(Math.min(1, p * 1.25));
       return {
-        x: lerp(330, 620, u), y: lerp(1010, 800, u) - hop(Math.min(1, p * 1.25)) * 190,
-        size: lerp(1260, 1360, p), yaw: lerp(1.25, 0.78, u),
+        x: lerp(410, 620, u), y: lerp(1040, 830, u) - hop(Math.min(1, p * 1.25)) * 190,
+        size: lerp(1180, 1270, p), yaw: lerp(1.25, 0.78, u),
         pitch: -0.30 + p * 0.18, roll: wig,
         shadowY: 1420, shadowW: lerp(430, 300, hop(Math.min(1, p * 1.25))), shadowA: 0.34,
       };
@@ -517,66 +517,66 @@ function fishPose(scene, t, lt, p) {
     case 1: { // escalando o tronco, giro frente->3/4 (prova sprite-stacking)
       const u = smooth(p);
       return {
-        x: 600 + Math.sin(p * 9) * 26, y: lerp(1090, 700, u),
-        size: lerp(1300, 1400, p), yaw: lerp(0.55, -0.45, u),
+        x: 630 + Math.sin(p * 9) * 22, y: lerp(1180, 830, u),
+        size: lerp(1220, 1300, p), yaw: lerp(0.55, -0.45, u),
         pitch: -0.42, roll: Math.sin(p * 9) * 0.07,
-        shadowY: lerp(1090, 700, u) + 300, shadowW: 250, shadowA: 0.30, shadowXOff: 190,
+        shadowY: lerp(1180, 830, u) + 300, shadowW: 250, shadowA: 0.30, shadowXOff: 190,
       };
     }
     case 2: { // frente, olhos no topo vigiando; giro curto esquerda-direita
       return {
-        x: 540 + Math.sin(t * 1.1) * 30, y: 920 - Math.abs(Math.sin(t * 2.4)) * 46,
-        size: 1460, yaw: Math.sin(t * 0.95) * 0.52,
+        x: 540 + Math.sin(t * 1.1) * 26, y: 1060 - Math.abs(Math.sin(t * 2.4)) * 40,
+        size: 1360, yaw: Math.sin(t * 0.95) * 0.52,
         pitch: 0.06, roll: wig * 0.6,
-        shadowY: 1370, shadowW: 470, shadowA: 0.36,
+        shadowY: 1420, shadowW: 470, shadowA: 0.36,
       };
     }
     case 3: { // lado: "flexão" nas barbatanas-braço atravessando a lama
       const u = smooth(p);
       const push = Math.abs(Math.sin(t * 3.4));
       return {
-        x: lerp(320, 740, u), y: 940 - push * 58,
-        size: 1400, yaw: lerp(1.62, 1.28, u),
+        x: lerp(410, 680, u), y: 1030 - push * 52,
+        size: 1300, yaw: lerp(1.62, 1.28, u),
         pitch: Math.sin(t * 3.4) * 0.10, roll: wig,
-        shadowY: 1340, shadowW: 500 - push * 60, shadowA: 0.38,
+        shadowY: 1380, shadowW: 500 - push * 60, shadowA: 0.38,
       };
     }
     case 4: { // três pulos subindo raízes/galho
       const seg = Math.min(2, Math.floor(p * 3));
       const su = clamp01(p * 3 - seg);
-      const xs = [270, 520, 790], ys = [1060, 880, 720];
-      const x0 = seg === 0 ? 190 : xs[seg - 1], y0 = seg === 0 ? 1180 : ys[seg - 1];
+      const xs = [340, 540, 740], ys = [1120, 960, 810];
+      const x0 = seg === 0 ? 300 : xs[seg - 1], y0 = seg === 0 ? 1240 : ys[seg - 1];
       return {
         x: lerp(x0, xs[seg], easeOut(su)),
         y: lerp(y0, ys[seg], easeOut(su)) - hop(su) * 170,
-        size: 1320, yaw: [1.2, 0.62, 1.05][seg] + wig,
+        size: 1240, yaw: [1.2, 0.62, 1.05][seg] + wig,
         pitch: -0.22 + su * 0.2, roll: wig,
         shadowY: 1440, shadowW: 360 - hop(su) * 110, shadowA: 0.32,
       };
     }
     case 5: { // rolando na poça p/ molhar a pele, giro completo parcial
       return {
-        x: 540 + Math.sin(t * 1.4) * 60, y: 980 - Math.abs(Math.sin(t * 2.8)) * 70,
-        size: 1340, yaw: lerp(-0.85, 0.85, smooth(p)),
+        x: 540 + Math.sin(t * 1.4) * 50, y: 1120 - Math.abs(Math.sin(t * 2.8)) * 60,
+        size: 1260, yaw: lerp(-0.85, 0.85, smooth(p)),
         pitch: 0.10, roll: Math.sin(t * 2.8) * 0.16,
-        shadowY: 1420, shadowW: 480, shadowA: 0.30,
+        shadowY: 1480, shadowW: 480, shadowA: 0.30,
       };
     }
     case 6: { // close 3/4 respirando (pulso de escala), gotas nas guelras
       const breath = 1 + Math.sin(t * 3.1) * 0.028;
       return {
-        x: 540, y: 900 + Math.sin(t * 1.6) * 18,
-        size: 1440 * breath, yaw: lerp(-0.6, 0.18, smooth(p)),
+        x: 540, y: 1040 + Math.sin(t * 1.6) * 16,
+        size: 1340 * breath, yaw: lerp(-0.6, 0.18, smooth(p)),
         pitch: 0.04, roll: wig * 0.5,
-        shadowY: 1400, shadowW: 460, shadowA: 0.34,
+        shadowY: 1440, shadowW: 460, shadowA: 0.34,
       };
     }
     default: { // 7 fuga: espera no galho, salta p/ a copa e posa p/ o voto
       const jump = clamp01((p - 0.30) / 0.42);
       const u = easeOut(jump);
       return {
-        x: lerp(400, 700, u), y: lerp(1010, 720, u) - hop(jump) * 230,
-        size: lerp(1300, 1380, u), yaw: lerp(1.3, 0.66, u) + (jump >= 1 ? Math.sin(t * 2) * 0.06 : 0),
+        x: lerp(460, 660, u), y: lerp(1080, 810, u) - hop(jump) * 230,
+        size: lerp(1220, 1290, u), yaw: lerp(1.3, 0.66, u) + (jump >= 1 ? Math.sin(t * 2) * 0.06 : 0),
         pitch: -0.28 + jump * 0.24, roll: wig,
         shadowY: 1500, shadowW: 380 - hop(jump) * 140, shadowA: 0.30,
       };
