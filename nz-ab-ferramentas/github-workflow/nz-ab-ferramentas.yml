@@ -1,0 +1,122 @@
+name: NZ A/B ferramentas 10s (laboratorio)
+# Laboratorio isolado. Sem merge, sem publicar. QA obrigatorio. Custo zero (Actions).
+# Codigo de terceiros roda SO aqui, nunca local. Registrar SHA/versao de cada ferramenta no artifact.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["nz-ab-ferramentas/**", ".github/workflows/nz-ab-ferramentas.yml"]
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ferramentas base
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg librsvg2-bin
+          bash nz-ab-ferramentas/shared/mix_audio.sh || (cd nz-ab-ferramentas && bash shared/mix_audio.sh)
+      - uses: actions/upload-artifact@v4
+        with: {name: nz-ab-base, path: nz-ab-ferramentas/shared/dialog-10s.wav, retention-days: 7}
+  rhubarb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rhubarb v1.13.0 (MIT) pt-BR phonetic + pocketSphinx comparativo
+        working-directory: nz-ab-ferramentas
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          bash shared/mix_audio.sh
+          curl -fsSL -o rhubarb.tar.gz https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.13.0/rhubarb-linux.tar.gz
+          sha256sum rhubarb.tar.gz | tee rhubarb/SHA256.txt
+          tar xzf rhubarb.tar.gz && find . -name rhubarb -type f | head
+          RB=$(find . -name rhubarb -type f | head -1); chmod +x "$RB"
+          "$RB" -r phonetic -f json -d shared/dialog.txt -o rhubarb/mouth-phonetic.json shared/dialog-10s.wav
+          "$RB" -r pocketSphinx -f json -d shared/dialog.txt -o rhubarb/mouth-pocketsphinx.json shared/dialog-10s.wav || echo "pocketSphinx falhou (esperado p/ pt-BR)" | tee rhubarb/pocketsphinx-BLOCKED.txt
+          python3 -c "import json; d=json.load(open('rhubarb/mouth-phonetic.json')); print('cues',len(d.get('mouthCues',[])))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: nz-ab-rhubarb, path: nz-ab-ferramentas/rhubarb/, retention-days: 7}
+  psd2live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: PSD em camadas (mesmos assets)
+        working-directory: nz-ab-ferramentas
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg librsvg2-bin
+          pip install --quiet psd-tools pillow
+          bash shared/mix_audio.sh
+          python3 psd2live/build_psd.py
+      - name: PSD2Live headless (tentativa oficial; bloqueio documentado, sem fingir)
+        working-directory: nz-ab-ferramentas
+        continue-on-error: true
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p out
+          gh release view --repo tsunehimatoi/psd2live --json tagName,assets > psd2live/release.json || true
+          gh release download --repo tsunehimatoi/psd2live --pattern "*linux*" --dir psd2live/dl || echo "sem asset linux" > psd2live/BLOCKED.md
+          find psd2live/dl -type f | head -20 | tee psd2live/files.txt || true
+          CLI=$(find psd2live/dl -iname "*p2l*cli*" -o -iname "p2l" | head -1 || true)
+          if [ -n "$CLI" ]; then chmod +x "$CLI"; "$CLI" help > psd2live/cli-help.txt 2>&1 || true;
+          else echo "CLI nao localizada no release; ver release.json/files.txt. QA=PENDENTE." >> psd2live/BLOCKED.md; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: nz-ab-psd2live, path: "nz-ab-ferramentas/psd2live/\nnz-ab-ferramentas/out/", retention-days: 7}
+  skelform-randabones:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix: {route: [skelform, randabones]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Gerar formato da rota + registrar runtime oficial
+        working-directory: nz-ab-ferramentas
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg librsvg2-bin
+          bash shared/mix_audio.sh
+          if [ "${{ matrix.route }}" = skelform ]; then
+            python3 skelform/build_skf.py
+            git clone --depth 1 https://github.com/Retropaint/SkelForm.git /tmp/skelform || true
+            git -C /tmp/skelform rev-parse HEAD > skelform/RUNTIME_SHA.txt || echo "clone falhou" > skelform/BLOCKED.md
+          else
+            python3 randabones/build_dragonbones.py
+            git clone --depth 1 https://github.com/kyradais/randabones.git /tmp/randabones || true
+            git -C /tmp/randabones rev-parse HEAD > randabones/RUNTIME_SHA.txt || echo "clone falhou" > randabones/BLOCKED.md
+            find /tmp/randabones -maxdepth 2 -type f | head -30 > randabones/files.txt || true
+          fi
+      - name: Render deterministico Playwright (harness NZ, mesmos assets)
+        working-directory: nz-ab-ferramentas
+        run: |
+          npm init -y >/dev/null && npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          mkdir -p out
+          node shared/render_harness.mjs ${{ matrix.route }} out/${{ matrix.route }}.mp4 | tee out/${{ matrix.route }}-render.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "nz-ab-${{ matrix.route }}", path: "nz-ab-ferramentas/${{ matrix.route }}/\nnz-ab-ferramentas/out/", retention-days: 7}
+  qa:
+    runs-on: ubuntu-24.04
+    needs: [rhubarb, psd2live, skelform-randabones]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: artifacts}
+      - name: QA tecnico (visual continua obrigatorio)
+        working-directory: nz-ab-ferramentas
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          mkdir -p out
+          cp ../artifacts/nz-ab-skelform/out/skelform.mp4 out/ 2>/dev/null || true
+          cp ../artifacts/nz-ab-randabones/out/randabones.mp4 out/ 2>/dev/null || true
+          cp ../artifacts/nz-ab-psd2live/out/psd2live.mp4 out/ 2>/dev/null || true
+          python3 qa/qa_ab.py | tee out/qa-ab.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: nz-ab-qa, path: nz-ab-ferramentas/out/, retention-days: 7}

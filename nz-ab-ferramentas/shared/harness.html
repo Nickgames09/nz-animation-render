@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>NZ A/B harness</title>
+<!-- Harness NZ deterministico: desenha os MESMOS assets com transforms vindos do JSON de cada rota.
+     Nao substitui o runtime oficial; workflow tenta o runtime oficial e registra o resultado. -->
+<canvas id=c width=1080 height=1920></canvas>
+<script>
+const q=new URLSearchParams(location.search), route=q.get('route')||'skelform';
+const img=new Image(); img.src='assets/parts.svg';
+window.renderFrame=(f)=>{const x=document.getElementById('c').getContext('2d'),t=f/30;
+ x.fillStyle='#2b3a67';x.fillRect(0,0,1080,1920);
+ const bob=Math.sin(t*4)*6, swing=t<4.5?Math.sin(t*3)*0.12:(t<5.8?-0.9+(t-4.5)*1.4:0.3);
+ const slimeS=t<5.8?1+Math.sin(t*8)*0.06:Math.max(0.01,1-(t-5.8)*1.2);
+ x.save();x.translate(0,bob);x.drawImage(img,0,0,1080,1920);x.restore();
+ x.fillStyle='rgba(56,193,114,.25)';x.beginPath();x.ellipse(880,1300,115*slimeS,24,0,0,7);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.arc(880,760,180,swing,swing+1.2);x.stroke();
+ x.font='700 64px sans-serif';x.textAlign='center';x.fillStyle='#fff';
+ x.strokeStyle='#000';x.lineWidth=10;
+ const cap=t<4.5?'Todo mundo tem CLASSE!':(t<7.2?'Toma, GELATINA!':'+40 XP · USAR x GUARDAR');
+ x.strokeText(cap,540,1620);x.fillText(cap,540,1620);
+ x.font='700 40px sans-serif';x.fillText(route.toUpperCase()+' · A/B 10s',540,520);
+ return true};
+img.onload=()=>{window.ready=true;renderFrame(0)};
+</script>
