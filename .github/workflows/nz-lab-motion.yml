@@ -1,0 +1,59 @@
+name: NZ Lab Motion Study
+on:
+  push:
+    branches: [nz-animation-lab]
+    paths:
+      - 'nz-animation-lab/**'
+      - '.github/workflows/nz-lab-motion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg
+      - name: Render deterministic frames
+        run: |
+          mkdir -p frames output
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { resolve } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          const browser = await chromium.launch({headless:true});
+          try {
+            const page = await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+            await page.goto(pathToFileURL(resolve('nz-animation-lab/prototype.html')).href);
+            await page.evaluate(async()=>{await document.fonts.ready; for(const a of document.getAnimations()) a.pause();});
+            for(let i=0;i<300;i++){
+              await page.evaluate(t=>{for(const a of document.getAnimations()) a.currentTime=t;},i*1000/30);
+              await page.screenshot({path:'frames/'+String(i).padStart(4,'0')+'.png'});
+            }
+          } finally {await browser.close();}
+          JS
+          ffmpeg -v error -framerate 30 -i frames/%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/motion-study.mp4
+          ffmpeg -v error -i output/motion-study.mp4 -vf "fps=1,scale=216:384,tile=5x2" -frames:v 1 output/contact.jpg
+      - name: Technical QA
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','output/motion-study.mp4']))
+          s=p['streams'][0]
+          assert (s['width'],s['height'])==(1080,1920)
+          assert s['avg_frame_rate']=='30/1'
+          assert abs(float(p['format']['duration'])-10)<0.1
+          print('Technical QA passed; artistic approval still required.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-lab-motion-study
+          path: output/
+          retention-days: 7
