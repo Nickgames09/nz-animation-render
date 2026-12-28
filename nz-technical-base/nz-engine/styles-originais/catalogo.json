@@ -1,0 +1,671 @@
+{
+  "schema": "nz-estilos-originais/1",
+  "count": 14,
+  "relacao_catalogo_648": "Expansão além do catálogo paramétrico de 648 (styles/catalog.json) e dos 4 packs genéricos: aqui cada estilo é linguagem autoral completa com assinatura, não combinação de família×material×luz.",
+  "licoes_actions_2026_12_19": "Incorporadas de docs/LICOES-ACTIONS-2026-12-19.md: stroke_reveal/morph/diagram_build (Manim como primitiva, nunca como estilo), timeline/spring+clamp (Remotion como conceito, nunca núcleo), biblioteca de planos original NZ (shotlist sem copiar planos), QA anti-dummy + contrato manifest/qa. Implementação própria em primitivas.py; prova visual em demos/primitivas-acoes-proof.png. NZ-O05/O06 = stroke contínuo; NZ-O07 = diagram_build; NZ-O02/O10 = morph de luz.",
+  "regra_rotacao": "Nunca repetir estilo em dias seguidos; casar estilo×tema; Lumi 20h segue no padrão v7 próprio, fora desta lista; curiosidade nunca usa o fundo/personagem da Lumi.",
+  "styles": [
+    {
+      "id": "NZ-O01",
+      "slug": "papel-mare",
+      "nome": "Papel-Maré",
+      "assinatura_nz": "Camadas de papel recortado com borda rasgada clara e sombra projetada real entre planos; o mundo ondula como maré de papel.",
+      "paleta": [
+        "#f7e8c9",
+        "#f2a65a",
+        "#d1495b",
+        "#30638e",
+        "#173f5f",
+        "#0d2733"
+      ],
+      "camera": "Dolly-in lento + pan lateral; parallax forte entre 6+ camadas (fundo 0.2x → frente 1.4x), subpixel.",
+      "luz": "Sol baixo lateral quente; cada camada projeta sombra suave na de trás; halo difuso no astro.",
+      "textura": "Fibra de papel (grão fino), borda rasgada irregular com filete claro, sem contorno vetorial liso.",
+      "movimento": "Ondulação senoidal defasada por camada, pássaro/personagem articulado atravessando planos, partículas de papel flutuando.",
+      "temas_uso": [
+        "natureza",
+        "oceanos",
+        "viagem",
+        "história",
+        "estações"
+      ],
+      "evitar": "Não usar como colagem plana de 2 camadas; proibido fundo liso sem sombra entre planos.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "timeline/spring (ondulação defasada por camada)",
+        "plano hero-reveal"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": true,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O02",
+      "slug": "vitral-respirante",
+      "nome": "Vitral Respirante",
+      "assinatura_nz": "Arco ogival quebrado NZ emoldurando vidro colorido com chumbo grosso; a luz 'respira' e projeta cáusticas coloridas no chão.",
+      "paleta": [
+        "#10182e",
+        "#7b2d8b",
+        "#c9184a",
+        "#ff8fa3",
+        "#ffb703",
+        "#219ebc",
+        "#80ffdb"
+      ],
+      "camera": "Push-in lento em direção ao arco + leve tilt up; raios volumétricos acompanham a câmera.",
+      "luz": "Contraluz através do vidro (fonte atrás do arco), feixes volumétricos, poeira dourada no ar, brilho pulsante sutil.",
+      "textura": "Vidro com bolhas e variação de espessura (manchas claras), chumbo fosco espesso, pedra escura na moldura.",
+      "movimento": "Pétalas/figura central girando devagar, cáusticas deslizando, poeira subindo, intensidade da luz respirando (4s).",
+      "temas_uso": [
+        "história",
+        "arte",
+        "ciência da luz",
+        "mitos",
+        "arquitetura"
+      ],
+      "evitar": "Não virar mosaico plano decorativo: sem feixe de luz + cáustica + poeira, reprova.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "morph de luz (halo âmbar→ciano, pétala abrindo)",
+        "stroke_reveal do chumbo",
+        "plano macro-textura"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": true,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O03",
+      "slug": "argila-cinematografica",
+      "nome": "Argila Cinematográfica",
+      "assinatura_nz": "Stop-motion de massinha com impressão digital visível, bordas amassadas à mão e cenário de estúdio com profundidade real.",
+      "paleta": [
+        "#ffe8d6",
+        "#ffb4a2",
+        "#e5989b",
+        "#6d6875",
+        "#84a98c",
+        "#52796f",
+        "#354f52"
+      ],
+      "camera": "Tracking lateral acompanhando o personagem; foco simulado (frente levemente desfocada), 60fps de exibição.",
+      "luz": "Luz de estúdio suave de cima-esquerda, sombra de contato macia e deformável sob pés/corpo.",
+      "textura": "Impressão digital e marcas de dedo na argila, grão de massinha, costuras onde peças se juntam.",
+      "movimento": "Animação em 12fps (on-twos) com micro-jitter de mão; personagem articulado (braços/pernas/cabeça), squash & stretch.",
+      "temas_uso": [
+        "corpo humano",
+        "animais",
+        "comida",
+        "hábitos",
+        "infantil-científico"
+      ],
+      "evitar": "Proibido argila 'limpa de CGI': sem textura de dedo + jitter + sombra de contato, reprova.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "timeline/spring (squash & stretch, pop de entrada)",
+        "plano hero-reveal"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": true,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O04",
+      "slug": "neon-chuva",
+      "nome": "Neon de Chuva",
+      "assinatura_nz": "Rua noturna molhada onde todo neon se duplica no asfalto; silhueta com guarda-chuva e contorno de luz (rim) colorido.",
+      "paleta": [
+        "#0b1026",
+        "#1b2a4a",
+        "#ff2e88",
+        "#00e5ff",
+        "#ffe74c",
+        "#7b2ff7",
+        "#e8f6ff"
+      ],
+      "camera": "Tracking para trás à frente do personagem (câmera recua), leve handheld; bokeh em primeiro plano.",
+      "luz": "Neons como fontes práticas (rosa/ciano), reflexo especular no chão molhado, névoa baixa.",
+      "textura": "Asfalto rugoso com poças-espelho, gotas na lente simuladas, grão de filme noturno.",
+      "movimento": "Chuva diagonal contínua, ondulações nas poças, reflexos tremulando, passos com balanço e respingo.",
+      "temas_uso": [
+        "tecnologia",
+        "cidade",
+        "futuro",
+        "mistério",
+        "transporte"
+      ],
+      "evitar": "Sem reflexo no chão + chuva + bokeh não é Neon de Chuva, é só fundo escuro — reprova. Nenhuma marca/texto de letreiro real.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "timeline/spring (handheld amortecido, flicker cotado)",
+        "plano hero-reveal"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": true,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O05",
+      "slug": "bordado-vivo",
+      "nome": "Bordado Vivo",
+      "assinatura_nz": "Cena costurada em tecido: contornos são linhas de ponto corrido, preenchimento é ponto cheio com direção de fio; a agulha costura a cena ao vivo.",
+      "paleta": [
+        "#faf3e3",
+        "#c1666b",
+        "#4281a4",
+        "#e4b363",
+        "#6a8e7f",
+        "#3d405b"
+      ],
+      "camera": "Macro com foco raso deslizando sobre o tecido; zoom revela a trama antes de abrir para a cena.",
+      "luz": "Luz de janela lateral rasante, que levanta a sombra de cada fio; brilho acetinado do fio de meada.",
+      "textura": "Trama de linho visível, fios com torção e fiapos, furos da agulha, bastidor de madeira na borda em planos abertos.",
+      "movimento": "Agulha entra e sai puxando o fio que desenha o elemento; elementos 'crescem' costurando, tecido ondula leve.",
+      "temas_uso": [
+        "história",
+        "natureza",
+        "tradições",
+        "corpo (tecidos)",
+        "mapas antigos"
+      ],
+      "evitar": "Não aplicar textura de tecido sobre desenho vetorial: o traço tem que ser ponto de verdade.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "stroke_reveal contínuo (agulha = ponta do traço)",
+        "plano macro-textura",
+        "diagram_build p/ mapas bordados"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O06",
+      "slug": "areia-luz",
+      "nome": "Areia e Luz",
+      "assinatura_nz": "Desenho em areia sobre mesa de luz: mãos invisíveis empurram grãos, a imagem nasce e se desfaz em transições de areia.",
+      "paleta": [
+        "#1a120b",
+        "#8a5a2b",
+        "#d9a441",
+        "#f2d492",
+        "#fff3d6"
+      ],
+      "camera": "Top-down levemente inclinada, push-in nas transições; nunca corta — uma cena vira outra empurrando areia.",
+      "luz": "Retroiluminação quente da mesa; onde a areia é fina, brilha; onde acumula, escurece (valores por espessura).",
+      "textura": "Grão individual visível, montinhos com sombra própria, rastros de dedo sulcando a superfície.",
+      "movimento": "Grãos escorrendo por gravidade, sulcos se abrindo, figura se dissolvendo em duna e renascendo.",
+      "temas_uso": [
+        "tempo",
+        "deserto",
+        "evolução",
+        "história antiga",
+        "ciclos"
+      ],
+      "evitar": "Sem grão + espessura = só sépia; reprova. Transição por corte seco é proibida neste estilo.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "stroke_reveal contínuo (dedo sulcando)",
+        "morph duna→onda sem corte seco",
+        "plano morph-transicao"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O07",
+      "slug": "blueprint-vivo",
+      "nome": "Blueprint Vivo",
+      "assinatura_nz": "Projeto técnico que se constrói sozinho: linhas de cota, hachuras e o objeto ganhando volume a partir do desenho cotado.",
+      "paleta": [
+        "#0a2a5e",
+        "#1450a0",
+        "#7fc8f8",
+        "#eaf6ff",
+        "#ffd166"
+      ],
+      "camera": "Órbita técnica lenta com snap para vistas ortográficas (frente/topo/lado) nos momentos de medida.",
+      "luz": "Sem luz natural: brilho de linha, varredura (scan) luminosa que revela volume, grade de fundo com vinheta.",
+      "textura": "Papel milimetrado azul, linha de giz/lápis branco com falhas, hachura manual nos cortes.",
+      "movimento": "Cotas se medem sozinhas, peças explodem em vista explodida e remontam, scan revela o interior.",
+      "temas_uso": [
+        "tecnologia",
+        "engenharia",
+        "invenções",
+        "espaço",
+        "anatomia técnica"
+      ],
+      "evitar": "Não usar como fundo azul com desenho branco parado: precisa construir/medir/explodir.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "diagram_build (nós/arestas/rótulos/cotas em sequência)",
+        "stroke_reveal do lápis",
+        "plano diagram-build"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O08",
+      "slug": "aquarela-submersa",
+      "nome": "Aquarela Submersa",
+      "assinatura_nz": "Pigmento difundindo em água de verdade: bordas florescem, cores sangram uma na outra e a cena vive dentro da mancha.",
+      "paleta": [
+        "#eaf4f4",
+        "#a8dadc",
+        "#457b9d",
+        "#1d3557",
+        "#e63946",
+        "#f4a261"
+      ],
+      "camera": "Flutuação lenta como câmera submersa; foco suave nas bordas da mancha, nítido no centro da ação.",
+      "luz": "Luz difusa através da água, cáusticas suaves no papel, brancos são o papel seco reservado.",
+      "textura": "Granulação do pigmento, florescência (backruns), papel rugoso absorvendo, poças com borda escura.",
+      "movimento": "Difusão contínua das manchas, gotas caindo e abrindo cor, personagem nadando entre pigmentos.",
+      "temas_uso": [
+        "oceanos",
+        "emoções",
+        "natureza",
+        "clima",
+        "sonhos"
+      ],
+      "evitar": "Filtro 'aquarela' sobre vetor reprova: a difusão precisa animar e comandar a cena.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "morph de mancha de pigmento",
+        "timeline/spring (flutuação submersa)"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O09",
+      "slug": "xilogravura-movimento",
+      "nome": "Xilogravura em Movimento",
+      "assinatura_nz": "Gravura em madeira talhada que se move: hachuras esculpidas tremem, a tinta falha nas bordas e cada plano é uma matriz de cor.",
+      "paleta": [
+        "#f3e9d2",
+        "#1f1a17",
+        "#b23a2e",
+        "#2e5e4e",
+        "#d9a441"
+      ],
+      "camera": "Pan de gravura (desliza como leitura) com zooms secos em detalhes da talha; sem suavidade de câmera moderna.",
+      "luz": "Luz plana de impressão, mas com registro levemente fora (misregistration) criando halo de cor — assinatura NZ.",
+      "textura": "Veios da madeira seguindo o desenho, tinta irregular, papel amarelado com fibras.",
+      "movimento": "Hachuras vibram (boiling line de talha), água/céu em linhas onduladas esculpidas, carimbo de cor entrando por plano.",
+      "temas_uso": [
+        "folclore",
+        "história",
+        "natureza bruta",
+        "lendas",
+        "sertão/mar genéricos"
+      ],
+      "evitar": "Não copiar gravurista nenhum: talha, composição e personagens originais NZ.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "stroke_reveal da talha",
+        "plano macro-textura"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O10",
+      "slug": "geodo-prismatico",
+      "nome": "Geodo Prismático",
+      "assinatura_nz": "Interior de geodo gigante: cristais facetados refratam um feixe que se abre em espectro e ilumina a caverna como catedral mineral.",
+      "paleta": [
+        "#14092e",
+        "#3b1d6e",
+        "#8e44ec",
+        "#00d4ff",
+        "#ff5da2",
+        "#ffe9a8"
+      ],
+      "camera": "Voo lento entre cristais (dolly com desvio), profundidade de campo curta nos cristais próximos.",
+      "luz": "Um feixe-fonte refratado: cada cristal devolve cor própria, reflexos internos, poeira mineral cintilante.",
+      "textura": "Facetas com inclusões e trincas internas, brilho vítreo, rocha-mãe áspera contrastando.",
+      "movimento": "Espectro varrendo a caverna, cristais crescendo em time-lapse, cintilação por ângulo de câmera.",
+      "temas_uso": [
+        "geologia",
+        "luz/óptica",
+        "espaço",
+        "tesouros da Terra",
+        "química"
+      ],
+      "evitar": "Faceta sem refração/espectro vira low-poly genérico — reprova (distância do catálogo 648).",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "morph de cristal crescendo",
+        "morph de espectro varrendo a caverna",
+        "plano comparacao-escala"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O11",
+      "slug": "sombra-dourada",
+      "nome": "Sombra Dourada",
+      "assinatura_nz": "Teatro de silhuetas recortadas contra tela dourada: tudo é sombra negra com borda de luz, e a história se conta pela forma.",
+      "paleta": [
+        "#2b1608",
+        "#8a4b12",
+        "#e8a33d",
+        "#ffd98a",
+        "#120a04"
+      ],
+      "camera": "Plano de palco com leve parallax entre tela, silhuetas e moldura; zooms de sombra (aproxima da tela = sombra cresce).",
+      "luz": "Fonte única atrás da tela (vela/sol), halo quente, partículas de poeira no feixe, vinheta de palco.",
+      "textura": "Papelão recortado com borda levemente áspera, tela de tecido com trama, hastes finas quase invisíveis.",
+      "movimento": "Articulações de marionete de sombra (ombro/cotovelo/joelho), gestos amplos, entradas deslizando pela tela.",
+      "temas_uso": [
+        "mitos",
+        "história antiga",
+        "fábulas",
+        "astronomia antiga",
+        "teatro"
+      ],
+      "evitar": "Silhueta sem articulação nem halo dourado reprova; nada de copiar teatro de sombras de obra existente.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "timeline/spring (gestos de marionete, freeze de decisão)",
+        "plano decisao-freeze"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O12",
+      "slug": "microscopio-bioluminescente",
+      "nome": "Microscópio Bioluminescente",
+      "assinatura_nz": "Campo escuro de microscópio onde a vida brilha por dentro: organismos translúcidos com núcleos luminosos em meio a partículas.",
+      "paleta": [
+        "#02141f",
+        "#06384a",
+        "#0e7c86",
+        "#4dffdb",
+        "#b8ffe9",
+        "#ff7bac"
+      ],
+      "camera": "Deriva microscópica lenta com mudanças de foco (focus pull entre organismos), escala que engana (parece espaço).",
+      "luz": "Bioluminescência como única fonte: cada organismo ilumina o vizinho, halo de campo escuro, vinheta circular de lente.",
+      "textura": "Membranas translúcidas com organelas, gelatina do meio, bolhas e detritos fora de foco.",
+      "movimento": "Nado por cílios/flagelos, divisão celular, pulsação de brilho sincronizada, correnteza de partículas.",
+      "temas_uso": [
+        "biologia",
+        "corpo humano",
+        "oceanos profundos",
+        "bactérias",
+        "origem da vida"
+      ],
+      "evitar": "Pontinhos brilhantes em fundo escuro sem organismo articulado/translúcido reprova.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "diagram_build de organelas",
+        "stroke_reveal de flagelos",
+        "plano macro-textura"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O13",
+      "slug": "nanquim-cinematografico",
+      "nome": "Nanquim Cinematográfico",
+      "assinatura_nz": "Tinta preta sobre papel branco em escala de cinema: pinceladas viram montanhas, a tinta escorre e o vazio (ma) compõe a cena.",
+      "paleta": [
+        "#f7f3ea",
+        "#d8d2c4",
+        "#6b6b6b",
+        "#1c1c1c",
+        "#b23a2e"
+      ],
+      "camera": "Traveling contemplativo muito lento; cortes são viradas de página de papel.",
+      "luz": "Luz de papel: branco luminoso, pretos profundos, um único acento vermelho (selo NZ original) por vídeo.",
+      "textura": "Pincel seco com cerdas separadas, tinta sangrando na fibra, respingos controlados.",
+      "movimento": "Pincelada se desenhando em tempo real, névoa de tinta diluída, personagem mínimo atravessando o vazio.",
+      "temas_uso": [
+        "filosofia",
+        "natureza",
+        "tempo",
+        "história",
+        "calma/mistério"
+      ],
+      "evitar": "Não imitar obra/caligrafia de artista nenhum; selo e composição originais NZ.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "stroke_reveal da pincelada em tempo real",
+        "plano morph-transicao"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    },
+    {
+      "id": "NZ-O14",
+      "slug": "ceramica-esmaltada",
+      "nome": "Cerâmica Esmaltada",
+      "assinatura_nz": "Mundo de cerâmica vidrada: superfícies esmaltadas craqueladas, reflexo de forno e personagens de barro cozido com junta visível.",
+      "paleta": [
+        "#fdf6ec",
+        "#2a9d8f",
+        "#264653",
+        "#e9c46a",
+        "#e76f51",
+        "#f4a261"
+      ],
+      "camera": "Órbita de vitrine lenta com reflexo deslizando no esmalte; macro no craquelê ao abrir.",
+      "luz": "Luz de galeria pontual criando highlight especular que viaja pela superfície curva.",
+      "textura": "Craquelê fino no esmalte, barro cru nas juntas e bases, escorrido de esmalte congelado.",
+      "movimento": "Personagem de cerâmica articulado por juntas de barro, torno girando o cenário, brilho varrendo.",
+      "temas_uso": [
+        "arte",
+        "química dos materiais",
+        "comida",
+        "casa",
+        "história da cerâmica"
+      ],
+      "evitar": "Brilho plástico liso reprova: precisa craquelê + junta de barro + highlight viajante.",
+      "qa_anti_simples": [
+        "≥5 planos de profundidade com parallax mensurável (fundo ≠ frente)",
+        "luz com direção declarada + sombra/contato coerente (nada flutua)",
+        "atmosfera presente (poeira/névoa/partículas/bokeh conforme o estilo)",
+        "≥1 elemento articulado vivo (não só câmera mexendo em desenho parado)",
+        "câmera em movimento contínuo subpixel, sem tranco nem zoom digital borrado",
+        "textura do material visível em frame pausado (não só cor chapada)",
+        "paleta restrita à do estilo; assinatura reconhecível num frame sem legenda",
+        "QA quadro a quadro: sem flicker, sem elemento atravessando outro, contato físico ok",
+        "comparar com o melhor aprovado (planetas/bug v2/v7): se parecer simples ao lado, refazer",
+        "QA anti-dummy (lição Actions): razão de frames estáticos ≤0,25, formato vertical e movimento medidos — dummy/smoke nunca conta como QA aprovado",
+        "contrato de artefato: manifest.json + qa.json com asserções nomeadas pass/fail; sem manifesto = inconclusivo",
+        "timeline/spring: entradas com overshoot controlado e clamp; nada em velocidade constante robótica nem hold longo"
+      ],
+      "primitivas_acoes_2026_12_19": [
+        "timeline/spring (highlight viajante, torno)",
+        "plano macro-textura"
+      ],
+      "planos_biblioteca_nz": "biblioteca original em primitivas.py:PLANOS_NZ (hero-reveal, diagram-build, comparacao-escala, macro-textura, decisao-freeze, morph-transicao)",
+      "demo_renderizada": false,
+      "origem": "original NZ (código e desenho próprios; sem marcas, personagens ou repos de terceiros)"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+ "schema": "nz-style-preset/1",
+ "origin": "original NZ, generico; sem marca/personagem/asset de terceiros",
+ "qa": [
+  "sem texto na tela",
+  "contato fisico com sombra",
+  "camera com 1 movimento por plano",
+  ">=3 profundidades de parallax",
+  "legenda limpa separada do cenario"
+ ],
+ "id": "voxel-blocado",
+ "name": "Mundo de cubos em grade",
+ "geometry": "cubos empilhaveis em grade isometrica; degraus de altura",
+ "palette": {
+  "name": "propria",
+  "colors": [
+   "#6ec6e8",
+   "#58b368",
+   "#d9b380",
+   "#c0392b",
+   "#f2c49b"
+  ]
+ },
+ "material": {
+  "name": "pixel-textura",
+  "roughness": 0.85,
+  "flat_shading": true,
+  "outline_px": 0,
+  "texture_scale": 0.12
+ },
+ "lighting": {
+  "name": "sol-manha",
+  "type": "direcional",
+  "direction_deg": [
+   35,
+   48
+  ],
+  "intensity": 1.0,
+  "shadow": "dura-curta"
+ },
+ "camera": {
+  "name": "isometrica-30",
+  "projection": "ortografica",
+  "elevation_deg": 30,
+  "fov_deg": 0,
+  "move": "pan lento"
+ },
+ "render": {
+  "finish": "limpo",
+  "resolution_scale": 1.0,
+  "pixelation": 1,
+  "dither": 0.0,
+  "antialias": true
+ },
+ "elements": [
+  "terreno em degraus",
+  "casa de blocos",
+  "arvore cubica",
+  "figura blocada",
+  "nuvem de blocos"
+ ],
+ "suggested_use": "curiosidades de construcao, mapas, ecossistemas em grade",
+ "demo": {
+  "module": "nzstyles.render_demo",
+  "function": "frame_voxel",
+  "still": "demos/voxel-blocado.png",
+  "clip": "demos/voxel-blocado.mp4"
+ }
+}

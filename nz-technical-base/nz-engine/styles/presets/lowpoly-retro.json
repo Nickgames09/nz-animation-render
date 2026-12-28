@@ -1,0 +1,68 @@
+{
+ "schema": "nz-style-preset/1",
+ "origin": "original NZ, generico; sem marca/personagem/asset de terceiros",
+ "qa": [
+  "sem texto na tela",
+  "contato fisico com sombra",
+  "camera com 1 movimento por plano",
+  ">=3 profundidades de parallax",
+  "legenda limpa separada do cenario"
+ ],
+ "id": "lowpoly-retro",
+ "name": "Low-poly retro generico",
+ "geometry": "malha de poligonos grandes facetada; jitter de vertice quantizado; sem nome/marca no output",
+ "palette": {
+  "name": "propria",
+  "colors": [
+   "#3a4a8c",
+   "#e8a87c",
+   "#2f3a5e",
+   "#3f7a4e",
+   "#c1666b"
+  ]
+ },
+ "material": {
+  "name": "fosco",
+  "roughness": 0.95,
+  "flat_shading": true,
+  "outline_px": 0,
+  "texture_scale": 1.0
+ },
+ "lighting": {
+  "name": "por-do-sol",
+  "type": "direcional-quente",
+  "direction_deg": [
+   140,
+   16
+  ],
+  "intensity": 0.9,
+  "shadow": "longa"
+ },
+ "camera": {
+  "name": "tres-quartos",
+  "projection": "perspectiva",
+  "elevation_deg": 35,
+  "fov_deg": 42,
+  "move": "push_in"
+ },
+ "render": {
+  "finish": "retro-pixel",
+  "resolution_scale": 0.5,
+  "pixelation": 2,
+  "dither": 0.6,
+  "antialias": false
+ },
+ "elements": [
+  "montanhas facetadas com nevoa",
+  "chao de triangulos",
+  "pinheiros-cone",
+  "explorador low-poly"
+ ],
+ "suggested_use": "aventura, nostalgia generica, exploracao, mundos antigos de poligonos",
+ "demo": {
+  "module": "nzstyles.render_demo",
+  "function": "frame_retro",
+  "still": "demos/lowpoly-retro.png",
+  "clip": "demos/lowpoly-retro.mp4"
+ }
+}

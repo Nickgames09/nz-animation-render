@@ -1,0 +1,89 @@
+{
+  "schema": "nz-artifact-manifest/1",
+  "ferramenta": "nz-engine/styles-originais (código próprio PIL+numpy+ffmpeg)",
+  "seed": 42,
+  "formato_demos": "540x960 vertical, 3s, 30fps, mudo (prova de movimento)",
+  "licoes_incorporadas": "docs/LICOES-ACTIONS-2026-12-19.md",
+  "arquivos": [
+    {
+      "path": "demos/NZ-O01-papel-mare.mp4",
+      "bytes": 1016435,
+      "sha256": "ea618c7658acd7b791b36470da79901e826daa01a9c6aa1d491d42757bafc315"
+    },
+    {
+      "path": "demos/NZ-O01-papel-mare.png",
+      "bytes": 257425,
+      "sha256": "51d8e3c5c38a72c7c1c4b2e86a6514f0157af11317f656da55d5bf5eccade5e0"
+    },
+    {
+      "path": "demos/NZ-O02-vitral-respirante.mp4",
+      "bytes": 1129191,
+      "sha256": "f3edc2b170efdae77527b356e30a2d2225fb7a4d3a6998ff933f5865b79359fa"
+    },
+    {
+      "path": "demos/NZ-O02-vitral-respirante.png",
+      "bytes": 262939,
+      "sha256": "a7b03c5484b16f0ddf86d10186b2214d7ff576f94c13fa43e64cc9d3ac568403"
+    },
+    {
+      "path": "demos/NZ-O03-argila-cinematografica.mp4",
+      "bytes": 834732,
+      "sha256": "ca21bb24d0f7990c0b9f4d4a78c1edc1c6aa152b45006648236b59b98d3524a9"
+    },
+    {
+      "path": "demos/NZ-O03-argila-cinematografica.png",
+      "bytes": 250147,
+      "sha256": "b050cef137ee0c07b5c0255901426b6404b058d639f1be1ca380e36391d682a1"
+    },
+    {
+      "path": "demos/NZ-O04-neon-chuva.mp4",
+      "bytes": 1385215,
+      "sha256": "37cb0566d8c684a0e71632af4c6dd3cc3435119b98c892d6edd744d4661164c9"
+    },
+    {
+      "path": "demos/NZ-O04-neon-chuva.png",
+      "bytes": 325035,
+      "sha256": "5a2fa9c88687904a6327f501ef0bfa8f64848fb2961924f9b20429b5a371da67"
+    },
+    {
+      "path": "demos/contact-sheet.png",
+      "bytes": 1025509,
+      "sha256": "706028397d37f1ec7db606da0acd37ee10fef284c2dcb8bea5e8851a5f539d12"
+    },
+    {
+      "path": "demos/primitivas-acoes-proof.png",
+      "bytes": 69038,
+      "sha256": "b0c5d6986217a8420e23fe03f5a8c2bbc77d1ac90e2c966bc4abd56689caf41e"
+    },
+    {
+      "path": "catalogo.json",
+      "bytes": 40542,
+      "sha256": "d4fb724a1a7f9e42918258dc7c2d462b477b4a023b28acff4b8afac1ea1310aa"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6129,
+      "sha256": "d7a0868d951954d84b058855b0e6ab3102c149b4ba921cde73620c0a7ea1d40c"
+    },
+    {
+      "path": "estilos.py",
+      "bytes": 17296,
+      "sha256": "45b36de934bb5bb933c7718abacc8c3d51436370d2363df75c12f1eb07959b0f"
+    },
+    {
+      "path": "primitivas.py",
+      "bytes": 9021,
+      "sha256": "a88be4697453e4582a3e45cd1168d1dc25525f8b2a907c25f1b1a802022d725d"
+    },
+    {
+      "path": "render_demos.py",
+      "bytes": 18539,
+      "sha256": "0962ff3178859e5945e436a65a662933a6594ad6a532305272cbb2491560df46"
+    },
+    {
+      "path": "render_primitivas.py",
+      "bytes": 6864,
+      "sha256": "b6f2596162b3e26e11da8989ee0c0c431c8304fd7cadaccebfa4a2736773240c"
+    }
+  ]
+}

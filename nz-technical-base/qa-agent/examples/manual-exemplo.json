@@ -1,0 +1,52 @@
+{
+ "checks": {
+  "bugs_visuais": {
+   "nota": "ver findings",
+   "ok": false
+  },
+  "capa_texto": {
+   "nota": "título inteiro, capa sem duplicar legenda",
+   "ok": true
+  },
+  "cenario_progresso": {
+   "nota": "cenário muda por cena e progresso visível muda",
+   "ok": true
+  },
+  "contato_fisico": {
+   "nota": "pés assentados com sombra de contato, sem flutuação",
+   "ok": true
+  },
+  "legenda_visual": {
+   "nota": "limpa, terço inferior, sem cobrir personagem",
+   "ok": true
+  },
+  "roupa_corpo": {
+   "nota": "roupa completa/opaca em todos os frames das folhas",
+   "ok": true
+  },
+  "shorts_capa_feed": {
+   "ok": true,
+   "nota": "1º frame legível em miniatura do feed (folha-primeiro-frame-capa-feed.png): personagem+texto grandes, sem depender de thumbnail"
+  },
+  "shorts_titulo_gancho": {
+   "ok": true,
+   "nota": "título curto com gancho, capa confere, comentário de uma palavra pronto"
+  }
+ },
+ "findings": [
+  {
+   "category": "bugs_visuais",
+   "description": "Exemplo: lanterna troca de mão sem transição (teleport).",
+   "fix": "Interpolar a troca de mão ou manter na mão esquerda.",
+   "severity": "ALTO",
+   "t_end": 7.75,
+   "t_start": 7.25
+  }
+ ],
+ "folhas_revisadas": [
+  "folha-densa-01.png",
+  "folha-transicoes.png",
+  "folha-legenda.png"
+ ],
+ "reviewer": "agente-qa-nz"
+}

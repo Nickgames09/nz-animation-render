@@ -1,0 +1,68 @@
+{
+ "schema": "nz-style-preset/1",
+ "origin": "original NZ, generico; sem marca/personagem/asset de terceiros",
+ "qa": [
+  "sem texto na tela",
+  "contato fisico com sombra",
+  "camera com 1 movimento por plano",
+  ">=3 profundidades de parallax",
+  "legenda limpa separada do cenario"
+ ],
+ "id": "avatar-blocado",
+ "name": "Avatar blocado estilizado",
+ "geometry": "primitivas blocadas articuladas (ombro/cotovelo/quadril/joelho), cabeca cubica arredondada",
+ "palette": {
+  "name": "propria",
+  "colors": [
+   "#241b4d",
+   "#ffb703",
+   "#fb8500",
+   "#2b50aa",
+   "#f2c49b"
+  ]
+ },
+ "material": {
+  "name": "satinado",
+  "roughness": 0.55,
+  "flat_shading": true,
+  "outline_px": 0,
+  "texture_scale": 1.0
+ },
+ "lighting": {
+  "name": "estudio-tres-pontos",
+  "type": "tres-pontos",
+  "direction_deg": [
+   30,
+   45
+  ],
+  "intensity": 1.0,
+  "shadow": "suave"
+ },
+ "camera": {
+  "name": "frontal-palco",
+  "projection": "perspectiva",
+  "elevation_deg": 0,
+  "fov_deg": 38,
+  "move": "push_in leve"
+ },
+ "render": {
+  "finish": "suave-cinema",
+  "resolution_scale": 1.0,
+  "pixelation": 1,
+  "dither": 0.08,
+  "antialias": true
+ },
+ "elements": [
+  "plataforma de palco",
+  "figura articulada acenando",
+  "confetes geometricos",
+  "props flutuantes"
+ ],
+ "suggested_use": "apresentador recorrente, corpo humano, dancas/gestos, antes-e-depois",
+ "demo": {
+  "module": "nzstyles.render_demo",
+  "function": "frame_avatar",
+  "still": "demos/avatar-blocado.png",
+  "clip": "demos/avatar-blocado.mp4"
+ }
+}

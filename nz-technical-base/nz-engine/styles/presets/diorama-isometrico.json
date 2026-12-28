@@ -1,0 +1,70 @@
+{
+ "schema": "nz-style-preset/1",
+ "origin": "original NZ, generico; sem marca/personagem/asset de terceiros",
+ "qa": [
+  "sem texto na tela",
+  "contato fisico com sombra",
+  "camera com 1 movimento por plano",
+  ">=3 profundidades de parallax",
+  "legenda limpa separada do cenario"
+ ],
+ "id": "diorama-isometrico",
+ "name": "Diorama life-sim isometrico",
+ "geometry": "caixa-cenario isometrica com paredes cortadas; moveis em caixas iso",
+ "palette": {
+  "name": "propria",
+  "colors": [
+   "#a8dadc",
+   "#f4e1c1",
+   "#d9a066",
+   "#457b9d",
+   "#e63946"
+  ]
+ },
+ "material": {
+  "name": "fosco",
+  "roughness": 0.95,
+  "flat_shading": true,
+  "outline_px": 0,
+  "texture_scale": 1.0
+ },
+ "lighting": {
+  "name": "meio-dia",
+  "type": "direcional",
+  "direction_deg": [
+   10,
+   78
+  ],
+  "intensity": 1.1,
+  "shadow": "curta"
+ },
+ "camera": {
+  "name": "isometrica-30",
+  "projection": "ortografica",
+  "elevation_deg": 30,
+  "fov_deg": 0,
+  "move": "arc lento"
+ },
+ "render": {
+  "finish": "suave-cinema",
+  "resolution_scale": 1.0,
+  "pixelation": 1,
+  "dither": 0.08,
+  "antialias": true
+ },
+ "elements": [
+  "comodo cortado",
+  "sofa e mesa",
+  "luminaria",
+  "planta",
+  "moradora miniatura",
+  "janela com sol"
+ ],
+ "suggested_use": "rotina, casa, habitos, economia domestica, mini-serie de bairro",
+ "demo": {
+  "module": "nzstyles.render_demo",
+  "function": "frame_diorama",
+  "still": "demos/diorama-isometrico.png",
+  "clip": "demos/diorama-isometrico.mp4"
+ }
+}

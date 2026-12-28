@@ -1,0 +1,9 @@
+[project]
+name = "nz-engine"
+version = "1.0.0"
+description = "NZ Engine v1 — animação declarativa própria da NZ animações"
+requires-python = ">=3.10"
+dependencies = ["Pillow", "numpy"]
+
+[project.scripts]
+nzengine = "nzengine.cli:main"

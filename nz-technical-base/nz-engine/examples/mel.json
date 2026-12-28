@@ -1,0 +1,1347 @@
+{
+ "meta": {
+  "title": "Mel de 3.000 anos — NZ Engine v1 (protótipo)",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "lang": "pt-BR",
+  "fact_note": "Potes selados em tumbas egípcias + química do mel (pouca água livre, pH ácido, antisséptico natural). Ressalva: 'ainda comestível' é a lenda popular; o roteiro diz 'parece lenda, mas a química explica'."
+ },
+ "cover": {
+  "title": "MEL DE\n3.000 ANOS?!",
+  "subtitle": "ainda comestível?"
+ },
+ "audio": {
+  "narration": [
+   "../build/narr/line1_fast.mp3",
+   "../build/narr/line2_fast.mp3",
+   "../build/narr/line3_fast.mp3",
+   "../build/narr/line4_fast.mp3",
+   "../build/narr/line5_fast.mp3",
+   "../build/narr/line6_fast.mp3",
+   "../build/narr/line7_fast.mp3"
+  ],
+  "envelope": "envelope.json",
+  "cues": [
+   {
+    "t": 0.35,
+    "type": "sparkle",
+    "pan": 0.2
+   },
+   {
+    "t": 5.106,
+    "type": "plip",
+    "pan": -0.3
+   },
+   {
+    "t": 10.463999999999999,
+    "type": "pop",
+    "pan": 0.4
+   },
+   {
+    "t": 14.986999999999998,
+    "type": "pop",
+    "pan": -0.4
+   },
+   {
+    "t": 18.604999999999997,
+    "type": "buzz",
+    "pan": -0.35
+   },
+   {
+    "t": 20.705,
+    "type": "thud",
+    "pan": 0.3
+   },
+   {
+    "t": 24.298,
+    "type": "sparkle",
+    "pan": 0.0
+   },
+   {
+    "t": 27.089,
+    "type": "chime",
+    "pan": 0.25
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "gancho-tumba",
+   "camera": {
+    "move": "push_in",
+    "amount": 1.0,
+    "shake": 1.6
+   },
+   "particles": {
+    "type": "dust",
+    "count": 70,
+    "color": "#ffcf7a",
+    "speed": 18,
+    "size": 4
+   },
+   "character": {
+    "x": 252,
+    "y": 930,
+    "scale": 0.8,
+    "pose": "point",
+    "expression": "surprised",
+    "look": [
+     1,
+     0.2
+    ],
+    "enter": "left",
+    "depth": 0.92,
+    "seed": 1
+   },
+   "elements": [
+    {
+     "type": "tomb_wall",
+     "depth": 0.22,
+     "seed": 9,
+     "arch_x": 590,
+     "arch_y": 800
+    },
+    {
+     "type": "torch",
+     "x": 118,
+     "y": 1300,
+     "scale": 1.0,
+     "depth": 0.55,
+     "seed": 2
+    },
+    {
+     "type": "torch",
+     "x": 972,
+     "y": 1300,
+     "scale": 1.0,
+     "depth": 0.55,
+     "seed": 5
+    },
+    {
+     "type": "ground",
+     "y": 1470,
+     "depth": 0.72,
+     "color": "#4a3220",
+     "seed": 5
+    },
+    {
+     "type": "jar",
+     "x": 600,
+     "y": 1430,
+     "scale": 1.02,
+     "depth": 0.82,
+     "label": "3000",
+     "grounded": true,
+     "contact_shadow": true,
+     "seed": 2
+    },
+    {
+     "type": "title",
+     "x": 540,
+     "y": 268,
+     "depth": 0.95,
+     "text": "MEL DE\n3.000 ANOS?!",
+     "size": 124,
+     "accent_line": 1,
+     "at": 0.25
+    },
+    {
+     "type": "fg_leaves",
+     "depth": 1.3,
+     "color": "#120a04",
+     "count": 7,
+     "seed": 21
+    }
+   ],
+   "duration": 4.606,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Mel",
+      "t0": 0.14,
+      "t1": 0.366,
+      "keyword": false
+     },
+     {
+      "text": "de",
+      "t0": 0.366,
+      "t1": 0.557,
+      "keyword": false
+     },
+     {
+      "text": "três",
+      "t0": 0.557,
+      "t1": 0.818,
+      "keyword": true
+     },
+     {
+      "text": "mil",
+      "t0": 0.818,
+      "t1": 1.045,
+      "keyword": true
+     },
+     {
+      "text": "anos,",
+      "t0": 1.045,
+      "t1": 1.372,
+      "keyword": true
+     },
+     {
+      "text": "ainda",
+      "t0": 1.372,
+      "t1": 1.668,
+      "keyword": false
+     },
+     {
+      "text": "comestível?",
+      "t0": 1.668,
+      "t1": 2.261,
+      "keyword": true
+     },
+     {
+      "text": "Parece",
+      "t0": 2.261,
+      "t1": 2.593,
+      "keyword": false
+     },
+     {
+      "text": "lenda...",
+      "t0": 2.593,
+      "t1": 3.01,
+      "keyword": false
+     },
+     {
+      "text": "mas",
+      "t0": 3.01,
+      "t1": 3.236,
+      "keyword": false
+     },
+     {
+      "text": "a",
+      "t0": 3.236,
+      "t1": 3.392,
+      "keyword": false
+     },
+     {
+      "text": "química",
+      "t0": 3.392,
+      "t1": 3.758,
+      "keyword": true
+     },
+     {
+      "text": "explica!",
+      "t0": 3.758,
+      "t1": 4.246,
+      "keyword": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "egito",
+   "camera": {
+    "move": "pan_right",
+    "amount": 1.0
+   },
+   "particles": {
+    "type": "pollen",
+    "count": 60,
+    "color": "#ffe9a8",
+    "speed": 22,
+    "size": 4
+   },
+   "character": {
+    "x": 700,
+    "y": 900,
+    "scale": 0.92,
+    "pose": "present",
+    "expression": "proud",
+    "look": [
+     -0.6,
+     0.3
+    ],
+    "enter": "right",
+    "depth": 0.9,
+    "seed": 2
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#3b2a6b",
+     "mid": "#c65d3b",
+     "bottom": "#f7b733",
+     "sun_x": 790,
+     "sun_y": 420,
+     "sun_r": 96,
+     "clouds": 5,
+     "seed": 7,
+     "depth": 0.1
+    },
+    {
+     "type": "hills",
+     "y": 1120,
+     "depth": 0.28,
+     "color": "#a86a34",
+     "amp": 70,
+     "seed": 3
+    },
+    {
+     "type": "pyramid",
+     "x": 350,
+     "y": 1210,
+     "scale": 1.12,
+     "depth": 0.38,
+     "grounded": true
+    },
+    {
+     "type": "pyramid",
+     "x": 845,
+     "y": 1245,
+     "scale": 0.62,
+     "depth": 0.45,
+     "grounded": true
+    },
+    {
+     "type": "hills",
+     "y": 1330,
+     "depth": 0.52,
+     "color": "#c98a44",
+     "amp": 46,
+     "seed": 8
+    },
+    {
+     "type": "column",
+     "x": 152,
+     "y": 1520,
+     "scale": 0.92,
+     "depth": 0.62,
+     "seed": 11,
+     "grounded": true
+    },
+    {
+     "type": "palm",
+     "x": 918,
+     "y": 1505,
+     "scale": 0.95,
+     "depth": 0.66,
+     "seed": 4,
+     "grounded": true
+    },
+    {
+     "type": "ground",
+     "y": 1465,
+     "depth": 0.74,
+     "color": "#b97e38",
+     "seed": 6
+    },
+    {
+     "type": "jar",
+     "x": 318,
+     "y": 1475,
+     "scale": 0.6,
+     "depth": 0.84,
+     "label": "EGITO",
+     "grounded": true,
+     "contact_shadow": true,
+     "seed": 3
+    },
+    {
+     "type": "flowers",
+     "y": 1510,
+     "depth": 0.95,
+     "count": 9,
+     "seed": 8
+    }
+   ],
+   "duration": 4.158,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Potes",
+      "t0": 0.14,
+      "t1": 0.416,
+      "keyword": false
+     },
+     {
+      "text": "selados",
+      "t0": 0.416,
+      "t1": 0.756,
+      "keyword": true
+     },
+     {
+      "text": "foram",
+      "t0": 0.756,
+      "t1": 1.032,
+      "keyword": false
+     },
+     {
+      "text": "achados",
+      "t0": 1.032,
+      "t1": 1.373,
+      "keyword": false
+     },
+     {
+      "text": "em",
+      "t0": 1.373,
+      "t1": 1.55,
+      "keyword": false
+     },
+     {
+      "text": "tumbas",
+      "t0": 1.55,
+      "t1": 1.859,
+      "keyword": true
+     },
+     {
+      "text": "do",
+      "t0": 1.859,
+      "t1": 2.036,
+      "keyword": false
+     },
+     {
+      "text": "Egito",
+      "t0": 2.036,
+      "t1": 2.312,
+      "keyword": true
+     },
+     {
+      "text": "antigo,",
+      "t0": 2.312,
+      "t1": 2.681,
+      "keyword": false
+     },
+     {
+      "text": "com",
+      "t0": 2.681,
+      "t1": 2.891,
+      "keyword": false
+     },
+     {
+      "text": "o",
+      "t0": 2.891,
+      "t1": 3.036,
+      "keyword": false
+     },
+     {
+      "text": "mel",
+      "t0": 3.036,
+      "t1": 3.247,
+      "keyword": false
+     },
+     {
+      "text": "preservado.",
+      "t0": 3.247,
+      "t1": 3.798,
+      "keyword": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "sem-agua",
+   "camera": {
+    "move": "push_in",
+    "amount": 0.9
+   },
+   "particles": {
+    "type": "bubbles",
+    "count": 46,
+    "color": "#bfeaff",
+    "speed": 30,
+    "size": 7
+   },
+   "character": {
+    "x": 878,
+    "y": 1060,
+    "scale": 0.86,
+    "pose": "point",
+    "expression": "determined",
+    "look": [
+     -1,
+     -0.2
+    ],
+    "flip": -1,
+    "enter": "right",
+    "depth": 0.94,
+    "seed": 3
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#0d2b45",
+     "mid": "#14586b",
+     "bottom": "#7a4a12",
+     "sun": false,
+     "clouds": 0,
+     "depth": 0.1
+    },
+    {
+     "type": "honeycomb",
+     "x": 540,
+     "y": 560,
+     "scale": 1.18,
+     "depth": 0.26,
+     "cols": 7,
+     "rows": 5,
+     "seed": 4
+    },
+    {
+     "type": "drop_world",
+     "x": 462,
+     "y": 930,
+     "scale": 1.0,
+     "depth": 0.58,
+     "seed": 6
+    },
+    {
+     "type": "microbe",
+     "x": 700,
+     "y": 800,
+     "scale": 0.85,
+     "depth": 0.86,
+     "seed": 1,
+     "flee": true,
+     "flee_at": 1.6,
+     "flee_dx": 430,
+     "flee_dy": -190,
+     "color": "#7ac74f"
+    },
+    {
+     "type": "microbe",
+     "x": 300,
+     "y": 1120,
+     "scale": 0.62,
+     "depth": 0.88,
+     "seed": 4,
+     "flee": true,
+     "flee_at": 2.1,
+     "flee_dx": -460,
+     "flee_dy": 150,
+     "color": "#c77ac7"
+    },
+    {
+     "type": "gauge",
+     "x": 470,
+     "y": 1415,
+     "scale": 1.05,
+     "depth": 0.92,
+     "label": "ÁGUA LIVRE",
+     "from": 0.85,
+     "to": 0.17
+    },
+    {
+     "type": "fg_leaves",
+     "depth": 1.28,
+     "color": "#0a2432",
+     "count": 8,
+     "seed": 17
+    }
+   ],
+   "duration": 5.223,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Primeiro",
+      "t0": 0.14,
+      "t1": 0.546,
+      "keyword": false
+     },
+     {
+      "text": "segredo:",
+      "t0": 0.546,
+      "t1": 0.982,
+      "keyword": false
+     },
+     {
+      "text": "o",
+      "t0": 0.982,
+      "t1": 1.14,
+      "keyword": false
+     },
+     {
+      "text": "mel",
+      "t0": 1.14,
+      "t1": 1.368,
+      "keyword": false
+     },
+     {
+      "text": "tem",
+      "t0": 1.368,
+      "t1": 1.596,
+      "keyword": false
+     },
+     {
+      "text": "pouquíssima",
+      "t0": 1.596,
+      "t1": 2.108,
+      "keyword": true
+     },
+     {
+      "text": "água",
+      "t0": 2.108,
+      "t1": 2.372,
+      "keyword": true
+     },
+     {
+      "text": "livre.",
+      "t0": 2.372,
+      "t1": 2.793,
+      "keyword": false
+     },
+     {
+      "text": "Sem",
+      "t0": 2.793,
+      "t1": 3.021,
+      "keyword": false
+     },
+     {
+      "text": "água,",
+      "t0": 3.021,
+      "t1": 3.352,
+      "keyword": true
+     },
+     {
+      "text": "bactéria",
+      "t0": 3.352,
+      "t1": 3.757,
+      "keyword": true
+     },
+     {
+      "text": "e",
+      "t0": 3.757,
+      "t1": 3.915,
+      "keyword": false
+     },
+     {
+      "text": "fungo",
+      "t0": 3.915,
+      "t1": 4.214,
+      "keyword": true
+     },
+     {
+      "text": "não",
+      "t0": 4.214,
+      "t1": 4.442,
+      "keyword": false
+     },
+     {
+      "text": "vivem.",
+      "t0": 4.442,
+      "t1": 4.863,
+      "keyword": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "acido",
+   "camera": {
+    "move": "arc",
+    "amount": 1.0
+   },
+   "particles": {
+    "type": "bubbles",
+    "count": 54,
+    "color": "#bfeaff",
+    "speed": 36,
+    "size": 8
+   },
+   "character": {
+    "x": 205,
+    "y": 520,
+    "scale": 0.7,
+    "pose": "shrug",
+    "expression": "amazed",
+    "look": [
+     0.8,
+     0.4
+    ],
+    "enter": "left",
+    "depth": 0.94,
+    "seed": 4
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#241640",
+     "mid": "#4a2a5e",
+     "bottom": "#8a4a12",
+     "sun": false,
+     "clouds": 0,
+     "depth": 0.1
+    },
+    {
+     "type": "honeycomb",
+     "x": 540,
+     "y": 1500,
+     "scale": 1.25,
+     "depth": 0.24,
+     "cols": 7,
+     "rows": 4,
+     "seed": 12
+    },
+    {
+     "type": "ground",
+     "y": 1485,
+     "depth": 0.7,
+     "color": "#3a2440",
+     "seed": 9
+    },
+    {
+     "type": "jar",
+     "x": 560,
+     "y": 1425,
+     "scale": 0.96,
+     "depth": 0.78,
+     "label": "pH 4",
+     "grounded": true,
+     "contact_shadow": true,
+     "seed": 5
+    },
+    {
+     "type": "shield_bubbles",
+     "x": 560,
+     "y": 1020,
+     "scale": 1.0,
+     "depth": 0.9,
+     "r": 385,
+     "label": "ÁCIDO + ANTISSÉPTICO",
+     "label_pos": "top"
+    },
+    {
+     "type": "microbe",
+     "x": 880,
+     "y": 560,
+     "scale": 0.8,
+     "depth": 0.92,
+     "seed": 7,
+     "flee": true,
+     "flee_at": 0.9,
+     "flee_dx": 480,
+     "flee_dy": -240,
+     "color": "#7ac74f"
+    },
+    {
+     "type": "microbe",
+     "x": 190,
+     "y": 1180,
+     "scale": 0.66,
+     "depth": 0.92,
+     "seed": 9,
+     "flee": true,
+     "flee_at": 1.4,
+     "flee_dx": -480,
+     "flee_dy": 120,
+     "color": "#ff8a5c"
+    }
+   ],
+   "duration": 4.218,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Segundo:",
+      "t0": 0.14,
+      "t1": 0.538,
+      "keyword": false
+     },
+     {
+      "text": "ele",
+      "t0": 0.538,
+      "t1": 0.746,
+      "keyword": false
+     },
+     {
+      "text": "é",
+      "t0": 0.746,
+      "t1": 0.89,
+      "keyword": false
+     },
+     {
+      "text": "ácido",
+      "t0": 0.89,
+      "t1": 1.162,
+      "keyword": true
+     },
+     {
+      "text": "e",
+      "t0": 1.162,
+      "t1": 1.306,
+      "keyword": false
+     },
+     {
+      "text": "libera",
+      "t0": 1.306,
+      "t1": 1.611,
+      "keyword": false
+     },
+     {
+      "text": "um",
+      "t0": 1.611,
+      "t1": 1.787,
+      "keyword": false
+     },
+     {
+      "text": "antisséptico",
+      "t0": 1.787,
+      "t1": 2.286,
+      "keyword": true
+     },
+     {
+      "text": "natural.",
+      "t0": 2.286,
+      "t1": 2.734,
+      "keyword": false
+     },
+     {
+      "text": "Micróbio",
+      "t0": 2.734,
+      "t1": 3.104,
+      "keyword": true
+     },
+     {
+      "text": "nenhum",
+      "t0": 3.104,
+      "t1": 3.409,
+      "keyword": true
+     },
+     {
+      "text": "aguenta!",
+      "t0": 3.409,
+      "t1": 3.858,
+      "keyword": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "selo-cera",
+   "camera": {
+    "move": "pan_left",
+    "amount": 1.0
+   },
+   "particles": {
+    "type": "pollen",
+    "count": 66,
+    "color": "#fff3b0",
+    "speed": 24,
+    "size": 4
+   },
+   "character": {
+    "x": 258,
+    "y": 1195,
+    "scale": 0.88,
+    "pose": "wave",
+    "expression": "happy",
+    "look": [
+     0.7,
+     -0.3
+    ],
+    "enter": "bottom",
+    "depth": 0.92,
+    "seed": 5,
+    "grounded": true,
+    "ground_y": 1470,
+    "contact_shadow": true
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#2a6bb0",
+     "mid": "#7ec8e3",
+     "bottom": "#ffe9a8",
+     "sun_x": 170,
+     "sun_y": 300,
+     "sun_r": 88,
+     "clouds": 6,
+     "seed": 15,
+     "depth": 0.1
+    },
+    {
+     "type": "hills",
+     "y": 1080,
+     "depth": 0.3,
+     "color": "#4a9e5c",
+     "amp": 80,
+     "seed": 6
+    },
+    {
+     "type": "hills",
+     "y": 1300,
+     "depth": 0.5,
+     "color": "#357a44",
+     "amp": 52,
+     "seed": 10
+    },
+    {
+     "type": "hive_branch",
+     "x": 470,
+     "y": 720,
+     "scale": 1.0,
+     "depth": 0.58,
+     "seed": 3
+    },
+    {
+     "type": "ground",
+     "y": 1460,
+     "depth": 0.74,
+     "color": "#2e6b3a",
+     "seed": 12
+    },
+    {
+     "type": "honeycomb",
+     "x": 722,
+     "y": 1175,
+     "scale": 0.74,
+     "depth": 0.72,
+     "cols": 5,
+     "rows": 4,
+     "seed": 8
+    },
+    {
+     "type": "wax_seal",
+     "x": 722,
+     "y": 1005,
+     "scale": 0.92,
+     "depth": 0.88,
+     "at": 1.0,
+     "label": "SELO DE CERA"
+    },
+    {
+     "type": "flowers",
+     "y": 1500,
+     "depth": 0.98,
+     "count": 15,
+     "seed": 14
+    },
+    {
+     "type": "grass_fg",
+     "depth": 1.26,
+     "color": "#1d4a2a",
+     "count": 40,
+     "seed": 13
+    }
+   ],
+   "duration": 3.493,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "E",
+      "t0": 0.14,
+      "t1": 0.266,
+      "keyword": false
+     },
+     {
+      "text": "as",
+      "t0": 0.266,
+      "t1": 0.421,
+      "keyword": false
+     },
+     {
+      "text": "abelhas",
+      "t0": 0.421,
+      "t1": 0.719,
+      "keyword": true
+     },
+     {
+      "text": "ainda",
+      "t0": 0.719,
+      "t1": 0.959,
+      "keyword": false
+     },
+     {
+      "text": "selam",
+      "t0": 0.959,
+      "t1": 1.2,
+      "keyword": true
+     },
+     {
+      "text": "cada",
+      "t0": 1.2,
+      "t1": 1.412,
+      "keyword": false
+     },
+     {
+      "text": "favo",
+      "t0": 1.412,
+      "t1": 1.624,
+      "keyword": false
+     },
+     {
+      "text": "com",
+      "t0": 1.624,
+      "t1": 1.807,
+      "keyword": false
+     },
+     {
+      "text": "cera,",
+      "t0": 1.807,
+      "t1": 2.073,
+      "keyword": true
+     },
+     {
+      "text": "como",
+      "t0": 2.073,
+      "t1": 2.285,
+      "keyword": false
+     },
+     {
+      "text": "uma",
+      "t0": 2.285,
+      "t1": 2.468,
+      "keyword": false
+     },
+     {
+      "text": "tampa",
+      "t0": 2.468,
+      "t1": 2.709,
+      "keyword": true
+     },
+     {
+      "text": "perfeita.",
+      "t0": 2.709,
+      "t1": 3.133,
+      "keyword": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "milenios",
+   "camera": {
+    "move": "tilt_up",
+    "amount": 1.0
+   },
+   "particles": {
+    "type": "sparkles",
+    "count": 52,
+    "color": "#ffe9a8",
+    "speed": 10,
+    "size": 5
+   },
+   "character": {
+    "x": 540,
+    "y": 505,
+    "scale": 0.82,
+    "pose": "celebrate",
+    "expression": "proud",
+    "look": [
+     0,
+     0.5
+    ],
+    "enter": "pop",
+    "depth": 0.94,
+    "seed": 6
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#14092e",
+     "mid": "#33205e",
+     "bottom": "#6b3a5e",
+     "sun": false,
+     "clouds": 3,
+     "seed": 19,
+     "depth": 0.1
+    },
+    {
+     "type": "hills",
+     "y": 1240,
+     "depth": 0.3,
+     "color": "#2c1c46",
+     "amp": 64,
+     "seed": 14
+    },
+    {
+     "type": "ground",
+     "y": 1500,
+     "depth": 0.68,
+     "color": "#241640",
+     "seed": 15
+    },
+    {
+     "type": "shelf_timeline",
+     "x": 540,
+     "y": 1035,
+     "scale": 0.92,
+     "depth": 0.6,
+     "jars": [
+      "hoje",
+      "100",
+      "1000",
+      "3000"
+     ],
+     "years": 3000,
+     "sky": "#241640"
+    },
+    {
+     "type": "fg_leaves",
+     "depth": 1.28,
+     "color": "#0d0620",
+     "count": 8,
+     "seed": 23
+    }
+   ],
+   "duration": 3.591,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Fechado",
+      "t0": 0.14,
+      "t1": 0.51,
+      "keyword": true
+     },
+     {
+      "text": "e",
+      "t0": 0.51,
+      "t1": 0.668,
+      "keyword": false
+     },
+     {
+      "text": "seco,",
+      "t0": 0.668,
+      "t1": 0.998,
+      "keyword": true
+     },
+     {
+      "text": "o",
+      "t0": 0.998,
+      "t1": 1.156,
+      "keyword": false
+     },
+     {
+      "text": "mel",
+      "t0": 1.156,
+      "t1": 1.384,
+      "keyword": false
+     },
+     {
+      "text": "atravessa",
+      "t0": 1.384,
+      "t1": 1.825,
+      "keyword": false
+     },
+     {
+      "text": "séculos...",
+      "t0": 1.825,
+      "t1": 2.318,
+      "keyword": true
+     },
+     {
+      "text": "e",
+      "t0": 2.318,
+      "t1": 2.475,
+      "keyword": false
+     },
+     {
+      "text": "até",
+      "t0": 2.475,
+      "t1": 2.704,
+      "keyword": false
+     },
+     {
+      "text": "milênios!",
+      "t0": 2.704,
+      "t1": 3.231,
+      "keyword": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "cta",
+   "camera": {
+    "move": "pull_out",
+    "amount": 1.0
+   },
+   "particles": {
+    "type": "sparkles",
+    "count": 58,
+    "color": "#ffe9a8",
+    "speed": 10,
+    "size": 5
+   },
+   "character": {
+    "x": 795,
+    "y": 905,
+    "scale": 1.0,
+    "pose": "wave",
+    "expression": "wink",
+    "look": [
+     -0.4,
+     0
+    ],
+    "enter": "right",
+    "depth": 0.92,
+    "seed": 7
+   },
+   "elements": [
+    {
+     "type": "sky",
+     "top": "#7a2a6b",
+     "mid": "#e86a3b",
+     "bottom": "#ffc93c",
+     "sun_x": 540,
+     "sun_y": 560,
+     "sun_r": 150,
+     "clouds": 5,
+     "seed": 27,
+     "depth": 0.1
+    },
+    {
+     "type": "honeycomb",
+     "x": 540,
+     "y": 240,
+     "scale": 1.05,
+     "depth": 0.26,
+     "cols": 7,
+     "rows": 3,
+     "seed": 16
+    },
+    {
+     "type": "hills",
+     "y": 1280,
+     "depth": 0.45,
+     "color": "#8a4a2b",
+     "amp": 56,
+     "seed": 18
+    },
+    {
+     "type": "ground",
+     "y": 1465,
+     "depth": 0.72,
+     "color": "#6b3a1a",
+     "seed": 20
+    },
+    {
+     "type": "jar",
+     "x": 385,
+     "y": 1440,
+     "scale": 1.0,
+     "depth": 0.84,
+     "label": "PROVA?",
+     "grounded": true,
+     "contact_shadow": true,
+     "seed": 8
+    },
+    {
+     "type": "title",
+     "x": 540,
+     "y": 335,
+     "depth": 0.95,
+     "text": "VOCÊ\nPROVARIA?",
+     "size": 110,
+     "accent_line": 1,
+     "at": 0.2
+    },
+    {
+     "type": "nz_seal",
+     "x": 808,
+     "y": 1272,
+     "scale": 0.72,
+     "depth": 0.96,
+     "at": 1.7,
+     "label": "@nz.anims"
+    },
+    {
+     "type": "flowers",
+     "y": 1515,
+     "depth": 0.98,
+     "count": 11,
+     "seed": 22
+    },
+    {
+     "type": "grass_fg",
+     "depth": 1.26,
+     "color": "#3a2410",
+     "count": 34,
+     "seed": 25
+    }
+   ],
+   "duration": 3.603,
+   "narr_offset": 0.14,
+   "caption": {
+    "words": [
+     {
+      "text": "Você",
+      "t0": 0.14,
+      "t1": 0.373,
+      "keyword": false
+     },
+     {
+      "text": "provaria",
+      "t0": 0.373,
+      "t1": 0.731,
+      "keyword": true
+     },
+     {
+      "text": "um",
+      "t0": 0.731,
+      "t1": 0.901,
+      "keyword": false
+     },
+     {
+      "text": "mel",
+      "t0": 0.901,
+      "t1": 1.103,
+      "keyword": false
+     },
+     {
+      "text": "milenar?",
+      "t0": 1.103,
+      "t1": 1.537,
+      "keyword": true
+     },
+     {
+      "text": "Comenta",
+      "t0": 1.537,
+      "t1": 1.864,
+      "keyword": true
+     },
+     {
+      "text": "aí",
+      "t0": 1.864,
+      "t1": 2.034,
+      "keyword": false
+     },
+     {
+      "text": "e",
+      "t0": 2.034,
+      "t1": 2.173,
+      "keyword": false
+     },
+     {
+      "text": "segue",
+      "t0": 2.173,
+      "t1": 2.437,
+      "keyword": true
+     },
+     {
+      "text": "a",
+      "t0": 2.437,
+      "t1": 2.576,
+      "keyword": false
+     },
+     {
+      "text": "NZ",
+      "t0": 2.576,
+      "t1": 2.746,
+      "keyword": false
+     },
+     {
+      "text": "animações!",
+      "t0": 2.746,
+      "t1": 3.244,
+      "keyword": false
+     }
+    ]
+   }
+  }
+ ]
+}

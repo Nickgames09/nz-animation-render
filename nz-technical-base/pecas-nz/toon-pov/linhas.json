@@ -1,0 +1,42 @@
+[
+ {
+  "id": "acordar",
+  "text": "Se você acordasse em mil oitocentos e noventa, sem luz elétrica?",
+  "key": "1890,"
+ },
+ {
+  "id": "oleo",
+  "text": "O óleo do lampião você comprava no armazém.",
+  "key": "lampião"
+ },
+ {
+  "id": "chama",
+  "text": "Você acendia a chama e torcia para não apagar.",
+  "key": "chama"
+ },
+ {
+  "id": "noite",
+  "text": "Sem tela brilhando, a noite chegava bem mais cedo.",
+  "key": "noite"
+ },
+ {
+  "id": "dormir",
+  "text": "Então você dormia cedo, seguindo o ritmo da escuridão.",
+  "key": "dormia"
+ },
+ {
+  "id": "galo",
+  "text": "E acordava com o galo, junto do amanhecer.",
+  "key": "galo"
+ },
+ {
+  "id": "caneca",
+  "text": "Com caneca na mão, o dia já começava.",
+  "key": "café"
+ },
+ {
+  "id": "sol",
+  "text": "Sem interruptor, era o sol quem ligava você.",
+  "key": "sol"
+ }
+]

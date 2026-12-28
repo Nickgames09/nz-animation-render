@@ -1,0 +1,67 @@
+{
+ "schema": "nz-style-taxonomy/1",
+ "axes": {
+  "family": [
+   "voxel-blocado",
+   "avatar-blocado",
+   "diorama-isometrico",
+   "lowpoly-retro",
+   "lowpoly-suave",
+   "clay-render",
+   "papel-3d",
+   "brinquedo-brilhante",
+   "miniatura",
+   "holograma",
+   "wireframe-neon",
+   "isometrico-flat"
+  ],
+  "material": [
+   "fosco",
+   "satinado",
+   "verniz",
+   "granulado",
+   "pixel-textura",
+   "contorno-tinta",
+   "translucido",
+   "metalico",
+   "emissivo"
+  ],
+  "lighting": [
+   "sol-manha",
+   "meio-dia",
+   "por-do-sol",
+   "estudio-tres-pontos",
+   "noite-luar",
+   "neon-ambiente"
+  ],
+  "camera": [
+   "isometrica-30",
+   "tres-quartos",
+   "frontal-palco",
+   "aerea-obliqua",
+   "close-baixo",
+   "orbita-lenta"
+  ],
+  "palette": [
+   "dia-claro",
+   "entardecer",
+   "pastel",
+   "floresta",
+   "deserto",
+   "noite-azul",
+   "candy",
+   "terra",
+   "gelo"
+  ],
+  "render_finish": [
+   "limpo",
+   "retro-pixel",
+   "suave-cinema",
+   "posterizado"
+  ]
+ },
+ "catalog_size": 648,
+ "full_space_size": 139968,
+ "note": "Catálogo materializa família×material×luz (648); câmera, paleta e acabamento giram deterministicamente e podem ser trocados livremente — espaço completo > 100 mil pontos.",
+ "catalog_file": "../catalog.json"
+}

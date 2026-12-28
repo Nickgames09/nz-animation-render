@@ -1,0 +1,361 @@
+{
+  "schema": "nz-qa/1",
+  "pass": true,
+  "checks": [
+    {
+      "assert": "catalogo.json atualizado",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": ">=12 estilos originais",
+      "pass": true,
+      "detail": "14"
+    },
+    {
+      "assert": "ids únicos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O01 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O01 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O01 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O02 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O02 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O02 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O03 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O03 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O03 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O04 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O04 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O04 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O05 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O05 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O05 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O06 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O06 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O06 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O07 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O07 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O07 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O08 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O08 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O08 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O09 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O09 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O09 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O10 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O10 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O10 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O11 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O11 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O11 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O12 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O12 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O12 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O13 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O13 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O13 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O14 campos completos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O14 paleta hex >=4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O14 sem marcas de terceiros",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O05 primitiva stroke_reveal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O06 primitiva stroke_reveal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O06 primitiva morph",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O07 primitiva diagram_build",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O02 primitiva morph de luz",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O10 primitiva morph",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "biblioteca de planos original NZ >=6",
+      "pass": true,
+      "detail": "6"
+    },
+    {
+      "assert": ">=4 demos renderizadas",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "assert": "NZ-O01 demo mp4+png existem",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O01 vertical 540x960",
+      "pass": true,
+      "detail": "{'width': 540, 'height': 960, 'nb_frames': '90'}"
+    },
+    {
+      "assert": "NZ-O01 frames/duração",
+      "pass": true,
+      "detail": "90f 3.000000s"
+    },
+    {
+      "assert": "NZ-O01 anti-dummy: frames estáticos <=0,25",
+      "pass": true,
+      "detail": "ratio=0.000 em 90 frames"
+    },
+    {
+      "assert": "NZ-O02 demo mp4+png existem",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O02 vertical 540x960",
+      "pass": true,
+      "detail": "{'width': 540, 'height': 960, 'nb_frames': '90'}"
+    },
+    {
+      "assert": "NZ-O02 frames/duração",
+      "pass": true,
+      "detail": "90f 3.000000s"
+    },
+    {
+      "assert": "NZ-O02 anti-dummy: frames estáticos <=0,25",
+      "pass": true,
+      "detail": "ratio=0.000 em 90 frames"
+    },
+    {
+      "assert": "NZ-O03 demo mp4+png existem",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O03 vertical 540x960",
+      "pass": true,
+      "detail": "{'width': 540, 'height': 960, 'nb_frames': '90'}"
+    },
+    {
+      "assert": "NZ-O03 frames/duração",
+      "pass": true,
+      "detail": "90f 3.000000s"
+    },
+    {
+      "assert": "NZ-O03 anti-dummy: frames estáticos <=0,25",
+      "pass": true,
+      "detail": "ratio=0.000 em 90 frames"
+    },
+    {
+      "assert": "NZ-O04 demo mp4+png existem",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "NZ-O04 vertical 540x960",
+      "pass": true,
+      "detail": "{'width': 540, 'height': 960, 'nb_frames': '90'}"
+    },
+    {
+      "assert": "NZ-O04 frames/duração",
+      "pass": true,
+      "detail": "90f 3.000000s"
+    },
+    {
+      "assert": "NZ-O04 anti-dummy: frames estáticos <=0,25",
+      "pass": true,
+      "detail": "ratio=0.000 em 90 frames"
+    },
+    {
+      "assert": "contact-sheet.png presente",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "assert": "primitivas-acoes-proof.png presente",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

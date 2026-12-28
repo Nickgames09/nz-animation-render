@@ -1,0 +1,17 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: NZ,DejaVu Sans,64,&H00FFFFFF,&H0000D7FF,&H00101010,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,2,90,90,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.15,0:00:03.27,NZ,,0,0,0,,Essa {\c&H00D7FF&}borboleta{\c&HFFFFFF&} vê o invisível!
+Dialogue: 0,0:00:03.52,0:00:06.42,NZ,,0,0,0,,Ela enxerga {\c&H00D7FF&}ultravioleta.{\c&HFFFFFF&}
+Dialogue: 0,0:00:06.67,0:00:09.88,NZ,,0,0,0,,{\c&H00D7FF&}Flores{\c&HFFFFFF&} escondem desenhos nessa luz.
+Dialogue: 0,0:00:10.13,0:00:12.47,NZ,,0,0,0,,Pra gente, eles somem.
+Dialogue: 0,0:00:12.47,0:00:14.63,NZ,,0,0,0,,Pra ela, são {\c&H00D7FF&}sinais!{\c&HFFFFFF&}
