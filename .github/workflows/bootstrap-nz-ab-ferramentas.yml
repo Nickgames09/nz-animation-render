@@ -2,7 +2,7 @@ name: bootstrap-nz-ab-ferramentas
 on:
   push:
     branches: [nz-ab-ferramentas]
-    paths: ['nz-ab-ferramentas-pacote.zip']
+    paths: ['nz-ab-ferramentas-pacote.zip', '.github/workflows/bootstrap-nz-ab-ferramentas.yml']
   workflow_dispatch:
 permissions:
   contents: write
