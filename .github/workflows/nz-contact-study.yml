@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           node --test nz-animation-lab/kinematics.test.mjs
           npm install --no-save playwright@1.51.1
           npx playwright install --with-deps chromium
