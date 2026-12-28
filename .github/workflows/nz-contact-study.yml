@@ -15,8 +15,19 @@ jobs:
   render:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - quality: preview
+            fps: 30
+          - quality: full
+            fps: 30
+          - quality: full
+            fps: 60
     env:
-      QUALITY: ${{ inputs.quality || 'preview' }}
+      QUALITY: ${{ matrix.quality }}
+      FPS: ${{ matrix.fps }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
@@ -35,32 +46,33 @@ jobs:
           npx playwright install --with-deps chromium
           mkdir -p frames out
           python3 -m http.server 8765 >/tmp/nz-http.log 2>&1 &
-          node --input-type=module <<'JS'
+          /usr/bin/time -p -o out/capture-time.txt node --input-type=module <<'JS'
           import {chromium} from 'playwright';
           const b=await chromium.launch({args:['--no-sandbox']});
           try {
             const width=process.env.QUALITY==='full'?1080:540;
             const height=width*16/9;
             const workers=2;
+            const fps=Number(process.env.FPS);
             await Promise.all(Array.from({length:workers},async(_,worker)=>{
             const p=await b.newPage({viewport:{width,height}});
             await p.goto('http://localhost:8765/nz-animation-lab/contact-demo.html');
             await p.waitForFunction(()=>window.READY===true);
-            for(let i=worker;i<240;i+=workers){
-              await p.evaluate(t=>window.seekTo(t),i/30);
+            for(let i=worker;i<8*fps;i+=workers){
+              await p.evaluate(t=>window.seekTo(t),i/fps);
               await p.locator('canvas').screenshot({path:'frames/'+String(i).padStart(4,'0')+'.png'});
             }
             await p.close();
             }));
           } finally {await b.close()}
           JS
-          ffmpeg -v error -framerate 30 -i frames/%04d.png -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 out/contact.mp4
+          /usr/bin/time -p -o out/encode-time.txt ffmpeg -v error -framerate "$FPS" -i frames/%04d.png -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 out/contact.mp4
           ffmpeg -v error -i out/contact.mp4 -vf 'fps=1,scale=216:384,tile=4x2' -frames:v 1 out/contact-sheet.jpg
           ffprobe -v error -show_streams -show_format -of json out/contact.mp4 >out/probe.json
-          python3 -c "import json,os; d=json.load(open('out/probe.json')); s=d['streams'][0]; assert (s['width'],s['height'],s['r_frame_rate'])==((1080 if os.environ['QUALITY']=='full' else 540),(1920 if os.environ['QUALITY']=='full' else 960),'30/1'); assert abs(float(d['format']['duration'])-8)<0.1"
+          python3 -c "import json,os; d=json.load(open('out/probe.json')); s=d['streams'][0]; assert (s['width'],s['height'],s['r_frame_rate'])==((1080 if os.environ['QUALITY']=='full' else 540),(1920 if os.environ['QUALITY']=='full' else 960),os.environ['FPS']+'/1'); assert abs(float(d['format']['duration'])-8)<0.1"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: nz-contact-study
+          name: nz-contact-study-${{ matrix.quality }}-${{ matrix.fps }}
           path: out/
           retention-days: 7
