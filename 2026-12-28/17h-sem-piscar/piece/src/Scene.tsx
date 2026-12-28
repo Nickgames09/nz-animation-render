@@ -48,7 +48,7 @@ const Disc: React.FC<P> = ({ p, r, s = [1, 1, 1], c, o, flat }) => (
 /** olho grande legivel: branco, iris, pupila, brilho, veias quando seco */
 const Eye: React.FC<{ p: [number, number, number]; s?: number; open?: number;
   dry?: number; lookX?: number }> = ({ p, s = 1, open = 1, dry = 0, lookX = 0 }) => (
-  <group position={p} scale={[s, s * Math.max(0.2, open), s]}>
+  <group position={p} scale={[s, s * Math.max(0.38, open), s]}>
     <Disc s={[0.34, 0.4, 1]} c={mixCol("#ffffff", "#ffd9d2", dry)} flat />
     {dry > 0.05 && [-0.5, -0.2, 0.25, 0.55].map((a, i) => (
       <Box key={i} p={[Math.sin(a) * 0.11, Math.cos(a) * 0.12, 0.012]} r={[0, 0, a]}
@@ -61,9 +61,9 @@ const Eye: React.FC<{ p: [number, number, number]; s?: number; open?: number;
 /** personagem NZ original: hoodie teal, calca mostarda, cabelo castanho */
 type CharProps = { t: number; p: [number, number, number]; scale?: number;
   armL?: number; armR?: number; legL?: number; legR?: number; lean?: number;
-  open?: number; dry?: number; mouth?: "o" | "smile" | "flat" | "wince"; seed?: number };
+  open?: number; dry?: number; mouth?: "o" | "smile" | "flat" | "wince"; seed?: number; holdEyes?: boolean };
 const Character: React.FC<CharProps> = ({ t, p, scale = 1.32, armL = 0.2, armR = -0.2,
-  legL = 0.06, legR = -0.06, lean = 0, open = 1, dry = 0, mouth = "flat", seed = 0 }) => {
+  legL = 0.06, legR = -0.06, lean = 0, open = 1, dry = 0, mouth = "flat", seed = 0, holdEyes = false }) => {
   const breathe = Math.sin(t * 2.2 + seed) * 0.012;
   const sway = Math.sin(t * 1.4 + seed) * 0.018;
   const arm = (side: 1 | -1, ang: number) => (
@@ -88,7 +88,14 @@ const Character: React.FC<CharProps> = ({ t, p, scale = 1.32, armL = 0.2, armR =
         <Box p={[0, 1.16, 0]} s={[0.7, 0.84, 0.12]} c="#14707e" />
         <Box p={[0, 0.95, 0.07]} s={[0.42, 0.3, 0.03]} c="#0f5b66" />
         <Box p={[0, 1.42, 0.07]} s={[0.08, 0.3, 0.03]} c="#ffd66e" flat />
-        {arm(-1, armL)}{arm(1, armR)}
+        {holdEyes ? ([-1, 1] as const).map((side) => (
+          <group key={side}>
+            <Box p={[side * 0.48, 1.3, 0.02]} r={[0, 0, side * 0.62]} s={[0.17, 0.52, 0.08]} c="#14707e" />
+            <Box p={[side * 0.49, 1.66, 0.08]} r={[0, 0, side * 0.24]} s={[0.12, 0.78, 0.06]} c="#f0bd93" />
+            <Disc p={[side * 0.38, 2.08, 0.14]} s={[0.17, 0.17, 1]} c="#f0bd93" />
+            {[-0.05, 0, 0.05].map((dx) => (
+              <Box key={dx} p={[side * 0.34 + dx, 2.16, 0.15]} r={[0, 0, side * 0.5]} s={[0.035, 0.13, 0.03]} c="#f0bd93" flat />))}
+          </group>)) : <>{arm(-1, armL)}{arm(1, armR)}</>}
         <group position={[0, 1.92, 0]} rotation={[0, 0, Math.sin(t * 0.9 + seed) * 0.03]}>
           <Disc p={[0, 0, -0.03]} s={[0.84, 0.84, 1]} c="#fffaf0" />
           <Disc s={[0.76, 0.76, 1]} c="#f0bd93" />
@@ -128,12 +135,12 @@ const GiantEye: React.FC<{ p: [number, number, number]; s?: number; dry?: number
     {/* filme lacrimal: camada azul translucida que encolhe ao secar */}
     {film > 0.02 && <Disc p={[0, -0.12, 0.62]} s={[2.45 * film, 1.75 * film, 1]} c="#7ec8e3" o={0.38} flat />}
     {/* palpebra superior descendo (lid 0..1) */}
-    <group position={[0, lerp(1.62, 0.3, lid), 0.6]}>
-      <Sph s={[2.62, 1.25, 0.42]} c="#f0bd93" />
-      <Box p={[0, -0.55, 0.14]} s={[2.3, 0.07, 0.05]} c="#4a2f22" />
-      {[-0.95, -0.55, -0.15, 0.25, 0.65, 1.0].map((x) => (
-        <Box key={x} p={[x, -0.66, 0.14]} r={[0, 0, x * 0.3]} s={[0.04, 0.16, 0.03]} c="#33241a" flat />))}
-    </group>
+    {lid > 0.02 && (
+    <group position={[0, lerp(1.45, 0.35, lid), 0.68]}>
+      <Sph s={[2.5, 0.9, 0.34]} c="#f0bd93" />
+      {[-0.95, -0.6, -0.25, 0.1, 0.45, 0.8, 1.05].map((x) => (
+        <Box key={x} p={[x, -0.4 + Math.abs(x) * 0.1, 0.16]} r={[0, 0, x * 0.35]} s={[0.04, 0.15, 0.03]} c="#33241a" flat />))}
+    </group>)}
   </group>);
 
 const Particles: React.FC<{ t: number; n: number; area: [number, number, number];
@@ -240,8 +247,9 @@ const DeskSet: React.FC<{ t: number; dry: number; open: number; mouth: CharProps
         return <Box key={i} p={[lerp(1.7, -2.2, ph), 1.5 + Math.sin(ph * 9 + i) * 0.45, 1.1]}
           r={[ph * 6, ph * 4, ph * 5]} s={[0.38, 0.27, 0.02]} c="#ffffff" o={0.92} flat />; })}
       <Character t={t} p={[-0.1, 0.42, 0.55]} scale={1.38} dry={dry} open={open} mouth={mouth}
-        armL={happy ? 2.25 + Math.sin(t * 3) * 0.12 : 2.42 + Math.sin(t * 6) * 0.05}
-        armR={happy ? -2.25 - Math.sin(t * 3) * 0.12 : -2.42 - Math.sin(t * 6 + 1) * 0.05}
+        holdEyes={!happy}
+        armL={-2.55 + Math.sin(t * 3) * 0.12}
+        armR={2.55 - Math.sin(t * 3) * 0.12}
         lean={Math.sin(t * 2.4) * 0.015} />
       {!happy && <Particles t={t} n={16} area={[4.6, 2.4, 1]} base={[0, 0.9, 0.9]} fall={0.5} size={0.04} c="#ffffff" seed={4} />}
     </group>);
@@ -274,7 +282,7 @@ const Shot1: React.FC<{ t: number }> = ({ t }) => {
 };
 const Shot2: React.FC<{ t: number }> = ({ t }) => {
   const blinkPhase = (t * 2.6) % 1;                    // piscando no ritmo normal
-  const open = blinkPhase > 0.86 ? 0.22 : 1;
+  const open = blinkPhase > 0.86 ? 0.42 : 1;
   return (
     <group>
       <Base ground="#7fb069" hill="#5d9c6e" path="#e6d3a3" />
@@ -327,17 +335,17 @@ const Shot4: React.FC<{ t: number }> = ({ t }) => {
     <group>
       <Base ground="#d9ecf5" hill="#a9cfc0" path="#eef9fd" />
       <Sun p={[2.8, 4.1, -4.8]} s={0.85} t={t} />
-      <GiantEye p={[-0.5, 1.5, 0]} s={0.95} t={t} dry={0.05} film={0.95} />
+      <GiantEye p={[-0.68, 1.42, 0]} s={0.82} t={t} dry={0.05} film={0.95} />
       {/* as 3 camadinhas: folhas curvas translucidas sobre o olho (rotulos DOM) */}
       {layers.map((c, i) => (
-        <Sph key={c} p={[-0.5, lerp(4.0 - i * 0.4, 2.78 - i * 0.28, u), 0.72]}
+        <Sph key={c} p={[-0.68, lerp(3.3 - i * 0.32, 2.42 - i * 0.17, u), 0.55]}
           r={[0, Math.sin(t * 1.5 + i) * 0.05, Math.sin(t * 2 + i * 2) * 0.02]}
-          s={[2.35 - i * 0.22, 0.3, 0.72]} c={c} o={0.72} />))}
+          s={[1.95 - i * 0.18, 0.15, 0.6]} c={c} o={0.72} />))}
       {/* poeira varrida para o canto */}
       <Particles t={t} n={18} area={[1.6, 2.2, 0.8]} base={[lerp(-0.4, 2.5, u), 1.1, 1.0]}
         fall={0.7} size={0.05} c="#c9b18a" seed={15} />
-      <Character t={t} p={[1.62, 0.05, 0.75]} scale={1.08} open={1} dry={0} mouth="smile"
-        armL={2.05 + Math.sin(t * 3.2) * 0.14} armR={-0.4} lean={-0.03} seed={3} />
+      <Character t={t} p={[1.18, 0.05, 0.75]} scale={0.94} open={1} dry={0} mouth="smile"
+        armL={-2.35 + Math.sin(t * 3.2) * 0.14} armR={0.4} lean={-0.03} seed={3} />
       <Particles t={t} n={14} area={[5.5, 3, 1.4]} base={[0, 0.6, 0.4]} fall={0.3} size={0.045} c="#ffffff" seed={18} />
     </group>);
 };
@@ -387,15 +395,15 @@ const Shot6: React.FC<{ t: number }> = ({ t }) => {
       <Cloud p={[-2.9, 4.0, -4.6]} s={0.9} /><Cloud p={[2.9, 4.15, -4.7]} s={0.85} />
       <Tree p={[-3.1, 0, -2.2]} s={1.25} /><Tree p={[3.2, 0, -2.3]} s={1.15} />
       <Character t={t} p={[0, 0.05, 0.6]} scale={1.5} dry={1 - relief * 0.95}
-        open={1 - blink * 0.78} mouth={relief > 0.5 ? "smile" : "o"}
+        open={1 - blink * 0.55} mouth={relief > 0.5 ? "smile" : "o"}
         armL={0.55 + relief * 1.5 + Math.sin(t * 3) * 0.1}
         armR={-0.55 - relief * 1.5 - Math.sin(t * 3) * 0.1} lean={-relief * 0.02} />
       {/* lagrima gigante caindo no olho */}
       {drop < 1 && (
-        <group position={[0.36, lerp(4.35, 3.42, drop), 1.0]}>
-          <Cone p={[0, 0.17, 0]} s={[0.26, 0.38, 0.24]} c="#7ec8e3" o={0.92} />
-          <Sph p={[0, -0.09, 0]} s={[0.32, 0.35, 0.28]} c="#7ec8e3" o={0.92} />
-          <Disc p={[-0.08, -0.05, 0.19]} s={[0.12, 0.16, 1]} c="#ffffff" flat />
+        <group position={[lerp(0.3, 0.38, drop), lerp(2.8, 2.28, drop), 1.05]}>
+          <Cone p={[0, 0.1, 0]} s={[0.15, 0.22, 0.14]} c="#7ec8e3" o={0.92} />
+          <Sph p={[0, -0.05, 0]} s={[0.19, 0.21, 0.17]} c="#7ec8e3" o={0.92} />
+          <Disc p={[-0.04, -0.03, 0.11]} s={[0.07, 0.1, 1]} c="#ffffff" flat />
         </group>)}
       {relief > 0.05 && <Particles t={t} n={22} area={[3.4, 2.2, 1]} base={[0, 1.2, 1.15]}
         fall={0.6} size={0.06} c="#7ec8e3" seed={26} />}
@@ -405,7 +413,7 @@ const Shot6: React.FC<{ t: number }> = ({ t }) => {
 };
 const Shot7: React.FC<{ t: number }> = ({ t }) => {
   const blinkPhase = (t * 1.8) % 1;
-  const open = blinkPhase > 0.88 ? 0.22 : 1;
+  const open = blinkPhase > 0.88 ? 0.42 : 1;
   return <DeskSet t={t} dry={0} open={open} mouth="smile" happy />;
 };
 
@@ -415,14 +423,14 @@ const SKY = ["#f7e3bd", "#ffe0ae", "#a8dcf5", "#cfeefb", "#d8f0e8", "#ffd9a8", "
 // camera perto e centrada: sujeito grande, base preenchida, glide em todo shot
 type CamKey = { pos: [number, number, number]; look: [number, number, number]; fov: number };
 const CAMS: [CamKey, CamKey][] = [
-  [{ pos: [0.55, 2.15, 6.95], look: [-0.1, 1.93, 0.40], fov: 47 }, { pos: [-0.35, 1.95, 6.30], look: [-0.15, 1.98, 0.40], fov: 47 }],
+  [{ pos: [0.55, 2.25, 6.95], look: [-0.1, 2.18, 0.40], fov: 47 }, { pos: [-0.35, 2.05, 6.30], look: [-0.15, 2.23, 0.40], fov: 47 }],
   [{ pos: [-0.7, 2.20, 7.05], look: [0.0, 1.98, 0.00], fov: 47 }, { pos: [0.45, 2.00, 6.35], look: [0.0, 2.03, 0.00], fov: 47 }],
   [{ pos: [0.8, 2.10, 6.85], look: [-0.2, 1.88, 0.30], fov: 47 }, { pos: [-0.5, 1.95, 6.25], look: [-0.25, 1.93, 0.30], fov: 47 }],
   [{ pos: [-0.6, 2.15, 6.95], look: [0.0, 2.03, 0.00], fov: 47 }, { pos: [0.5, 2.00, 6.30], look: [0.0, 2.08, 0.00], fov: 47 }],
-  [{ pos: [0.7, 2.25, 7.15], look: [0.0, 2.08, 0.00], fov: 47 }, { pos: [-0.4, 2.05, 6.45], look: [-0.1, 2.08, 0.00], fov: 47 }],
+  [{ pos: [0.7, 2.25, 8.1], look: [0.1, 2.0, 0.00], fov: 47 }, { pos: [-0.4, 2.05, 7.5], look: [0.1, 2.0, 0.00], fov: 47 }],
   [{ pos: [-0.8, 2.10, 6.85], look: [-0.2, 1.93, 0.30], fov: 47 }, { pos: [0.35, 1.95, 6.20], look: [-0.3, 1.98, 0.30], fov: 47 }],
   [{ pos: [0.6, 2.30, 7.05], look: [0.0, 2.13, 0.30], fov: 47 }, { pos: [-0.3, 2.05, 6.25], look: [0.0, 2.18, 0.30], fov: 47 }],
-  [{ pos: [-0.5, 2.10, 6.75], look: [-0.1, 1.98, 0.40], fov: 47 }, { pos: [0.4, 1.95, 6.15], look: [-0.15, 2.03, 0.40], fov: 47 }],
+  [{ pos: [-0.5, 2.2, 6.75], look: [-0.1, 2.23, 0.40], fov: 47 }, { pos: [0.4, 2.05, 6.15], look: [-0.15, 2.28, 0.40], fov: 47 }],
 ];
 const CameraRig: React.FC<{ t: number; shot: number }> = ({ t, shot }) => {
   const { camera } = useThree();
