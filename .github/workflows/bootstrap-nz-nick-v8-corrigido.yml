@@ -2,7 +2,7 @@ name: bootstrap-nz-nick-v8-corrigido
 on:
   push:
     branches: [nz-nick-v8-corrigido]
-    paths: ['nz-nick-ep1-pacote-v8-corrigido.zip']
+    paths: ['nz-nick-ep1-pacote-v8-corrigido.zip', '.github/workflows/bootstrap-nz-nick-v8-corrigido.yml']
   workflow_dispatch:
 permissions:
   contents: write
