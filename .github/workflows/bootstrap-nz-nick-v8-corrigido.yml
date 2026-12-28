@@ -17,8 +17,10 @@ jobs:
       - name: Extrair pacote na raiz e commitar na branch
         run: |
           unzip -o nz-nick-ep1-pacote-v8-corrigido.zip
+          mkdir -p nz-nick-ep1-v8/github-workflow
+          cp .github/workflows/nz-nick-ep1-v8.yml nz-nick-ep1-v8/github-workflow/nz-nick-ep1-v8.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- ':!.github'
           git diff --cached --quiet || git commit -m "Extrai nz-nick-ep1-pacote-v8-corrigido.zip na raiz (bootstrap nz-nick-v8-corrigido)"
           git push origin HEAD:nz-nick-v8-corrigido
