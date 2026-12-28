@@ -1,4 +1,4 @@
-name: NZ Nick RPG Ep1 v8 recorte toon-pov
+name: NZ Nick RPG Ep1 V9 - revisao artistica
 env:
   PIECE_DIR: nz-teste-skills/animate/piece
   SKILL_REPO: https://github.com/cth9191/animate.git
@@ -6,12 +6,13 @@ env:
 on:
   workflow_dispatch:
   push:
+    branches: [nz-nick-v9-art]
     paths:
       - '.github/workflows/nz-nick-ep1-v8.yml'
       - 'nz-nick-ep1-v8/**'
 jobs:
   nick-ep1:
-    name: toon-pov teste 1890 (9:16)
+    name: Nick V9 toon-pov (9:16)
     runs-on: ubuntu-24.04  # Playwright 1.58 nao suporta chromium ubuntu26.04
     timeout-minutes: 30
     env:
@@ -42,8 +43,8 @@ jobs:
       - name: npm install + Playwright Chromium
         working-directory: toon-pov
         run: |
-          npm install
-          npx playwright install --with-deps chromium
+          bash ../scripts/nz-compact.sh npm install
+          bash ../scripts/nz-compact.sh npx playwright install --with-deps chromium
 
       - name: Copiar a peça para dentro do toon-pov
         run: |
@@ -135,27 +136,30 @@ jobs:
         id: check
         continue-on-error: true
         run: |
+          set -o pipefail
           mkdir -p out
           node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
 
       - name: Still sheet (todas as cenas)
         run: |
+          set -o pipefail
           node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
             --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
 
       - name: Export 1080x1920
         run: |
-          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nick-ep1-v8.mp4 \
+          set -o pipefail
+          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nick-ep1-v9.mp4 \
             --format 9:16 2>&1 | tee out/export.log
           cp "$PIECE_DIR/voice.json" out/voice.json
-          ffmpeg -y -hide_banner -loglevel error -i out/nick-ep1-v8.mp4 -c:v copy -af "stereotools=mode=lr>ms:level_in=1:level_out=1:balance_in=0:balance_out=0:softclip=1:mutel=0:muter=0:phasel=0:phaser=0:mode=lr>lr:sbal=0.35" -c:a aac -ar 48000 out/nick-ep1-v8-stereo.mp4 && mv out/nick-ep1-v8-stereo.mp4 out/nick-ep1-v8.mp4
+          ffmpeg -y -hide_banner -loglevel error -i out/nick-ep1-v9.mp4 -c:v copy -af "stereotools=mode=lr>ms:level_in=1:level_out=1:balance_in=0:balance_out=0:softclip=1:mutel=0:muter=0:phasel=0:phaser=0:mode=lr>lr:sbal=0.35" -c:a aac -ar 48000 out/nick-ep1-v9-stereo.mp4 && mv out/nick-ep1-v9-stereo.mp4 out/nick-ep1-v9.mp4
           ls -la out
 
       - name: Upload dos artefatos (mp4, srt, sheet, logs)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nick-ep1-v8
+          name: nick-ep1-v9
           path: out/
           if-no-files-found: warn
 
