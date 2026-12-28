@@ -5,6 +5,9 @@
 // Correcoes do teste: sujeito GRANDE e centrado (escala 1.3+, camera perto,
 // look no centro), metade inferior preenchida (chao/props em primeiro plano),
 // 8 microcenas com corte por frase, movimento em toda cena, sem barra no topo.
+// QA 17h REPROVADO 2026-12-28: correcoes aplicadas (HUD alto/menor, camera
+// recuada+look alto p/ centrar e preencher base, maos frontais grandes,
+// palpebra curva, camadas translucidas rotuladas, PISCA/AGUENTA fora do rosto).
 // Sem pos pesado (swangle sem GPU no Actions). Tudo funcao pura do frame.
 import React from "react";
 import * as THREE from "three";
@@ -45,7 +48,7 @@ const Disc: React.FC<P> = ({ p, r, s = [1, 1, 1], c, o, flat }) => (
 /** olho grande legivel: branco, iris, pupila, brilho, veias quando seco */
 const Eye: React.FC<{ p: [number, number, number]; s?: number; open?: number;
   dry?: number; lookX?: number }> = ({ p, s = 1, open = 1, dry = 0, lookX = 0 }) => (
-  <group position={p} scale={[s, s * Math.max(0.06, open), s]}>
+  <group position={p} scale={[s, s * Math.max(0.2, open), s]}>
     <Disc s={[0.34, 0.4, 1]} c={mixCol("#ffffff", "#ffd9d2", dry)} flat />
     {dry > 0.05 && [-0.5, -0.2, 0.25, 0.55].map((a, i) => (
       <Box key={i} p={[Math.sin(a) * 0.11, Math.cos(a) * 0.12, 0.012]} r={[0, 0, a]}
@@ -66,8 +69,9 @@ const Character: React.FC<CharProps> = ({ t, p, scale = 1.32, armL = 0.2, armR =
   const arm = (side: 1 | -1, ang: number) => (
     <group position={[side * 0.36, 1.44, 0]} rotation={[0, 0, ang]}>
       <Box p={[0, -0.3, -0.025]} s={[0.23, 0.68, 0.03]} c="#fffaf0" />
-      <Box p={[0, -0.3, 0]} s={[0.18, 0.64, 0.08]} c="#14707e" />
-      <Disc p={[0, -0.67, 0.03]} s={[0.19, 0.19, 1]} c="#f0bd93" />
+      <Box p={[0, -0.24, 0]} s={[0.18, 0.5, 0.08]} c="#14707e" />
+      <Box p={[0, -0.56, 0.06]} s={[0.13, 0.24, 0.06]} c="#f0bd93" />
+      <Disc p={[0, -0.74, 0.12]} s={[0.27, 0.27, 1]} c="#f0bd93" />
     </group>);
   const leg = (side: 1 | -1, ang: number) => (
     <group position={[side * 0.17, 0.82, 0]} rotation={[0, 0, ang]}>
@@ -124,11 +128,11 @@ const GiantEye: React.FC<{ p: [number, number, number]; s?: number; dry?: number
     {/* filme lacrimal: camada azul translucida que encolhe ao secar */}
     {film > 0.02 && <Disc p={[0, -0.12, 0.62]} s={[2.45 * film, 1.75 * film, 1]} c="#7ec8e3" o={0.38} flat />}
     {/* palpebra superior descendo (lid 0..1) */}
-    <group position={[0, lerp(1.45, 0.12, lid), 0.66]}>
-      <Box s={[2.85, 1.15, 0.1]} c="#f0bd93" />
-      <Box p={[0, -0.6, 0.02]} s={[2.85, 0.09, 0.06]} c="#4a2f22" />
-      {[-1.1, -0.65, -0.2, 0.25, 0.7, 1.1].map((x) => (
-        <Box key={x} p={[x, -0.72, 0.02]} r={[0, 0, x * 0.25]} s={[0.05, 0.22, 0.03]} c="#33241a" flat />))}
+    <group position={[0, lerp(1.62, 0.3, lid), 0.6]}>
+      <Sph s={[2.62, 1.25, 0.42]} c="#f0bd93" />
+      <Box p={[0, -0.55, 0.14]} s={[2.3, 0.07, 0.05]} c="#4a2f22" />
+      {[-0.95, -0.55, -0.15, 0.25, 0.65, 1.0].map((x) => (
+        <Box key={x} p={[x, -0.66, 0.14]} r={[0, 0, x * 0.3]} s={[0.04, 0.16, 0.03]} c="#33241a" flat />))}
     </group>
   </group>);
 
@@ -234,11 +238,11 @@ const DeskSet: React.FC<{ t: number; dry: number; open: number; mouth: CharProps
       {!happy && [0, 1, 2].map((i) => {
         const ph = (t * 0.55 + i / 3) % 1;
         return <Box key={i} p={[lerp(1.7, -2.2, ph), 1.5 + Math.sin(ph * 9 + i) * 0.45, 1.1]}
-          r={[ph * 6, ph * 4, ph * 5]} s={[0.5, 0.36, 0.02]} c="#ffffff" flat />; })}
-      <Character t={t} p={[-0.25, 0.42, 0.55]} scale={1.38} dry={dry} open={open} mouth={mouth}
-        armL={happy ? 0.5 + Math.sin(t * 3) * 0.15 : 2.75 + Math.sin(t * 6) * 0.07}
-        armR={happy ? -2.5 + Math.sin(t * 5) * 0.2 : -2.75 - Math.sin(t * 6 + 1) * 0.07}
-        lean={Math.sin(t * 2.4) * 0.03} />
+          r={[ph * 6, ph * 4, ph * 5]} s={[0.38, 0.27, 0.02]} c="#ffffff" o={0.92} flat />; })}
+      <Character t={t} p={[-0.1, 0.42, 0.55]} scale={1.38} dry={dry} open={open} mouth={mouth}
+        armL={happy ? 2.25 + Math.sin(t * 3) * 0.12 : 2.42 + Math.sin(t * 6) * 0.05}
+        armR={happy ? -2.25 - Math.sin(t * 3) * 0.12 : -2.42 - Math.sin(t * 6 + 1) * 0.05}
+        lean={Math.sin(t * 2.4) * 0.015} />
       {!happy && <Particles t={t} n={16} area={[4.6, 2.4, 1]} base={[0, 0.9, 0.9]} fall={0.5} size={0.04} c="#ffffff" seed={4} />}
     </group>);
 
@@ -264,13 +268,13 @@ const Shot1: React.FC<{ t: number }> = ({ t }) => {
       {Array.from({ length: 10 }, (_, i) => (
         <Box key={i} p={[-3 + rnd(i + 3) * 6, 0.05, 0.8 + rnd(i + 8) * 1.9]} r={[0, rnd(i) * 3, 0]}
           s={[0.9, 0.03, 0.07]} c="#b57f3e" flat />))}
-      <GiantEye p={[0, 1.75, 0.2]} s={1.18} t={t} dry={0.25 + u * 0.65} film={1 - u * 0.72} />
+      <GiantEye p={[0, 1.62, 0.2]} s={1.0} t={t} dry={0.25 + u * 0.65} film={1 - u * 0.72} />
       <Particles t={t} n={20} area={[5, 2.8, 1.4]} base={[0, 0.4, 0.6]} fall={0.42} size={0.05} c="#ffe9b8" seed={9} up />
     </group>);
 };
 const Shot2: React.FC<{ t: number }> = ({ t }) => {
   const blinkPhase = (t * 2.6) % 1;                    // piscando no ritmo normal
-  const open = blinkPhase > 0.86 ? 0.08 : 1;
+  const open = blinkPhase > 0.86 ? 0.22 : 1;
   return (
     <group>
       <Base ground="#7fb069" hill="#5d9c6e" path="#e6d3a3" />
@@ -291,7 +295,7 @@ const Shot2: React.FC<{ t: number }> = ({ t }) => {
         legL={Math.sin(t * 2.6) * 0.12} legR={-Math.sin(t * 2.6) * 0.12} />
       {/* borboletas */}
       {[0, 1].map((i) => (
-        <group key={i} position={[Math.sin(t * 0.9 + i * 3) * 2.1, 2.7 + Math.sin(t * 2.2 + i) * 0.35, 1.2]}>
+        <group key={i} position={[Math.sin(t * 0.9 + i * 3) * 2.7, 3.75 + Math.sin(t * 2.2 + i) * 0.3, 0.5]}>
           <Sph p={[-0.11, 0, 0]} r={[0, 0, 0.5 + Math.sin(t * 16) * 0.5]} s={[0.24, 0.3, 0.04]} c="#e86a92" flat />
           <Sph p={[0.11, 0, 0]} r={[0, 0, -0.5 - Math.sin(t * 16) * 0.5]} s={[0.24, 0.3, 0.04]} c="#f6a8c0" flat />
         </group>))}
@@ -323,17 +327,17 @@ const Shot4: React.FC<{ t: number }> = ({ t }) => {
     <group>
       <Base ground="#d9ecf5" hill="#a9cfc0" path="#eef9fd" />
       <Sun p={[2.8, 4.1, -4.8]} s={0.85} t={t} />
-      <GiantEye p={[-0.55, 1.55, 0]} s={1.02} t={t} dry={0.05} film={0.95} />
-      {/* as 3 camadinhas empilhadas descendo sobre o olho */}
+      <GiantEye p={[-0.5, 1.5, 0]} s={0.95} t={t} dry={0.05} film={0.95} />
+      {/* as 3 camadinhas: folhas curvas translucidas sobre o olho (rotulos DOM) */}
       {layers.map((c, i) => (
-        <Box key={c} p={[-0.55, lerp(4.15 - i * 0.42, 2.95 - i * 0.3, u), 0.85]}
-          r={[0, Math.sin(t * 1.5 + i) * 0.06, Math.sin(t * 2 + i * 2) * 0.03]}
-          s={[2.5 - i * 0.25, 0.2, 0.55]} c={c} o={0.88} />))}
+        <Sph key={c} p={[-0.5, lerp(4.0 - i * 0.4, 2.78 - i * 0.28, u), 0.72]}
+          r={[0, Math.sin(t * 1.5 + i) * 0.05, Math.sin(t * 2 + i * 2) * 0.02]}
+          s={[2.35 - i * 0.22, 0.3, 0.72]} c={c} o={0.72} />))}
       {/* poeira varrida para o canto */}
       <Particles t={t} n={18} area={[1.6, 2.2, 0.8]} base={[lerp(-0.4, 2.5, u), 1.1, 1.0]}
         fall={0.7} size={0.05} c="#c9b18a" seed={15} />
-      <Character t={t} p={[1.95, 0.05, 0.75]} scale={1.18} open={1} dry={0} mouth="smile"
-        armL={2.5 + Math.sin(t * 3.2) * 0.18} armR={-0.4} lean={-0.08} seed={3} />
+      <Character t={t} p={[1.62, 0.05, 0.75]} scale={1.08} open={1} dry={0} mouth="smile"
+        armL={2.05 + Math.sin(t * 3.2) * 0.14} armR={-0.4} lean={-0.03} seed={3} />
       <Particles t={t} n={14} area={[5.5, 3, 1.4]} base={[0, 0.6, 0.4]} fall={0.3} size={0.045} c="#ffffff" seed={18} />
     </group>);
 };
@@ -361,8 +365,8 @@ const Shot5: React.FC<{ t: number }> = ({ t }) => {
       </group>
       <Character t={t} p={[-0.55, 0.05, 0.6]} scale={1.45} dry={0.45 + u * 0.55}
         open={1 - u * 0.45} mouth="wince"
-        armL={1.9 + Math.sin(t * 7) * 0.16} armR={-1.9 - Math.sin(t * 7 + 1) * 0.16}
-        lean={Math.sin(t * 5) * 0.05} />
+        armL={1.3 + Math.sin(t * 7) * 0.14} armR={-1.3 - Math.sin(t * 7 + 1) * 0.14}
+        lean={Math.sin(t * 5) * 0.02} />
       {/* vento com areia */}
       <Particles t={t} n={30} area={[6.5, 2.8, 1.6]} base={[0, 0.5, 0.7]} fall={0.85} size={0.05} c="#f0d29a" seed={22} />
       {Array.from({ length: 6 }, (_, i) => {
@@ -383,14 +387,14 @@ const Shot6: React.FC<{ t: number }> = ({ t }) => {
       <Cloud p={[-2.9, 4.0, -4.6]} s={0.9} /><Cloud p={[2.9, 4.15, -4.7]} s={0.85} />
       <Tree p={[-3.1, 0, -2.2]} s={1.25} /><Tree p={[3.2, 0, -2.3]} s={1.15} />
       <Character t={t} p={[0, 0.05, 0.6]} scale={1.5} dry={1 - relief * 0.95}
-        open={1 - blink * 0.94} mouth={relief > 0.5 ? "smile" : "o"}
+        open={1 - blink * 0.78} mouth={relief > 0.5 ? "smile" : "o"}
         armL={0.55 + relief * 1.5 + Math.sin(t * 3) * 0.1}
-        armR={-0.55 - relief * 1.5 - Math.sin(t * 3) * 0.1} lean={-relief * 0.05} />
+        armR={-0.55 - relief * 1.5 - Math.sin(t * 3) * 0.1} lean={-relief * 0.02} />
       {/* lagrima gigante caindo no olho */}
       {drop < 1 && (
-        <group position={[0.24, lerp(3.95, 2.95, drop), 1.15]}>
-          <Cone p={[0, 0.22, 0]} s={[0.34, 0.5, 0.3]} c="#7ec8e3" o={0.92} />
-          <Sph p={[0, -0.12, 0]} s={[0.42, 0.46, 0.36]} c="#7ec8e3" o={0.92} />
+        <group position={[0.36, lerp(4.35, 3.42, drop), 1.0]}>
+          <Cone p={[0, 0.17, 0]} s={[0.26, 0.38, 0.24]} c="#7ec8e3" o={0.92} />
+          <Sph p={[0, -0.09, 0]} s={[0.32, 0.35, 0.28]} c="#7ec8e3" o={0.92} />
           <Disc p={[-0.08, -0.05, 0.19]} s={[0.12, 0.16, 1]} c="#ffffff" flat />
         </group>)}
       {relief > 0.05 && <Particles t={t} n={22} area={[3.4, 2.2, 1]} base={[0, 1.2, 1.15]}
@@ -401,7 +405,7 @@ const Shot6: React.FC<{ t: number }> = ({ t }) => {
 };
 const Shot7: React.FC<{ t: number }> = ({ t }) => {
   const blinkPhase = (t * 1.8) % 1;
-  const open = blinkPhase > 0.88 ? 0.08 : 1;
+  const open = blinkPhase > 0.88 ? 0.22 : 1;
   return <DeskSet t={t} dry={0} open={open} mouth="smile" happy />;
 };
 
@@ -411,14 +415,14 @@ const SKY = ["#f7e3bd", "#ffe0ae", "#a8dcf5", "#cfeefb", "#d8f0e8", "#ffd9a8", "
 // camera perto e centrada: sujeito grande, base preenchida, glide em todo shot
 type CamKey = { pos: [number, number, number]; look: [number, number, number]; fov: number };
 const CAMS: [CamKey, CamKey][] = [
-  [{ pos: [0.55, 2.15, 6.1], look: [-0.1, 1.55, 0.4], fov: 47 }, { pos: [-0.35, 1.95, 5.45], look: [-0.15, 1.6, 0.4], fov: 47 }],
-  [{ pos: [-0.7, 2.2, 6.2], look: [0, 1.6, 0], fov: 47 }, { pos: [0.45, 2.0, 5.5], look: [0, 1.65, 0], fov: 47 }],
-  [{ pos: [0.8, 2.1, 6.0], look: [-0.2, 1.5, 0.3], fov: 47 }, { pos: [-0.5, 1.95, 5.4], look: [-0.25, 1.55, 0.3], fov: 47 }],
-  [{ pos: [-0.6, 2.15, 6.1], look: [0, 1.65, 0], fov: 47 }, { pos: [0.5, 2.0, 5.45], look: [0, 1.7, 0], fov: 47 }],
-  [{ pos: [0.7, 2.25, 6.3], look: [0, 1.7, 0], fov: 47 }, { pos: [-0.4, 2.05, 5.6], look: [-0.1, 1.7, 0], fov: 47 }],
-  [{ pos: [-0.8, 2.1, 6.0], look: [-0.2, 1.55, 0.3], fov: 47 }, { pos: [0.35, 1.95, 5.35], look: [-0.3, 1.6, 0.3], fov: 47 }],
-  [{ pos: [0.6, 2.3, 6.2], look: [0, 1.75, 0.3], fov: 47 }, { pos: [-0.3, 2.05, 5.4], look: [0, 1.8, 0.3], fov: 47 }],
-  [{ pos: [-0.5, 2.1, 5.9], look: [-0.1, 1.6, 0.4], fov: 47 }, { pos: [0.4, 1.95, 5.3], look: [-0.15, 1.65, 0.4], fov: 47 }],
+  [{ pos: [0.55, 2.15, 6.95], look: [-0.1, 1.93, 0.40], fov: 47 }, { pos: [-0.35, 1.95, 6.30], look: [-0.15, 1.98, 0.40], fov: 47 }],
+  [{ pos: [-0.7, 2.20, 7.05], look: [0.0, 1.98, 0.00], fov: 47 }, { pos: [0.45, 2.00, 6.35], look: [0.0, 2.03, 0.00], fov: 47 }],
+  [{ pos: [0.8, 2.10, 6.85], look: [-0.2, 1.88, 0.30], fov: 47 }, { pos: [-0.5, 1.95, 6.25], look: [-0.25, 1.93, 0.30], fov: 47 }],
+  [{ pos: [-0.6, 2.15, 6.95], look: [0.0, 2.03, 0.00], fov: 47 }, { pos: [0.5, 2.00, 6.30], look: [0.0, 2.08, 0.00], fov: 47 }],
+  [{ pos: [0.7, 2.25, 7.15], look: [0.0, 2.08, 0.00], fov: 47 }, { pos: [-0.4, 2.05, 6.45], look: [-0.1, 2.08, 0.00], fov: 47 }],
+  [{ pos: [-0.8, 2.10, 6.85], look: [-0.2, 1.93, 0.30], fov: 47 }, { pos: [0.35, 1.95, 6.20], look: [-0.3, 1.98, 0.30], fov: 47 }],
+  [{ pos: [0.6, 2.30, 7.05], look: [0.0, 2.13, 0.30], fov: 47 }, { pos: [-0.3, 2.05, 6.25], look: [0.0, 2.18, 0.30], fov: 47 }],
+  [{ pos: [-0.5, 2.10, 6.75], look: [-0.1, 1.98, 0.40], fov: 47 }, { pos: [0.4, 1.95, 6.15], look: [-0.15, 2.03, 0.40], fov: 47 }],
 ];
 const CameraRig: React.FC<{ t: number; shot: number }> = ({ t, shot }) => {
   const { camera } = useThree();
@@ -471,8 +475,8 @@ export const NzSemPiscar: React.FC = () => {
   const showChoice = shot === 7 && t > LINES[7].t1 - 1.7;
   const pill: React.CSSProperties = {
     background: "rgba(16,32,42,0.78)", color: "#ffffff", borderRadius: 999,
-    padding: "18px 34px", fontFamily: "'DejaVu Sans', sans-serif", fontWeight: 800,
-    fontSize: 52, letterSpacing: 1, whiteSpace: "nowrap",
+    padding: "13px 26px", fontFamily: "'DejaVu Sans', sans-serif", fontWeight: 800,
+    fontSize: 43, letterSpacing: 1, whiteSpace: "nowrap",
   };
   return (
     <AbsoluteFill style={{ background: SKY[shot] }}>
@@ -481,16 +485,23 @@ export const NzSemPiscar: React.FC = () => {
         camera={{ fov: 47, near: 0.1, far: 60, position: [0, 2.1, 6] }}>
         <Inner t={t} shot={shot} />
       </ThreeCanvas>
-      <div style={{ position: "absolute", top: 150, left: 56, right: 56,
+      <div style={{ position: "absolute", top: 62, left: 48, right: 48,
         display: "flex", justifyContent: "space-between" }}>
         <div style={pill}>PISCADAS <span style={{ color: "#ffd66e" }}>{blinks}</span></div>
         <div style={pill}>UMIDADE <span style={{ color: moisture < 45 ? "#ff8a7a" : "#8fe3ff" }}>{moisture}%</span></div>
       </div>
+      {shot === 4 && (
+        <div style={{ position: "absolute", top: 400, left: 48, display: "flex",
+          flexDirection: "column", gap: 22 }}>
+          <div style={{ ...pill, fontSize: 40 }}><span style={{ color: "#f6c453" }}>●</span> ÓLEO</div>
+          <div style={{ ...pill, fontSize: 40 }}><span style={{ color: "#7ec8e3" }}>●</span> ÁGUA</div>
+          <div style={{ ...pill, fontSize: 40 }}><span style={{ color: "#b8e0c8" }}>●</span> MUCINA</div>
+        </div>)}
       {showChoice && (
-        <div style={{ position: "absolute", top: 292, left: 56, right: 56,
+        <div style={{ position: "absolute", top: 1215, left: 48, right: 48,
           display: "flex", justifyContent: "center", gap: 28 }}>
-          <div style={{ ...pill, background: "#ffd66e", color: "#14202a", fontSize: 60 }}>PISCA</div>
-          <div style={{ ...pill, fontSize: 60 }}>AGUENTA?</div>
+          <div style={{ ...pill, background: "#ffd66e", color: "#14202a", fontSize: 56 }}>PISCA</div>
+          <div style={{ ...pill, fontSize: 56 }}>AGUENTA?</div>
         </div>)}
     </AbsoluteFill>);
 };
