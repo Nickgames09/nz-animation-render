@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#87b5d6"/>
+<!-- extras dessaturados -->
+<g fill="#8a93a6" stroke="#1a1a2e" stroke-width="5"><circle cx="180" cy="700" r="55"/><rect x="135" y="755" width="90" height="150" rx="25"/><circle cx="900" cy="700" r="55"/><rect x="855" y="755" width="90" height="150" rx="25"/></g>
+<!-- Nick colorido -->
+<g stroke="#1a1a2e" stroke-width="8" stroke-linejoin="round">
+<path d="M430 980 L650 980 L680 1400 L400 1400 Z" fill="#0e7c86"/>
+<path d="M430 980 L650 980 L640 1120 L440 1120 Z" fill="#7b2d8b"/>
+<circle cx="540" cy="820" r="150" fill="#f2c49b"/>
+<path d="M400 790 L460 640 L540 730 L620 630 L685 790 L620 720 L540 780 L455 720 Z" fill="#2b2118"/>
+<circle cx="490" cy="830" r="14" fill="#1a1a2e"/><circle cx="590" cy="830" r="14" fill="#1a1a2e"/>
+<path d="M500 910 Q540 940 585 905" fill="none"/>
+<path d="M430 1050 L300 1250 L350 1290 L455 1150 Z" fill="#0e7c86"/>
+<path d="M650 1050 L790 900 L835 945 L690 1150 Z" fill="#0e7c86"/>
+<circle cx="812" cy="922" r="34" fill="#f2c49b"/>
+<path d="M812 922 L960 760 L985 785 L845 955 Z" fill="#d9e2ec"/>
+<rect x="760" y="930" width="90" height="28" rx="12" fill="#5b3416" transform="rotate(-42 805 944)"/>
+<path d="M470 1400 L455 1650 L525 1650 L540 1400 Z" fill="#243b53"/><path d="M610 1400 L625 1650 L695 1650 L650 1400 Z" fill="#243b53"/>
+</g>
+<!-- Mira -->
+<g stroke="#1a1a2e" stroke-width="7" stroke-linejoin="round">
+<path d="M120 1150 L300 1150 L340 1500 L85 1500 Z" fill="#14b8a6"/>
+<circle cx="210" cy="1020" r="105" fill="#f7d7b5"/>
+<path d="M110 1000 Q210 860 315 1000 L300 1080 Q210 980 125 1080 Z" fill="#5b3416"/>
+<circle cx="175" cy="1030" r="10" fill="#1a1a2e"/><circle cx="245" cy="1030" r="10" fill="#1a1a2e"/>
+<path d="M180 1090 Q210 1110 242 1088" fill="none"/>
+<circle cx="210" cy="1250" r="28" fill="#f59e0b"/>
+</g>
+<!-- slime chão sombra -->
+<ellipse cx="820" cy="1620" rx="130" ry="28" fill="#000" opacity=".28"/>
+<path d="M700 1620 Q710 1470 820 1465 Q935 1470 945 1620 Z" fill="#4ade80" stroke="#1a1a2e" stroke-width="7"/>
+<circle cx="780" cy="1550" r="14" fill="#1a1a2e"/><circle cx="860" cy="1550" r="14" fill="#1a1a2e"/>
+<ellipse cx="760" cy="1515" rx="22" ry="12" fill="#fff" opacity=".8"/>
+<!-- HUD zona segura -->
+<g font-family="Arial" font-weight="bold"><rect x="240" y="300" width="600" height="110" rx="55" fill="#111" stroke="#f59e0b" stroke-width="6"/><text x="540" y="350" text-anchor="middle" font-size="44" fill="#fff">Lv 1 NICK</text><text x="540" y="395" text-anchor="middle" font-size="36" fill="#facc15">CLASSE: ???</text></g>
+</svg>

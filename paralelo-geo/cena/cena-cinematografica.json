@@ -1,0 +1,33 @@
+{
+  "duration_s": 10,
+  "format": "1080x1920 30fps",
+  "beats": [
+    {
+      "t": "0.0-2.0",
+      "shot": "wide ponte pôr-do-sol, extras dessaturados fundo, Nick/Mira coloridos frente",
+      "acting": "Mira acena, Nick surpreso",
+      "light": "warm rim, sky gradient"
+    },
+    {
+      "t": "2.0-4.5",
+      "shot": "medium Mira",
+      "acting": "preocupada, aponta slime, lip-sync Rhubarb",
+      "light": "soft key"
+    },
+    {
+      "t": "4.5-7.2",
+      "shot": "POV insert grip espada + medium Nick",
+      "acting": "determinado, golpe arco contato splash",
+      "physics": "slime squash, sombra contato, recuo"
+    },
+    {
+      "t": "7.2-10.0",
+      "shot": "close Nick símbolo roxo mão",
+      "acting": "surpresa, HUD +40 XP, USAR x GUARDAR",
+      "light": "purple glow"
+    }
+  ],
+  "camera": "cuts por frase, push-in lento, sem barra topo",
+  "captions": "grande central terço inferior, palavra amarela",
+  "audio": "-14 LUFS, voz limpa, música ducked"
+}

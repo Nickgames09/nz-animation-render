@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "license": "Original NZ",
+  "style": {
+    "outline": "#1a1a2e thick 6-8px at 1080w",
+    "shading": "soft cel 2 tones",
+    "palette": {
+      "nick": {
+        "tunic": "#0e7c86",
+        "accent": "#7b2d8b",
+        "skin": "#f2c49b",
+        "hair": "#2b2118"
+      },
+      "mira": {
+        "dress": "#14b8a6",
+        "accent": "#f59e0b",
+        "skin": "#f7d7b5",
+        "hair": "#5b3416"
+      },
+      "extras": "desaturated blue-grey #8a93a6"
+    }
+  },
+  "nick": {
+    "views": [
+      "front",
+      "profile",
+      "back",
+      "three-quarter"
+    ],
+    "expressions": [
+      "neutral",
+      "surprise",
+      "determined",
+      "hurt",
+      "joy",
+      "secret-symbol-glow"
+    ],
+    "mouths_rhubarb": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "X"
+    ],
+    "hands": [
+      "open",
+      "fist",
+      "grip-sword",
+      "point",
+      "hold-potion"
+    ],
+    "rig_parts": [
+      "head",
+      "hair",
+      "torso",
+      "arm_upper_L/R",
+      "forearm_L/R",
+      "hand_L/R",
+      "leg_upper_L/R",
+      "shin_L/R",
+      "foot_L/R",
+      "cape",
+      "sword",
+      "emblem"
+    ]
+  },
+  "mira": {
+    "views": [
+      "front",
+      "profile",
+      "back",
+      "three-quarter"
+    ],
+    "expressions": [
+      "neutral",
+      "worried",
+      "heal-cast",
+      "joy",
+      "surprise"
+    ],
+    "mouths_rhubarb": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "X"
+    ],
+    "hands": [
+      "open",
+      "wave",
+      "heal-orb",
+      "point"
+    ],
+    "rig_parts": [
+      "head",
+      "hair_ponytail",
+      "torso",
+      "arm_upper_L/R",
+      "forearm_L/R",
+      "hand_L/R",
+      "skirt",
+      "leg_L/R",
+      "foot_L/R",
+      "healer_emblem",
+      "staff"
+    ]
+  },
+  "slime": {
+    "expressions": [
+      "neutral",
+      "squash",
+      "hit",
+      "dissolve"
+    ],
+    "parts": [
+      "body",
+      "eyes_pair",
+      "highlight_small",
+      "shadow_contact"
+    ]
+  },
+  "extras_desaturated": {
+    "count_rows": 2,
+    "rule": "repeated, smaller, never cover protagonists, no saturated color"
+  }
+}
