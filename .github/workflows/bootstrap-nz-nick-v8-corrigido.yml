@@ -1,0 +1,24 @@
+name: bootstrap-nz-nick-v8-corrigido
+on:
+  push:
+    branches: [nz-nick-v8-corrigido]
+    paths: ['nz-nick-ep1-pacote-v8-corrigido.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: nz-nick-v8-corrigido
+          fetch-depth: 0
+      - name: Extrair pacote na raiz e commitar na branch
+        run: |
+          unzip -o nz-nick-ep1-pacote-v8-corrigido.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Extrai nz-nick-ep1-pacote-v8-corrigido.zip na raiz (bootstrap nz-nick-v8-corrigido)"
+          git push origin HEAD:nz-nick-v8-corrigido
