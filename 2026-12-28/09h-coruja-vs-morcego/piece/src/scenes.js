@@ -6,8 +6,9 @@
 //  coruja virando, eco expandindo/voltando, mergulho e captura.
 //  Anatomia conectada: asas/orelhas/tufos nascem DENTRO do corpo/
 //  cabeça (raízes sobrepostas), nunca peças soltas. Placar de papel
-//  no topo seguro (y 258+, sem barra de progresso), legenda capStrip
-//  curta. Paleta própria: ameixa/teal/mostarda/ferrugem — diferente
+//  embaixo (y 1608+, abaixo da legenda ASS; no topo ele ficava sob o
+//  yearTag — QA 2026-12-28), sem barra de progresso. Legenda: ASS
+//  sincronizada queimada na finalização (capStrip removida no QA). Paleta própria: ameixa/teal/mostarda/ferrugem — diferente
 //  do gato (janela azul/madeira) e do pinguim de 24/12.
 // =====================================================================
 
@@ -18,11 +19,11 @@ const flap = (vel, fase) => Math.sin(T2() * vel + (fase || 0));
 function placar(c, m, popT) {
   const pk = popT == null ? 1 : ev(popT, 0.35);
   const sc = 1 + 0.16 * Math.sin(Math.min(pk, 1) * Math.PI);
-  ctx.save(); ctx.translate(470, 304); ctx.scale(sc, sc); ctx.translate(-470, -304);
-  cut(rect(150, 258, 640, 92, 4), PAL.cream, { key: 'placar' });
-  cut(capsulePts(175, 338, 400, 338, 11), '#c47b3a', { key: 'placarL', sb: 3 });
-  cut(capsulePts(540, 338, 765, 338, 11), '#4a4e69', { key: 'placarR', sb: 3 });
-  handText('CORUJA ' + c + ' × ' + m + ' MORCEGO', 205, 322, 46, PAL.ink, { key: 'placarT' });
+  ctx.save(); ctx.translate(470, 1654); ctx.scale(sc, sc); ctx.translate(-470, -1654);
+  cut(rect(150, 1608, 640, 92, 4), PAL.cream, { key: 'placar' });
+  cut(capsulePts(175, 1688, 400, 1688, 11), '#c47b3a', { key: 'placarL', sb: 3 });
+  cut(capsulePts(540, 1688, 765, 1688, 11), '#4a4e69', { key: 'placarR', sb: 3 });
+  handText('CORUJA ' + c + ' × ' + m + ' MORCEGO', 205, 1672, 46, PAL.ink, { key: 'placarT' });
   ctx.restore();
 }
 function estrelas(seed, n, x0, x1, y0, y1) {
@@ -193,7 +194,6 @@ function eraDueloVisao() {
     }
     placar(0, 0, null);
     yearTag('duelo no escuro');
-    capStrip('quem caça melhor?');
   } else {
     cut(rect(-30, -30, W + 60, H + 60, 0), '#14424a', { key: 'ceu2', shadow: false, tear: 0, shade: false, pat: pat.dots('rgba(190,255,240,0.09)', 4, 70) });
     estrelas('est2', 18, 70, 900, 390, 900);
@@ -203,10 +203,9 @@ function eraDueloVisao() {
     coruja(470, 930 + flap(4) * 10, 1.95, flap(5) * 0.55, Math.sin(T2() * 1.6) * 0.35, 'c2', true);
     tag('olhos-tubo!', 610, 560, 52, { rot: 0.04 });
     ink([[640, 585], [590, 665]], { w: 4, color: PAL.ink, amt: 0.3, key: 'guiaOlho' });
-    if (TT >= cu.ponto1) tag('ponto da coruja!', 120, 1235, 48, { rot: -0.03 });
+    if (TT >= cu.ponto1) tag('ponto da coruja!', 310, 1235, 48, { rot: -0.03 });
     placar(TT >= cu.ponto1 ? 1 : 0, 0, cu.ponto1);
     yearTag('round 1 · visão');
-    capStrip('olhos que são tubos!');
   }
 }
 
@@ -231,7 +230,6 @@ function eraCabecaEco() {
     tag('o olho não gira!', 560, 560, 48, { rot: 0.03 });
     placar(1, 0, null);
     yearTag('round 1 · visão');
-    capStrip('vira a cabeça inteira!');
   } else if (TT < cu.escuro) {
     cut(rect(-30, -30, W + 60, H + 60, 0), '#33244d', { key: 'caverna', shadow: false, tear: 0, shade: false });
     // boca da caverna e estalactites de papel
@@ -246,12 +244,11 @@ function eraCabecaEco() {
     eco(420, 745, cu.eco, 1, 'ecoIda');
     eco(745, 760, cu.eco + 1.15, -1, 'ecoVolta');
     eco(420, 745, cu.eco + 2.3, 1, 'ecoIda2');
-    tag('ultrassom!', 120, 560, 52, { rot: -0.04 });
+    tag('ultrassom!', 250, 560, 52, { rot: -0.04 });
     if (TT >= cu.eco + 1.15) tag('o eco volta!', 600, 1010, 48, { rot: 0.03 });
     if (TT >= cu.ponto2) tag('ponto do morcego!', 470, 1235, 48, { rot: 0.02 });
     placar(1, TT >= cu.ponto2 ? 1 : 0, cu.ponto2);
     yearTag('round 2 · ecolocalização');
-    capStrip('grita e ouve o eco!');
   } else {
     cut(rect(-30, -30, W + 60, H + 60, 0), '#0d0a18', { key: 'escuroTotal', shadow: false, tear: 0, shade: false });
     morcego(350, 850 + flap(8) * 18, 1.4, flap(11), 'm5', true);
@@ -263,7 +260,6 @@ function eraCabecaEco() {
     tag('escuro total!', 330, 540, 56, { rot: -0.02 });
     placar(1, 1, null);
     yearTag('round 2 · ecolocalização');
-    capStrip('caça no escuro total!');
   }
 }
 
@@ -288,11 +284,10 @@ function eraSilencio() {
     handText('...', 735, 1215, 52, PAL.cream, { key: 'ratoCalmo' });
     const atravessa = EZ.io(ev(17.95, 4.4));
     coruja(lerp(240, 560, atravessa), 800 + flap(3.2) * 26, 1.6, flap(4.4) * 0.8, 0.3, 'c6', true);
-    tag('sem fazer barulho...', 110, 520, 48, { rot: -0.03 });
+    tag('sem fazer barulho...', 330, 520, 48, { rot: -0.03 });
     if (TT >= cu.ponto3) tag('ponto da coruja!', 470, 1105, 48, { rot: 0.02 });
     placar(TT >= cu.ponto3 ? 2 : 1, 1, cu.ponto3);
     yearTag('round 3 · voo silencioso');
-    capStrip('voa em silêncio total!');
   } else {
     cut(rect(-30, -30, W + 60, H + 60, 0), '#3a2440', { key: 'ceu7', shadow: false, tear: 0, shade: false, pat: pat.dots('rgba(255,220,240,0.07)', 4, 72) });
     // close enorme da cabeça: disco facial como "antena" de papel
@@ -301,7 +296,7 @@ function eraSilencio() {
     const hx = 430 + Math.sin(T2() * 1.8) * 0.45 * 85, hy = 1010 - 295;
     dot(hx - 150, hy - 40, 17, PAL.yellow);
     dot(hx + 150, hy + 55, 17, PAL.yellow);
-    tag('orelha alta', 95, 470, 46, { rot: -0.03 });
+    tag('orelha alta', 270, 470, 46, { rot: -0.03 });
     tag('orelha baixa', 640, 905, 46, { rot: 0.03 });
     // ondas do barulhinho do ratinho chegando ao disco
     ratinho(760, 1330, 0.95, 'rato7', true);
@@ -309,7 +304,6 @@ function eraSilencio() {
     eco(800, 1280, cu.som + 1.3, -1, 'somRato2');
     placar(2, 1, null);
     yearTag('round 3 · audição');
-    capStrip('orelhas tortas ouvem tudo!');
   }
 }
 
@@ -332,10 +326,9 @@ function eraInsetoEmpate() {
       mariposa(mx + 18, my + 150, 0.62, 'insetoPreso');
       tag('pegou no ar!', 560, 620, 54, { rot: 0.04 });
     }
-    if (TT >= cu.ponto4) tag('ponto do morcego!', 110, 1180, 48, { rot: -0.02 });
+    if (TT >= cu.ponto4) tag('ponto do morcego!', 310, 1180, 48, { rot: -0.02 });
     placar(2, TT >= cu.ponto4 ? 2 : 1, cu.ponto4);
     yearTag('round 4 · inseto no ar');
-    capStrip('pega inseto voando!');
   } else {
     cut(rect(-30, -30, W + 60, H + 60, 0), '#2a1e3f', { key: 'ceu9', shadow: false, tear: 0, shade: false, pat: pat.dots('rgba(255,240,200,0.09)', 4, 72) });
     estrelas('est9', 24, 70, 900, 390, 900);
@@ -356,9 +349,8 @@ function eraInsetoEmpate() {
     }
     for (let i = 0; i < 8; i++)
       sparkle(120 + i * 105, 760 + (i % 3) * 60, 11 + 5 * ((B + i) % 2));
-    handText('comenta aí!', 330, 1505, 58, PAL.cream, { key: 'comenta' });
+    handText('comenta aí!', 330, 1785, 58, PAL.cream, { key: 'comenta' });
     placar(2, 2, cu.empate);
     yearTag('empate técnico');
-    capStrip('CORUJA ou MORCEGO?');
   }
 }
