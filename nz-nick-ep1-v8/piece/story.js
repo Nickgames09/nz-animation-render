@@ -1,4 +1,4 @@
-// Nick RPG Ep.1 v8 — recorte 2D articulado estilo Gabriel (mecanica, sem copiar) no motor ORIGINAL toon-pov (haiderfarooq3, MIT).
+// Nick RPG Ep.1 v9 — ajuste de atuação e contato — recorte 2D articulado estilo Gabriel (mecanica, sem copiar) no motor ORIGINAL toon-pov (haiderfarooq3, MIT).
 // Correcao QA v5: Nick NUNCA inteiro — so maos POV do motor (kind:'hands',
 // grips presos nos props) em primeiro plano. Mira de frente pra camera,
 // slime no chao da ponte com sombra/contato vindo pra camera, golpe de
@@ -119,8 +119,8 @@ function studioBg(c, t, a, b) {
 // ---------- Mira NZ: curandeira LV5 de frente pra camera ----------
 function mira(c, x, groundY, s, t, expr, wave) {
   const bob = Math.sin(t * 2.2) * 1.6 * s;
-  c.save(); c.translate(x, groundY + bob);
-  flat(c, ellipse(0, 3, 30 * s, 6 * s), { fill: 'rgba(15,20,25,0.4)' }); // sombra de contato
+  flat(c, ellipse(x, groundY + 3, 30 * s, 6 * s), { fill: 'rgba(15,20,25,0.4)' });
+  c.save(); c.translate(x, groundY); // sombra de contato
   // botas + pernas presas ao vestido
   for (const sx of [-1, 1]) {
     paint(c, capsule(sx * 9 * s, -26 * s, sx * 10 * s, -4 * s, 5.5 * s, 4.5 * s), { fill: '#312e5f', ink: 0.5, shade: 0.3 });
@@ -137,12 +137,14 @@ function mira(c, x, groundY, s, t, expr, wave) {
   const waveA = wave ? Math.sin(t * 6) * 0.35 : 0;
   paint(c, capsule(-12 * s, -74 * s, -27 * s, -46 * s, 5.5 * s, 4.2 * s), { fill: '#0f766e', ink: 0.5, shade: 0.35 });
   paint(c, circle(-28 * s, -43 * s, 5 * s), { fill: '#e8b088', ink: 0.5, shade: 0.25 });
-  const hx = 30 * s + Math.sin(waveA) * 12 * s, hy = (wave ? -102 : -48) * s;
-  paint(c, capsule(12 * s, -74 * s, hx, hy, 5.5 * s, 4.2 * s), { fill: '#0f766e', ink: 0.5, shade: 0.3 });
+  const hx = (30 + Math.sin(waveA) * 12) * s, hy = (wave ? -102 : -48) * s;
+  const ex = 25 * s, ey = (wave ? -75 : -58) * s;
+  paint(c, capsule(12 * s, -74 * s, ex, ey, 5.5 * s, 4.7 * s), { fill: '#0f766e', ink: 0.5, shade: 0.3 });
+  paint(c, capsule(ex, ey, hx, hy, 4.8 * s, 4.2 * s), { fill: '#0f766e', ink: 0.5, shade: 0.3 });
   paint(c, circle(hx, hy - 3 * s, 5.4 * s), { fill: '#e8b088', ink: 0.5, shade: 0.25 });
   // cabeca: pele, rabo de cavalo castanho, olhos grandes de frente
   paint(c, capsule(13 * s, -104 * s, 24 * s, -66 * s, 6 * s, 4 * s), { fill: '#6a3d1e', ink: 0.5, shade: 0.35 });
-  paint(c, circle(0, -96 * s, 17 * s), { fill: '#f2c096', ink: 0.55, shade: 0.22, gloss: 0.3 });
+  paint(c, circle(0, -96 * s + bob * 0.25, 17 * s), { fill: '#f2c096', ink: 0.55, shade: 0.22, gloss: 0.3 });
   paint(c, ellipse(0, -108 * s, 17.5 * s, 10 * s), { fill: '#7a4a24', ink: 0.5, shade: 0.3 });
   flat(c, circle(14 * s, -106 * s, 4.5 * s), { fill: '#f59e0b' }); // presilha
   for (const sx of [-1, 1]) {
@@ -164,7 +166,7 @@ function slime(c, x, groundY, s, t, hitAt) {
   const hop = Math.abs(Math.sin(t * 4.6));
   const rx = 27 * s * (1 - hop * 0.1) * (1 + hit * 0.85);
   const ry = 21 * s * (1 + hop * 0.12) * (1 - hit * 0.8);
-  const cy = groundY - ry - hop * 3 * s + hit * 10 * s;
+  const cy = groundY - ry - hop * 3 * s * (1 - hit);
   flat(c, ellipse(x, groundY + 3, rx * (1 - hop * 0.25), 5.5 * s), { fill: 'rgba(15,25,20,0.45)' }); // sombra no chao
   glow(c, x, cy, rx * 1.5, '#34d399', 0.3 * (1 - hit));
   paint(c, ellipse(x, cy, rx, ry), { fill: '#34d399', ink: 0.6, shade: 0.22, gloss: 0.65 });
@@ -197,9 +199,9 @@ function crowd(c,t,y,n,col){
 // pose: {armR,armL,lean,expr,step} angulos rad a partir do ombro (0=baixo)
 function nick(c,x,groundY,s,t,pose){
   const p=Object.assign({armR:0.5,armL:-0.5,lean:0,expr:'shock',step:0},pose||{});
-  const bob=Math.sin(t*2.6)*1.8*s, breathe=Math.sin(t*3.1)*0.8*s;
+  const bob=Math.sin(t*2.6)*1.8*s*p.step, breathe=Math.sin(t*3.1)*0.8*s;
+  flat(c,ellipse(x,groundY+4,34*s,7*s),{fill:'rgba(15,20,25,0.45)'});
   c.save();c.translate(x,groundY+bob);c.rotate(p.lean);
-  flat(c,ellipse(0,4,34*s,7*s),{fill:'rgba(15,20,25,0.45)'});
   const stepA=Math.sin(t*5)*p.step;
   for(const sx of[-1,1]){
     const fx=sx*(13+ (sx>0?stepA*7:-stepA*7))*s, fy=(-2-Math.max(0,sx>0?stepA:-stepA)*7)*s;
@@ -236,11 +238,12 @@ function nick(c,x,groundY,s,t,pose){
   else if(p.expr==='grin')line(c,[[-7*s,(-96+breathe)*s],[0,(-91+breathe)*s],[7*s,(-96+breathe)*s]],{color:'#7a2e2e',width:2.4*s});
   else line(c,[[-5*s,(-94+breathe)*s],[5*s,(-94+breathe)*s]],{color:'#7a2e2e',width:2.2*s});
   c.restore();
-  return {handR:[x+handR[0],groundY+bob+handR[1]],handL:[x+handL[0],groundY+bob+handL[1]]};
+  const world=([px,py])=>[x+px*Math.cos(p.lean)-py*Math.sin(p.lean),groundY+bob+px*Math.sin(p.lean)+py*Math.cos(p.lean)];
+  return {handR:world(handR),handL:world(handL)};
 }
 // espada com GRIP FECHADO: dedos enrolados sobre o cabo, contato visivel
 function swordAt(c,hx,hy,s,ang,t,swing){
-  c.save();c.translate(hx,hy);c.rotate(ang);
+  c.save();c.translate(hx,hy);c.rotate(ang);c.translate(0,-20*s); // centro da empunhadura coincide com a mão
   if(swing){c.save();c.globalAlpha=0.45;c.strokeStyle='#ffe2a8';c.lineWidth=8*s;c.beginPath();c.arc(0,0,86*s,-2.4,-1.2);c.stroke();c.restore();}
   paint(c,poly([[-4*s,4*s],[4*s,4*s],[2.6*s,-82*s],[0,-94*s],[-2.6*s,-82*s]]),{fill:'#e8b44a',ink:0.65,shade:0.25,gloss:0.5});
   line(c,[[0,0],[0,-78*s]],{color:'#a8742a',width:1.8*s});
@@ -252,7 +255,7 @@ function swordAt(c,hx,hy,s,ang,t,swing){
   c.restore();
 }
 function potionAt(c,hx,hy,s,t){
-  const bob=Math.sin(t*2.4)*2*s;c.save();c.translate(hx,hy-26*s+bob);
+  c.save();c.translate(hx,hy-14*s); // frasco rigidamente preso à mão
   glow(c,0,0,42*s,'#22d3ee',0.45);
   paint(c,rrect(-6*s,-34*s,12*s,12*s,2*s),{fill:'#7b2ff7',ink:0.6});
   paint(c,ellipse(0,0,20*s,22*s),{fill:'#22d3ee',ink:0.65,shade:0.25,gloss:0.65});
@@ -279,15 +282,40 @@ function runeAt(c,hx,hy,s,t){
   paint(c,circle(hx,cy,5*s),{fill:'#ffffff',ink:0.3});
 }
 // insert POV luta: punhos fechados embaixo, espada diagonal ate o slime (contato)
+// Trajetória com antecipação, contato sincronizado e recuperação.
+function combatPose(t, hitAt, targetX=30, groundY=72, slimeScale=1.2){
+  const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  const s=0.88, angle=-0.18;
+  const hop=Math.abs(Math.sin(hitAt*4.6));
+  const ry=21*slimeScale*(1+hop*0.12);
+  const targetY=groundY-ry-hop*3*slimeScale;
+  // ponta local = -94; centro da empunhadura = +20.
+  const contact=[targetX-Math.sin(angle)*114*s,targetY+Math.cos(angle)*114*s,angle];
+  const idle=[58,150,-0.32], wind=[78,143,-0.86], follow=[-10,157,0.70];
+  const blend=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],ease(u)));
+  let p;
+  if(t<hitAt-0.55)p=idle;
+  else if(t<hitAt-0.14)p=blend(idle,wind,(t-hitAt+0.55)/0.41);
+  else if(t<hitAt)p=blend(wind,contact,(t-hitAt+0.14)/0.14);
+  else if(t<hitAt+0.19)p=blend(contact,follow,(t-hitAt)/0.19);
+  else p=blend(follow,idle,(t-hitAt-0.19)/0.56);
+  return {x:p[0],y:p[1],ang:p[2],s,targetX,targetY};
+}
 function povFists(c,t,swingAt){
-  let ang=-0.28+Math.sin(t*1.8)*0.04;
-  if(swingAt!=null){if(t>swingAt-0.45&&t<=swingAt)ang=lerp(-0.28,-0.62,span(t,swingAt-0.45,swingAt,'out3'));else if(t>swingAt)ang=lerp(-0.62,0.38,span(t,swingAt,swingAt+0.16,'in'));}
-  paint(c,capsule(66,196,42,132,14,11),{fill:'#0e7490',ink:0.7,shade:0.35});
-  paint(c,capsule(-64,196,-2,146,13,10),{fill:'#0e7490',ink:0.7,shade:0.35});
-  swordAt(c,38,124,0.88,ang,t,swingAt!=null&&t>swingAt&&t<swingAt+0.3);
-  paint(c,circle(38,124,12),{fill:'#f2b183',ink:0.7,shade:0.2});
-  for(let i=0;i<4;i++)paint(c,capsule(29,116+i*5,47,118+i*5,3.6,3.6),{fill:'#f2b183',ink:0.65,shade:0.25});
-  paint(c,circle(2,142,11),{fill:'#f2b183',ink:0.65});
+  const p=combatPose(t,swingAt);
+  paint(c,capsule(86,196,p.x,p.y+4,14,10),{fill:'#0e7490',ink:0.7,shade:0.35});
+  paint(c,capsule(-64,196,-30,151,13,10),{fill:'#0e7490',ink:0.7,shade:0.35});
+  paint(c,circle(-30,149,11),{fill:'#f2b183',ink:0.65});
+  paint(c,circle(p.x,p.y,8),{fill:'#f2b183',ink:0.7,shade:0.2});
+  swordAt(c,p.x,p.y,p.s,p.ang,t,Math.abs(t-swingAt)<0.10);
+  if(t>=swingAt&&t<swingAt+0.18){
+    const q=(t-swingAt)/0.18;
+    glow(c,p.targetX,p.targetY,19+18*q,'#ffe2a8',0.8*(1-q));
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      line(c,[[p.targetX+Math.cos(a)*9,p.targetY+Math.sin(a)*9],[p.targetX+Math.cos(a)*(15+14*q),p.targetY+Math.sin(a)*(15+14*q)]],{color:rgba('#fff3c4',1-q),width:2});
+    }
+  }
 }
 // ---------- HUD placa de nivel centrada, zona segura, uma informacao por linha ----------
 function hud(c,hp,xp,extra){
