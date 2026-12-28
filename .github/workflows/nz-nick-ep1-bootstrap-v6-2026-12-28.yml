@@ -1,0 +1,27 @@
+name: nz-nick-ep1-bootstrap-v6
+
+on:
+  push:
+    paths:
+      - 'nz-nick-ep1-pacote-v6.zip'
+      - '.github/workflows/nz-nick-ep1-bootstrap-v6-2026-12-28.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote v6 Nick ep1
+        run: |
+          set -e
+          unzip -o nz-nick-ep1-pacote-v6.zip
+          mkdir -p nz-nick-ep1-v6/github-workflow
+          cp .github/workflows/nz-nick-ep1-v6.yml nz-nick-ep1-v6/github-workflow/nz-nick-ep1-v6.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!.github'
+          if git diff --cached --quiet; then echo "Nada para commitar"; else git commit -m "Extrai pacote v6 Nick ep1" && git push; fi
