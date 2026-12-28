@@ -98,9 +98,10 @@ const Character: React.FC<CharProps> = ({ t, p, scale = 1.32, armL = 0.2, armR =
             <Box p={[side * 0.48, 1.46, 0.1]} r={[0, 0, side * -1.29]} s={[0.2, 0.36, 0.1]} c="#14707e" />
             <Box p={[side * 0.49, 1.73, 0.14]} r={[0, 0, side * 0.4]} s={[0.13, 0.68, 0.08]} c="#f0bd93" />
             <Disc p={[side * 0.62, 1.42, 0.15]} s={[0.21, 0.21, 1]} c="#14707e" />
-            <Disc p={[side * 0.36, 2.04, 0.18]} s={[0.15, 0.15, 1]} c="#f0bd93" />
-            {[0, 1, 2].map((i) => (
-              <Box key={i} p={[side * 0.3, 2.05 - i * 0.05, 0.19]} r={[0, 0, side * 1.25]} s={[0.032, 0.13, 0.03]} c="#f0bd93" flat />))}
+            {/* QA v5: dedos-palito palidos flutuando sobre os olhos.
+                v6: sem palitos; mao maior sobreposta a tempora/canto
+                externo, mesmo tom do antebraco, segurando a palpebra. */}
+            <Disc p={[side * 0.37, 2.02, 0.18]} s={[0.2, 0.24, 1]} c="#f0bd93" />
           </group>)) : <>{arm(-1, armL)}{arm(1, armR)}</>}
         <group position={[0, 1.92, 0]} rotation={[0, 0, Math.sin(t * 0.9 + seed) * 0.03]}>
           <Disc p={[0, 0, -0.03]} s={[0.84, 0.84, 1]} c="#fffaf0" />
@@ -134,7 +135,7 @@ const GiantEye: React.FC<{ p: [number, number, number]; s?: number; dry?: number
     {dry > 0.05 && Array.from({ length: 9 }, (_, i) => {
       const a = (i / 9) * Math.PI * 2 + 0.4;
       return <Box key={i} p={[Math.cos(a) * 1.0, Math.sin(a) * 0.8, 0.52]} r={[0, 0, a + 1.2]}
-        s={[0.025, 0.34, 0.02]} c="#d64541" o={dry * 0.6} flat />; })}
+        s={[0.02, 0.22, 0.02]} c="#d64541" o={dry * 0.45} flat />; })}
     <Disc p={[Math.sin(t * 1.3) * 0.08, 0, 0.56]} s={[1.25, 1.25, 1]} c="#2e7d9c" flat />
     <Disc p={[Math.sin(t * 1.3) * 0.08, 0, 0.58]} s={[0.62, 0.62, 1]} c="#14202a" flat />
     <Disc p={[0.24, 0.3, 0.6]} s={[0.24, 0.24, 1]} c="#ffffff" flat />
@@ -146,12 +147,20 @@ const GiantEye: React.FC<{ p: [number, number, number]; s?: number; dry?: number
         contorno do globo — cortina, nao domo. */}
     {lid > 0.02 && (
     <group position={[0, lerp(0.92, -0.5, lid), 0.64]}>
-      <mesh scale={[2.62, lerp(0.55, 3.0, lid), 1]}>
+      {/* QA v5: margem reta + cilios soltos com vao liam panqueca.
+          v6: palpebra mais estreita que o globo, linha de margem
+          curva (segmentos seguindo o arco) e cilios SOBREPOSTOS a
+          margem (sem vao), mais curtos e inclinados p/ fora. */}
+      <mesh scale={[2.42, lerp(0.55, 3.0, lid), 1]}>
         <circleGeometry args={[0.5, 36, 0, Math.PI]} />
         {mat("#f0bd93", 1, true)}
       </mesh>
-      {[-1.05, -0.7, -0.35, 0, 0.35, 0.7, 1.05].map((x) => (
-        <Box key={x} p={[x, -0.07, 0.02]} r={[0, 0, x * 0.3]} s={[0.04, 0.14, 0.03]} c="#33241a" flat />))}
+      {[-1.0, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1.0].map((x) => (
+        <Box key={`m${x}`} p={[x, 0.015 - Math.abs(x) * 0.045, 0.015]}
+          r={[0, 0, -x * 0.22]} s={[0.27, 0.035, 0.02]} c="#d99a6c" flat />))}
+      {[-1.0, -0.67, -0.34, 0, 0.34, 0.67, 1.0].map((x) => (
+        <Box key={x} p={[x, -0.035 - Math.abs(x) * 0.04, 0.02]} r={[0, 0, x * 0.35]}
+          s={[0.045, 0.11, 0.03]} c="#33241a" flat />))}
     </group>)}
   </group>);
 
@@ -352,9 +361,12 @@ const Shot4: React.FC<{ t: number }> = ({ t }) => {
       {layers.map((c, i) => (
         // QA v4: discos pontudos flutuando longe do olho. v5: nascem mais
         // perto, mais espessos/opacos e assentam abraçando o topo do globo.
-        <Sph key={c} p={[-0.68, lerp(2.78 - i * 0.26, 2.32 - i * 0.12, u), 0.5]}
+        // QA v5: ainda pairavam com vao sobre o globo (z frontal).
+        // v6: descem 0.2, recuam p/ z=0.32 (dentro da silhueta do
+        // globo) e alargam, assentando empilhadas no topo do olho.
+        <Sph key={c} p={[-0.68, lerp(2.62 - i * 0.22, 2.12 - i * 0.11, u), 0.32]}
           r={[0, Math.sin(t * 1.5 + i) * 0.05, Math.sin(t * 2 + i * 2) * 0.02]}
-          s={[1.9 - i * 0.12, 0.3, 0.72]} c={c} o={0.92} />))}
+          s={[2.05 - i * 0.1, 0.3, 0.72]} c={c} o={0.92} />))}
       {/* poeira varrida para o canto */}
       <Particles t={t} n={18} area={[1.6, 2.2, 0.8]} base={[lerp(-0.4, 2.5, u), 1.1, 1.0]}
         fall={0.7} size={0.05} c="#c9b18a" seed={15} />
