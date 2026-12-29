@@ -30,7 +30,7 @@ jobs:
           cp nz-corpo-farpa/roteiro.md nz-farpa/roteiro.md
           python3 - <<'PY'
           import json, pathlib
-          p=pathlib.Path('nz-farpa/config.json')
+          p=pathlib.Path('nz-farpa/hf/src/config.json')
           c=json.loads(p.read_text())
           c['dur']=29
           p.write_text(json.dumps(c, ensure_ascii=False, indent=2))
