@@ -14,46 +14,39 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
-      - name: Clonar motor corpo-por-dentro (pinado)
-        run: |
-          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git engine
-          cd engine && git checkout 02c6325
-
-      - name: Copiar tema da farpa
-        run: |
-          mkdir -p engine/src/temas
-          cp nz-corpo-farpa/tema.js engine/src/temas/tema.js
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: engine/package-lock.json
-
-      - name: Cache Chromium Remotion
-        uses: actions/cache@v4
-        with:
-          path: engine/node_modules/.remotion
-          key: remotion-chromium-${{ runner.os }}-${{ hashFiles('engine/package-lock.json') }}
-
-      - name: Instalar dependências
-        working-directory: engine
-        run: npm ci
-
-      - name: Renderizar
-        working-directory: engine
+          node-version: '22'
+      - uses: astral-sh/setup-uv@v5
+      - name: Render nz-corpo-farpa (corte-de-papel)
         run: |
+          set -euo pipefail
           mkdir -p out
-          npx remotion render src/index.jsx CorpoPorDentro out/nz-corpo-farpa.mp4 --codec=h264 --overwrite 2>&1 | tee out/render.log
-          npx remotion still src/index.jsx CorpoPorDentro out/nz-corpo-farpa-poster.png --frame=900 --overwrite
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/nz-corpo-farpa.mp4 | tee out/ffprobe.txt
-
-      - name: Upload artifact
+          exec > >(tee out/corpo-farpa.log) 2>&1
+          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git skill
+          git -C skill checkout 02c6325
+          python3 skill/scripts/novo.py "$PWD/nz-farpa" --modelo corte-de-papel
+          cp nz-corpo-farpa/tema.js nz-farpa/hf/src/tema.js
+          cp nz-corpo-farpa/roteiro.md nz-farpa/roteiro.md
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('nz-farpa/config.json')
+          c=json.loads(p.read_text())
+          c['dur']=29
+          p.write_text(json.dumps(c, ensure_ascii=False, indent=2))
+          print(c)
+          PY
+          cd nz-farpa
+          uv run scripts/ver.py
+          uv run scripts/montar.py --render
+          find . -type f \( -name '*.mp4' -o -name '*.png' -o -name '*.json' \) -print
+          cp -v render/bruto.mp4 ../out/nz-corpo-farpa-bruto.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 ../out/nz-corpo-farpa-bruto.mp4 | tee ../out/ffprobe.txt
+          cp -rv ver ../out/ver || true
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: nz-corpo-farpa
-          path: engine/out/
+          path: out/
           if-no-files-found: warn
           retention-days: 14
