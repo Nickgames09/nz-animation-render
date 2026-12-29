@@ -90,7 +90,7 @@ const TEMA = {
     { s: "SEM SINAL", q: [660, 805], alvo: [196, 226], pos: [16, 80] },
     { s: "NERVO ACORDANDO", q: [890, 975], alvo: [134, 226], pos: [116, 74] },
     { s: "SINAIS CONFUSOS", q: [985, 1070], alvo: [170, 226], pos: [12, 80] },    { s: "SINAIS VOLTANDO", q: [1080, 1165], alvo: [170, 226], pos: [116, 74] },
-    { s: "FORMIGAMENTO", q: [1175, 1270], alvo: [206, 252], pos: [126, 84] }, { s: "ACORDOU!", q: [1285, 1370], alvo: [150, 240], pos: [150, 84] },
+    { s: "FORMIGAMENTO", q: [1175, 1270], alvo: [206, 252], pos: [126, 84] }, { s: "ACORDOU", q: [1285, 1370], alvo: [150, 240], pos: [150, 84] },
     { s: "FORMIGA OU DORME", q: [1400, 1620], alvo: [150, 240], pos: [104, 110] },
   ],
   fora: {
@@ -104,7 +104,7 @@ const TEMA = {
         fillPoly(pts, 52, 44, 40);
       });
       // perna/tornozelo entrando pela esquerda, ligada ao pe
-      carne(B, [[6, 150], [58, 168], [76, 210], [74, 262], [60, 300], [6, 302]], { vol: 14 });
+      carne(B, [[6, 150], [48, 164], [64, 210], [74, 262], [60, 300], [6, 302]], { vol: 14 });
       // corpo do pe: dorso descendo do tornozelo ate os dedos, sola no chao
       carne(B, [[58, 196], [104, 208], [150, 224], [192, 240], [214, 254],
         [218, 276], [206, 296], [168, 304], [96, 304], [62, 296], [52, 252], [50, 216]], { vol: 14 });
@@ -114,7 +114,7 @@ const TEMA = {
       carne(B, [[188, 282], [214, 288], [218, 300], [202, 306], [186, 298]], { vol: 7 });
       unha(B, 228, 252, 9, 5, 0.5);
       unha(B, 229, 276, 8, 4.5, 0.5);
-      dobra(B, 84, 214, 96, 238, -2); // dobra do tornozelo
+      // sem vinco do tornozelo: dorso continuo
       dobra(B, 196, 252, 198, 272, 2); // base dos dedos
     },
     feridaFora() {}, // sem rasgo: o pe esta inteiro, so dormente
@@ -126,13 +126,13 @@ const TEMA = {
       const press = volta ? 0 : (f < 8 ? f * 0.7 : 5.6 + Math.min(2.5, (f - 8) * 0.04));
       const P = (pts) => pts.map(([x, y]) => [x + ox, y + levanta]);
       pinta(B, () => { // calca teal NZ descendo pela direita, com barra
-        fillPoly(P([[284, 40], [284, 176], [238, 196], [212, 150], [216, 84], [244, 44]]), ...NZPE.calca);
-        fillPoly(P([[240, 190], [212, 150], [216, 84], [228, 80], [226, 146], [250, 182]]), ...NZPE.calcaS);
+        // calca desenhada depois da canela (por cima do topo dela)
+        // idem sombra da calca
       });
       // canela/panturrilha pressionando o dorso do pe
-      carne(B, P([[248, 150], [214, 176], [182, 206 + press * 0.4], [160, 226 + press],
-        [166, 244 + press], [190, 244 + press * 0.5], [220, 220], [252, 192]]), { vol: 13 });
-      dobra(B, 196 + ox, 196 + levanta, 210 + ox, 214 + levanta, -2);
+      carne(B, P([[268, 96], [198, 132], [164, 182 + press * 0.4], [150, 220 + press],
+        [150, 244 + press], [215, 244 + press * 0.5], [242, 204], [272, 156]]), { vol: 13 });
+      pinta(B, () => { fillPoly(P([[284, 40], [284, 176], [238, 196], [212, 150], [216, 84], [244, 44]]), ...NZPE.calca); fillPoly(P([[240, 190], [212, 150], [216, 84], [228, 80], [226, 146], [250, 182]]), ...NZPE.calcaS); });
       pinta(B, () => {
         // formigamento: estrelinhas ambar ao redor dos dedos (frame 1 ja mexendo;
         // na volta, maiores = pe acordando)
