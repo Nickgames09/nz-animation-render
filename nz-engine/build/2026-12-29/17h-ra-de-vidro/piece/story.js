@@ -247,7 +247,9 @@ scenes.sombra = (S) => {
   S.draw((c, t) => {
     bigLeaf(c, 0, 30, 176, t, 1);
     frog(c, 0, -12, 38, t, { transp: 0.92, liver: 0.92, sleep: 1 });
-    flat(c, ellipse(0, 66, 44, 8), { fill: 'rgba(10,40,30,0.16)' });
+    // v4: direto no canvas (flat rgba virava oval bege — QA v3)
+    c.save(); c.beginPath(); c.ellipse(0, 66, 44, 8, 0, 0, 7);
+    c.fillStyle = 'rgba(10,40,30,0.16)'; c.fill(); c.restore();
   });
   S.subject([-52, -80, 52, 56], { name: 'ra quase invisivel' });
   S.callout('QUASE SOME', { at: 'some', y: 0.11, size: 0.08 });
@@ -301,7 +303,9 @@ scenes.globulos = (S) => {
       const a = R.r(0, 6.28);
       const sx = Math.cos(a) * 40, sy = -14 + Math.sin(a) * 34;
       const px = lerp(sx, 0, ph), py = lerp(sy, 6, ph);
-      flat(c, circle(px, py, 2.4 - ph), { fill: rgba('#ff5a5a', 0.95 - ph * 0.5) });
+      // v4: direto no canvas (flat rgba virava navy — QA v3)
+      c.save(); c.beginPath(); c.arc(px, py, 2.4 - ph, 0, 7);
+      c.fillStyle = `rgba(255,70,70,${(0.95 - ph * 0.5).toFixed(3)})`; c.fill(); c.restore();
     }
   });
   S.subject([-54, -74, 54, 58], { name: 'globulos migrando' });
@@ -371,7 +375,7 @@ scenes.pulo = (S) => {
     bigLeaf(c, -36, 44, 104, t, 1);
     bigLeaf(c, 38, 32, 110, t);
     const k = span(t, 0.15, 1.15, 'out3');
-    const jx = lerp(-36, 30, k), jy = lerp(4, -6, k) - Math.sin(k * Math.PI) * 40;
+    const jx = lerp(-30, 30, k), jy = lerp(4, -6, k) - Math.sin(k * Math.PI) * 40;
     frog(c, jx, jy, 25, t, { transp: 0.3, liver: 0.15, sleep: 0 });
     // insetinho fugindo na folha de destino
     const ix = 56 + Math.sin(t * 9) * 3;
