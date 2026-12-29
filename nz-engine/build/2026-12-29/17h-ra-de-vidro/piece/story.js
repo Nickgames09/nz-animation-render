@@ -44,15 +44,24 @@ function frog(c, x, y, s, t, o = {}) {
   const breathe = 1 + Math.sin(t * 2.1) * 0.018;
   const bodyRx = s * breathe, bodyRy = s * 0.8;
   c.save(); c.translate(x, y);
-  // sombra de contato na folha (some conforme fica transparente)
-  flat(c, ellipse(0, bodyRy + 0.3 * s, bodyRx * 1.02, 0.14 * s),
-    { fill: rgba('#06281c', lerp(0.42, 0.13, transp)) });
-  const skin = rgba('#7ed957', lerp(0.96, 0.22, transp));
-  const skinDark = rgba('#4da33a', lerp(0.96, 0.35, transp));
+  // v3: direto no canvas — flat()/paint() com rgba() renderiza opaco/bege
+  // neste motor (QA v2: corpo opaco, figado invisivel, sombra vira barra bege).
+  const ell = (x, y, rx, ry, fill, stroke, lw) => {
+    c.save(); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 0.03 * s; c.stroke(); }
+    c.restore();
+  };
+  ell(0, bodyRy + 0.3 * s, bodyRx * 1.02, 0.14 * s,
+    `rgba(6,40,28,${lerp(0.4, 0.14, transp).toFixed(3)})`);
+  const skinA = lerp(0.92, 0.24, transp);
+  const skin = `rgba(126,217,87,${skinA.toFixed(3)})`;
+  const skinDark = `rgba(77,163,58,${lerp(0.95, 0.4, transp).toFixed(3)})`;
   const limb = (pts, w, col) => {
-    for (let i = 0; i < pts.length - 1; i++)
-      flat(c, capsule(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w * 0.8),
-        { fill: col });
+    c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.stroke(); c.restore();
   };
   // pernas traseiras dobradas: quadril DENTRO do corpo -> joelho -> pé na folha
   for (const dir of [-1, 1]) {
@@ -61,8 +70,9 @@ function frog(c, x, y, s, t, o = {}) {
     toes(c, dir * 0.88 * s, 1.04 * s, s, dir, '#4da33a');
   }
   // corpo translúcido
-  flat(c, ellipse(0, 0, bodyRx, bodyRy), { fill: skin });
-  flat(c, ellipse(-bodyRx * 0.35, -bodyRy * 0.45, bodyRx * 0.4, bodyRy * 0.28), { fill: rgba('#ffffff', 0.18 + transp * 0.25) });
+  ell(0, 0, bodyRx, bodyRy, skin, 'rgba(24,70,32,0.5)', 0.03 * s);
+  ell(-bodyRx * 0.35, -bodyRy * 0.45, bodyRx * 0.4, bodyRy * 0.28,
+    `rgba(255,255,255,${(0.1 + transp * 0.18).toFixed(3)})`);
   // glóbulos circulando (somem conforme transp sobe)
   const R = RNG('cells', 11);
   c.save(); c.beginPath(); c.ellipse(0, 0, bodyRx * 0.94, bodyRy * 0.94, 0, 0, 7); c.clip();
@@ -70,23 +80,22 @@ function frog(c, x, y, s, t, o = {}) {
     const a = R.r(0, 6.28), rr = Math.sqrt(R.r(0, 1));
     const cx = Math.cos(a) * rr * bodyRx * 0.88 + Math.sin(t * 1.6 + i) * 0.02 * s;
     const cy = Math.sin(a) * rr * bodyRy * 0.88 + Math.cos(t * 1.3 + i * 1.7) * 0.02 * s;
-    flat(c, circle(cx, cy, 0.06 * s), { fill: rgba('#ff4d4d', Math.min(0.95, (1 - transp) * 1.2)) });
+    ell(cx, cy, 0.06 * s, 0.06 * s, `rgba(255,45,45,${Math.min(0.95, (1 - transp) * 1.3).toFixed(3)})`);
   }
   // intestino enrolado pálido
-  c.strokeStyle = rgba('#f6e8c8', 0.35 + transp * 0.5); c.lineWidth = 0.09 * s;
+  c.strokeStyle = `rgba(246,232,200,${(0.2 + transp * 0.3).toFixed(3)})`; c.lineWidth = 0.07 * s;
   c.beginPath(); c.arc(0.3 * s, 0.42 * s, 0.2 * s, 0, 5.2); c.stroke();
   c.beginPath(); c.arc(-0.34 * s, 0.46 * s, 0.15 * s, 0, 5.2); c.stroke();
   c.restore();
   // fígado espelhado: saco prateado enchendo de vermelho
-  flat(c, ellipse(0, 0.4 * s, 0.44 * s, 0.27 * s),
-    { fill: rgba('#dfe9ee', 0.35 + transp * 0.3) });
+  ell(0, 0.42 * s, 0.5 * s, 0.3 * s, 'rgba(223,233,238,0.5)', 'rgba(255,255,255,0.8)', 0.025 * s);
   if (liver > 0.02) {
-    c.save(); c.beginPath(); c.ellipse(0, 0.4 * s, 0.44 * s, 0.27 * s, 0, 0, 7); c.clip();
-    flat(c, ellipse(0, 0.4 * s + (1 - liver) * 0.3 * s, 0.46 * s, 0.3 * s),
-      { fill: rgba('#d90429', 0.55 + liver * 0.45) });
+    c.save(); c.beginPath(); c.ellipse(0, 0.42 * s, 0.5 * s, 0.3 * s, 0, 0, 7); c.clip();
+    c.beginPath(); c.ellipse(0, 0.42 * s + (1 - liver) * 0.32 * s, 0.52 * s, 0.32 * s, 0, 0, 7);
+    c.fillStyle = `rgba(217,4,41,${(0.6 + liver * 0.4).toFixed(3)})`; c.fill();
     c.restore();
   }
-  flat(c, ellipse(-0.16 * s, 0.28 * s, 0.13 * s, 0.06 * s), { fill: 'rgba(255,255,255,0.65)' });
+  ell(-0.18 * s, 0.3 * s, 0.14 * s, 0.06 * s, 'rgba(255,255,255,0.55)');
   // coração batendo, sempre visível
   heart(c, 0, -0.04 * s, 0.17 * s, t);
   // bracinhos: ombro dentro do corpo -> cotovelo -> mão na folha
@@ -96,7 +105,7 @@ function frog(c, x, y, s, t, o = {}) {
     toes(c, dir * 0.72 * s, 0.98 * s, s * 0.85, dir, '#4da33a');
   }
   // cabeça fundida ao corpo + focinho
-  flat(c, ellipse(0, -0.72 * s, 0.62 * s, 0.42 * s), { fill: skin });
+  ell(0, -0.72 * s, 0.62 * s, 0.42 * s, skin, 'rgba(24,70,32,0.45)', 0.028 * s);
   c.save(); c.strokeStyle = 'rgba(24,70,32,0.8)'; c.lineWidth = 0.035 * s;
   c.beginPath(); c.arc(0, -0.66 * s, 0.34 * s, 0.35, Math.PI - 0.35); c.stroke(); c.restore();
   flat(c, circle(-0.14 * s, -0.8 * s, 0.028 * s), { fill: 'rgba(24,70,32,0.85)' });
@@ -104,13 +113,13 @@ function frog(c, x, y, s, t, o = {}) {
   // pintinhas amarelas da espécie
   const R2 = RNG('spots', 4);
   for (let i = 0; i < 14; i++)
-    flat(c, circle(R2.r(-0.8, 0.8) * s, R2.r(-0.95, 0.55) * s, R2.r(0.02, 0.045) * s),
-      { fill: rgba('#f6e27a', 0.5 + (1 - transp) * 0.5) });
+    { const sx = R2.r(-0.8, 0.8) * s, sy = R2.r(-0.95, 0.55) * s, sr = R2.r(0.02, 0.045) * s;
+      ell(sx, sy, sr, sr, `rgba(246,226,122,${(0.4 + (1 - transp) * 0.5).toFixed(3)})`); }
   // olhos grandes dourados presos na cabeça (piscam / fecham dormindo)
   const blink = sleep > 0.5 ? 1 : (Math.sin(t * 0.9) > 0.985 ? 0.85 : 0);
   for (const dir of [-1, 1]) {
     const ex = dir * 0.4 * s, ey = -1.02 * s;
-    paint(c, circle(ex, ey, 0.24 * s), { fill: skinDark, ink: 0.55, shade: 0.25, gloss: 0.4 });
+    paint(c, circle(ex, ey, 0.24 * s), { fill: '#4da33a', ink: 0.55, shade: 0.25, gloss: 0.4 });
     if (blink < 0.5) {
       paint(c, circle(ex, ey, 0.185 * s), { fill: '#e8b93a', ink: 0.5, shade: 0.2, gloss: 0.6 });
       flat(c, ellipse(ex, ey, 0.07 * s, 0.13 * s), { fill: '#1c1408' });
@@ -373,7 +382,7 @@ scenes.pulo = (S) => {
   });
   S.subject([-68, -64, 68, 64], { name: 'pulo noturno' });
   S.captions({ y: 0.76 });
-  S.cam.move({ from: { x: 0, y: -4, h: 196 }, to: { x: 2, y: -8, h: 186 } });
+  S.cam.move({ from: { x: 0, y: -4, h: 210 }, to: { x: 2, y: -8, h: 192 } });
 };
 
 // 8 — fecho: folha nas mãos ao amanhecer, pergunta de uma palavra.
