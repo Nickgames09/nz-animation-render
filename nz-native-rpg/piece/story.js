@@ -15,15 +15,18 @@ function shard(c,x,y,r,t,active=false){
   c.restore();
 }
 const heldShard=(c,t,info)=>{
-  const r=Math.max(9,(info.span||22)*.67);
-  shard(c,0,0,r,t,true);
+  // Exact pinch edges coincide with both native hand anchors.
+  const w=info.span||22,h=w*.86;
+  paint(c,poly([[-w/2,0],[0,-h/2],[w/2,0],[w*.28,h*.43],[0,h*.55],[-w*.28,h*.43]]),{fill:'#7759bd',shade:.18,gloss:.38,ink:.48});
+  flat(c,poly([[-w/2,0],[0,-h/2],[w/2,0],[0,h*.05]]),'#beabff');
+  line(c,[[0,-h*.32],[-w*.12,-h*.05],[w*.14,h*.10],[0,h*.31]],{color:'#f3e8ff',width:w*.045});
 };
 scenes.achado=(S)=>{
   S.look('dusk');
   const A=S.set('camp',{tents:1,fire:false,river:false,clear:true});
   const nick=S.char({...NICK,x:-23,y:A.ground+12,turn:.65,stance:'crouch',expr:'neutral',pose:'down'});
   nick.expr('awe','cristal',.24).look(.55,.45,0);
-  nick.pose('reach','cristal',.5);
+  nick.pose('think','cristal',.5);
   S.prop('rock',{x:22,y:A.ground+12,scale:.50,depth:1});
   S.draw((c,t)=>shard(c,22,A.ground-5,9,t,false),{depth:1.003});
   S.cam.frame([nick,[11,A.ground-15,33,A.ground+8]],{shot:'fs',fill:.62,move:'in',amt:.06});
