@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: '22'
       - uses: astral-sh/setup-uv@v5
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Render nz-corpo-farpa (corte-de-papel)
         run: |
           set -euo pipefail
