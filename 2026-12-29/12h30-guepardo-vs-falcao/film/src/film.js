@@ -65,9 +65,9 @@ function acacia(x, z, s) {
   }
   return g;
 }
-acacia(-3.4, -3.2, 1.25); acacia(3.7, -4.2, 1.5); acacia(-2.2, 1.9, 0.7); acacia(2.9, 2.1, 0.62);
+acacia(-3.4, -3.2, 1.25); acacia(3.7, -4.2, 1.5); acacia(-3.7, 1.6, 0.62); acacia(3.9, 1.8, 0.55);
 // penhasco à direita (poleiro do falcão / mergulho)
-const cliff = new THREE.Group(); cliff.position.set(3.15, groundY, -1.6); scene.add(cliff);
+const cliff = new THREE.Group(); cliff.position.set(4.35, groundY, -3.4); cliff.scale.setScalar(0.85); scene.add(cliff);
 for (const [x, y, s, col] of [[0, 1.1, 1.5, '#b08968'], [0.35, 2.2, 1.25, '#a67c5c'], [0.1, 3.25, 1.0, '#b08968'], [-0.25, 4.05, 0.72, '#c09a76']]) {
   mesh(new THREE.SphereGeometry(s, 14, 10), toon(col), { parent: cliff, pos: [x, y, 0], scale: [1, 0.85, 0.85] });
 }
@@ -222,7 +222,7 @@ const faWings = []; let faTail = null, faHead = null;
   // cauda em leque presa ao corpo
   faTail = new THREE.Group(); faTail.position.set(-0.62, 0.02, 0); falcon.add(faTail);
   for (let i = -2; i <= 2; i++) {
-    const f = mesh(wingGeo(0.72, 0.16), wingM, { parent: faTail, rot: [0, Math.PI + i * 0.16, 0.06] });
+    const f = mesh(wingGeo(0.72, 0.16), wingM, { parent: faTail, rot: [0, 0, Math.PI + i * 0.18] });
     f.userData.noOutline = true;
   }
   // pernas amarelas recolhidas + garras, raízes no ventre
@@ -240,22 +240,25 @@ const crown = new THREE.Group(); scene.add(crown);
     mesh(new THREE.ConeGeometry(0.07, 0.20, 6), toon('#ffd23a'), { parent: crown, pos: [Math.cos(a) * 0.20, 0.16, Math.sin(a) * 0.20] });
   }
 }
+const chShadow = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24),
+  new THREE.MeshBasicMaterial({ color: '#8a6a2a', transparent: true, opacity: 0.30 }));
+chShadow.rotation.x = -Math.PI / 2; chShadow.position.y = groundY + 0.02; chShadow.scale.set(1.25, 0.5, 1); scene.add(chShadow);
 outline(scene);
 const post = makePost(renderer, W, H);
 post.finalMat.uniforms.uSat.value = 1.14;
 
 // ------------------------------------------------ coreografia (função pura de t)
 // Guepardo: corre no lugar (mundo passa), galope com coluna flexionando.
-const CH_KEYS = [ // [t, x, y, escala]
-  [0, -0.85, -1.05, 1.0], [3.3, -0.55, -1.0, 1.08], [7.2, -0.35, -1.02, 1.12],
-  [10.4, -0.3, -1.05, 1.1], [13.4, -1.35, -1.25, 0.92], [16.5, -1.3, -1.2, 0.95],
-  [19.6, -1.15, -1.15, 1.0], [24.0, -1.05, -1.02, 1.05], [27.694, -1.0, -1.0, 1.05],
+const CH_KEYS = [ // [t, x, y, escala] v2: cauda e cabeca dentro do quadro
+  [0, -0.30, -1.05, 0.82], [3.3, -0.15, -1.0, 0.90], [7.2, -0.10, -1.02, 0.92],
+  [10.4, -0.25, -1.05, 0.88], [13.4, -0.70, -1.25, 0.74], [16.5, -0.70, -1.2, 0.76],
+  [19.6, -0.65, -1.15, 0.80], [24.0, -0.60, -1.02, 0.84], [27.694, -0.58, -1.0, 0.84],
 ];
-const FA_KEYS = [ // [t, x, y, escala, rotZ]
-  [0, 1.05, 1.55, 0.95, -0.08], [3.3, 1.35, 1.85, 0.82, -0.05], [7.2, 1.5, 2.0, 0.78, 0],
-  [10.4, 1.55, 2.1, 0.8, 0], [13.4, 2.15, 2.55, 0.95, -0.25], [14.6, 1.15, 1.7, 1.08, -0.95],
-  [16.5, -0.55, 0.15, 1.18, -1.15], [17.8, 0.35, -0.55, 1.12, -0.35], [19.6, 1.15, 0.85, 1.0, 0.18],
-  [24.0, 1.2, 1.15, 1.0, 0.05], [27.694, 1.15, 1.2, 1.0, 0.02],
+const FA_KEYS = [ // [t, x, y, escala, rotZ] v2: cabeca sempre em quadro; mergulho passa ACIMA do guepardo
+  [0, 0.45, 1.30, 0.78, -0.08], [3.3, 0.85, 1.85, 0.62, -0.05], [7.2, 0.90, 1.95, 0.60, 0],
+  [10.4, 0.80, 1.80, 0.70, 0], [13.4, 1.00, 2.05, 0.80, -0.25], [14.6, 0.55, 1.45, 0.88, -0.95],
+  [16.5, -0.05, 0.68, 0.92, -1.12], [17.8, 0.45, 0.85, 0.88, -0.30], [19.6, 0.55, 1.25, 0.82, 0.15],
+  [24.0, 0.52, 1.22, 0.82, 0.05], [27.694, 0.50, 1.25, 0.82, 0.02],
 ];
 const at = (keys, t, i) => kf(keys.map(k => [k[0], k[i]]), t);
 
@@ -282,6 +285,7 @@ function poseCheetah(t) {
   crown.visible = ck > 0.01;
   crown.position.set(cheetah.position.x + 0.95 * s, cheetah.position.y + (0.86 + (1 - easeOut(ck)) * 0.9) * s, 0.05);
   crown.rotation.z = Math.sin(t * 2.4) * 0.06;
+  chShadow.position.x = cheetah.position.x; chShadow.material.opacity = 0.30 - Math.max(0, bob) * 0.5;
   return run;
 }
 function poseFalcon(t) {
@@ -305,23 +309,22 @@ function poseFalcon(t) {
   faHead.rotation.z = kf([[0, 0], [13.4, -0.2], [16.5, 0.25], [19.6, 0], [27.694, 0]], t);
   return dive;
 }
-const CAM_KEYS = [
-  [0, [0, 0.25, 8.8], [0, -0.05, 0], 42],      // hook: os dois competindo
-  [3.3, [-0.3, -0.15, 7.8], [-0.3, -0.55, 0], 42], // sprint do guepardo
-  [7.2, [-0.25, -0.25, 7.4], [-0.25, -0.7, 0], 44], // arrancada 0-72
-  [10.5, [0.45, 0.55, 8.0], [0.4, 0.35, 0], 42],  // penhasco, fecha as asas
-  [13.6, [0.3, 0.45, 8.2], [0.25, 0.25, 0], 42],  // mergulho
-  [16.6, [0.1, 0.1, 8.4], [0.05, -0.15, 0], 42],  // recorde 389
-  [19.8, [0, 0.3, 8.6], [0, 0, 0], 42],           // rei da terra x mergulho
-  [24.1, [0, 0.25, 8.5], [0, -0.05, 0], 42],      // voto
-  [27.694, [0, 0.32, 8.1], [0, 0, 0], 42],
+const CAM_KEYS = [ // v2: corte por fala, enquadramento variado, sujeitos inteiros
+  [0, [0, 0.25, 9.8], [0, -0.05, 0], 42],       // hook: os dois competindo
+  [3.3, [-0.25, -0.15, 8.7], [-0.25, -0.45, 0], 42], // sprint do guepardo
+  [7.2, [0.15, -0.55, 8.4], [0.1, -0.65, 0], 44],    // arrancada 0-72 (angulo baixo)
+  [10.5, [0.35, 0.55, 9.4], [0.3, 0.3, 0], 42],      // penhasco, fecha as asas
+  [13.6, [0.2, 0.45, 9.6], [0.15, 0.2, 0], 42],      // mergulho
+  [16.6, [0, 0.1, 9.8], [0, -0.1, 0], 42],           // recorde 389
+  [19.8, [0, 0.3, 9.7], [0, 0, 0], 42],              // rei da terra x mergulho
+  [24.1, [0, 0.25, 9.6], [0, -0.05, 0], 42],         // voto
+  [27.694, [0, 0.3, 9.3], [0, 0, 0], 42],
 ];
-function shotCam(t) {
-  let i = 0; while (i < CAM_KEYS.length - 2 && t > CAM_KEYS[i + 1][0]) i++;
+function shotCam(t) { // corte seco no beat + push-in de 0.35 dentro dele
+  let i = 0; while (i < CAM_KEYS.length - 2 && t >= CAM_KEYS[i + 1][0]) i++;
   const a = CAM_KEYS[i], b = CAM_KEYS[i + 1];
-  const u = sstep(a[0], b[0], t);
-  const mix3 = (p, q) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u), lerp(p[2], q[2], u)];
-  return { pos: mix3(a[1], b[1]), tgt: mix3(a[2], b[2]), fov: lerp(a[3], b[3], u) };
+  const u = clamp((t - a[0]) / Math.max(0.001, b[0] - a[0]), 0, 1);
+  return { pos: [a[1][0], a[1][1], a[1][2] - 0.35 * u], tgt: a[2], fov: a[3] };
 }
 
 // ------------------------------------------------ overlay: velocímetro + textos
@@ -331,14 +334,15 @@ function speedAt(t) {
   if (t < T.l3[0]) { const u = sstep(T.l2[0] + 0.4, T.l2[1] - 0.5, t); return ['GUEPARDO', Math.round(104 * easeOut(u))]; }
   if (t < T.l4[0]) { const u = sstep(8.6, 10.1, t); return ['0 → 72 km/h', Math.round(72 * easeOut(u))]; }
   if (t < T.l5[0]) return ['FALCÃO-PEREGRINO', null];
-  if (t < T.l6[0]) { const u = sstep(T.l5[0] + 0.3, T.l5[1] - 0.3, t); return ['FALCÃO MERGULHANDO', Math.round(lerp(104, 320, easeOut(u)))]; }
-  if (t < T.l7[0]) { const u = sstep(T.l6[0] + 0.5, T.l6[1] - 0.4, t); return ['RECORDE DO FALCÃO', Math.round(lerp(320, 389, easeOut(u)))]; }
+  if (t < T.l6[0]) { const u = sstep(T.l5[0] + 0.3, T.l5[1] - 0.3, t); return ['MERGULHO', Math.round(lerp(104, 320, easeOut(u)))]; }
+  if (t < T.l7[0]) { const u = sstep(T.l6[0] + 0.5, T.l6[1] - 0.4, t); return ['RECORDE', Math.round(lerp(320, 389, easeOut(u)))]; }
   return ['104 × 389 km/h', null];
 }
 function pillText(txt, cx, cy, size, fg, bg, scale = 1) {
   octx.save(); octx.translate(cx, cy); octx.scale(scale, scale);
   octx.font = `900 ${size}px "DejaVu Sans", sans-serif`;
-  const w = octx.measureText(txt).width + size * 1.1, h = size * 1.55;
+  let w = octx.measureText(txt).width + size * 1.1; const h = size * 1.55;
+  if (w > 900) { const k = 900 / w; octx.scale(k, k); w = 900; } // autofit: nunca corta na borda
   octx.fillStyle = bg;
   octx.beginPath(); octx.roundRect(-w / 2, -h / 2, w, h, h / 2); octx.fill();
   octx.fillStyle = fg; octx.textAlign = 'center'; octx.textBaseline = 'middle';
@@ -358,18 +362,19 @@ function drawOverlay(t) {
   octx.clearRect(0, 0, W, H);
   const [label, kmh] = speedAt(t);
   const pop = 1 + pulse(t, T.l6[0] + 1.9, 0.5) * 0.14 + pulse(t, T.l2[1] - 0.6, 0.5) * 0.10;
-  pillText(kmh === null ? label : `${label}  ${kmh} km/h`, W / 2, 168, 54, '#ffffff', 'rgba(74,44,8,0.85)', pop);
+  pillText(kmh === null ? label : `${label}  ${kmh} km/h`, W / 2, 335, 50, '#ffffff', 'rgba(74,44,8,0.85)', pop);
   if (t < 3.2) {
-    bigText('GUEPARDO vs FALCÃO', W / 2, 390, 88, '#ffffff');
-    bigText('quem é mais rápido?', W / 2, 492, 60, '#ffe45c');
+    bigText('GUEPARDO vs', W / 2, 478, 80, '#ffffff');
+    bigText('FALCÃO', W / 2, 578, 92, '#ffffff');
+    bigText('quem é mais rápido?', W / 2, 672, 54, '#ffe45c');
   }
   if (t > T.l7[0] + 0.3 && t < T.l8[0]) {
-    pillText('REI DA TERRA', 270, 1080, 44, '#4a2c08', 'rgba(255,228,92,0.95)');
-    pillText('REI DO MERGULHO', 810, 700, 44, '#ffffff', 'rgba(46,58,74,0.9)');
+    pillText('REI DA TERRA', 300, 1090, 42, '#4a2c08', 'rgba(255,228,92,0.95)');
+    pillText('REI DO MERGULHO', 780, 720, 42, '#ffffff', 'rgba(46,58,74,0.9)');
   }
   if (t > T.l8[0] + 0.6) {
-    bigText('E pra você?', W / 2, 1100, 74, '#ffffff');
-    pillText('GUEPARDO  ou  FALCÃO?', W / 2, 1230, 62, '#4a2c08', '#ffe45c', 1 + Math.sin(t * 4) * 0.02);
+    bigText('E pra você?', W / 2, 1175, 70, '#ffffff');
+    pillText('GUEPARDO  ou  FALCÃO?', W / 2, 1305, 58, '#4a2c08', '#ffe45c', 1 + Math.sin(t * 4) * 0.02);
   }
 }
 
