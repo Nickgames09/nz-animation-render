@@ -5,7 +5,7 @@
   "lines": [
     {
       "id": "achado",
-      "text": "Achei um cristal nas ruínas.",
+      "text": "Achei um cristal no acampamento.",
       "t0": 0.15,
       "t1": 2.05,
       "words": [
@@ -25,12 +25,12 @@
           "t1": 1.29
         },
         {
-          "w": "nas",
+          "w": "no",
           "t0": 1.29,
           "t1": 1.67
         },
         {
-          "w": "ruínas.",
+          "w": "acampamento.",
           "t0": 1.67,
           "t1": 2.05
         }
