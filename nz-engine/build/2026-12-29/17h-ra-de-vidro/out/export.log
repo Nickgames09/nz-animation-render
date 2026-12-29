@@ -1,18 +1,18 @@
 gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | 1080x1920, 898 frames @ 30fps (29.91s)
-  60/898 frames, 88 ms/frame
-  120/898 frames, 91 ms/frame
-  180/898 frames, 89 ms/frame
-  240/898 frames, 87 ms/frame
+  60/898 frames, 97 ms/frame
+  120/898 frames, 95 ms/frame
+  180/898 frames, 92 ms/frame
+  240/898 frames, 89 ms/frame
   300/898 frames, 86 ms/frame
-  360/898 frames, 85 ms/frame
-  420/898 frames, 85 ms/frame
-  480/898 frames, 86 ms/frame
-  540/898 frames, 86 ms/frame
-  600/898 frames, 86 ms/frame
-  660/898 frames, 86 ms/frame
-  720/898 frames, 86 ms/frame
-  780/898 frames, 86 ms/frame
-  840/898 frames, 86 ms/frame
-frames written in 78.1s
-wrote /home/runner/work/nz-animation-render/nz-animation-render/toon-pov/pieces/nz-2026-12-29-17h/renders/final-9x16.mp4 (19.4 MB, -15.1 LUFS) + captions.srt in 117s
+  360/898 frames, 84 ms/frame
+  420/898 frames, 82 ms/frame
+  480/898 frames, 82 ms/frame
+  540/898 frames, 82 ms/frame
+  600/898 frames, 81 ms/frame
+  660/898 frames, 80 ms/frame
+  720/898 frames, 80 ms/frame
+  780/898 frames, 79 ms/frame
+  840/898 frames, 79 ms/frame
+frames written in 73.4s
+wrote /home/runner/work/nz-animation-render/nz-animation-render/toon-pov/pieces/nz-2026-12-29-17h/renders/final-9x16.mp4 (16.2 MB, -15.1 LUFS) + captions.srt in 111s
 -> /home/runner/work/nz-animation-render/nz-animation-render/out/nz-2026-12-29-17h.mp4
