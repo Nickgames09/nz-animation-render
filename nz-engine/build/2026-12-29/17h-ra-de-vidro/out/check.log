@@ -1,0 +1,25 @@
+gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | 1080x1920 29.91s, 12 shots, 23 caption chunks
+text: FAIL (120 samples)
+  - 0.30s caption "ESSA RÃ FICA" outside the safe zone
+  - 0.55s caption "ESSA RÃ FICA" outside the safe zone
+  - 0.80s caption "ESSA RÃ FICA" outside the safe zone
+  - 1.05s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 1.30s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 1.55s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 1.80s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 2.05s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 2.30s caption "TRANSPARENTE E MOSTRA" outside the safe zone
+  - 2.55s caption "O CORAÇÃO!" outside the safe zone
+  - 2.80s caption "O CORAÇÃO!" outside the safe zone
+  - 3.05s caption "O CORAÇÃO!" outside the safe zone
+  - 3.30s caption "O CORAÇÃO!" outside the safe zone
+  - 10.05s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 10.30s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 10.55s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 10.80s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 11.05s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 11.30s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  - 11.55s caption "ELA ESCONDE 89% DOS" outside the safe zone
+  ... 39 more
+layout: PASS (36 samples, 12 shots)
+deterministic: true (largest block difference 0.000/255)
