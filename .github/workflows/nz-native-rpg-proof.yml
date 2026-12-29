@@ -5,7 +5,7 @@ on:
     branches: [nz-native-rpg-rune]
     paths:
       - 'nz-native-rpg/**'
-      - '.github/workflows/nz-native-rpg-rune.yml'
+      - '.github/workflows/nz-native-rpg-proof.yml'
 jobs:
   proof:
     runs-on: ubuntu-24.04
