@@ -1,0 +1,61 @@
+name: NZ RPG — native Toon POV proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [nz-native-rpg-proof]
+    paths:
+      - 'nz-native-rpg/**'
+      - '.github/workflows/nz-native-rpg-proof.yml'
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TOON_POV_COMMIT: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PIECE_DIR: toon-pov/pieces/nz-rpg-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare pinned original motor
+        run: |
+          git clone https://github.com/haiderfarooq3/toon-pov.git toon-pov
+          git -C toon-pov checkout "$TOON_POV_COMMIT"
+          test "$(git -C toon-pov rev-parse HEAD)" = "$TOON_POV_COMMIT"
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Dependencies
+        working-directory: toon-pov
+        run: |
+          bash ../scripts/nz-compact.sh npm install
+          bash ../scripts/nz-compact.sh npx playwright install --with-deps chromium
+      - name: Install original NZ piece, not the engine
+        run: |
+          mkdir -p toon-pov/pieces out
+          cp -r nz-native-rpg/piece "$PIECE_DIR"
+          node --check "$PIECE_DIR/story.js"
+      - name: Native check
+        id: check
+        continue-on-error: true
+        shell: bash
+        run: |
+          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+      - name: Sheet, early and late frames
+        shell: bash
+        run: |
+          node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" 0.6,1.9,3.1,4.8,5.7,7.4 out/sheet.png --format 9:16 --scale 0.35 --cols 3 2>&1 | tee out/still.log
+      - name: Export silent proof
+        shell: bash
+        run: |
+          node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nick-native-rpg.mp4 --format 9:16 --no-audio 2>&1 | tee out/export.log
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of json out/nick-native-rpg.mp4
+      - name: Upload proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-native-rpg-proof
+          path: out/
+          if-no-files-found: warn
+      - name: Report check failure
+        if: steps.check.outcome == 'failure'
+        run: exit 1
