@@ -37,12 +37,11 @@ jobs:
           print(c)
           PY
           cd nz-farpa
-          uv run scripts/ver.py
-          uv run scripts/montar.py --render
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out/ver-geral.png 0-1739/90
+          uv run --no-project --with numpy --with pillow python scripts/montar.py . --render
           find . -type f \( -name '*.mp4' -o -name '*.png' -o -name '*.json' \) -print
           cp -v render/bruto.mp4 ../out/nz-corpo-farpa-bruto.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 ../out/nz-corpo-farpa-bruto.mp4 | tee ../out/ffprobe.txt
-          cp -rv ver ../out/ver || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
