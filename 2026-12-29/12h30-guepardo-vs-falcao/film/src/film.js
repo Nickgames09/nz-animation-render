@@ -249,14 +249,15 @@ post.finalMat.uniforms.uSat.value = 1.14;
 
 // ------------------------------------------------ coreografia (função pura de t)
 // Guepardo: corre no lugar (mundo passa), galope com coluna flexionando.
-const CH_KEYS = [ // [t, x, y, escala] v2: cauda e cabeca dentro do quadro
+const CH_KEYS = [ // [t, x, y, escala] v3: cauda dentro do quadro tambem em 10,5s+ e no voto
   [0, -0.30, -1.05, 0.82], [3.3, -0.15, -1.0, 0.90], [7.2, -0.10, -1.02, 0.92],
-  [10.4, -0.25, -1.05, 0.88], [13.4, -0.70, -1.25, 0.74], [16.5, -0.70, -1.2, 0.76],
-  [19.6, -0.65, -1.15, 0.80], [24.0, -0.60, -1.02, 0.84], [27.694, -0.58, -1.0, 0.84],
+  [10.4, -0.25, -1.05, 0.88], [13.4, -0.42, -1.25, 0.74], [16.5, -0.42, -1.2, 0.76],
+  [19.6, -0.40, -1.15, 0.80], [24.0, -0.35, -1.02, 0.84], [27.694, -0.35, -1.0, 0.84],
 ];
-const FA_KEYS = [ // [t, x, y, escala, rotZ] v2: cabeca sempre em quadro; mergulho passa ACIMA do guepardo
-  [0, 0.45, 1.30, 0.78, -0.08], [3.3, 0.85, 1.85, 0.62, -0.05], [7.2, 0.90, 1.95, 0.60, 0],
-  [10.4, 0.80, 1.80, 0.70, 0], [13.4, 1.00, 2.05, 0.80, -0.25], [14.6, 0.55, 1.45, 0.88, -0.95],
+const FA_KEYS = [ // [t, x, y, escala, rotZ] v3: hook ABAIXO do titulo (inteiro no frame 1); topo livre no sprint
+  [0, 0.55, 0.42, 0.80, -0.08], [3.2, 0.65, 0.58, 0.78, -0.05], [3.3, 0.80, 1.42, 0.62, -0.05],
+  [7.2, 0.85, 1.48, 0.60, 0], [10.4, 0.78, 1.52, 0.70, 0], [13.4, 0.95, 1.90, 0.80, -0.25],
+  [14.6, 0.55, 1.45, 0.88, -0.95],
   [16.5, -0.05, 0.68, 0.92, -1.12], [17.8, 0.45, 0.85, 0.88, -0.30], [19.6, 0.55, 1.25, 0.82, 0.15],
   [24.0, 0.52, 1.22, 0.82, 0.05], [27.694, 0.50, 1.25, 0.82, 0.02],
 ];
@@ -309,16 +310,16 @@ function poseFalcon(t) {
   faHead.rotation.z = kf([[0, 0], [13.4, -0.2], [16.5, 0.25], [19.6, 0], [27.694, 0]], t);
   return dive;
 }
-const CAM_KEYS = [ // v2: corte por fala, enquadramento variado, sujeitos inteiros
-  [0, [0, 0.25, 9.8], [0, -0.05, 0], 42],       // hook: os dois competindo
-  [3.3, [-0.25, -0.15, 8.7], [-0.25, -0.45, 0], 42], // sprint do guepardo
-  [7.2, [0.15, -0.55, 8.4], [0.1, -0.65, 0], 44],    // arrancada 0-72 (angulo baixo)
-  [10.5, [0.35, 0.55, 9.4], [0.3, 0.3, 0], 42],      // penhasco, fecha as asas
-  [13.6, [0.2, 0.45, 9.6], [0.15, 0.2, 0], 42],      // mergulho
-  [16.6, [0, 0.1, 9.8], [0, -0.1, 0], 42],           // recorde 389
-  [19.8, [0, 0.3, 9.7], [0, 0, 0], 42],              // rei da terra x mergulho
-  [24.1, [0, 0.25, 9.6], [0, -0.05, 0], 42],         // voto
-  [27.694, [0, 0.3, 9.3], [0, 0, 0], 42],
+const CAM_KEYS = [ // v3: corte seco por fala com angulo/distancia BEM distintos (QA v2: so 3 transicoes)
+  [0, [0, 0.25, 10.0], [0, -0.05, 0], 42],       // hook: os dois competindo
+  [3.3, [-1.15, -0.35, 8.3], [-0.1, -0.4, 0], 42], // sprint: angulo da esquerda, mais perto
+  [7.2, [1.05, -0.95, 7.9], [0.1, -0.6, 0], 46],   // arrancada 0-72: baixo, da direita
+  [10.5, [0.85, 0.95, 8.7], [0.2, 0.45, 0], 42],   // fecha as asas: alto, da direita
+  [13.6, [-0.75, 0.65, 9.1], [0.1, 0.2, 0], 44],   // mergulho: da esquerda
+  [16.6, [0.65, -0.05, 8.8], [0, -0.1, 0], 42],    // recorde 389: da direita, perto
+  [19.8, [-0.55, 0.4, 9.3], [0, 0, 0], 42],        // rei da terra x mergulho
+  [24.1, [0.45, 0.15, 8.9], [0, -0.05, 0], 44],    // voto: perto, da direita
+  [27.694, [0.45, 0.15, 8.6], [0, -0.05, 0], 44],
 ];
 function shotCam(t) { // corte seco no beat + push-in de 0.35 dentro dele
   let i = 0; while (i < CAM_KEYS.length - 2 && t >= CAM_KEYS[i + 1][0]) i++;
@@ -373,8 +374,8 @@ function drawOverlay(t) {
     pillText('REI DO MERGULHO', 780, 720, 42, '#ffffff', 'rgba(46,58,74,0.9)');
   }
   if (t > T.l8[0] + 0.6) {
-    bigText('E pra você?', W / 2, 1175, 70, '#ffffff');
-    pillText('GUEPARDO  ou  FALCÃO?', W / 2, 1305, 58, '#4a2c08', '#ffe45c', 1 + Math.sin(t * 4) * 0.02);
+    // v3: sem duplicar a legenda (E pra voce? GUEPARDO ou FALCAO? ja esta na legenda)
+    pillText('COMENTA UMA PALAVRA!', W / 2, 1305, 58, '#4a2c08', '#ffe45c', 1 + Math.sin(t * 4) * 0.02);
   }
 }
 
