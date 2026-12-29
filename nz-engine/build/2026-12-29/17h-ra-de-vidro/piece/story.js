@@ -47,12 +47,12 @@ function frog(c, x, y, s, t, o = {}) {
   // sombra de contato na folha (some conforme fica transparente)
   flat(c, ellipse(0, bodyRy + 0.3 * s, bodyRx * 1.02, 0.14 * s),
     { fill: rgba('#06281c', lerp(0.42, 0.13, transp)) });
-  const skin = rgba('#7ed957', lerp(0.96, 0.34, transp));
-  const skinDark = rgba('#4da33a', lerp(0.96, 0.45, transp));
+  const skin = rgba('#7ed957', lerp(0.96, 0.22, transp));
+  const skinDark = rgba('#4da33a', lerp(0.96, 0.35, transp));
   const limb = (pts, w, col) => {
     for (let i = 0; i < pts.length - 1; i++)
-      paint(c, capsule(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w * 0.8),
-        { fill: col, ink: 0.5, shade: 0.3, gloss: 0.35 });
+      flat(c, capsule(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w * 0.8),
+        { fill: col });
   };
   // pernas traseiras dobradas: quadril DENTRO do corpo -> joelho -> pé na folha
   for (const dir of [-1, 1]) {
@@ -61,7 +61,8 @@ function frog(c, x, y, s, t, o = {}) {
     toes(c, dir * 0.88 * s, 1.04 * s, s, dir, '#4da33a');
   }
   // corpo translúcido
-  paint(c, ellipse(0, 0, bodyRx, bodyRy), { fill: skin, ink: 0.55, shade: 0.22, gloss: 0.55 });
+  flat(c, ellipse(0, 0, bodyRx, bodyRy), { fill: skin });
+  flat(c, ellipse(-bodyRx * 0.35, -bodyRy * 0.45, bodyRx * 0.4, bodyRy * 0.28), { fill: rgba('#ffffff', 0.18 + transp * 0.25) });
   // glóbulos circulando (somem conforme transp sobe)
   const R = RNG('cells', 11);
   c.save(); c.beginPath(); c.ellipse(0, 0, bodyRx * 0.94, bodyRy * 0.94, 0, 0, 7); c.clip();
@@ -69,7 +70,7 @@ function frog(c, x, y, s, t, o = {}) {
     const a = R.r(0, 6.28), rr = Math.sqrt(R.r(0, 1));
     const cx = Math.cos(a) * rr * bodyRx * 0.88 + Math.sin(t * 1.6 + i) * 0.02 * s;
     const cy = Math.sin(a) * rr * bodyRy * 0.88 + Math.cos(t * 1.3 + i * 1.7) * 0.02 * s;
-    flat(c, circle(cx, cy, 0.045 * s), { fill: rgba('#e83a4a', (1 - transp) * 0.9) });
+    flat(c, circle(cx, cy, 0.06 * s), { fill: rgba('#ff4d4d', Math.min(0.95, (1 - transp) * 1.2)) });
   }
   // intestino enrolado pálido
   c.strokeStyle = rgba('#f6e8c8', 0.35 + transp * 0.5); c.lineWidth = 0.09 * s;
@@ -77,17 +78,17 @@ function frog(c, x, y, s, t, o = {}) {
   c.beginPath(); c.arc(-0.34 * s, 0.46 * s, 0.15 * s, 0, 5.2); c.stroke();
   c.restore();
   // fígado espelhado: saco prateado enchendo de vermelho
-  paint(c, ellipse(0, 0.34 * s, 0.44 * s, 0.3 * s),
-    { fill: rgba('#dfe9ee', 0.55 + transp * 0.4), ink: 0.5, shade: 0.15, gloss: 0.8 });
+  flat(c, ellipse(0, 0.4 * s, 0.44 * s, 0.27 * s),
+    { fill: rgba('#dfe9ee', 0.35 + transp * 0.3) });
   if (liver > 0.02) {
-    c.save(); c.beginPath(); c.ellipse(0, 0.34 * s, 0.44 * s, 0.3 * s, 0, 0, 7); c.clip();
-    flat(c, ellipse(0, 0.34 * s + (1 - liver) * 0.34 * s, 0.46 * s, 0.34 * s),
-      { fill: rgba('#c41f36', 0.35 + liver * 0.6) });
+    c.save(); c.beginPath(); c.ellipse(0, 0.4 * s, 0.44 * s, 0.27 * s, 0, 0, 7); c.clip();
+    flat(c, ellipse(0, 0.4 * s + (1 - liver) * 0.3 * s, 0.46 * s, 0.3 * s),
+      { fill: rgba('#d90429', 0.55 + liver * 0.45) });
     c.restore();
   }
-  flat(c, ellipse(-0.16 * s, 0.2 * s, 0.13 * s, 0.07 * s), { fill: 'rgba(255,255,255,0.75)' });
+  flat(c, ellipse(-0.16 * s, 0.28 * s, 0.13 * s, 0.06 * s), { fill: 'rgba(255,255,255,0.65)' });
   // coração batendo, sempre visível
-  heart(c, 0, -0.18 * s, 0.21 * s, t);
+  heart(c, 0, -0.04 * s, 0.17 * s, t);
   // bracinhos: ombro dentro do corpo -> cotovelo -> mão na folha
   for (const dir of [-1, 1]) {
     limb([[dir * 0.62 * s, -0.1 * s], [dir * 0.86 * s, 0.42 * s]], 0.11 * s, skin);
@@ -95,7 +96,7 @@ function frog(c, x, y, s, t, o = {}) {
     toes(c, dir * 0.72 * s, 0.98 * s, s * 0.85, dir, '#4da33a');
   }
   // cabeça fundida ao corpo + focinho
-  paint(c, ellipse(0, -0.72 * s, 0.62 * s, 0.42 * s), { fill: skin, ink: 0.55, shade: 0.2, gloss: 0.55 });
+  flat(c, ellipse(0, -0.72 * s, 0.62 * s, 0.42 * s), { fill: skin });
   c.save(); c.strokeStyle = 'rgba(24,70,32,0.8)'; c.lineWidth = 0.035 * s;
   c.beginPath(); c.arc(0, -0.66 * s, 0.34 * s, 0.35, Math.PI - 0.35); c.stroke(); c.restore();
   flat(c, circle(-0.14 * s, -0.8 * s, 0.028 * s), { fill: 'rgba(24,70,32,0.85)' });
@@ -221,8 +222,8 @@ scenes.folha = (S) => {
   S.look('morning');
   S.draw((c, t) => forestBg(c, t, 'day'), { depth: 0.55, blur: 4 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 34, 190, t);
-    frog(c, 0, -16, 47, t, { transp: lerp(0.45, 0.85, span(t, 0.2, 2.4)), liver: 0.9, sleep: span(t, 0.4, 1.6) });
+    bigLeaf(c, 0, 34, 176, t);
+    frog(c, 0, -12, 39, t, { transp: lerp(0.45, 0.85, span(t, 0.2, 2.4)), liver: 0.9, sleep: span(t, 0.4, 1.6) });
   });
   S.subject([-52, -78, 52, 52], { name: 'ra dormindo na folha' });
   S.fx('shafts', { x: -90, y: -150, angle: 22, amt: 0.3 });
@@ -235,12 +236,12 @@ scenes.sombra = (S) => {
   S.look('golden');
   S.draw((c, t) => { forestBg(c, t, 'dawn'); glow(c, 0, -40, 150, '#ffe9a8', 0.65); }, { depth: 0.55, blur: 3 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 30, 196, t, 1);
-    frog(c, 0, -18, 46, t, { transp: 0.92, liver: 0.92, sleep: 1 });
+    bigLeaf(c, 0, 30, 176, t, 1);
+    frog(c, 0, -12, 38, t, { transp: 0.92, liver: 0.92, sleep: 1 });
     flat(c, ellipse(0, 66, 44, 8), { fill: 'rgba(10,40,30,0.16)' });
   });
   S.subject([-52, -80, 52, 56], { name: 'ra quase invisivel' });
-  S.callout('QUASE SOME', { at: 'some', y: 0.14, size: 0.085 });
+  S.callout('QUASE SOME', { at: 'some', y: 0.11, size: 0.08 });
   S.captions({ y: 0.76 });
   S.cam.move({ from: { x: 2, y: -2, h: 176 }, to: { x: 0, y: -6, h: 164 } });
 };
@@ -250,8 +251,8 @@ scenes.segredo = (S) => {
   S.look('night');
   S.draw((c, t) => forestBg(c, t, 'night'), { depth: 0.55, blur: 4 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 40, 186, t, 1);
-    frog(c, 0, -12, 48, t, { transp: 0.25, liver: 0.15, sleep: 0 });
+    bigLeaf(c, 0, 40, 176, t, 1);
+    frog(c, 0, -8, 39, t, { transp: 0.25, liver: 0.15, sleep: 0 });
     // vasos pulsando do coração para o corpo
     for (const dir of [-1, 1]) {
       line(c, [[0, -20], [dir * 26, -2], [dir * 34, 26]],
@@ -283,8 +284,8 @@ scenes.globulos = (S) => {
   S.look('night');
   S.draw((c, t) => { forestBg(c, t, 'night'); glow(c, 0, -20, 120, '#7ae0a8', 0.3); }, { depth: 0.55, blur: 4 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 44, 182, t, 1);
-    frog(c, 0, -10, 47, t, { transp: lerp(0.55, 0.9, span(t, 0.1, 2.2)), liver: lerp(0.55, 0.95, span(t, 0.1, 2.2)), sleep: 1 });
+    bigLeaf(c, 0, 44, 174, t, 1);
+    frog(c, 0, -6, 38, t, { transp: lerp(0.55, 0.9, span(t, 0.1, 2.2)), liver: lerp(0.55, 0.95, span(t, 0.1, 2.2)), sleep: 1 });
     const R = RNG('flow', 12);
     for (let i = 0; i < 30; i++) {
       const ph = (t * 0.45 + R.r(0, 1)) % 1;
@@ -304,12 +305,11 @@ scenes.figado = (S) => {
   S.look('morning');
   S.draw((c, t) => forestBg(c, t, 'day'), { depth: 0.55, blur: 5 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 52, 200, t);
-    frog(c, 0, -6, 52, t, { transp: 0.9, liver: 0.97, sleep: 1 });
-    glow(c, 0, 12, 46, '#ffffff', 0.35 + 0.15 * Math.sin(t * 2.4));
+    bigLeaf(c, 0, 48, 180, t);
+    frog(c, 0, -2, 40, t, { transp: 0.9, liver: 0.97, sleep: 1 });
   });
   S.subject([-56, -72, 56, 62], { name: 'figado espelhado' });
-  S.callout('FÍGADO ESPELHADO', { at: 'fígado', y: 0.14, size: 0.078 });
+  S.callout('FÍGADO ESPELHADO', { at: 'fígado', y: 0.11, size: 0.072 });
   S.fx('glints', { area: [-40, -6, 40, 34], count: 12 });
   S.captions({ y: 0.76 });
   S.cam.move({ from: { x: 0, y: 2, h: 162 }, to: { x: 0, y: -2, h: 150 } });
@@ -319,14 +319,7 @@ scenes.figado = (S) => {
 scenes.vidro = (S) => {
   S.look('morning');
   S.draw((c, t) => forestBg(c, t, 'day'), { depth: 0.55, blur: 3 });
-  S.draw((c, t) => {
-    stream(c, t, 118);
-    // medidor contável: 1x -> 3x
-    const k = span(t, 0.3, 2.2);
-    paint(c, rrect(-58, -128, 116, 15, 7), { fill: 'rgba(8,40,34,0.72)', ink: 0.4, shade: 0.2 });
-    flat(c, rrect(-55, -125, 110 * lerp(0.33, 1, k), 9, 4), { fill: '#7ae0a8' });
-    text(c, `${lerp(1, 3, k).toFixed(1).replace('.', ',')}x`, 0, -138, { size: 15, color: '#eaffea', weight: 900 });
-  }, { depth: 0.8 });
+  S.draw((c, t) => { stream(c, t, 118); }, { depth: 0.8 });
   handsHold(S, heldLeaf({ transp: 0.94, liver: 0.97, sleep: 1 }), 'folha');
   S.callout('3x MAIS TRANSPARENTE', { at: 'três', y: 0.2, size: 0.072 });
   S.captions({ y: 0.79 });
@@ -339,8 +332,8 @@ scenes.rio = (S) => {
   S.draw((c, t) => forestBg(c, t, 'dawn'), { depth: 0.55, blur: 3 });
   S.draw((c, t) => stream(c, t, 64), { depth: 0.78, blur: 1 });
   S.draw((c, t) => {
-    bigLeaf(c, 0, 26, 188, t);
-    frog(c, 0, -22, 46, t, { transp: 0.95, liver: 0.97, sleep: 1 });
+    bigLeaf(c, 0, 26, 176, t);
+    frog(c, 0, -16, 38, t, { transp: 0.95, liver: 0.97, sleep: 1 });
   });
   S.subject([-52, -84, 52, 50], { name: 'corpo de vidro' });
   S.captions({ y: 0.76 });
@@ -366,21 +359,21 @@ scenes.pulo = (S) => {
   S.draw((c, t) => forestBg(c, t, 'night'), { depth: 0.55, blur: 3 });
   S.draw((c, t) => {
     stream(c, t, 104);
-    bigLeaf(c, -64, 44, 128, t, 1);
-    bigLeaf(c, 68, 30, 138, t);
+    bigLeaf(c, -36, 44, 104, t, 1);
+    bigLeaf(c, 38, 32, 110, t);
     const k = span(t, 0.15, 1.15, 'out3');
-    const jx = lerp(-64, 62, k), jy = lerp(-2, -16, k) - Math.sin(k * Math.PI) * 52;
-    frog(c, jx, jy, 34, t, { transp: 0.3, liver: 0.15, sleep: 0 });
+    const jx = lerp(-36, 30, k), jy = lerp(4, -6, k) - Math.sin(k * Math.PI) * 40;
+    frog(c, jx, jy, 25, t, { transp: 0.3, liver: 0.15, sleep: 0 });
     // insetinho fugindo na folha de destino
-    const ix = 96 + Math.sin(t * 9) * 3;
-    paint(c, ellipse(ix, 6, 7, 5), { fill: '#8a5a2a', ink: 0.5, shade: 0.3 });
-    flat(c, circle(ix + 8, 3, 3.6), { fill: '#5e3c1a' });
-    line(c, [[ix - 2, 2], [ix - 12, -8]], { color: 'rgba(230,248,255,0.8)', width: 2 });
-    line(c, [[ix + 2, 2], [ix + 12, -9]], { color: 'rgba(230,248,255,0.8)', width: 2 });
+    const ix = 56 + Math.sin(t * 9) * 3;
+    paint(c, ellipse(ix, 10, 7, 5), { fill: '#8a5a2a', ink: 0.5, shade: 0.3 });
+    flat(c, circle(ix + 8, 7, 3.6), { fill: '#5e3c1a' });
+    line(c, [[ix - 2, 6], [ix - 12, -4]], { color: 'rgba(230,248,255,0.8)', width: 2 });
+    line(c, [[ix + 2, 6], [ix + 12, -5]], { color: 'rgba(230,248,255,0.8)', width: 2 });
   });
-  S.subject([-96, -70, 110, 70], { name: 'pulo noturno' });
+  S.subject([-68, -64, 68, 64], { name: 'pulo noturno' });
   S.captions({ y: 0.76 });
-  S.cam.move({ from: { x: 0, y: -4, h: 184 }, to: { x: 4, y: -8, h: 172 } });
+  S.cam.move({ from: { x: 0, y: -4, h: 196 }, to: { x: 2, y: -8, h: 186 } });
 };
 
 // 8 — fecho: folha nas mãos ao amanhecer, pergunta de uma palavra.
