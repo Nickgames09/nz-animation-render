@@ -1,0 +1,39 @@
+{
+ "lead": 0.15,
+ "tail": 0.8,
+ "lines": [
+  {
+   "id": "coracao",
+   "text": "Essa rã fica transparente e mostra o coração!"
+  },
+  {
+   "id": "folha",
+   "text": "Dormindo de dia, ela quase some na folha."
+  },
+  {
+   "id": "segredo",
+   "text": "O segredo está escondido no sangue dela."
+  },
+  {
+   "id": "oitenta",
+   "text": "Ela esconde 89% dos glóbulos vermelhos.",
+   "say": "Ela esconde oitenta e nove por cento dos glóbulos vermelhos."
+  },
+  {
+   "id": "figado",
+   "text": "Tudo guardado dentro do fígado espelhado."
+  },
+  {
+   "id": "vidro",
+   "text": "E fica até três vezes mais transparente."
+  },
+  {
+   "id": "acorda",
+   "text": "Acordando, o sangue volta e a cor retorna."
+  },
+  {
+   "id": "voto",
+   "text": "Você dormiria assim? Comenta: TRANSPARENTE ou CAMUFLA."
+  }
+ ]
+}
