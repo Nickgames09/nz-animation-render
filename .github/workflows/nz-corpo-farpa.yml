@@ -1,0 +1,59 @@
+name: nz-corpo-farpa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'nz-corpo-farpa/**'
+      - '.github/workflows/nz-corpo-farpa.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clonar motor corpo-por-dentro (pinado)
+        run: |
+          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git engine
+          cd engine && git checkout 02c6325
+
+      - name: Copiar tema da farpa
+        run: |
+          mkdir -p engine/src/temas
+          cp nz-corpo-farpa/tema.js engine/src/temas/tema.js
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: Cache Chromium Remotion
+        uses: actions/cache@v4
+        with:
+          path: engine/node_modules/.remotion
+          key: remotion-chromium-${{ runner.os }}-${{ hashFiles('engine/package-lock.json') }}
+
+      - name: Instalar dependências
+        working-directory: engine
+        run: npm ci
+
+      - name: Renderizar
+        working-directory: engine
+        run: |
+          mkdir -p out
+          npx remotion render src/index.jsx CorpoPorDentro out/nz-corpo-farpa.mp4 --codec=h264 --overwrite 2>&1 | tee out/render.log
+          npx remotion still src/index.jsx CorpoPorDentro out/nz-corpo-farpa-poster.png --frame=900 --overwrite
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/nz-corpo-farpa.mp4 | tee out/ffprobe.txt
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-corpo-farpa
+          path: engine/out/
+          if-no-files-found: warn
+          retention-days: 14
