@@ -1,8 +1,5 @@
 name: NZ • Direção Roundfolk por dados
 on:
-  push:
-    branches: ['feat/nz-roundfolk-direcao']
-    paths: ['.github/workflows/nz-palco.yml']
   workflow_dispatch:
     inputs:
       peca:
