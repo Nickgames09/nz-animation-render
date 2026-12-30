@@ -1,4 +1,4 @@
-name: NZ • Direção de cena Toon-POV
+name: NZ • Torre e Maré no Toon-POV
 on:
   push:
     branches: ['feat/nz-direcao-2d']
