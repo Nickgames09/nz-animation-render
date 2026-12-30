@@ -1,10 +1,21 @@
 name: NZ prova de Nick e Mira no roundfolk
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      partes:
+        description: "Render: 1 runner (baseline) ou 3 runners em paralelo (comparação)"
+        type: choice
+        options: ['1', '3']
+        default: '1'
 permissions:
   contents: read
 jobs:
   toonshorts-roundfolk:
-    name: Nick e Mira • prova 02 sem áudio
+    name: Nick e Mira • parte ${{ matrix.parte }} / prova 03
+    strategy:
+      fail-fast: true
+      matrix:
+        parte: ${{ fromJSON(inputs.partes == '3' && '[0,1,2]' || '[0]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -12,6 +23,8 @@ jobs:
     env:
       # Caminho desta pasta dentro do repo nz-animation-render.
       TOONSHORTS_DIR: nz-teste-skills/toonshorts
+      PARTS: ${{ inputs.partes }}
+      SEGMENT: ${{ matrix.parte }}
       # Commit pinned do toonshorts-skill (MIT) — não trocar sem revisar o diff.
       TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
       CHROME: /usr/bin/google-chrome
@@ -78,23 +91,55 @@ jobs:
           patch --fuzz=0 -p1 < "$GITHUB_WORKSPACE/out/dupla.patch"
           node --input-type=module --check <src/film.js
           node --input-type=module --check <src/folk.js
-      - name: Prova de movimento sem música ou locução
+          NZ_ROUNDFOLK_FIXTURE="$PWD" node --test "$GITHUB_WORKSPACE/$TOONSHORTS_DIR/test-roundfolk.mjs"
+      - name: Render de quadros nativos da parte (sem som)
         timeout-minutes: 45
         working-directory: toonshorts-skill/examples/roundfolk
         run: |
-          set -eo pipefail
+          set -euo pipefail
           mkdir -p out
-          node tools/render.js film.html out/estudo.mp4 --to 6 2>&1 | tee out/render.log
-          ffmpeg -v error -i out/estudo.mp4 -an -c:v copy -movflags +faststart out/NZ-dupla-muda.mp4
-          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/NZ-dupla-muda.mp4)" = 180
-          ffmpeg -v error -i out/NZ-dupla-muda.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+          read -r from to count <<< "$(python3 "$GITHUB_WORKSPACE/$TOONSHORTS_DIR/render_shards.py" plan --frames 180 --parts "$PARTS" --index "$SEGMENT")"
+          node tools/render.js film.html out/part.mp4 --from "$from" --to "$to" 2>&1 | tee out/render.log
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/part.mp4)" = "$count"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-dupla-revisao-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 3
+          name: part-${{ matrix.parte }}
+          retention-days: 1
           path: |
-            toonshorts-skill/examples/roundfolk/out/NZ-dupla-muda.mp4
-            toonshorts-skill/examples/roundfolk/out/folha.jpg
+            toonshorts-skill/examples/roundfolk/out/part.mp4
             toonshorts-skill/examples/roundfolk/out/render.log
 
+  juntar:
+    needs: toonshorts-roundfolk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir FFmpeg
+        run: |
+          command -v ffmpeg && command -v ffprobe
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: false
+      - name: Validar e juntar sem recodificar imagem
+        env:
+          PARTS: ${{ inputs.partes }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 nz-teste-skills/toonshorts/test_render_shards.py
+          python3 nz-teste-skills/toonshorts/render_shards.py join --frames 180 --parts "$PARTS" --root parts --output out/NZ-dupla-muda.mp4
+          ffmpeg -v error -i out/NZ-dupla-muda.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-dupla-revisao-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          path: |
+            out/NZ-dupla-muda.mp4
+            out/folha.jpg
+            parts/part-*/render.log
