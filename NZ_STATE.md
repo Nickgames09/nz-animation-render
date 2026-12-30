@@ -1,12 +1,10 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch de trabalho: `chore/nz-operational-upgrade`, criada a partir de main. Base observada antes da criação: `cf6855db9aee97ddc308b1c8aa500864d6122ac3`.
-- Economia: AGENTS.md, NZ_STATE.md e scripts/nz-compact.sh presentes na main. Commit histórico `2d0698497b45885af9662fea435ede5ef384d42a` é ancestral da main; branch chore/nz-token-economy estava 45 commits atrás na consulta.
-- Branches identificadas: feat/nz-animation-skills, feat/nz-obby-geo, nz-ab-ferramentas, nz-animation-lab, nz-catalogo-documentacao, nz-native-rpg-proof, nz-native-rpg-rune, nz-nick-v8-corrigido, nz-nick-v9-art, nz-paralelo-geo, nz-technical-base, qa/nz-mel-18s, main e chore/nz-token-economy. Nomes não comprovam integração nem aprovação visual.
-- Testes históricos reportados: bash -n; git --help 2290 → 567 bytes (75,2%; 47 → 12 linhas); preservação de exit code, stderr, avisos, logs e umask. Não são medições de tokens; não repetidos nesta sessão.
-- Compactador anterior: limita stdout no sucesso, mas imprime stdout integral na falha e stderr integral. Avaliar limites seguros e acesso explícito aos logs completos antes de mudar comportamento.
-- Pendências: conferir catálogo, skills, motores e entrega Geo por caminhos específicos; validar render Full HD e qualidade visual; não presumir aprovação de versões V8/V9 ou de todos os estilos.
-- Restrições: preservar motores, rigs, assets e estilos; sem instalação RTK/Distill ou outras dependências sem autorização; sem merge na main sem autorização; QA antes de publicar.
-- Validação atual: consultas GitHub de branches, ancestralidade e três arquivos de economia. Sem checkout, execução de testes ou render nesta sessão.
-- Compactador atualizado: prévias limitadas por linhas e bytes, logs integrais e NZ_COMPACT_FULL=1. Testes locais isolados: bash -n, exit 0/7/9, logs integrais, diretório 0700, modo integral. Caso sintético: 230015 bytes de logs para cerca de 5077 bytes exibidos; não mede tokens. Sem teste de render ou checkout completo.
-- Próxima tarefa: verificar documentação de catálogo e entrega Geo. Atualizar este estado ao concluir cada etapa relevante.
+- Branch atual: fix/nz-finishing-validation, a partir de chore/nz-operational-upgrade. Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
+- Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
+- Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
+- Nesta branch: finalizador vertical com --destaques (JSON lista de palavras, uma por legenda na ordem do SRT), contorno fino, mínimo 56 px; saída High/TV/GOP <=2, CFR por PTS, SAR/rotação, AAC 48 kHz estéreo, origem.json e QA schema_version=2. Preserva stream copy quando o vídeo satisfaz gates; não certifica poses nativas nem cor artística. Sem mudança nos motores ou assets.
+- Testes locais com arquivos da branch: movimento 540 amostras OK; skills 5/5; acabamento 7/7. FFmpeg 7.1.6, NumPy 2.3.5, Node 24.24.0. Provas sintéticas: 3 s/90 quadros a 30fps, 2 s/120 quadros a 60fps, ambos 1080x1920, High, TV, CFR, GOP 2s, LUFS -13,84/-13,85, técnica OK, arte PENDENTE. Reuso sem recodificar imagem OK. Inspecionado quadro sintético: TESTE amarelo, CURTO branco. Não são provas de estilos. Sem render externo ou publicação.
+- Próximo: render A/B via Actions usando motor original toon-pov, tema novo e arte Geo, depois roundfolk, corpo-por-dentro e cartoon-3d; validar o acabamento com o proxy e Geo; registrar por estilo. Rig Nick/Mira, confiabilidade Actions, QA master/proxy e canal dark horizontal ainda pendentes.
+- Sem instalação, sem merge, sem publicar ou agendar modelo novo até revisão Geo + ok Nicolas.
