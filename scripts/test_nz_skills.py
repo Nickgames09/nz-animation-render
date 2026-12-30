@@ -37,6 +37,14 @@ class SkillsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(mod.route(Path(tmp), "style", "nz", animation_skill="low-poly")["missing"], ["low-poly"])
 
+    def test_post_sem_efeitos_nao_comerciais(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"effects").mkdir()
+            (root/"effects"/"SKILL.md").write_text("teste")
+            with self.assertRaisesRegex(ValueError,"Noncommercial"):
+                mod.route(root,"post","nz")
+
     def test_doctor_does_not_claim_runtime(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = mod.doctor(Path(tmp))
