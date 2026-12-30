@@ -55,5 +55,30 @@ class AcabamentoTest(unittest.TestCase):
         self.assertFalse(nz.orientacao_ok({"side_data_list":[{"rotation":90}]}))
 
 
+    def proxy(self, video=None, audio=None):
+        v=dict(width=720,height=1280,codec_name="h264",profile="High",pix_fmt="yuv420p",
+               sample_aspect_ratio="1:1",color_range="tv",color_space="bt709",color_transfer="bt709",
+               color_primaries="bt709",avg_frame_rate="30/1",nb_frames="90",duration="3",start_time="0")
+        a=dict(codec_name="aac",channels=2,sample_rate="48000",duration="3",start_time="0")
+        with patch.object(nz,"probe",return_value=(v | (video or {}),a | (audio or {}),3)), \
+             patch.object(nz,"cadencia",return_value={"cfr":True,"gop_segundos":2}):
+            return nz.validar_proxy("celular.mp4",v,90)["falhas"]
+
+    def test_proxy_valido(self):
+        self.assertEqual(self.proxy(),[])
+
+    def test_proxy_quadro_perdido_e_fps(self):
+        for change in ({"nb_frames":"89"},{"avg_frame_rate":"60/1"},{"duration":"2.96"}):
+            self.assertTrue(self.proxy(video=change))
+
+    def test_proxy_audio(self):
+        for change in ({"channels":1},{"start_time":"0.1"},{"duration":"2.8"}):
+            self.assertTrue(self.proxy(audio=change))
+
+    def test_proxy_cor_e_geometria(self):
+        for change in ({"color_range":"pc"},{"width":540},{"color_space":"bt470bg"},{"tags":{"rotate":"90"}}):
+            self.assertTrue(self.proxy(video=change))
+
+
 if __name__ == "__main__":
     unittest.main()
