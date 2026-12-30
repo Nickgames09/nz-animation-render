@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: feat/nz-engine-registry, sobre feat/nz-inventario (#12), em revisão. Main preservada; nenhuma mudança nos PRs irmãos.
+- Branch atual feat/nz-direcao-2d (#19) sobre feat/nz-engine-registry (#17). Main preservada.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
@@ -19,3 +19,6 @@
 
 - Seletor scripts/nz-engine-manager.py e docs/NZ-MOTORES.json: 115 IDs originais (83 estilos, 32 apoios), seis motores históricos separados; seis commits e licenças MIT de código conferidos, quatro candidatos a revisão, cartoon e sprite bloqueados por dependência/proveniência. Somente um vínculo direto skill→motor confirmado nesta fase. Nenhuma homologação nova, sem execução automática. Quatro testes OK. #14 segunda prova 52810139866 concluída, Full HD nativo 180 quadros/6s sem áudio; QA REVISAR, arte pendente. Sem merge ou publicação.
 - 83/83 IDs de estilo com fonte documental (66 packs Reel conferidos contra TSV; 16 comandos Animation Skills, um alias; cartoon histórico). Cinco testes OK. Referências upstream fixadas por commit, código MIT; 82 sem motor homologado, nenhum com arte aprovada. Não implica licença de assets, instalação, teste individual ou autorização.
+- feat/nz-direcao-2d sobre #17. Toon-POV original com ajuste de proporção e histórias em JSON. Run 52816888337 passou após correção da câmera, pernas e boné, 630 quadros nos dois filmes. Testes de direção 9/9, comparador e guia offline para vozes da Geo. Torre com efeitos −14,31 LUFS e −1,1 dBTP, mar mudo em revisão. Nova verificação de quantidade e folhas no workflow validada localmente. Ver docs/NZ-DIRECAO-2D.md. Sem dublagem, aprovação artística, merge ou postagem.
+- Direção 2D com áreas por plano, 13 folhas ampliadas (66 amostras na torre, 49 no mar) e quatro testes adicionais. Dublagem reservada à Geo, sem vozes cadastradas. Revisão artística e aprovação do modelo seguem pendentes.
+- Modelo completo de revisão com torre e escolha, 20 s e 13 planos. Actions 52860508254 para o fecho, galeria e figurantes, custo da habilidade e voto USAR ou GUARDAR. 600 quadros nativos, 114 amostras ampliadas. Controle após ajuste dos efeitos −14 LUFS e −1,76 dBTP. 17 testes de direção, montagem e áreas. Quatro falas ainda com a Geo. Sem aprovação ou agendamento.

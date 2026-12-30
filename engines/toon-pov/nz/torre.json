@@ -1,0 +1,287 @@
+{
+  "titulo": "A chave dos minutos",
+  "tema": "Um aprendiz rejuvenesce ao rebobinar a torre",
+  "motor": "toon-pov",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "alarme",
+      "frames": 42,
+      "acao": "correr_contra_prazo",
+      "fundo": "telhados",
+      "look": "dusk",
+      "camera": {
+        "plano": "fs",
+        "move": "right",
+        "seguir": true
+      },
+      "texto": "Perdi a prova!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "run",
+          "expr": "worried",
+          "turn": 0.47,
+          "atuacao": [
+            [0,"correr",66,1.33],
+            [
+              0.82,
+              "olhar",
+              [0.65,-0.9]
+            ],
+            [1,"rosto","shock",0.16],
+            [1.07,"pose","down",0.26]
+          ],
+          "x": -66
+        }
+      ],
+      "nivel": [12]
+    },
+    {
+      "id": "pedido",
+      "frames": 48,
+      "acao": "pedir_recuo",
+      "fundo": "torre",
+      "look": "lamp",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Volta um minuto!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "angry",
+          "turn": -0.32,
+          "atuacao": [
+            [0.12,"pose","fist",0.34],
+            [0.46,"rosto","worried"],
+            [0.78,"cabeca",{"tilt": 5}],
+            [
+              1.13,
+              "olhar",
+              [
+                -0.6,
+                -0.7
+              ]
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [0.08,0.52],
+        [0.59,0.78],
+        [0.82,1.4]
+      ],
+      "relogio": 48
+    },
+    {
+      "id": "chave",
+      "frames": 48,
+      "acao": "erguer_chave",
+      "fundo": "torre",
+      "look": "lamp",
+      "camera": {
+        "plano": "mcu",
+        "move": "right"
+      },
+      "texto": "Confia em mim.",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hold-one",
+          "expr": "smug",
+          "turn": 0.15,
+          "atuacao": [
+            [
+              0.05,
+              "olhar",
+              [0.8,0.7]
+            ],
+            [
+              0.24,
+              "pose",
+              "hold-one",
+              0.55,
+              {
+                "dx": 43,
+                "y": -5
+              }
+            ],
+            [0.65,"rosto","grin"],
+            [1.07,"virar",0.39,0.38]
+          ],
+          "opcoes": {
+            "dx": 34,
+            "y": 34
+          },
+          "objeto": "chave"
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [0.09,0.65],
+        [0.7,1.32]
+      ],
+      "relogio": -52
+    },
+    {
+      "id": "disparo",
+      "frames": 54,
+      "acao": "inverter_relogio",
+      "fundo": "torre",
+      "look": "night",
+      "camera": {
+        "plano": "fs",
+        "move": "in",
+        "caixa": [
+          -86,
+          -230,
+          86,
+          -56
+        ]
+      },
+      "texto": "Doze anos atrás",
+      "destaque": 1,
+      "atores": [],
+      "ritmo": -8.5,
+      "efeito": "faísca",
+      "tremor": 1.1
+    },
+    {
+      "id": "recuo",
+      "frames": 45,
+      "acao": "perder_tamanho",
+      "fundo": "torre",
+      "look": "lamp",
+      "camera": {
+        "plano": "fs",
+        "move": "out"
+      },
+      "texto": "E meu nível?!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "fist",
+          "expr": "surprised",
+          "turn": 0.05,
+          "atuacao": [
+            [0.1,"rosto","shock",0.2],
+            [0.2,"pose","hands-up",0.35],
+            [
+              0.82,
+              "olhar",
+              [0,0.95]
+            ],
+            [0.92,"pose","shrug",0.45]
+          ],
+          "reduzir": [0.19,0.8,0.48]
+        }
+      ],
+      "ritmo": -9,
+      "efeito": "faísca",
+      "nivel": [12,0]
+    },
+    {
+      "id": "tamanho",
+      "frames": 63,
+      "acao": "comparar_altura",
+      "fundo": "telhados",
+      "look": "morning",
+      "camera": {
+        "plano": "fs",
+        "move": "in"
+      },
+      "texto": "Voltei pro zero!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "hips",
+          "expr": "surprised",
+          "turn": -0.25,
+          "atuacao": [
+            [
+              0.16,
+              "olhar",
+              [
+                -0.8,
+                0.89
+              ]
+            ],
+            [0.54,"rosto","smirk"],
+            [1.2,"pose","crossed"],
+            [1.55,"virar",0]
+          ],
+          "x": 32
+        },
+        {
+          "id": "nick",
+          "pose": "down",
+          "expr": "sad",
+          "turn": 0.24,
+          "atuacao": [
+            [
+              0.08,
+              "olhar",
+              [0.75,-0.8]
+            ],
+            [0.7,"pose","fist"],
+            [0.88,"rosto","angry"],
+            [1.42,"pose","hands-up"]
+          ],
+          "x": -33,
+          "escala": 0.48
+        }
+      ]
+    },
+    {
+      "id": "resposta",
+      "frames": 60,
+      "acao": "reclamar_rejuvenescimento",
+      "fundo": "telhados",
+      "look": "morning",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Minuto, Nick. MINUTO!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "tired",
+          "turn": -0.2,
+          "atuacao": [
+            [
+              0.08,
+              "olhar",
+              [
+                -0.6,
+                0.8
+              ]
+            ],
+            [0.5,"virar",0],
+            [0.72,"rosto","angry"],
+            [1.03,"pose","chest"],
+            [1.4,"rosto","tired"]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [0.13,0.65],
+        [0.7,1.48]
+      ]
+    }
+  ]
+}

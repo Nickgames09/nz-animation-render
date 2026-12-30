@@ -1,0 +1,202 @@
+{
+  "titulo": "Ilha à vista",
+  "tema": "Marinheiro desembarca numa baleia e ganha voo",
+  "motor": "toon-pov",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "vigia",
+      "frames": 48,
+      "acao": "avistar_terra",
+      "fundo": "baia",
+      "look": "day",
+      "camera": {
+        "plano": "ms",
+        "move": "in"
+      },
+      "texto": "Terra à vista!",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nilo",
+          "pose": "hold-one",
+          "expr": "hope",
+          "turn": 0.23,
+          "atuacao": [
+            [
+              0.08,
+              "pose",
+              "hold-one",
+              0.36,
+              {
+                "dx": 42,
+                "y": -17
+              }
+            ],
+            [
+              0.45,
+              "olhar",
+              [0.95,-0.2]
+            ],
+            [0.85,"rosto","grin"],
+            [1.15,"cabeca",{"tilt": -10}]
+          ],
+          "objeto": "luneta",
+          "opcoes": {
+            "dx": 38,
+            "y": 22
+          },
+          "angulo": -24
+        }
+      ]
+    },
+    {
+      "id": "balanco",
+      "frames": 42,
+      "acao": "sentir_tremor",
+      "fundo": "baia",
+      "look": "day",
+      "camera": {
+        "plano": "fs",
+        "move": "right"
+      },
+      "texto": "A ilha mexeu!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nilo",
+          "pose": "hips",
+          "expr": "smile",
+          "turn": 0.25,
+          "atuacao": [
+            [0.14,"rosto","surprised"],
+            [0.17,"postura","crouch",0.35],
+            [0.32,"pose","hands-up"],
+            [
+              0.84,
+              "olhar",
+              [
+                -0.75,
+                0.8
+              ]
+            ]
+          ]
+        }
+      ],
+      "tremor": 1.3
+    },
+    {
+      "id": "olho",
+      "frames": 42,
+      "acao": "abrir_olho",
+      "fundo": "olho",
+      "look": "day",
+      "camera": {
+        "plano": "fs",
+        "move": "in",
+        "caixa": [
+          -57,
+          -139,
+          57,
+          -55
+        ]
+      },
+      "texto": "E abriu o olho!",
+      "destaque": 3,
+      "atores": []
+    },
+    {
+      "id": "engano",
+      "frames": 36,
+      "acao": "reconhecer_baleia",
+      "fundo": "baia",
+      "look": "day",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "É uma baleia!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nilo",
+          "pose": "chest",
+          "expr": "worried",
+          "turn": -0.28,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [0,1]
+            ],
+            [0.3,"rosto","shock"],
+            [0.63,"virar",0,0.25]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esguicho",
+      "frames": 48,
+      "acao": "decolar_no_jato",
+      "fundo": "baia",
+      "look": "day",
+      "camera": {
+        "plano": "fs",
+        "move": "out"
+      },
+      "texto": "Segura o barco!",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nilo",
+          "pose": "down",
+          "expr": "shock",
+          "turn": 0,
+          "atuacao": [
+            [0.12,"pose","hands-up"],
+            [0.62,"rosto","cry"],
+            [0.8,"cabeca",{"tilt": 12}],
+            [1.22,"pose","shrug"]
+          ]
+        }
+      ],
+      "efeito": "jato",
+      "tremor": 1.8
+    },
+    {
+      "id": "voo",
+      "frames": 54,
+      "acao": "navegar_nas_nuvens",
+      "fundo": "nuvens",
+      "look": "golden",
+      "camera": {
+        "plano": "fs",
+        "move": "out",
+        "voo": true
+      },
+      "texto": "Voo direto.",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nilo",
+          "pose": "down",
+          "expr": "tired",
+          "turn": -0.27,
+          "atuacao": [
+            [0.2,"virar",0],
+            [0.4,"pose","crossed"],
+            [
+              0.77,
+              "olhar",
+              [0.8,-0.5]
+            ],
+            [1.06,"rosto","smirk"],
+            [1.2,"pose","wave"]
+          ]
+        }
+      ]
+    }
+  ]
+}
