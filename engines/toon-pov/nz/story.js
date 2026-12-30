@@ -61,10 +61,11 @@ for(const p of plan.planos){
     if(p.camera.seguir){
       const hero=p.atores[0];
       const [t0,,x,d]=hero.atuacao.find(e=>['andar','correr'].includes(e[1]));
-      S.cam.move({from:{x:hero.x+3,y:-77,h:284},to:{x:x+4,y:-82,h:274},t0,t1:t0+d});
+      S.cam.move({from:{x:hero.x+3,y:-64,h:291},to:{x:x+4,y:-63,h:284},t0,t1:t0+d});
     }else if(p.camera.detalhe){
       const [x,y]=people[0].headPos();
-      S.cam.move({from:{x,y:y+30,h:216},to:{x,y:y+21,h:172}});
+      const margin=cast[p.atores[0].id].hat?42:0;
+      S.cam.move({from:{x,y:y+30,h:216+margin},to:{x,y:y+21,h:172+margin}});
     }else if(p.camera.voo){
       S.cam.move({from:{x:0,y:-82,h:277,rot:-2},to:{x:2,y:-46,h:434,rot:2}});
     }else if(p.camera.caixa){

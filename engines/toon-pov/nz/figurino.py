@@ -13,6 +13,9 @@ def vestir(src):
     trocar("const INK = 0.5;", "const INK = 1.12;")
     trocar("const oname = o.outfit", """Object.assign(body,{sw:22,ww:20,hw:20,belly:0,leg:1.29,arm:1.16,hand:1.16});
   const oname = o.outfit""")
+    trocar("gait === 'run' ? 210 : 132", "gait === 'run' ? 112 : 90")
+    trocar("(2 + 6 * F.run)", "(3 + 12 * F.run)")
+    trocar("(4 + 10 * F.run)", "(6 + 14 * F.run)")
     trocar("const hipY = -88 * hs", "const hipY = -66 * hs")
     trocar("42 * sit + 50 * crouch", "26 * sit + 32 * crouch")
     trocar("lerp(-45, -41, F.sit), -60", "lerp(-34, -31, F.sit), -46")

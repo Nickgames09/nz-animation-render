@@ -1,4 +1,4 @@
-name: NZ • Direção de cena Toon-POV
+name: NZ • Direção 2D e ensaio de movimento
 on:
   push:
     branches: ['feat/nz-direcao-2d']
