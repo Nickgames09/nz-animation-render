@@ -1,10 +1,9 @@
-# NZ_STATE — estado compacto (2026-12-28)
+# NZ_STATE — estado compacto (2026-12-30)
 
-- Branch de trabalho: `chore/nz-token-economy`; base `main` em `019a692`.
-- Estado: pipeline de renderização Nick EP1 v7; último commit da base moveu o workflow para `.github/workflows/nz-nick-ep1-v7.yml`. Catálogo e motores não inspecionados nesta tarefa.
-- Últimas alterações: protocolo permanente de economia e compactador local opt-in; nenhuma mudança em código de animação, rigs, estilos, assets ou workflows.
-- Arquivos relevantes: `AGENTS.md`, `NZ_STATE.md`, `scripts/nz-compact.sh`; workflow existente citado acima.
-- Testes anteriores (não repetidos): `bash -n`; `git --help` 2.290 → 567 bytes (75,2%; 47 → 12 linhas); código de saída, avisos, stderr, log integral e umask verificados. Medição de bytes, não de tokens.
-- Integração: protocolo e script conferidos localmente com os arquivos preparados; validação restrita aos arquivos desta alteração. Sem executar renderização ou suíte de animação.
-- Impedimentos: sem checkout local nesta sessão; RTK/Distill não instalados por decisão do usuário; merge em main não autorizado.
-- Próxima tarefa: revisar esta branch e aguardar autorização para merge; depois seguir o protocolo em novas tarefas.
+- Branch de trabalho: `docs/nz-integracao-studio`, baseada em `main`. PR de documentação para revisão Geo/Nicolas; sem merge.
+- Últimas alterações: plano de integração dos cinco sistemas (Engine Manager, Style Registry, Character System, Render Optimizer, Quality Gate) e referência em AGENTS.md. Nenhuma instalação ou alteração de motores, rigs, estilos, assets ou workflows.
+- Base verificada por leitura direcionada: `engines/README.md`, `engines/AUDITORIA.md`, `pipeline/README.md`, catálogo em `nz-catalogo-documentacao`; branches de inventário, skills, rig e QA existem. Status de execução e aprovação deve ser consolidado, não presumido.
+- Arquivos-chave: `docs/NZ_STUDIO_INTEGRACAO.md`, `AGENTS.md`, `NZ_STATE.md`, `scripts/nz-compact.sh`.
+- Validação desta alteração: leitura direcionada dos documentos base e preservação do protocolo de tokens. Sem execução de render, instalação ou benchmarks; não há novo resultado visual.
+- Testes anteriores de economia (não repetidos): `bash -n`; `git --help` 2.290 → 567 bytes (75,2%; 47 → 12 linhas); código de saída, stderr, log integral e umask verificados. Medição de bytes/linhas, não de tokens. RTK/Distill não instalados.
+- Próxima tarefa: reconciliar inventário/branches e provas existentes; implementar integração em PRs pequenos após revisão da base, sem repetir trabalho e sem autorizar merge/publicação automaticamente.
