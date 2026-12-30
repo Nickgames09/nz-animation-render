@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Descompactar pacotes da grade
+      - name: Descompactar pacotes da grade para staging
         run: |
           set -e
           for z in nz-2026-12-30-17h-pacote-v2.zip nz-2026-12-30-09h-pacote.zip nz-2026-12-30-12h30-pacote.zip; do
@@ -19,9 +19,12 @@ jobs:
             unzip -o "$z"
             rm "$z"
           done
-          rm .github/workflows/nz-unpack-2026-12-30.yml
+          mkdir -p nz-staging-2026-12-30
+          mv .github/workflows/nz-grade-2026-12-30-17h.yml nz-staging-2026-12-30/
+          mv .github/workflows/nz-grade-2026-12-30-09h.yml nz-staging-2026-12-30/
+          mv .github/workflows/nz-grade-2026-12-30-12h30.yml nz-staging-2026-12-30/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "NZ grade 2026-12-30 arquivos extraidos"
+          git commit -m "NZ grade 2026-12-30 arquivos extraidos (workflows em staging)"
           git push
