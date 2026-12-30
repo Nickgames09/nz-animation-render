@@ -1,4 +1,4 @@
-name: NZ • Torre e Maré no Toon-POV
+name: NZ • Direção de cena Toon-POV
 on:
   push:
     branches: ['feat/nz-direcao-2d']
@@ -32,7 +32,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out
-          command -v ffmpeg
+          exec > >(tee out/preparo.log) 2>&1
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffprobe
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           targets=("$PECA")
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
