@@ -1,10 +1,8 @@
-# NZ_STATE — estado compacto (2026-12-28)
+# NZ_STATE — estado compacto (2026-12-29)
 
-- Branch de trabalho: `chore/nz-token-economy`; base `main` em `019a692`.
-- Estado: pipeline de renderização Nick EP1 v7; último commit da base moveu o workflow para `.github/workflows/nz-nick-ep1-v7.yml`. Catálogo e motores não inspecionados nesta tarefa.
-- Últimas alterações: protocolo permanente de economia e compactador local opt-in; nenhuma mudança em código de animação, rigs, estilos, assets ou workflows.
-- Arquivos relevantes: `AGENTS.md`, `NZ_STATE.md`, `scripts/nz-compact.sh`; workflow existente citado acima.
-- Testes anteriores (não repetidos): `bash -n`; `git --help` 2.290 → 567 bytes (75,2%; 47 → 12 linhas); código de saída, avisos, stderr, log integral e umask verificados. Medição de bytes, não de tokens.
-- Integração: protocolo e script conferidos localmente com os arquivos preparados; validação restrita aos arquivos desta alteração. Sem executar renderização ou suíte de animação.
-- Impedimentos: sem checkout local nesta sessão; RTK/Distill não instalados por decisão do usuário; merge em main não autorizado.
-- Próxima tarefa: revisar esta branch e aguardar autorização para merge; depois seguir o protocolo em novas tarefas.
+- Branch `feat/nz-obby-geo`, base `cf6855d`. Guia em `GEO.md`. A referência Nick e a porta fujona foi aprovada como exemplo visual pelo Nicolas. A distribuição não agenda conteúdo nem altera os motores existentes.
+- `engines/nz-obby/` contém a cena 3D articulada, mapa, sons originais, SRT, JSON, referência web de 17 s e render local. Sem narração na referência. Uso de voz externa opcional.
+- Etapa comum em `pipeline/scripts/nz_acabamento.py`, nove perfis para os estilos do catálogo. Auxiliares de movimento em `engines/shared/nz-motion.mjs`. Integração por cena no motor de origem. Sem dependência das 115 skills externas do PR 4, ausentes nesta sessão.
+- Reprodução em cópia isolada concluída em 1080 × 1920 a 30 fps. 510 quadros, SRT idêntico, SSIM 0,995747 contra o aprovado, −14,24 LUFS, pico −2,40 dBTP. Variação de paleta, texto e escolhas conferida. Testes de movimento, SRT e bloqueio de vídeo sem áudio realizados. Ensaio de 12 poses/s com voz e legenda externa conforme em 90 quadros, −14,00 LUFS.
+- Rã de vidro em toon-pov, 898 quadros. Teste de acabamento em cópia local com ajustes técnicos de áudio e cor. Pendente melhorar alternância de planos e leitura da legenda na fonte. Demais estilos aguardam validação individual. Nenhuma aprovação artística automática.
+- Próximo passo da Geo é verificar o ambiente com o modo check e revisar cada nova produção no celular antes do aceite do Nicolas. Sem merge ou publicação. Protocolo de economia preservado, sem RTK/Distill. Medição histórica do compactador 2.290→567 bytes, 75,2%, sem medição de tokens.

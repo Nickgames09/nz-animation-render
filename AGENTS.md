@@ -20,3 +20,9 @@ A prioridade é a qualidade final: preservar todos os estilos do catálogo, moto
 - Manter mudanças pequenas e reversíveis; testar o necessário e relevante, medir saídas antes/depois quando alterar a otimização. Se falhar, manter logs e comunicar o erro real. Não trocar qualidade visual ou funcional por economia.
 - Resposta final compacta: alterações, arquivos, ferramentas, economia medida (distinguir bytes/linhas de tokens), testes e pendências.
 <!-- NZ_TOKEN_PROTOCOL_END -->
+
+## NZ — qualidade em todos os estilos
+
+Antes de trabalhar em um vídeo, consultar a seção pertinente de `GEO.md`. Usar Nick e a porta fujona como referência de acabamento. Preservar a identidade do motor, inventar ação e cenário próprios, planejar reação, profundidade, apoio, luz, cortes, palavras em destaque e som sincronizado. Comparar no celular com um exemplo aprovado da mesma família. Em cada estilo, conferir se algo novo acontece a cada ideia.
+
+Na revisão de uma exportação, usar `python3 pipeline/scripts/nz_acabamento.py VIDEO --somente-qa --estilo NOME --perfil PERFIL --saida PASTA_NOVA` ou a etapa equivalente da Geo. Tratar falhas técnicas e revisão artística pendente como bloqueio para publicação. O relatório automático não concede aprovação artística. Manter revisão da Geo, aceite do Nicolas, custo zero e nenhuma publicação, instalação ou integração automática.
