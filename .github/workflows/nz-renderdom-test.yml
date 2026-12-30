@@ -1,0 +1,45 @@
+name: NZ RenderDOM benchmark
+on:
+  push:
+    branches: [nz-animation-lab]
+    paths: ['.github/workflows/nz-renderdom-test.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          git clone https://github.com/gregpriday/renderdom.git /tmp/renderdom
+          git -C /tmp/renderdom checkout --detach 7145c2492aeb0a6cf66b198560978fe42a7e9b88
+          (cd /tmp/renderdom && npm ci --ignore-scripts && npm run build)
+          (cd /tmp/renderdom && npx --no-install playwright install --with-deps chromium)
+          mkdir -p out
+          cat > /tmp/nz-adapter.js <<'JS'
+          window.__RenderDOM__ = window.__RenderDOM__ || {};
+          window.__RenderDOM__.adapter = {
+            getDurationMs:()=>8000,
+            async ensureAssets(){
+              for(let i=0;i<300 && !window.READY;i++) await new Promise(r=>setTimeout(r,50));
+              if(!window.READY) throw Error('Scene not ready');
+            },
+            renderFrame(i,fps){window.seekTo(i/fps);}
+          };
+          JS
+          python3 -m http.server 8765 >/tmp/nz-http.log 2>&1 &
+          sleep 1
+          /usr/bin/time -p -o out/render-time.txt node /tmp/renderdom/dist/cli.js render --adapter /tmp/nz-adapter.js --page-url http://localhost:8765/nz-animation-lab/contact-demo.html --width 540 --height 960 --fps 30 --concurrency 2 --codec h264 --crf 18 --preset veryfast --pixfmt yuv420p --verbose -o out/contact.mp4
+          ffprobe -v error -show_streams -show_format -of json out/contact.mp4 >out/probe.json
+          python3 -c "import json; d=json.load(open('out/probe.json')); s=d['streams'][0]; assert (s['width'],s['height'],s['r_frame_rate'])==(540,960,'30/1'); assert abs(float(d['format']['duration'])-8)<0.1"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: nz-renderdom-benchmark
+          path: out/
+          retention-days: 7

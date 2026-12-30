@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>NZ contact study</title><style>html,body{margin:0;background:#142b35}canvas{width:100vw;height:100vh;object-fit:contain}</style><canvas width="1080" height="1920"></canvas><script type="module">
+import {pose} from './motion.mjs';
+import {cameraAt,parallax} from './camera.mjs';
+import {solveIK} from './ik.mjs';
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+const keys=[{t:0,x:0,y:0,zoom:1},{t:4,x:-40,y:0,zoom:1.1},{t:8,x:30,y:0,zoom:1.03}];
+function line(a,b,w,color){g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
+function limb(root,target,a,b,bend,color){const p=solveIK(root,target,a,b,bend);line(root,p.joint,42,'#142630');line(p.joint,p.end,36,'#142630');line(root,p.joint,31,color);line(p.joint,p.end,25,color);return p.end}
+window.seekTo=t=>{
+ const cam=cameraAt(keys,t),far=parallax(cam,.2);
+ const sky=g.createLinearGradient(0,0,0,1920);sky.addColorStop(0,'#17364a');sky.addColorStop(1,'#e5b78a');g.fillStyle=sky;g.fillRect(0,0,1080,1920);
+ g.save();g.translate(far.x,far.y);for(let i=0;i<6;i++)oval(i*240-50,970+(i%2)*100,280,400,'#466b70');g.restore();
+ g.save();g.translate(540+cam.x,960+cam.y);g.scale(cam.zoom,cam.zoom);g.translate(-540,-960);
+ g.fillStyle='#52765e';g.fillRect(-300,1280,1680,900);
+ const x=240+Math.min(t/3,1)*290,ground=1280,p=pose(t<3?'walk':'idle',t);
+ const bob=t<3?Math.sin(t*8)*12:Math.sin(t*3)*4;
+ oval(x,ground,120,22,'#314c40');
+ const hip={x,y:ground-260+bob};
+ for(const side of [-1,1]){const phase=t*8+(side===1?Math.PI:0),step=t<3?Math.sin(phase)*65:0,lift=t<3?Math.max(0,Math.cos(phase))*45:0;const foot=limb({x:x+side*34,y:hip.y},{x:x+side*55+step,y:ground-15-lift},150,150,side,'#34576b');oval(foot.x+15,foot.y,35,18,'#263641')}
+ oval(x,hip.y-95,83,135,'#258b87');oval(x,hip.y-240,83,88,'#e9b48a');
+ oval(x,hip.y-255,85,55,'#243847');oval(x+29,hip.y-231,9,Math.max(2,13*(1-p.blink)),'#182a32');
+ const reach=Math.max(0,Math.min(1,(t-3)/1.5)),target={x:x+60+reach*170,y:hip.y-25-reach*110};
+ limb({x:x-57,y:hip.y-155},{x:x-85,y:hip.y-25},95,100,-1,'#d4a37c');
+ const hand=limb({x:x+57,y:hip.y-155},target,110,110,1,'#d4a37c');
+ oval(hand.x,hand.y,21,21,'#e9b48a');line(hand,{x:hand.x+75,y:hand.y-125},18,'#f3d28b');
+ oval(780,ground-20,100,17,'#314c40');oval(780,ground-75,85,65+Math.sin(t*5)*8,'#8bc56c');oval(765,ground-90,10,14,'#223a37');oval(800,ground-90,10,14,'#223a37');
+ g.restore();g.fillStyle='#fff';g.font='bold 38px sans-serif';g.fillText('NZ • ESTUDO DE CONTATO',65,330);
+};window.seekTo(0);window.READY=true;
+</script>

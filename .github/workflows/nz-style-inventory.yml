@@ -1,0 +1,38 @@
+name: NZ Style Inventory
+on:
+  push:
+    branches: [nz-animation-lab]
+    paths:
+      - 'nz-animation-lab/catalog.py'
+      - '.github/workflows/nz-style-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover assets
+        run: |
+          mkdir -p output
+          python3 nz-animation-lab/catalog.py > output/catalog.json
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          data=json.loads(Path('output/catalog.json').read_text())
+          assert data['entries'], 'No candidate assets discovered'
+          groups=Counter(e['group'] for e in data['entries'])
+          lines=['# NZ animation inventory','','Candidate assets; not a count of unique styles.','','## Asset types','']
+          lines += [f'- {k}: {v}' for k,v in sorted(data['counts'].items())]
+          lines += ['', '## Repository groups','']
+          lines += [f'- {k}: {v}' for k,v in groups.most_common()]
+          Path('output/summary.md').write_text('\n'.join(lines)+'\n')
+          PY
+          cat output/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-style-inventory
+          path: output/
+          retention-days: 7
