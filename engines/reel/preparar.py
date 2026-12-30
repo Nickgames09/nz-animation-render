@@ -1,0 +1,72 @@
+"""Prepara a peça sobre o kit Reel fixado. Nenhuma cena do demo entra na peça."""
+import csv
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+
+
+def brief(plan):
+    t=0
+    beats=[]
+    for p in plan['planos']:
+        seconds=p['frames']/30
+        words=p['texto'].split()
+        if (not 2<=len(words)<=5 or not 0<=p['destaque']<len(words)
+                or type(p['frames']) is not int or seconds<=0):
+            raise ValueError('Timing ou legenda inválida')
+        marks=[dict(word=w,key=i==p['destaque'],start=t+.48*seconds*i/len(words),
+                    end=t+.48*seconds*(i+1)/len(words)) for i,w in enumerate(words)]
+        beats.append(dict(id=p['id'],line=p['texto'],words=marks,seconds=seconds,fundo=p['fundo']))
+        t+=seconds
+    if len(beats)<6 or len({b['id'] for b in beats})!=len(beats) or t>120:
+        raise ValueError('Revisar duração ou IDs dos planos')
+    return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=30,beats=beats)
+
+
+def adapt(src, style):
+    if style!='reel-skills-cut-paper':
+        raise ValueError('Ainda sem direção de cena própria para este pack')
+    keep=[]
+    for key in ['sheet','cut','hill','cloud']:
+        matched=[line for line in src.splitlines() if line.startswith('  const '+key+' = ')]
+        if len(matched)!=1 or not matched[0].endswith(';'):
+            raise ValueError('Conferir API de '+key)
+        keep.append(matched[0])
+    code='(() => {\n'+'\n'.join(keep)+'\n'+(HERE/'papel.js').read_text()+'\n})();\n'
+    if 'rocket' in code.lower() or 'telemetry' in code or code.count('RS.define(')!=1:
+        raise ValueError('Verificar isolamento do exemplo')
+    return code
+
+
+def prepare(kit,plan):
+    with (ROOT/'docs/NZ-ORIGENS.tsv').open() as f:
+        row=next(r for r in csv.DictReader(f,delimiter='\t') if r['id']==plan['estilo'])
+    pin=subprocess.check_output(['git','-C',str(kit),'rev-parse','HEAD'],text=True).strip()
+    if row['fonte']!='reel' or pin!=row['commit'] or plan['motor']!='reel-skills' or plan['tipo']!='prova':
+        raise ValueError('Origem ou perfil de prova divergente')
+    path=kit/row['manifesto']
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:
+        raise ValueError('Arquivo original alterado')
+    src=path.with_name('story.js')
+    oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
+    if oid!=row['exemplo_git']:
+        raise ValueError('Exemplo divergente')
+    package=brief(plan)
+    adapter=adapt(src.read_text(),row['id'])
+    dest=kit/'nz'
+    dest.mkdir()
+    shutil.copyfile(kit/'template/index.html',dest/'index.html')
+    shutil.copyfile(kit/'LICENSE',dest/'LICENSE')
+    (dest/'brief.js').write_text('globalThis.STORY = '+json.dumps(package,ensure_ascii=False)+';\n')
+    # Desliga inclusive a lista de eventos sonoros de demonstração.
+    (dest/'story.js').write_text("RS.cues = () => [];\n"+adapter)
+
+
+if __name__=='__main__':
+    prepare(Path(sys.argv[1]),json.loads(Path(sys.argv[2]).read_text(encoding='utf8')))

@@ -19,6 +19,14 @@ def registry():
     for r in rows:
         if r['skill'] is not None and r['skill'] not in known:
             raise ValueError('Skill desconhecida: '+r['skill'])
+        if (r['skill'] or '').startswith('reel-skills-'):
+            declared=source_catalog().get(r['skill'])
+            proof=origem(r['skill'])
+            if (not declared or not proof or proof['fonte']!='reel'
+                    or declared['path']!=proof['manifesto'] or r['repo']!=declared['repo']
+                    or r['commit']!=proof['commit'] or not r['amostra'].get('runs')
+                    or not re.fullmatch(r'[0-9a-f]{64}',r['amostra'].get('artefato_sha256',''))):
+                raise ValueError('Vínculo Reel sem origem ou evidência de render consistente')
     return {r['id']:r for r in rows}
 
 def source_catalog():

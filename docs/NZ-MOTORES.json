@@ -12,9 +12,11 @@
         "formato": "vertical",
         "fps_nativo": 30,
         "runs": [
-          "51376811516"
+          "51376811516",
+          "52816888337",
+          "52860508254"
         ],
-        "status": "Técnica em vídeo histórico OK"
+        "status": "PR #19 em revisão. Torre e escolha em 20 s com efeitos, 13 planos, sem dublagem. Mar de 9 s sem áudio."
       },
       "situacao": "revisao",
       "arte_aprovada": false,
@@ -35,9 +37,11 @@
         "runs": [
           "51364732733",
           "52763506109",
-          "52810139866"
+          "52810139866",
+          "52816450747",
+          "52859606640"
         ],
-        "status": "Histórico OK; duas provas de modelo sem áudio, QA REVISAR, arte pendente"
+        "status": "Provas de modelo sem áudio. PR #22 em revisão, palco de 6 s com Lia e Beto. QA REVISAR."
       },
       "situacao": "revisao",
       "arte_aprovada": false,
@@ -135,6 +139,28 @@
       ],
       "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências",
       "versao_pacote": "ply2d@0.1.1"
+    },
+    {
+      "id": "reel-cut-paper",
+      "skill": "reel-skills-cut-paper",
+      "repo": "satyaxbt/reel-skills",
+      "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+      "licenca_codigo": "MIT",
+      "perfil": "papel",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "52859054500"
+        ],
+        "status": "PR #21. Correio da Lua, 8,4 s, 252 quadros. Sem áudio, QA REVISAR. Arte pendente.",
+        "artefato_sha256": "4992b61b85e485d84b0406ac06b168fe4ef207a31636fe347c54fe1d2265e2df"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "Código do kit no commit indicado. Rever recursos e dependências antes de produção."
     }
   ],
   "fontes_catalogo": {
@@ -142,7 +168,7 @@
       "repo": "satyaxbt/reel-skills",
       "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
       "licenca_codigo": "MIT",
-      "evidencia": "README.md lista 66 caminhos styles/familia/slug e documenta SKILL.md; LICENSE conferida. Sem prova individual.",
+      "evidencia": "README com 66 caminhos e licença MIT. Manifestos e blobs conferidos no PR #18. Ver amostra individual quando houver.",
       "prefixo": "reel-skills-",
       "template": "styles/{grupo}/{slug}/SKILL.md"
     },
