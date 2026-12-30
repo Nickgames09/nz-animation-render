@@ -1,5 +1,5 @@
 # Seleção de motores NZ
-Usa scripts/nz-inventario.py como fonte dos 115 IDs (83 estilos, 32 apoios na classificação proposta). Registra seis motores com provas históricas em NZ-MOTORES.json sem acrescentar IDs ao inventário. O id de um motor e o id da skill são entidades distintas. A associação explícita de cartoon-3d-short é a única correspondência direta nesta fase. Os demais 82 estilos ainda precisam de vínculo verificado, incluindo os que têm nome visual parecido.
+Usa scripts/nz-inventario.py como fonte dos 115 IDs (83 estilos, 32 apoios na classificação proposta). Registra seis motores com provas históricas em NZ-MOTORES.json sem acrescentar IDs ao inventário. O id de um motor e o id da skill são entidades distintas. A associação explícita de cartoon-3d-short é a única correspondência direta nesta fase. Os 82 IDs restantes têm referência de catálogo no README original fixado por commit: 66 Reel (7 famílias) e 16 comandos Animation Skills (um alias). A fonte documental não é uma prova de execução nem vínculo a motor homologado. O caminho SKILL.md segue a estrutura documentada, não uma conferência individual de todos os arquivos. Nenhum desses IDs passa automaticamente para produção.
 
     python scripts/nz-engine-manager.py status
     python scripts/nz-engine-manager.py selecionar --motor toonshorts-roundfolk --fps 30
