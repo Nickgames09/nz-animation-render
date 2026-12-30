@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: feat/nz-horizontal-qa, sobre fix/nz-finishing-validation (#7). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Branch atual: feat/nz-inventario, sobre feat/nz-horizontal-qa (#8). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
@@ -8,7 +8,8 @@
 - Testes locais com arquivos da branch: movimento 540 amostras OK; skills 5/5; acabamento 16/16. FFmpeg 7.1.6, NumPy 2.3.5, Node 24.24.0. Provas sintéticas: 3 s/90 quadros a 30fps, 2 s/120 quadros a 60fps, ambos 1080x1920, High, TV, CFR, GOP 2s, LUFS -13,84/-13,85, técnica OK, arte PENDENTE. Reuso sem recodificar imagem OK. Inspecionado quadro sintético: TESTE amarelo, CURTO branco. Não são provas de estilos. Sem render externo ou publicação.
 - QA v3 valida celular.mp4 720×1280 contra master (contagem, cadência, duração, cor, geometria, áudio e GOP). Cópia truncada e muda rejeitada. Commits 318de8c e 0e9192b.
 - Reprocessamento local de originais históricos do Actions, sem novo render de motor. Run 51376811516 toon-pov 1890, 1083 quadros/30 fps, −13,96 LUFS. Run 51364732733 (falha geral, artefato 17680780420 íntegro) toonshorts borboleta UV, 465/30, −14,06. Run 52448923784 corpo-por-dentro, 1680/60, −13,87. Todos passaram em master e proxy, GOP máximo 2 s, AAC idêntico por par. Arte pendente, cor de origem incompleta em 1890 e UV. Não equivalem a homologação dos motores.
-- --formato horizontal exige fonte 16:9, master 1920×1080, celular 1280×720. Vertical padrão preservado. Sintético 3 s 30 fps com SRT e destaque OK, regressão vertical OK. Falta ensaio longo 8–12 min, capítulos, direitos e cortes verticais.
+- --formato horizontal exige fonte 16:9, master 1920×1080, celular 1280×720. Vertical padrão preservado. Sintético 3 s 30 fps com SRT e destaque OK, regressão vertical OK. Ensaio sintético 480s OK, 14.400 quadros em master e proxy, −13,84 LUFS.
 - Cartoon-3d-short, runs 51361503996 e 52278524561, artefatos 17685995682 e 18049117451. AAC com todas as amostras zero. Revisão visual local após conversão de faixa e matriz, 981 e 890 quadros, QA REVISAR por silêncio. loudness.py bloqueia antes do segundo passe. Geo precisa fornecer mixagens reais (--mix). Arte pendente.
-- Catálogo de referência em nz-catalogo-documentacao/nz-catalogo-estilos.md, famílias sobrepostas sem lista única de 115. Próximo passo: reconciliar IDs, novos A/B com Geo, rig Nick/Mira e confiabilidade Actions.
+- PRs irmãos sobre #8, ainda separados. #9 Nick/Mira, 2160 poses, 8s/240 quadros, prova muda REVISAR. #10 longo, 4 capítulos e 3 cortes de 35s, 4 testes OK. #11 slot, controle de tempo e nova revisão de artifact, testes locais OK, Actions não executado.
+- Inventário scripts/nz-inventario.py, 115 IDs únicos (classificação sugerida 83 estilos e 32 apoios). Pendente presença no ambiente da Geo, QA individual inédito, mixagens cartoon, arte e som do modelo, teste real da grade, episódio longo com direitos e integração após revisão.
 - Sem instalação, merge, publicação ou agendamento. Revisão Geo + ok Nicolas obrigatórios.
