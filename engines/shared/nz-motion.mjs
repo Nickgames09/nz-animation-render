@@ -59,3 +59,33 @@ export function camera(t,begin,end,from,to) {
   const k=ease(clamp((t-begin)/(end-begin),0,1));
   return {dx:mix(from.x,to.x,k),dy:mix(from.y,to.y,k),zoom:mix(from.zoom,to.zoom,k)};
 }
+
+// Janela de entrada/saída sobreposta; 0..1. Manter o relógio do motor.
+export function overlap(t, start, end, fadeIn, fadeOut) {
+  finite(t,start,end,fadeIn,fadeOut);
+  if(end<=start || fadeIn<=0 || fadeOut<=0 || fadeIn+fadeOut>end-start)
+    throw new RangeError('Janela inválida');
+  return ease(clamp((t-start)/fadeIn,0,1))*ease(clamp((end-t)/fadeOut,0,1));
+}
+
+// Descanso físico amortecido, em unidades do motor. Retorna deslocamento, não escala.
+export function bounce(t, contact, amplitude, frequency=2.5, damping=6) {
+  finite(t,contact,amplitude,frequency,damping);
+  if(amplitude<0 || frequency<=0 || damping<=0) throw new RangeError('Bounce inválido');
+  const dt=t-contact;
+  return dt<=0?0:amplitude*Math.exp(-damping*dt)*Math.sin(2*Math.PI*frequency*dt);
+}
+
+// Respiração/deriva contínua sem reiniciar a cada plano; amplitude zero permite pausa deliberada.
+export function idle(t, amplitude, frequency=.6, phase=0) {
+  finite(t,amplitude,frequency,phase);
+  if(amplitude<0 || frequency<=0) throw new RangeError('Idle inválido');
+  return amplitude*Math.sin(2*Math.PI*frequency*t+phase);
+}
+
+// Suavização para detalhes/roupas/props com atraso por junta; sem alterar o rig.
+export function follow(t, start, duration, from, to, delay=0) {
+  finite(t,start,duration,from,to,delay);
+  if(duration<=0 || delay<0) throw new RangeError('Follow inválido');
+  return mix(from,to,ease(clamp((t-start-delay)/duration,0,1)));
+}
