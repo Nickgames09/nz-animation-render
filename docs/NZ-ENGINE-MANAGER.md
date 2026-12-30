@@ -1,6 +1,9 @@
 # Seleção de motores NZ
-Usa scripts/nz-inventario.py como fonte dos 115 IDs (83 estilos, 32 apoios na classificação proposta). Registra seis motores com provas históricas em NZ-MOTORES.json sem acrescentar IDs ao inventário. O id de um motor e o id da skill são entidades distintas. A associação explícita de cartoon-3d-short é a única correspondência direta nesta fase. Os 82 IDs restantes têm referência de catálogo no README original fixado por commit: 66 Reel (7 famílias) e 16 comandos Animation Skills (um alias). A fonte documental não é uma prova de execução nem vínculo a motor homologado. O caminho SKILL.md segue a estrutura documentada, não uma conferência individual de todos os arquivos. Nenhum desses IDs passa automaticamente para produção.
+O inventário contém 115 IDs, dos quais 83 são estilos e 32 são apoios. O registro de sete motores tem cinco candidatos para revisão. As provas de Toon-POV (#19) e Roundfolk (#22) estão registradas por execução. O registro não adiciona IDs ao inventário.
 
+Apenas dois estilos têm associação explícita com o registro. Cartoon-3d-short continua bloqueado pelas pendências da cadeia. Reel-skills-cut-paper passou a candidato para revisão vertical em 30 fps após a conferência do pin, do manifesto, da licença do código e da prova Correio da Lua. O ID do motor é reel-cut-paper. Animate-cut-paper permanece outro fluxo. Os 65 packs Reel restantes continuam bloqueados. Os 115 manifestos apontam para 114 caminhos distintos, com um alias. Uma evidência documental por si só não aprova execução nem arte.
+
+    python scripts/nz-engine-manager.py selecionar --estilo reel-skills-cut-paper --fps 30
     python scripts/nz-engine-manager.py status
     python scripts/nz-engine-manager.py selecionar --motor toonshorts-roundfolk --fps 30
     python scripts/nz-engine-manager.py selecionar --estilo cartoon-3d-short
