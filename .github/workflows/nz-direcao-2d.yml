@@ -1,8 +1,5 @@
 name: NZ • Direção 2D e ensaio de movimento
 on:
-  push:
-    branches: ['feat/nz-direcao-2d']
-    paths: ['.github/workflows/nz-direcao-2d.yml']
   workflow_dispatch:
     inputs:
       peca:
@@ -20,7 +17,7 @@ jobs:
     env:
       NZ: engines/toon-pov/nz
       PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
-      PECA: ${{ inputs.peca || 'escolha' }}
+      PECA: ${{ inputs.peca || 'ambas' }}
     steps:
       - uses: actions/checkout@v4
         with:
