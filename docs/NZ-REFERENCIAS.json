@@ -1,0 +1,41 @@
+[
+  {
+    "tema": "1890 sem luz elétrica",
+    "origem": "nz-teste-skills/toon-pov/piece/story.js",
+    "acoes": [
+      "acordar",
+      "obter oleo",
+      "acender lampiao",
+      "ver anoitecer",
+      "dormir",
+      "ouvir galo",
+      "beber caneca",
+      "comemorar sol"
+    ]
+  },
+  {
+    "tema": "Estudo com relíquia",
+    "origem": "Roundfolk 52810139866",
+    "acoes": [
+      "caminhar",
+      "encontrar objeto",
+      "se assustar",
+      "apontar objeto",
+      "saltar",
+      "receber objeto",
+      "comemorar"
+    ]
+  },
+  {
+    "tema": "Foguete em órbita",
+    "origem": "README dos packs Reel",
+    "acoes": [
+      "mostrar plataforma",
+      "encher tanque",
+      "decolar",
+      "curvar trajetoria",
+      "separar estagio",
+      "entrar em orbita"
+    ]
+  }
+]

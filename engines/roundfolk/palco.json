@@ -1,0 +1,244 @@
+{
+  "tema": "Desafio de copiar gestos com atraso no palco",
+  "titulo": "Espelho atrasado",
+  "motor": "toonshorts-roundfolk",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "convite",
+      "acao": "desafiar",
+      "texto": "Copia meu gesto!",
+      "destaque": 0,
+      "frames": 30,
+      "camera": {
+        "plano": "dupla",
+        "move": "in",
+        "x": 0,
+        "z": 3.8
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "point",
+          "expr": "smug",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ],
+          "poseL": "stand"
+        },
+        {
+          "id": "beto",
+          "pose": "chin",
+          "expr": "think",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ],
+          "poseL": "stand"
+        }
+      ]
+    },
+    {
+      "id": "primeiro",
+      "acao": "acenar",
+      "texto": "Mão pra cima!",
+      "destaque": 0,
+      "frames": 30,
+      "camera": {
+        "plano": "dupla",
+        "move": "left",
+        "x": 0,
+        "z": 3.72
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "wave",
+          "expr": "happy",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ],
+          "poseL": "stand"
+        },
+        {
+          "id": "beto",
+          "pose": "wave",
+          "expr": "happy",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ],
+          "poseL": "stand",
+          "atraso": 0.29
+        }
+      ]
+    },
+    {
+      "id": "teste",
+      "acao": "dancar",
+      "texto": "E agora?",
+      "destaque": 1,
+      "frames": 30,
+      "camera": {
+        "plano": "solo",
+        "move": "in",
+        "x": -0.405,
+        "z": 2.15
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "cheer",
+          "expr": "laugh",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ],
+          "tilt": 0.2,
+          "salto": 0.13
+        },
+        {
+          "id": "beto",
+          "pose": "stand",
+          "expr": "confused",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pausa",
+      "acao": "hesitar",
+      "texto": "Deu uma travada…",
+      "destaque": 2,
+      "frames": 30,
+      "camera": {
+        "plano": "solo",
+        "move": "out",
+        "x": 0.405,
+        "z": 2.18
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "stand",
+          "expr": "smug",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ]
+        },
+        {
+          "id": "beto",
+          "pose": "shrug",
+          "expr": "confused",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ],
+          "tilt": -0.18
+        }
+      ]
+    },
+    {
+      "id": "atraso",
+      "acao": "responder_atrasado",
+      "texto": "Acabou o show!",
+      "destaque": 2,
+      "frames": 30,
+      "camera": {
+        "plano": "dupla",
+        "move": "out",
+        "x": 0,
+        "z": 3.9
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "stand",
+          "expr": "calm",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ],
+          "lean": 0.3
+        },
+        {
+          "id": "beto",
+          "pose": "cheer",
+          "expr": "laugh",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ],
+          "salto": 0.18,
+          "atraso": 0.28
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "acao": "rir_do_atraso",
+      "texto": "Chegou com atraso.",
+      "destaque": 2,
+      "frames": 30,
+      "camera": {
+        "plano": "dupla",
+        "move": "in",
+        "x": 0,
+        "z": 3.65
+      },
+      "atores": [
+        {
+          "id": "lia",
+          "pose": "chin",
+          "expr": "laugh",
+          "x": -0.405,
+          "turn": 0.18,
+          "look": [
+            0.9,
+            0.04
+          ],
+          "poseL": "stand",
+          "lean": 0.22
+        },
+        {
+          "id": "beto",
+          "pose": "shrug",
+          "expr": "embarrassed",
+          "x": 0.405,
+          "turn": -0.18,
+          "look": [
+            -0.9,
+            0.04
+          ],
+          "tilt": 0.16
+        }
+      ]
+    }
+  ]
+}
