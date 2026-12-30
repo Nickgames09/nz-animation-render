@@ -106,6 +106,6 @@ RS.define({
   }),
   after:(g,k)=>{RS.grain(g,.16,0,{blend:'multiply',scale:1.4});RS.grain(g,.08,.3,{blend:'screen'})},
   transition:'tear',transDur:.26,
-  caption:{font:'sans-serif',size:47,weight:800,x:344,y:961,color:'#fffbee',hi:'#ffdc3d',
-    stroke:'#151833',sw:8,maxw:540,upper:true,space:.26,pop:true}
+  caption:{font:'sans-serif',size:47,weight:800,x:344,y:942,color:'#fffbee',hi:'#ffdc3d',
+    stroke:'#151833',sw:8,maxw:540,upper:true,space:15,pop:true}
 });
