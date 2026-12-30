@@ -63,6 +63,29 @@ class AcabamentoTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"mixagem"):
                 validar_medicao(med | {"input_i":valor})
 
+    def test_aac_apto(self):
+        a=dict(codec_name="aac",sample_rate="48000",channels=2,start_time="0",duration="28")
+        with patch.object(nz,"medir",return_value={"input_i":-14.47,"input_tp":-1.25}):
+            self.assertTrue(nz.aac_apto("gato.mp4",a,28))
+            for x in [{"channels":1},{"codec_name":"mp3"},{"sample_rate":"44100"},{"start_time":"0.2"},{"duration":"27"}]:
+                self.assertFalse(nz.aac_apto("gato.mp4",a|x,28))
+        for lu,tp in [(-14,-.99),(-15,-3),(-14,float("-inf"))]:
+            with patch.object(nz,"medir",return_value={"input_i":lu,"input_tp":tp}):
+                self.assertFalse(nz.aac_apto("gato.mp4",a,28))
+
+    def test_srgb(self):
+        v=dict(color_space="bt709",color_transfer="iec61966-2-1",color_primaries="bt709",color_range="tv")
+        self.assertIn("zscale",nz.conversao_srgb(v))
+        self.assertEqual(nz.conversao_srgb(v|{"color_transfer":"bt709"}),"")
+        with self.assertRaises(ValueError):
+            nz.conversao_srgb(v|{"color_range":None})
+
+    def test_mudo_nao_aceita_mix(self):
+        with patch.object(nz.sys,"argv",["nz","x.mp4","--prova-muda","--mix","x.wav","--estilo","x","--perfil","3d","--saida","x"]),patch.object(nz.sys,"stderr"):
+            with self.assertRaises(SystemExit) as erro:
+                nz.main()
+            self.assertEqual(erro.exception.code,2)
+
     def test_dimensoes(self):
         self.assertEqual(nz.dimensoes("vertical"),(1080,1920))
         self.assertEqual(nz.dimensoes("horizontal"),(1920,1080))

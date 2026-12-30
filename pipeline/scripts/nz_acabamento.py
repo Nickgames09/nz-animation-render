@@ -133,7 +133,25 @@ def orientacao_ok(v):
     return v.get("sample_aspect_ratio") in ("1:1",None,"N/A") and not any(
         float(s.get("rotation",0))%360 for s in v.get("side_data_list",[])) and not float(v.get("tags",{}).get("rotate",0))%360
 
-def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, formato="vertical"):
+def aac_apto(video,a,sec):
+    if not a or (a.get("codec_name"),a.get("sample_rate"),a.get("channels"))!=("aac","48000",2):
+        return False
+    if abs(float(a.get("start_time",1)))>.001 or abs(float(a.get("duration",0))-sec)>.04:
+        return False
+    med=medir(str(video))
+    return abs(med["input_i"]+14)<=.5 and np.isfinite(med["input_tp"]) and med["input_tp"]<=-1
+
+
+def conversao_srgb(v):
+    """Converter a curva dos originais ply2d antes de declarar BT.709."""
+    if v.get("color_transfer")!="iec61966-2-1":
+        return ""
+    if v.get("color_space")!="bt709" or v.get("color_primaries")!="bt709" or v.get("color_range") not in ("tv","pc"):
+        raise ValueError("Fonte sRGB sem matriz BT.709, primárias ou faixa compatíveis. Conferir o original")
+    return "zscale=matrix=709:primaries=709:transfer=709:range=limited,"
+
+
+def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, formato="vertical", prova=False):
     w,h=dimensoes(formato)
     v,a,sec=probe(video)
     if v is None or v["width"]*h!=v["height"]*w:
@@ -147,27 +165,32 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, format
     timing=cadencia(video,fps)
     if not timing["cfr"] or fps<=0 or (fps>=29.9 and not any(abs(fps-r)<.09 for r in (30,60))):
         raise ValueError("Forneça fonte CFR com cadência compatível; não converter para 60 fps artificialmente")
-    if not trilha and not a:
+    if not prova and not trilha and not a:
         raise ValueError("Falta áudio. Use --mix com a trilha e os efeitos sincronizados")
     if perfil=="pixel" and w%v["width"] and v["width"]%w:
         raise ValueError("Pixel art requer escala inteira. Ajuste a resolução no motor")
-    audio=trilha or video
-    _,sound,d=probe(audio)
-    if not sound or abs(float(sound.get("duration",d))-sec)>.12:
-        raise ValueError("A duração do mix deve acompanhar a imagem")
-    if voz:
-        _,track,period=probe(voz)
-        if not track or period>sec+.04:
-            raise ValueError("Voz ausente ou mais longa que a cena")
-        filtro=("[0:a]aresample=48000[bg];[1:a]aresample=48000,apad,asplit=2[vo][sc];"
-                "[bg][sc]sidechaincompress=threshold=0.025:ratio=6:attack=15:release=280[soft];"
-                "[soft][vo]amix=inputs=2:duration=first:normalize=0[completo]")
-        run(*FF,"-i",audio,"-i",voz,"-filter_complex",filtro,"-map","[completo]","-t",sec,"-ac",2,
-            "-c:a","pcm_f32le",tmp/"voz.wav")
-        audio=tmp/"voz.wav"
-    run(sys.executable,Path(__file__).with_name("loudness.py").resolve(),"--audio",audio,"--out-prefix",tmp/"mix")
+    cor=conversao_srgb(v)
+    if prova and (trilha or voz):
+        raise ValueError("Prova visual não aceita mixagem ou voz")
+    copiar_audio=not (prova or trilha or voz) and aac_apto(video,a,float(v.get("duration",sec)))
+    if not prova and not copiar_audio:
+        audio=trilha or video
+        _,sound,d=probe(audio)
+        if not sound or abs(float(sound.get("duration",d))-sec)>.12:
+            raise ValueError("A duração do mix deve acompanhar a imagem")
+        if voz:
+            _,track,period=probe(voz)
+            if not track or period>sec+.04:
+                raise ValueError("Voz ausente ou mais longa que a cena")
+            filtro=("[0:a]aresample=48000[bg];[1:a]aresample=48000,apad,asplit=2[vo][sc];"
+                    "[bg][sc]sidechaincompress=threshold=0.025:ratio=6:attack=15:release=280[soft];"
+                    "[soft][vo]amix=inputs=2:duration=first:normalize=0[completo]")
+            run(*FF,"-i",audio,"-i",voz,"-filter_complex",filtro,"-map","[completo]","-t",sec,"-ac",2,
+                "-c:a","pcm_f32le",tmp/"voz.wav")
+            audio=tmp/"voz.wav"
+        run(sys.executable,Path(__file__).with_name("loudness.py").resolve(),"--audio",audio,"--out-prefix",tmp/"mix")
     # Sem interpolação de quadros. Mantém o ritmo do material original, incluindo stop motion.
-    vf=f"scale={w}:{h}:flags={PERFIS[perfil][0]}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    vf=cor+f"scale={w}:{h}:flags={PERFIS[perfil][0]}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
     target_fps = 30 if fps < 29.9 else fps
     if 0 < fps < 29.9:
         vf+=",fps=30"
@@ -182,25 +205,33 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, format
             and timing["gop_segundos"] is not None and timing["gop_segundos"]<=2.01
             and all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))):
         encode=["-c:v","copy"]
-    output=pasta/"NZ-final.mp4"
-    # Corrigir a partir do WAV, nunca recomprimir o AAC. Medir de novo no MP4.
-    gain = 0.18
-    for attempt in range(2):
-        aac = tmp/f"audio-{attempt}.m4a"
-        run(*FF,"-i",tmp/"mix_norm.wav","-af",
-            "apad,aresample=192000,alimiter=limit=0.69:attack=4:release=60:level=0:latency=1,"
-            f"aresample=48000,volume={gain}dB","-t",sec,"-c:a","aac","-ar",48000,"-ac",2,"-b:a","256k",aac)
-        result = medir(str(aac))
-        error = -14 - result["input_i"]
-        headroom = -1.25 - result["input_tp"]
-        if not np.isfinite(error) or (abs(error)<=.5 and headroom>=0):
-            break
-        gain += round(min(headroom, error, 2.0), 2)
-    run(*FF,"-i",video,"-i",aac,"-map","0:v:0","-map","1:a:0",*encode,
+    output=pasta/("NZ-prova-muda.mp4" if prova else "NZ-final.mp4")
+    audio_args=["-an"]
+    entradas=["-i",video]
+    if copiar_audio:
+        audio_args=["-map","0:a:0","-c:a","copy"]
+    elif not prova:
+        # Corrigir a partir do WAV, nunca recomprimir o AAC. Medir de novo no MP4.
+        gain = 0.18
+        for attempt in range(2):
+            aac = tmp/f"audio-{attempt}.m4a"
+            run(*FF,"-i",tmp/"mix_norm.wav","-af",
+                "apad,aresample=192000,alimiter=limit=0.69:attack=4:release=60:level=0:latency=1,"
+                f"aresample=48000,volume={gain}dB","-t",sec,"-c:a","aac","-ar",48000,"-ac",2,"-b:a","256k",aac)
+            result = medir(str(aac))
+            error = -14 - result["input_i"]
+            headroom = -1.25 - result["input_tp"]
+            if not np.isfinite(error) or (abs(error)<=.5 and headroom>=0):
+                break
+            gain += round(min(headroom, error, 2.0), 2)
+        entradas.extend(["-i",aac])
+        audio_args=["-map","1:a:0","-c:a","copy"]
+    run(*FF,*entradas,"-map","0:v:0",*audio_args,*encode,
         "-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
-        "-t",sec,"-c:a","copy","-movflags","+faststart",output,cwd=tmp)
+        "-t",sec,"-movflags","+faststart",output,cwd=tmp)
     (pasta/"origem.json").write_text(json.dumps({
-        "formato":formato,"fps_fonte":str(rate),"fps_entrega":target_fps,
+        "aac_original":copiar_audio,"prova_muda":prova,"srgb_convertido":bool(cor),"curva_fonte":v.get("color_transfer"),
+        "quadros_fonte":v.get("nb_frames"),"formato":formato,"fps_fonte":str(rate),"fps_entrega":target_fps,
         "duplicacao_cadencia":fps<29.9,"video_copiado":encode==["-c:v","copy"],
         "poses_nativas_verificadas":False,"destaques_explicitos":destaques is not None
     },indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
@@ -342,7 +373,10 @@ def main():
     ap.add_argument("--srt",type=Path,help="Usar somente sobre imagem sem legenda")
     ap.add_argument("--destaques",type=Path,help="JSON com uma palavra-chave por legenda, na ordem do SRT")
     ap.add_argument("--somente-qa",action="store_true")
+    ap.add_argument("--prova-muda",action="store_true",help="Cria cópia de revisão sem som. QA sempre bloqueado")
     args=ap.parse_args()
+    if args.prova_muda and (args.mix or args.voz or args.somente_qa):
+        ap.error("--prova-muda é incompatível com --mix, --voz e --somente-qa")
     if args.destaques and not args.srt:
         ap.error("--destaques requer --srt")
     if args.somente_qa and (args.mix or args.voz or args.srt or args.destaques):
@@ -356,7 +390,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=out) as folder:
         if not args.somente_qa:
             src=finaliza(src,args.mix.resolve() if args.mix else None,args.voz.resolve() if args.voz else None,
-                         args.srt,args.perfil,out,Path(folder),args.destaques,args.formato)
+                         args.srt,args.perfil,out,Path(folder),args.destaques,args.formato,args.prova_muda)
         return revisar(src,args.perfil,args.estilo,out,args.formato)
 if __name__=="__main__":
     try:
