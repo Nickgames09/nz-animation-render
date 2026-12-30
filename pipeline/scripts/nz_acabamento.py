@@ -55,18 +55,27 @@ def parse_srt(path, duration):
         cues.append((start,end,lines))
     return cues
 
-def ass(srt, duration, out, destaques=None):
+def dimensoes(formato, largura=1080):
+    if formato not in ("vertical","horizontal"):
+        raise ValueError("Formato desconhecido")
+    altura=largura*16//9
+    return (altura,largura) if formato=="horizontal" else (largura,altura)
+
+
+def ass(srt, duration, out, destaques=None, formato="vertical"):
+    w,h=dimensoes(formato)
+    margem=108 if formato=="horizontal" else 394
     # A Geo pode fornecer uma palavra explícita por legenda (ordem do SRT).
     # Sem o arquivo, mantém a convenção anterior por compatibilidade.
-    header = """[Script Info]
+    header = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
+PlayResX: {w}
+PlayResY: {h}
 WrapStyle: 2
 ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: NZ,Open Sans Extrabold,99,&H00FFFFFF,&H0000DDFF,&H00241212,&H660F0819,-1,0,0,0,100,100,0,0,1,3,1,2,78,78,394,1
+Style: NZ,Open Sans Extrabold,99,&H00FFFFFF,&H0000DDFF,&H00241212,&H660F0819,-1,0,0,0,100,100,0,0,1,3,1,2,78,78,{margem},1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -98,7 +107,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             prefix,sep,last=lines[0].rpartition(" ")
             text=prefix+sep+mark+last
         width=max(sum(1.12 if x in "MWÔÕÃÁÓ" else .68 if x in " IL!.,:" else .91 for x in s) for s in lines)
-        size=min(100,int(860/max(1,width)))
+        size=min(76 if formato=="horizontal" else 100,int((w-220)/max(1,width)))
         if size < 56:
             raise ValueError(f"Encurte a legenda em {clock(a)} para leitura no celular")
         events.append(f"Dialogue: 0,{clock(a)},{clock(b)},NZ,,0,0,0,,{{\\fs{size}}}{text}\n")
@@ -124,10 +133,11 @@ def orientacao_ok(v):
     return v.get("sample_aspect_ratio") in ("1:1",None,"N/A") and not any(
         float(s.get("rotation",0))%360 for s in v.get("side_data_list",[])) and not float(v.get("tags",{}).get("rotate",0))%360
 
-def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
+def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, formato="vertical"):
+    w,h=dimensoes(formato)
     v,a,sec=probe(video)
-    if v is None or v["width"]*16!=v["height"]*9:
-        raise ValueError("Forneça uma composição vertical 9:16 com enquadramento definido pelo motor")
+    if v is None or v["width"]*h!=v["height"]*w:
+        raise ValueError(f"Forneça uma composição {formato} proporcional a {w}×{h} no motor")
     if v.get("color_transfer") in {"smpte2084", "arib-std-b67"} or v.get("color_primaries") == "bt2020":
         raise ValueError("Exporte uma cópia SDR do motor com mapeamento de tons antes de finalizar")
     if not orientacao_ok(v):
@@ -139,7 +149,7 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
         raise ValueError("Forneça fonte CFR com cadência compatível; não converter para 60 fps artificialmente")
     if not trilha and not a:
         raise ValueError("Falta áudio. Use --mix com a trilha e os efeitos sincronizados")
-    if perfil=="pixel" and 1080%v["width"] and v["width"]%1080:
+    if perfil=="pixel" and w%v["width"] and v["width"]%w:
         raise ValueError("Pixel art requer escala inteira. Ajuste a resolução no motor")
     audio=trilha or video
     _,sound,d=probe(audio)
@@ -157,17 +167,17 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
         audio=tmp/"voz.wav"
     run(sys.executable,Path(__file__).with_name("loudness.py").resolve(),"--audio",audio,"--out-prefix",tmp/"mix")
     # Sem interpolação de quadros. Mantém o ritmo do material original, incluindo stop motion.
-    vf=f"scale=1080:1920:flags={PERFIS[perfil][0]}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    vf=f"scale={w}:{h}:flags={PERFIS[perfil][0]}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
     target_fps = 30 if fps < 29.9 else fps
     if 0 < fps < 29.9:
         vf+=",fps=30"
     if srt:
-        ass(srt,sec,tmp/"legenda.ass",destaques)
+        ass(srt,sec,tmp/"legenda.ass",destaques,formato)
         vf+=",ass=legenda.ass"
     encode=["-vf",vf,"-c:v","libx264","-preset","fast","-threads",6,"-crf","18",
             "-profile:v","high","-g",round(target_fps*2),"-color_range","tv","-colorspace","bt709",
             "-color_trc","bt709","-color_primaries","bt709"]
-    if (not srt and fps>=29.9 and v["codec_name"]=="h264" and v["width"]==1080 and v.get("pix_fmt")=="yuv420p"
+    if (not srt and fps>=29.9 and v["codec_name"]=="h264" and v["width"]==w and v.get("pix_fmt")=="yuv420p"
             and v.get("profile")=="High" and v.get("color_range")=="tv" and v.get("sample_aspect_ratio")=="1:1"
             and timing["gop_segundos"] is not None and timing["gop_segundos"]<=2.01
             and all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))):
@@ -190,22 +200,23 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
         "-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
         "-t",sec,"-c:a","copy","-movflags","+faststart",output,cwd=tmp)
     (pasta/"origem.json").write_text(json.dumps({
-        "fps_fonte":str(rate),"fps_entrega":target_fps,
+        "formato":formato,"fps_fonte":str(rate),"fps_entrega":target_fps,
         "duplicacao_cadencia":fps<29.9,"video_copiado":encode==["-c:v","copy"],
         "poses_nativas_verificadas":False,"destaques_explicitos":destaques is not None
     },indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     return output
 
 
-def validar_proxy(path, master, n):
+def validar_proxy(path, master, n, formato="vertical"):
+    w,h=dimensoes(formato,720)
     v,a,sec=probe(path)
     if not v:
         return {"falhas":["Sem imagem"]}
     erros=[]
     rate=Fraction(v["avg_frame_rate"])
     timing=cadencia(path,float(rate))
-    if (v["width"],v["height"])!=(720,1280):
-        erros.append("Resolução fora de 720×1280")
+    if (v["width"],v["height"])!=(w,h):
+        erros.append(f"Resolução fora de {w}×{h}")
     if (v.get("codec_name")!="h264" or v.get("profile")!="High" or v.get("pix_fmt")!="yuv420p"
             or v.get("sample_aspect_ratio")!="1:1" or not orientacao_ok(v)):
         erros.append("Revisar H.264 High, 4:2:0, SAR e orientação")
@@ -227,19 +238,22 @@ def validar_proxy(path, master, n):
             "duracao":sec,**timing,"falhas":erros}
 
 
-def gerar_proxy(video,perfil,pasta,v,n):
+def gerar_proxy(video,perfil,pasta,v,n,formato):
+    w,h=dimensoes(formato,720)
     path=pasta/"celular.mp4"
     # Copiar o AAC mantém a medição do master. Aceitar outras fontes para diagnóstico.
     _,a,_=probe(video)
     audio=["-c:a","copy"] if not a or a.get("codec_name")=="aac" else ["-c:a","aac","-ar",48000,"-ac",2]
-    run(*FF,"-i",video,"-map","0:v:0","-map","0:a:0?","-vf","scale=720:1280:flags="+PERFIS[perfil][0],
+    run(*FF,"-i",video,"-map","0:v:0","-map","0:a:0?","-vf",f"scale={w}:{h}:flags="+PERFIS[perfil][0],
         "-c:v","libx264","-preset","veryfast","-crf",22,"-threads",4,"-profile:v","high",
         "-g",max(1,round(2*Fraction(v["avg_frame_rate"]))),"-fps_mode","passthrough",
         *audio,"-movflags","+faststart",path)
-    return validar_proxy(path,v,n)
+    return validar_proxy(path,v,n,formato)
 
 
-def revisar(video, perfil, estilo, pasta):
+def revisar(video, perfil, estilo, pasta, formato="vertical"):
+    w,h=dimensoes(formato)
+    x,y=dimensoes(formato,90)
     v,a,sec=probe(video)
     if not v:
         raise ValueError("Sem vídeo")
@@ -247,7 +261,7 @@ def revisar(video, perfil, estilo, pasta):
     def check(ok, msg):
         if not ok:
             erros.append(msg)
-    check((v["width"],v["height"])==(1080,1920),"Resolução fora de 1080×1920")
+    check((v["width"],v["height"])==(w,h),f"Resolução fora de {w}×{h}")
     check(v.get("codec_name")=="h264" and v.get("pix_fmt")=="yuv420p","Codificação fora de H.264 4:2:0")
     check(v.get("profile")=="High","Perfil H.264 fora de High")
     check(v.get("color_range")=="tv","Revisar faixa limitada de cor")
@@ -266,17 +280,20 @@ def revisar(video, perfil, estilo, pasta):
         check(abs(float(a.get("duration",sec))-float(v.get("duration",sec)))<.085,"Durações diferentes")
         med=medir(str(video))
         lu,peak=med["input_i"],med["input_tp"]
-        check(abs(lu+14)<=.5,"Volume fora da faixa de −14 LUFS")
-        check(peak<=-1,"Pico acima de −1 dBTP")
+        if not np.isfinite(lu) or not np.isfinite(peak):
+            erros.append("Áudio silencioso ou sem medição válida. Revisar mixagem")
+        else:
+            check(abs(lu+14)<=.5,"Volume fora da faixa de −14 LUFS")
+            check(peak<=-1,"Pico acima de −1 dBTP")
     # Duas miniaturas em memória. Um quadro uniforme exige inspeção, não diagnóstico automático.
     uniformes=[]; paradas=[]; anterior=None; n=hold=0
-    with subprocess.Popen([*FF,"-i",str(video),"-an","-vf","scale=90:160,format=gray","-fps_mode","passthrough",
+    with subprocess.Popen([*FF,"-i",str(video),"-an","-vf",f"scale={x}:{y},format=gray","-fps_mode","passthrough",
                            "-f","rawvideo","-"],stdout=subprocess.PIPE) as proc:
         while True:
-            chunk=proc.stdout.read(90*160)
+            chunk=proc.stdout.read(x*y)
             if not chunk:
                 break
-            if len(chunk)!=90*160:
+            if len(chunk)!=x*y:
                 raise ValueError("Falha na decodificação")
             frame=np.frombuffer(chunk,dtype=np.uint8).astype(np.int16)
             if frame.std()<2:
@@ -296,10 +313,10 @@ def revisar(video, perfil, estilo, pasta):
     check(n>0 and abs(n-fps*float(v.get("duration",sec)))<=1.1,"Revisar contagem de quadros")
     check(not uniformes,"Revisar quadros uniformes")
     check(not paradas,"Revisar pausas de pelo menos 750 ms")
-    proxy=gerar_proxy(video,perfil,pasta,v,n)
+    proxy=gerar_proxy(video,perfil,pasta,v,n,formato)
     erros.extend("Celular — "+msg for msg in proxy["falhas"])
-    run(*FF,"-i",video,"-vf","fps=2,scale=180:320,tile=6x6:padding=2","-q:v",2,pasta/"folha-%03d.jpg")
-    data={"schema_version":3,"proxy":proxy,"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
+    run(*FF,"-i",video,"-vf",f"fps=2,scale={2*x}:{2*y},tile=6x6:padding=2","-q:v",2,pasta/"folha-%03d.jpg")
+    data={"schema_version":3,"formato":formato,"proxy":proxy,"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
           "video":{"profile":v.get("profile"),"color_range":v.get("color_range"),"sar":v.get("sample_aspect_ratio"),**timing},
           "audio":{"codec":a.get("codec_name"),"sample_rate":a.get("sample_rate"),"channels":a.get("channels")} if a else None,
           "LUFS":lu if lu is not None and np.isfinite(lu) else None,
@@ -316,6 +333,7 @@ def revisar(video, perfil, estilo, pasta):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("video",type=Path)
+    ap.add_argument("--formato",choices=("vertical","horizontal"),default="vertical")
     ap.add_argument("--estilo",required=True,help="Nome do estilo no catálogo NZ")
     ap.add_argument("--perfil",choices=PERFIS,required=True)
     ap.add_argument("--saida",type=Path,required=True)
@@ -338,7 +356,10 @@ def main():
     with tempfile.TemporaryDirectory(dir=out) as folder:
         if not args.somente_qa:
             src=finaliza(src,args.mix.resolve() if args.mix else None,args.voz.resolve() if args.voz else None,
-                         args.srt,args.perfil,out,Path(folder),args.destaques)
-        return revisar(src,args.perfil,args.estilo,out)
+                         args.srt,args.perfil,out,Path(folder),args.destaques,args.formato)
+        return revisar(src,args.perfil,args.estilo,out,args.formato)
 if __name__=="__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except subprocess.CalledProcessError as erro:
+        raise SystemExit(erro.returncode)
