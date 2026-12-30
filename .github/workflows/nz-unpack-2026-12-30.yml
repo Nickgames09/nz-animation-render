@@ -1,0 +1,25 @@
+name: NZ unpack grade 2026-12-30
+on:
+  push:
+    paths:
+      - '.github/workflows/nz-unpack-2026-12-30.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar v2 12h30
+        run: |
+          set -e
+          test -f nz-2026-12-30-12h30-pacote-v2.zip
+          unzip -o nz-2026-12-30-12h30-pacote-v2.zip
+          rm nz-2026-12-30-12h30-pacote-v2.zip
+          rm -rf nz-staging-2026-12-30
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "NZ grade 2026-12-30 12h30 v2 cena corrigida"
+          git push
