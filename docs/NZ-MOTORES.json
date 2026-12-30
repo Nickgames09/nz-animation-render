@@ -135,5 +135,26 @@
       "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências",
       "versao_pacote": "ply2d@0.1.1"
     }
-  ]
+  ],
+  "fontes_catalogo": {
+    "reel": {
+      "repo": "satyaxbt/reel-skills",
+      "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+      "licenca_codigo": "MIT",
+      "evidencia": "README.md lista 66 caminhos styles/familia/slug e documenta SKILL.md; LICENSE conferida. Sem prova individual.",
+      "prefixo": "reel-skills-",
+      "template": "styles/{grupo}/{slug}/SKILL.md"
+    },
+    "animation-skills": {
+      "repo": "artemnovitckii/claude-animation-skills",
+      "commit": "e225238a715e5533c0c8f1579eb159a2b849760a",
+      "licenca_codigo": "MIT",
+      "evidencia": "README.md lista 16 comandos, incluindo alias zach-d-films; layout skills/<name>/SKILL.md e instalador conferidos. Sem prova individual.",
+      "prefixo": "",
+      "template": "skills/{slug}/SKILL.md",
+      "aliases": {
+        "zach-3d-films": "zach-d-films"
+      }
+    }
+  }
 }
