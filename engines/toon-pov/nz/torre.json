@@ -12,10 +12,11 @@
       "look": "dusk",
       "camera": {
         "plano": "fs",
-        "move": "left"
+        "move": "right",
+        "seguir": true
       },
-      "texto": "O sino tocou!",
-      "destaque": 1,
+      "texto": "Perdi a prova!",
+      "destaque": 2,
       "atores": [
         {
           "id": "nick",
@@ -23,7 +24,7 @@
           "expr": "worried",
           "turn": 0.47,
           "atuacao": [
-            [0,"correr",30,1.23],
+            [0,"correr",66,1.33],
             [
               0.82,
               "olhar",
@@ -32,9 +33,10 @@
             [1,"rosto","shock",0.16],
             [1.07,"pose","down",0.26]
           ],
-          "x": -42
+          "x": -66
         }
-      ]
+      ],
+      "nivel": [12]
     },
     {
       "id": "pedido",
@@ -44,7 +46,8 @@
       "look": "lamp",
       "camera": {
         "plano": "cu",
-        "move": "in"
+        "move": "in",
+        "detalhe": true
       },
       "texto": "Volta um minuto!",
       "destaque": 2,
@@ -55,18 +58,9 @@
           "expr": "angry",
           "turn": -0.32,
           "atuacao": [
-            [
-              0.12,
-              "pose",
-              "point",
-              0.34,
-              {
-                "dx": 29,
-                "dy": 1
-              }
-            ],
+            [0.12,"pose","fist",0.34],
             [0.46,"rosto","worried"],
-            [0.78,"cabeca",{"tilt": 9}],
+            [0.78,"cabeca",{"tilt": 5}],
             [
               1.13,
               "olhar",
@@ -153,10 +147,10 @@
           -56
         ]
       },
-      "texto": "O tempo disparou",
-      "destaque": 2,
+      "texto": "Doze anos atrás",
+      "destaque": 1,
       "atores": [],
-      "ritmo": -13,
+      "ritmo": -8.5,
       "efeito": "faísca",
       "tremor": 1.1
     },
@@ -170,8 +164,8 @@
         "plano": "fs",
         "move": "out"
       },
-      "texto": "Até o meu nível?!",
-      "destaque": 3,
+      "texto": "E meu nível?!",
+      "destaque": 2,
       "atores": [
         {
           "id": "nick",
@@ -192,7 +186,8 @@
         }
       ],
       "ritmo": -9,
-      "efeito": "faísca"
+      "efeito": "faísca",
+      "nivel": [12,0]
     },
     {
       "id": "tamanho",
@@ -204,8 +199,8 @@
         "plano": "fs",
         "move": "in"
       },
-      "texto": "Nível zero.",
-      "destaque": 1,
+      "texto": "Voltei pro zero!",
+      "destaque": 2,
       "atores": [
         {
           "id": "mira",
@@ -245,9 +240,6 @@
           "x": -33,
           "escala": 0.48
         }
-      ],
-      "nivel": [
-        0
       ]
     },
     {
@@ -258,9 +250,10 @@
       "look": "morning",
       "camera": {
         "plano": "cu",
-        "move": "in"
+        "move": "in",
+        "detalhe": true
       },
-      "texto": "Eu disse minuto!",
+      "texto": "Minuto, Nick. MINUTO!",
       "destaque": 2,
       "atores": [
         {
@@ -279,7 +272,7 @@
             ],
             [0.5,"virar",0],
             [0.72,"rosto","angry"],
-            [1.03,"pose","shrug"],
+            [1.03,"pose","chest"],
             [1.4,"rosto","tired"]
           ]
         }

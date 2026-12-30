@@ -60,7 +60,7 @@
         "plano": "fs",
         "move": "right"
       },
-      "texto": "A ilha tremeu",
+      "texto": "A ilha mexeu!",
       "destaque": 2,
       "atores": [
         {
@@ -101,8 +101,8 @@
           -55
         ]
       },
-      "texto": "E piscou.",
-      "destaque": 1,
+      "texto": "E abriu o olho!",
+      "destaque": 3,
       "atores": []
     },
     {
@@ -113,7 +113,8 @@
       "look": "day",
       "camera": {
         "plano": "cu",
-        "move": "in"
+        "move": "in",
+        "detalhe": true
       },
       "texto": "É uma baleia!",
       "destaque": 2,
@@ -172,7 +173,8 @@
       "look": "golden",
       "camera": {
         "plano": "fs",
-        "move": "out"
+        "move": "out",
+        "voo": true
       },
       "texto": "Voo direto.",
       "destaque": 0,

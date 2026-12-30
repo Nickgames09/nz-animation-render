@@ -1,7 +1,7 @@
 """Compila a direção da Geo para o contrato piece/voice/story do Toon-POV NZ."""
 import argparse
 import json
-import math
+import runpy
 import re
 import shutil
 from pathlib import Path
@@ -56,8 +56,16 @@ def validate(plan):
     return frames
 
 
-def prepare(plan, dest):
+def compare(plan, previous):
+    mod=runpy.run_path(str(ROOT/'pipeline/scripts/nz_originalidade.py'))
+    result=mod['comparar'](plan,mod['bases']()+previous)
+    require(not result['alertas'], 'Revisar semelhanças '+str(result['alertas']))
+    print('Comparação estrutural com',result['comparados'],'referências. Arte pendente.')
+
+
+def prepare(plan, dest, previous=()):
     frames = validate(plan)
+    compare(plan,list(previous))
     lines,offset = [],0
     for p in plan['planos']:
         start = offset/FPS
@@ -82,5 +90,6 @@ if __name__ == '__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('plano',type=Path)
     ap.add_argument('destino',type=Path)
+    ap.add_argument('--anterior',type=Path,action='append',default=[])
     a=ap.parse_args()
-    prepare(read(a.plano),a.destino)
+    prepare(read(a.plano),a.destino,[read(path) for path in a.anterior])

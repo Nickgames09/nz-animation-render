@@ -58,14 +58,26 @@ for(const p of plan.planos){
       const i=p.atores.findIndex(a=>a.id===p.fala);
       for(const [start,end] of p.boca||[])people[i].talk(start,end)
     }
-    if(p.camera.caixa){
+    if(p.camera.seguir){
+      const hero=p.atores[0];
+      const [t0,,x,d]=hero.atuacao.find(e=>['andar','correr'].includes(e[1]));
+      S.cam.move({from:{x:hero.x+3,y:-77,h:284},to:{x:x+4,y:-82,h:274},t0,t1:t0+d});
+    }else if(p.camera.detalhe){
+      const [x,y]=people[0].headPos();
+      S.cam.move({from:{x,y:y+30,h:216},to:{x,y:y+21,h:172}});
+    }else if(p.camera.voo){
+      S.cam.move({from:{x:0,y:-82,h:277,rot:-2},to:{x:2,y:-46,h:434,rot:2}});
+    }else if(p.camera.caixa){
       S.cam.frame([p.camera.caixa],{shot:'fs',fill:.56,move:p.camera.move,amt:.1});
       S.subject(p.camera.caixa,{name:p.id})
     } else S.cam.frame(people,{shot:p.camera.plano,move:p.camera.move,amt:p.camera.forca??.065});
     if(p.tremor)S.cam.shake(p.tremor);
     effect(S,p);S.captions({hide:true});
     S.layer(3,(c,t)=>{
-      if(p.nivel)textLine(c,['NV',String(p.nivel[0])],H*.114,60,1);
+      if(p.nivel){
+        const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));
+        textLine(c,['NICK','NV',String(n)],H*.107,58,2);
+      }
       if(p.texto && t>=(p.entrada??0) && t<(p.saida??S.dur)){
         textLine(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),H*.763,74,p.destaque)
       }

@@ -22,7 +22,7 @@ def vestir(src):
     trocar("head = curve(pts, true, 0.5);","head = ellipse(0,-1,16.35,16.8);")
     trocar("drawNose(ctx, X(0), 5.0 + fy, phi, ta, skin, ns, far);", "")
     trocar("drawHair(ctx, L, F, pts, X, fy, hatOn, far);",
-           "ctx.save(); ctx.scale(1.36,1); drawHair(ctx,L,F,pts,X,fy,hatOn,far); ctx.restore();")
+           "ctx.save(); ctx.scale(1.36,1); drawHair(ctx,L,F,pts,X,fy,hatOn,far); ctx.restore(); if(L.fem){paint(ctx,circle(-11,-12,2.8),{fill:'#fed668',ink:.8});solid(ctx,circle(-11,-12,1.35),'#24e8da')}")
     trocar("() => drawHairBack(ctx, L, F)", "() => {ctx.save();ctx.scale(1.38,1);drawHairBack(ctx,L,F);ctx.restore()}")
     trocar("drawMouth(ctx, L, P, X, 10.4 + fy * 0.8,", "drawMouth(ctx, L, P, X, 8.4 + fy * 0.8,")
     trocar("const ix = ex - s * w,", """if (P.happy < .5 && lid > .08) {
