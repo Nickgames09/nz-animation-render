@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -38,6 +39,11 @@ def medir(audio: str) -> dict:
             if k != "normalization_type"}
 
 
+def validar_medicao(antes):
+    if not all(math.isfinite(antes[k]) for k in ("input_i","input_tp","input_lra","input_thresh","target_offset")):
+        raise ValueError("Áudio silencioso ou sem medição válida. Forneça uma mixagem audível e sincronizada com --mix no finalizador.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--audio", required=True)
@@ -47,6 +53,10 @@ def main() -> int:
     prefixo = Path(args.out_prefix)
     prefixo.parent.mkdir(parents=True, exist_ok=True)
     antes = medir(args.audio)
+    try:
+        validar_medicao(antes)
+    except ValueError as erro:
+        ap.error(str(erro))
     filtro = (
         f"loudnorm=I={ALVO_I}:TP={ALVO_TP}:LRA={ALVO_LRA}"
         f":measured_I={antes['input_i']}:measured_TP={antes['input_tp']}"
