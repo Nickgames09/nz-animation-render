@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: fix/nz-sprite-aac, sobre feat/nz-inventario (#12). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Branch atual: feat/nz-roundfolk-dupla, sobre fix/nz-sprite-aac (#13). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
@@ -14,3 +14,4 @@
 - Inventário scripts/nz-inventario.py, 115 IDs únicos (classificação sugerida 83 estilos e 32 apoios). Pendente presença no ambiente da Geo, QA individual inédito, mixagens cartoon, arte e som do modelo, teste real da grade, episódio longo com direitos e integração após revisão.
 - Revisão histórica de 3 brutos. Animate cut-paper 17676502605 a 24 fps convertido para 30 com repetição, AAC preservado −14,47 LUFS e −1,25 dBTP. REVISAR transição circular (205–209). Ply2d 17673529204 e 18041114850 com áudio zero. --prova-muda, sRGB convertido via zscale, SAR 1:1, REVISAR sem som. Faltam mixagens da Geo. Não somar automaticamente ao inventário de skills.
 - Sem instalação, merge, publicação ou agendamento. Revisão Geo + ok Nicolas obrigatórios.
+- Prova Roundfolk 02 run 52810139866 concluída: 180 quadros 1080×1920/30fps, 6s sem áudio, 648,1s de render (ante 527,7s na 01), hash artifact conferido. Detector black/freeze sem alerta; QA REVISAR por áudio. Arte mais diferenciada, relíquia sobre rosto e cenário simples ainda pendentes. Proxy 720×1280 para Nicolas. Workflow manual restaurado, sem merge/publicação.
