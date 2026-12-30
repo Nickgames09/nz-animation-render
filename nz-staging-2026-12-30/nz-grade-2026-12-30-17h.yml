@@ -1,0 +1,104 @@
+name: NZ grade 2026-12-30 17h
+on:
+  push:
+    paths:
+      - '.github/workflows/nz-grade-2026-12-30-17h.yml'
+      - '2026-12-30/17h-dormem-impossivel/**'
+  workflow_dispatch:
+jobs:
+  nz-2026-12-30-17h:
+    name: NZ 2026-12-30 17h — dormem impossivel (cartoon-3d)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180          # render lento conhecido: ~1h58/981f no teste
+    permissions:
+      contents: read
+    env:
+      CARTOON_DIR: 2026-12-30/17h-dormem-impossivel
+      # Commit pinned da skill (MIT) — não trocar sem revisar o diff.
+      SKILL_SHA: 63b9d9f9f1d3b43b1cd6a882bb12efff76cc15ee
+      REMOTION_GL: swangle        # software GL: runner não tem GPU
+      REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+    steps:
+      - name: Checkout do repo NZ (onde está o piece/)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg + fonte (contact sheet, ffprobe, HUD DejaVu)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+
+      - name: Clonar a skill pinned (só referência/licença, nada dela executa)
+        run: |
+          git clone --filter=blob:none https://github.com/fahniazz/shorts-studio-skills.git shorts-studio-skills
+          git -C shorts-studio-skills checkout --detach "$SKILL_SHA"
+          git -C shorts-studio-skills rev-parse HEAD
+          head -5 shorts-studio-skills/skills/cartoon-3d-short/LICENSE
+
+      - name: Instalar deps do projeto NZ (versões exatas no package.json)
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: |
+          npm install --no-audit --no-fund --loglevel=error
+          npm ls three remotion @remotion/three @react-three/fiber || true
+
+      - name: Typecheck (falha cedo, antes de renderizar)
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: npx tsc --noEmit 2>&1 | tee ../tsc.log
+
+      - name: Baixar o Chromium do Remotion (falha cedo se faltar lib)
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: npx remotion browser ensure 2>&1 | tee ../browser.log
+
+      # Smoke de 2 s em meia escala: valida GL/bundle e mostra o custo/frame.
+      # Referência do teste: ~7,2 s/frame em escala cheia. Se o smoke passar
+      # de ~9 s/frame em meia escala, o render cheio (1073 frames) estoura o
+      # timeout — cancelar e reduzir (partículas/sombras) ou concurrency 3.
+      - name: Smoke render (frames 0-59, escala 0.5)
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: |
+          time node scripts/render.mjs out/smoke.mp4 --range 0-59 --scale 0.5 --concurrency 2 \
+            2>&1 | tee ../render-smoke.log
+          ffprobe -v error -show_entries stream=width,height,nb_frames,duration \
+            -of default=noprint_wrappers=1 out/smoke.mp4
+
+      - name: Render completo (1080x1920, 1073 frames, swangle)
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: |
+          time node scripts/render.mjs out/nz-2026-12-30-17h-bruto.mp4 --concurrency 2 \
+            2>&1 | tee ../render.log
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,nb_frames,duration \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            out/nz-2026-12-30-17h-bruto.mp4 | tee ../ffprobe.log
+
+      - name: Contact sheet (1 frame/s) + frame 0 para QA do gancho
+        working-directory: ${{ env.CARTOON_DIR }}/piece
+        run: |
+          ffmpeg -hide_banner -y -i out/nz-2026-12-30-17h-bruto.mp4 \
+            -vf "fps=1,scale=180:320,tile=6x6:margin=4:padding=4" \
+            -frames:v 1 out/contact-sheet.jpg
+          ffmpeg -hide_banner -y -i out/nz-2026-12-30-17h-bruto.mp4 \
+            -vf "select=eq(n\,0),scale=540:960" -frames:v 1 out/frame0.jpg
+
+      - name: Coletar mp4 bruto, contact sheet e logs em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v "$CARTOON_DIR/piece/out/nz-2026-12-30-17h-bruto.mp4" out/ 2>/dev/null || true
+          cp -v "$CARTOON_DIR/piece/out/contact-sheet.jpg" out/ 2>/dev/null || true
+          cp -v "$CARTOON_DIR/piece/out/frame0.jpg" out/ 2>/dev/null || true
+          cp -v "$CARTOON_DIR"/*.log out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-30-17h
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7

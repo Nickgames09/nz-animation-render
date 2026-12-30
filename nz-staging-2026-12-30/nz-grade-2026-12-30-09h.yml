@@ -1,0 +1,83 @@
+# Workflow do repo Nickgames09/nz-animation-render p/ o slot 2026-12-30 09h
+# (animate cut-paper, cth9191/animate MIT 7e5eb56; job identico ao
+# comprovado em 2026-12-28 09h coruja vs morcego). Requer no repo:
+# 2026-12-30/09h-chiclete/piece/** (PIECE_DIR abaixo).
+# Codigo de terceiros so roda aqui no Actions, nunca local. Nada pago.
+name: nz-grade-2026-12-30-09h
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '2026-12-30/09h-chiclete/**'
+      - '.github/workflows/nz-grade-2026-12-30-09h.yml'
+permissions:
+  contents: read
+jobs:
+  nz-2026-12-30-09h:
+    name: NZ 2026-12-30 09h — chiclete 7 anos mito (animate cut-paper)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PIECE_DIR: 2026-12-30/09h-chiclete/piece
+      SKILL_REPO: https://github.com/cth9191/animate.git
+      SKILL_COMMIT: 7e5eb56feb2dd573f890e1b7b34748af43d58263
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg e fonte manuscrita (fallback sem a fonte)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-comic-neue || sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Clonar a skill animate no commit pinned
+        run: |
+          git clone --quiet "$SKILL_REPO" /tmp/animate-skill
+          git -C /tmp/animate-skill checkout --quiet "$SKILL_COMMIT"
+          test "$(git -C /tmp/animate-skill rev-parse HEAD)" = "$SKILL_COMMIT"
+          echo "SKILL=/tmp/animate-skill/plugins/animate/skills/animate" >> "$GITHUB_ENV"
+
+      - name: Playwright global + Chromium com dependências
+        run: |
+          npm install -g playwright
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Build da piece (gera piece/index.html e valida sintaxe)
+        run: |
+          mkdir -p out
+          set -o pipefail
+          node "$SKILL/tools/build.mjs" "$PIECE_DIR" 2>&1 | tee out/build.log
+
+      - name: Export 9:16 (frames + score sintetizado -> final.mp4)
+        run: |
+          set -o pipefail
+          node "$SKILL/tools/export.mjs" "$PIECE_DIR" --workers 4 --no-captions 2>&1 | tee out/export.log
+
+      - name: Coletar mp4, logs e contact sheet em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v "$PIECE_DIR/renders/final.mp4" out/nz-2026-12-30-09h-chiclete.mp4 || true
+          cp -v "$PIECE_DIR/index.html" out/piece-index.html || true
+          ffmpeg -y -hide_banner -loglevel error \
+            -i "$PIECE_DIR/frames/f%04d.png" \
+            -vf "select='not(mod(n\,48))',scale=270:480,tile=4x4" \
+            -frames:v 1 out/contact-sheet.png || true
+          ffprobe -hide_banner out/nz-2026-12-30-09h-chiclete.mp4 2>&1 | tee out/ffprobe.log || true
+          ls -la out
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-30-09h
+          path: out/
+          if-no-files-found: error
+          retention-days: 7

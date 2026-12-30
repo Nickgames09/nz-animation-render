@@ -1,0 +1,1 @@
+{"dependencies": {"playwright": "1.49.1", "ply2d": "0.1.1"}, "description": "NZ 2026-12-30 12h30 sprite-stacking (ply2d): tubarao-branco vs orca, frames deterministicos 1080x1920", "engines": {"node": ">=20"}, "name": "nz-2026-12-30-12h30-tubarao-vs-orca", "private": true, "scripts": {"capture": "node capture.mjs"}, "type": "module", "version": "0.1.0"}

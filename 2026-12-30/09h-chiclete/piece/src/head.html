@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiclete fica 7 anos na barriga? — NZ animações</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2b1830; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  NZ ANIMAÇÕES — 2026-12-30 09h, SE_VOCE, skill animate cut-paper
+//  (cth9191/animate, MIT, commit 7e5eb56feb2dd573f890e1b7b34748af43d58263).
+//  "Se você engolir chiclete, ele fica sete anos na barriga?" — 9:16,
+//  33.48s @ 120 BPM, 24fps. Mito desmentido (Mayo Clinic / Scientific
+//  American, ver fontes.md): a base não é digerida, mas atravessa quase
+//  inteira e sai em poucos dias. 4 eras com morphs + 8 microcenas com
+//  cortes nas frases; gancho em movimento no frame 1 (engolindo o
+//  chiclete, relógio/calendário girando), escalada em 2 etapas (não
+//  digere -> atravessa inteirinho empurrado pelas ondas), fecho volta
+//  à cozinha da abertura e vota MITO x VERDADE. Sem barra no topo;
+//  faixa de papel embaixo mostra o estado (7 ANOS?! -> POUCOS DIAS!).
+//  Voz C pt-BR (speed 110) entra depois, fora da peça; tempos reais
+//  em TIMELINE.narration (ducking do score). Nada pago.
+//  Build (no Actions): node <skill>/tools/build.mjs <esta pasta piece>
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 33.476;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive';
+const CX = 470;
+
+// eras: [t0, t1, cena]. Fronteiras com BRIDGE (src/bridges.js) fazem morph.
+const ERA_LIST = [
+  [0, 8.646, () => eraEngoliuMito()],
+  [8.646, 17.1, () => eraBarriga()],
+  [17.1, 25.226, () => eraOndasSai()],
+  [25.226, 33.476, () => eraLixoVoto()],
+];
+const SHOTS = [
+  ['engoliu',   0,  0.0,    4.456,  'personagem engole o chiclete, relógio e calendário girando, 7 ANOS?!'],
+  ['mito',      0,  4.456,  8.646,  'carimbo É MITO sobre o calendário, mas um pedaço de verdade pisca'],
+  ['naodigere', 1,  8.646,  12.8,   'dentro da barriga: ácido dissolve as estrelinhas doces, a bolinha fica'],
+  ['inteirinho',1,  12.8,   17.1,   'bolinha atravessa quase inteirinha, sem grudar na parede'],
+  ['ondas',     2,  17.1,   20.963, 'ondas do intestino empurram a bolinha pelo túnel'],
+  ['sai',       2,  20.963, 25.226, 'contador DIA 1-2-3, bolinha sai pela portinha de luz, sem aniversário'],
+  ['lixo',      3,  25.226, 28.653, 'volta à cozinha: papel do chiclete voa pro lixo'],
+  ['voto',      3,  28.653, 33.476, 'alívio, relógio parado, voto MITO ou VERDADE'],
+];
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [4.456, 12.8, 20.963, 28.653],
+  morphs: [8.646, 17.1, 25.226],
+  cues: { engole: 0.9, calendario: 2.2, mitoX: 5.6, verdade: 7.4, acido: 10.2,
+          inteirinho: 14.6, ondas: 18.0, sai: 22.4, aniversario: 23.8,
+          lixo: 27.2, voto: 30.6 },
+  acts: [
+    { name: '1 Engoliu: 7 anos?!', role: 'build', t0: 0.0, t1: 8.646 },
+    { name: '2 Não digere, mas não gruda', role: 'build', t0: 8.646, t1: 17.1 },
+    { name: '3 Ondas empurram, sai em dias', role: 'turn', t0: 17.1, t1: 25.226 },
+    { name: '4 Lixo e voto', role: 'gift', t0: 25.226, t1: 33.476 },
+  ],
+  board: [
+    { t: 2.0, title: 'engole o chiclete, relógio girando', sound: 'pop da bolha, tique-taque rápido', next: 'carimbo É MITO' },
+    { t: 6.5, title: 'É MITO, mas tem pedaço de verdade', sound: 'carimbo seco, pluck curioso', next: 'relógio vira bolinha na barriga' },
+    { t: 10.5, title: 'ácido não digere a base', sound: 'borbulhas baixas', next: 'atravessa inteirinha' },
+    { t: 14.5, title: 'quase inteirinha, sem grudar', sound: 'deslize suave', next: 'ondas do intestino' },
+    { t: 19.0, title: 'ondas empurram pelo túnel', sound: 'pulso ondulado baixo', next: 'DIA 1-2-3 e saída' },
+    { t: 23.0, title: 'sai em poucos dias, sem aniversário', sound: 'chime de alívio', next: 'calendário vira lixeira' },
+    { t: 27.0, title: 'papel do chiclete vai pro lixo', sound: 'swish + baque de papel', next: 'voto MITO ou VERDADE' },
+    { t: 31.0, title: 'voto MITO ou VERDADE', sound: 'acorde quente final', next: 'loop para a cozinha' },
+  ],
+  // narração pt-BR — tempos REAIS da Voz C speed 110 (voz/timings.json).
+  narration: [
+    { t0: 0.12, t1: 4.316, text: 'Se você engolir chiclete, ele fica sete anos na barriga?' },
+    { t0: 4.456, t1: 8.506, text: 'Calma: isso é mito! Mas tem um pedaço de verdade...' },
+    { t0: 8.646, t1: 12.66, text: 'Seu corpo não consegue digerir a base do chiclete.' },
+    { t0: 12.8, t1: 16.96, text: 'Ela atravessa você quase inteirinha, sem grudar em nada!' },
+    { t0: 17.1, t1: 20.823, text: 'As ondas do seu intestino empurram tudo pra frente.' },
+    { t0: 20.963, t1: 25.086, text: 'Em poucos dias ele sai do corpo. Sem fazer aniversário!' },
+    { t0: 25.226, t1: 28.513, text: 'Só não vira hábito: chiclete usado vai pro lixo!' },
+    { t0: 28.653, t1: 32.776, text: 'E você, acreditava? Comenta: MITO ou VERDADE!' },
+  ],
+};
+window.TIMELINE = TIMELINE;

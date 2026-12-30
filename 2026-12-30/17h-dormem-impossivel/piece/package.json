@@ -1,0 +1,26 @@
+{
+  "name": "nz-2026-12-30-17h-dormem-impossivel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NZ 2026-12-30 17h RANKING3 dormem impossivel: cena original paper-diorama (Remotion + three.js), sem assets de terceiros.",
+  "scripts": {
+    "render": "node scripts/render.mjs out/nz-2026-12-30-17h-bruto.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.17.10",
+    "@remotion/bundler": "4.0.290",
+    "@remotion/cli": "4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "@remotion/three": "4.0.290",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.290",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.11",
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3"
+  }
+}
