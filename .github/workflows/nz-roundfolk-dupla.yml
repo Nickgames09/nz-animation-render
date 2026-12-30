@@ -1,0 +1,145 @@
+name: NZ prova de Nick e Mira no roundfolk
+on:
+  workflow_dispatch:
+    inputs:
+      partes:
+        description: "Render: 1 runner (baseline) ou 3 runners em paralelo (comparação)"
+        type: choice
+        options: ['1', '3']
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  toonshorts-roundfolk:
+    name: Nick e Mira • parte ${{ matrix.parte }} / prova 03
+    strategy:
+      fail-fast: true
+      matrix:
+        parte: ${{ fromJSON(inputs.partes == '3' && '[0,1,2]' || '[0]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      # Caminho desta pasta dentro do repo nz-animation-render.
+      TOONSHORTS_DIR: nz-teste-skills/toonshorts
+      PARTS: ${{ inputs.partes }}
+      SEGMENT: ${{ matrix.parte }}
+      # Commit pinned do toonshorts-skill (MIT) — não trocar sem revisar o diff.
+      TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
+      CHROME: /usr/bin/google-chrome
+      # tools/lib.js repassa CHROME_ARGS ao puppeteer; sem --no-sandbox o Chrome dos
+      # runners Ubuntu atuais costuma não subir. O lib já liga --enable-unsafe-swiftshader.
+      CHROME_ARGS: --no-sandbox --disable-dev-shm-usage
+      # Garantia de nada pago: mesmo que existam secrets no repo, este job não os recebe.
+      ELEVENLABS_API_KEY: ""
+      EXA_API_KEY: ""
+    steps:
+      - name: Checkout do repo NZ (onde está o film.js adaptado)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Conferir FFmpeg
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: Conferir o Chrome do runner
+        run: |
+          if [ ! -x "$CHROME" ]; then
+            echo "ERRO: $CHROME não existe nesta imagem do runner."
+            echo "Instalar chromium e ajustar a env CHROME do job."
+            exit 1
+          fi
+          "$CHROME" --version
+
+      - name: Clonar toonshorts-skill no commit pinned
+        run: |
+          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
+          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
+          git -C toonshorts-skill rev-parse HEAD
+
+      # Equivalente à parte gratuita do scripts/setup.sh (lido no clone): ele verifica
+      # ffmpeg/node/Chrome (feito acima), instala three + puppeteer-core uma vez em
+      # kits/base e linka node_modules/tools/lib para dentro de cada exemplo.
+      # As seções opcionais Exa/ElevenLabs do setup.sh ficam de fora de propósito.
+      - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
+        run: |
+          cd toonshorts-skill/kits/base
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+          cd ../../examples/roundfolk
+          ln -s ../../kits/base/node_modules node_modules
+          ln -s ../../kits/base/tools tools
+          ln -s ../../kits/base/lib lib
+          ls node_modules/three/package.json node_modules/puppeteer-core/package.json
+
+      - name: Aplicar somente o estudo NZ no clone temporário
+        run: |
+          mkdir -p out
+          cp "$TOONSHORTS_DIR/film/src/film.js" toonshorts-skill/examples/roundfolk/src/film.js
+          cp "$TOONSHORTS_DIR/film/film.html" toonshorts-skill/examples/roundfolk/film.html
+          cp "$TOONSHORTS_DIR/dupla.patch" out/
+          cd toonshorts-skill/examples/roundfolk
+          patch --fuzz=0 -p1 < "$GITHUB_WORKSPACE/out/dupla.patch"
+          node --input-type=module --check <src/film.js
+          node --input-type=module --check <src/folk.js
+          NZ_ROUNDFOLK_FIXTURE="$PWD" node --test "$GITHUB_WORKSPACE/$TOONSHORTS_DIR/test-roundfolk.mjs"
+      - name: Render de quadros nativos da parte (sem som)
+        timeout-minutes: 45
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          read -r from to count <<< "$(python3 "$GITHUB_WORKSPACE/$TOONSHORTS_DIR/render_shards.py" plan --frames 180 --parts "$PARTS" --index "$SEGMENT")"
+          node tools/render.js film.html out/part.mp4 --from "$from" --to "$to" 2>&1 | tee out/render.log
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/part.mp4)" = "$count"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.parte }}
+          retention-days: 1
+          path: |
+            toonshorts-skill/examples/roundfolk/out/part.mp4
+            toonshorts-skill/examples/roundfolk/out/render.log
+
+  juntar:
+    needs: toonshorts-roundfolk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir FFmpeg
+        run: |
+          command -v ffmpeg && command -v ffprobe
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: false
+      - name: Validar e juntar sem recodificar imagem
+        env:
+          PARTS: ${{ inputs.partes }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 nz-teste-skills/toonshorts/test_render_shards.py
+          python3 nz-teste-skills/toonshorts/render_shards.py join --frames 180 --parts "$PARTS" --root parts --output out/NZ-dupla-muda.mp4
+          ffmpeg -v error -i out/NZ-dupla-muda.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-dupla-revisao-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          path: |
+            out/NZ-dupla-muda.mp4
+            out/folha.jpg
+            parts/part-*/render.log

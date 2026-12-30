@@ -1,0 +1,4 @@
+# Retomar um horário
+No workflow de origem usar python3 scripts/nz-slot.py 09h render 6600 seguido do comando fixo já revisado do motor. Nunca montar comandos a partir de dados de terceiros. O limite do job deve reservar minutos extras ao upload. O controle não altera o motor e não recupera quadros parciais. A pasta de saída precisa ser nova.
+ 
+Após revisão e integração do workflow manual, escolher slot, ID da execução original, nome exato do pacote com um único MP4 e perfil. O job revisa esse arquivo sem rodar o motor. Requer FFmpeg, ffprobe e NumPy previamente disponíveis. Se faltarem, o job falha sem instalar. O timeout interno de QA é 25 min, o externo é 35 min. Upload com always() tenta preservar status e revisão inclusive na falha, sem garantia quando o runner é interrompido. Logs integrais ficam locais. Não enviar conteúdo privado ao Actions público. Registro de publicação sempre falso.

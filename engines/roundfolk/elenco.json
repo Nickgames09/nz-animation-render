@@ -1,0 +1,40 @@
+{
+  "lia": {
+    "body": "child",
+    "height": 1.12,
+    "skin": "#cd784c",
+    "headCol": "#d58856",
+    "outfit": {
+      "kind": "dress",
+      "top": "#ed4167",
+      "bottom": "#602955",
+      "belt": true
+    },
+    "hair": {
+      "style": "bun",
+      "col": "#351634"
+    },
+    "shoes": "#5c2636",
+    "seed": 34
+  },
+  "beto": {
+    "body": "child",
+    "height": 1.05,
+    "skin": "#f3c383",
+    "headCol": "#f3bf8b",
+    "outfit": {
+      "kind": "coat",
+      "top": "#1399ab",
+      "bottom": "#233354",
+      "buttons": true
+    },
+    "hat": "beanie",
+    "hatCol": "#fbb52c",
+    "hair": {
+      "style": "short",
+      "col": "#391934"
+    },
+    "shoes": "#193458",
+    "seed": 63
+  }
+}

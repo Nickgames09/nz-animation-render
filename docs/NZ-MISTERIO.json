@@ -1,0 +1,12 @@
+{
+  "found-footage":{"candidatos":["reel-skills-synthwave-vhs","reel-skills-case-file-moody"],"direcao":"Reconstrucao ficticia identificada; camera documental e pista legivel."},
+  "horror-cartoon":{"candidatos":["reel-skills-liminal-horror","reel-skills-cartoon-3d"],"direcao":"Sombra e silhueta legivel; sem gore."},
+  "size-comparison":{"candidatos":["reel-skills-versus","reel-skills-data-3d"],"direcao":"Escala relativa com medidas verificadas e referencia comum."},
+  "satellite-mystery":{"candidatos":["reel-skills-terrain-flyover","reel-skills-map-route"],"direcao":"Vista orbital, zoom e localizacao apenas quando verificada."},
+  "field-guide":{"candidatos":["reel-skills-collage-annotated","reel-skills-ink-zine"],"direcao":"Ficha original ilustrada, detalhes e fonte verificavel."},
+  "survival-rules":{"candidatos":["reel-skills-cartoon-explainer","reel-skills-sticker-explainer"],"direcao":"Regras explicadas por acoes, sem instrucoes perigosas."},
+  "myth-cartoon":{"candidatos":["reel-skills-cartoon-explainer","reel-skills-game-story-shorts"],"direcao":"Lenda identificada como tal; arco e virada originais."},
+  "bw":{"candidatos":["reel-skills-ink-zine","reel-skills-single-line-art"],"direcao":"Contraste e textura de filme com leitura 720p."},
+  "pixel-story":{"candidatos":["reel-skills-pixel-16bit","reel-skills-pixel-diorama"],"direcao":"Sprites grandes e acao narrativa legivel."},
+  "white-studio-3d":{"candidatos":["reel-skills-hero-object-doc","reel-skills-product-spin"],"direcao":"Estudio claro, giro controlado e detalhe de escala."}
+}
