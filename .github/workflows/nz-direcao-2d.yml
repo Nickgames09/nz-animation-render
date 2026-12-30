@@ -1,8 +1,5 @@
 name: NZ • Direção 2D e ensaio de movimento
 on:
-  push:
-    branches: ['feat/nz-direcao-2d']
-    paths: ['.github/workflows/nz-direcao-2d.yml']
   workflow_dispatch:
     inputs:
       peca:
@@ -32,6 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out
+          python3 pipeline/scripts/test_nz_direcao.py
           exec > >(tee out/preparo.log) 2>&1
           if ! command -v ffmpeg; then
             sudo apt-get update -qq
@@ -68,8 +66,11 @@ jobs:
             p=$(basename "$f")
             node kit/bin/toon-pov.mjs check "$f" 2>&1 | tee "out/$p-check.log" || status=1
             node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
+            frames=$(python3 -c 'import json,sys;print(sum(p["frames"] for p in json.load(open(sys.argv[1]))["planos"]))' "$f/roteiro.json")
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
             ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-info.json"
-            ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=2,scale=180:320,tile=6x4" -frames:v 1 "out/$p.jpg"
+            ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"
+            python3 pipeline/scripts/nz_editorial.py freeze "out/$p.mp4" > "out/$p-movimento.json" || status=1
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
