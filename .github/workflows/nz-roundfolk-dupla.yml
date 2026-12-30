@@ -1,5 +1,9 @@
 name: NZ prova de Nick e Mira no roundfolk
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/nz-roundfolk-dupla']
+    paths: ['.github/workflows/nz-roundfolk-dupla.yml']
 permissions:
   contents: read
 jobs:
@@ -34,8 +38,11 @@ jobs:
 
       - name: Conferir FFmpeg
         run: |
-          command -v ffmpeg
-          command -v ffprobe
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
       - name: Conferir o Chrome do runner
         run: |
           if [ ! -x "$CHROME" ]; then
@@ -58,7 +65,7 @@ jobs:
       - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
         run: |
           cd toonshorts-skill/kits/base
-          npm ci --no-audit --no-fund --loglevel=error
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
           cd ../../examples/roundfolk
           ln -s ../../kits/base/node_modules node_modules
           ln -s ../../kits/base/tools tools
