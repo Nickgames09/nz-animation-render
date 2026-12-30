@@ -1,5 +1,8 @@
 name: NZ • Direção Roundfolk por dados
 on:
+  push:
+    branches: ['feat/nz-roundfolk-direcao']
+    paths: ['.github/workflows/nz-palco.yml']
   workflow_dispatch:
     inputs:
       peca:
@@ -11,7 +14,7 @@ permissions:
 jobs:
   toonshorts-roundfolk:
     name: Espelho atrasado • revisão de enquadramento
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     permissions:
       contents: read
@@ -40,10 +43,13 @@ jobs:
           node-version: 22
 
       - name: Conferir FFmpeg
+        timeout-minutes: 3
         run: |
+          mkdir -p out
+          exec > >(tee out/ambiente.log) 2>&1
           if ! command -v ffmpeg || ! command -v ffprobe; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
           fi
           ffmpeg -version | head -1
       - name: Conferir o Chrome do runner
@@ -57,9 +63,13 @@ jobs:
 
       - name: Clonar toonshorts-skill no commit pinned
         run: |
-          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
-          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
-          git -C toonshorts-skill rev-parse HEAD
+          git init -q toonshorts-skill
+          git -C toonshorts-skill remote add origin https://github.com/sannatkrdev-art/toonshorts-skill.git
+          git -C toonshorts-skill sparse-checkout init --cone
+          git -C toonshorts-skill sparse-checkout set kits/base examples/roundfolk
+          git -C toonshorts-skill fetch -q --filter=blob:none --depth=1 origin "$TOONSHORTS_SHA"
+          git -C toonshorts-skill checkout -q --detach FETCH_HEAD
+          test "$(git -C toonshorts-skill rev-parse HEAD)" = "$TOONSHORTS_SHA"
 
       # Equivalente à parte gratuita do scripts/setup.sh (lido no clone): ele verifica
       # ffmpeg/node/Chrome (feito acima), instala three + puppeteer-core uma vez em
@@ -99,6 +109,12 @@ jobs:
           ffmpeg -v error -i out/estudo.mp4 -an -c:v copy -movflags +faststart out/NZ-palco.mp4
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/NZ-palco.mp4)" = "$FRAMES"
           ffmpeg -v error -i out/NZ-palco.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: nz-palco-ambiente-${{ github.run_id }}
+          path: out/ambiente.log
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
