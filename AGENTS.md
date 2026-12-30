@@ -20,3 +20,6 @@ A prioridade é a qualidade final: preservar todos os estilos do catálogo, moto
 - Manter mudanças pequenas e reversíveis; testar o necessário e relevante, medir saídas antes/depois quando alterar a otimização. Se falhar, manter logs e comunicar o erro real. Não trocar qualidade visual ou funcional por economia.
 - Resposta final compacta: alterações, arquivos, ferramentas, economia medida (distinguir bytes/linhas de tokens), testes e pendências.
 <!-- NZ_TOKEN_PROTOCOL_END -->
+
+## Integração técnica NZ Studio
+- Consultar `docs/NZ_STUDIO_INTEGRACAO.md` para tarefas de motores, estilos, personagens, render e QA. É o plano de evolução da base existente; não autoriza instalações, substituições de motores, merge ou publicação por si só.
