@@ -1,0 +1,67 @@
+name: NZ revisão isolada
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        type: choice
+        options: ['09h','12h30','17h','20h']
+        required: true
+      execucao:
+        description: ID do render original nesta conta
+        required: true
+        type: string
+      pacote:
+        description: Nome exato do artifact de um horário com um único MP4
+        required: true
+        type: string
+      perfil:
+        type: choice
+        options: [geral, recorte, pixel, 3d, massinha, papel, ilustracao, ciencia, dados]
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nz-revisao-${{ inputs.slot }}
+  cancel-in-progress: false
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SLOT: ${{ inputs.slot }}
+      PERFIL: ${{ inputs.perfil }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar ambiente
+        run: |
+          mkdir -p controle
+          echo "Início da tentativa" > controle/etapa.txt
+          command -v ffmpeg
+          command -v ffprobe
+          python3 -c 'import numpy'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.execucao }}
+          name: ${{ inputs.pacote }}
+          path: entrada
+      - name: Revisar original sem executar o pacote
+        run: |
+          mapfile -d '' videos < <(find entrada -type f -iname '*.mp4' -print0)
+          test "${#videos[@]}" = 1
+          python3 scripts/nz-slot.py "$SLOT" qa 1500 python3 pipeline/scripts/nz_acabamento.py "${videos[0]}" --perfil "$PERFIL" --estilo "$PERFIL" --saida revisao
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-qa-${{ inputs.slot }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 5
+          path: |
+            controle/**/*.json
+            controle/etapa.txt
+            revisao/QA.json
+            revisao/origem.json
+            revisao/celular.mp4
+            revisao/folha-*.jpg

@@ -1,0 +1,17 @@
+# Correio da Lua
+
+Prova de recorte de papel em revisão. Uma carta perdida vira uma ave e enfrenta a chuva até chegar à Lua. O gesto final é a resposta do destinatário. A referência de foguete foi excluída pelo adaptador. Esta prova não substitui o Nick 2D e não é um vídeo de grade.
+
+## Como a Geo reutiliza
+
+No PR de procedência, a ficha reel-skills-cut-paper em docs/NZ-ORIGENS.tsv fixa o commit, o manifesto e o blob do exemplo. Este adaptador verifica os três antes de usar o kit e suas rotinas de recorte, fibras, nuvens e sombras. Mantém a licença no clone temporário e desliga sons da demonstração. Nenhum áudio privado entra no repositório.
+
+1. Copie engines/reel/correio.json para uma peça de prova. Defina tema, ações, duração em quadros, texto, destaque e fundo. Para outra história, escreva uma função de movimento por novo ID em papel.js. Os gestos e a câmera dessa prova ficam no JavaScript. Mudar só o texto e os IDs não cria outra direção de cena.
+2. Rode `python3 engines/reel/test_papel.py` e `python3 pipeline/scripts/nz_originalidade.py engines/reel/correio.json`. Inclua os JSONs privados anteriores como argumentos na conferência local. A verificação de rótulos não comprova ineditismo. Revise o histórico da Geo e a narrativa visual.
+3. O workflow manual de recorte usa somente GitHub Actions, sem serviços pagos. A entrada peca corresponde ao nome do JSON sem extensão. O menu de despacho depende do workflow na branch padrão. Até a integração, consulte a execução de revisão. O kit original precisa estar disponível. Um erro de pin ou de API bloqueia a prova.
+4. Confira os movimentos, sombras, transições rasgadas, contraste e legenda no celular. A cadência de recorte foi ajustada para doze poses por segundo dentro do arquivo de 30 fps. No kit, o espaço entre palavras usa pixels de cena. A primeira prova tratava o valor como fração da fonte. A revisão usa 15 pixels.
+5. Para o teste sem áudio use `python3 pipeline/scripts/nz_acabamento.py correio.mp4 --perfil papel --estilo reel-skills-cut-paper --prova-muda --saida revisao`. O resultado técnico esperado é REVISAR por falta de áudio no master e no proxy. A produção requer direitos, som da Geo, QA completo e aprovação.
+
+## Evidência
+
+[Execução 52859054500](https://github.com/Nickgames09/nz-animation-render/actions/runs/52859054500) em 14184fc, 303 s de render no kit. Seis planos, 8,4 s e 252 quadros 1080 × 1920. ZIP de origem com SHA-256 4992b61b85e485d84b0406ac06b168fe4ef207a31636fe347c54fe1d2265e2df. Controle local sem alerta de preto ou congelamento prolongado. Revisão das bordas e da passagem pássaro–envelope ainda necessária. A prova vale para este único pack. Os demais exigem adaptação de direção e prova própria.

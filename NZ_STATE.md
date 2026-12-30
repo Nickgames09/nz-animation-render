@@ -1,10 +1,10 @@
-# NZ_STATE — estado compacto (2026-12-28)
+# NZ_STATE — estado compacto (2026-12-30)
 
-- Branch de trabalho: `chore/nz-token-economy`; base `main` em `019a692`.
-- Estado: pipeline de renderização Nick EP1 v7; último commit da base moveu o workflow para `.github/workflows/nz-nick-ep1-v7.yml`. Catálogo e motores não inspecionados nesta tarefa.
-- Últimas alterações: protocolo permanente de economia e compactador local opt-in; nenhuma mudança em código de animação, rigs, estilos, assets ou workflows.
-- Arquivos relevantes: `AGENTS.md`, `NZ_STATE.md`, `scripts/nz-compact.sh`; workflow existente citado acima.
-- Testes anteriores (não repetidos): `bash -n`; `git --help` 2.290 → 567 bytes (75,2%; 47 → 12 linhas); código de saída, avisos, stderr, log integral e umask verificados. Medição de bytes, não de tokens.
-- Integração: protocolo e script conferidos localmente com os arquivos preparados; validação restrita aos arquivos desta alteração. Sem executar renderização ou suíte de animação.
-- Impedimentos: sem checkout local nesta sessão; RTK/Distill não instalados por decisão do usuário; merge em main não autorizado.
-- Próxima tarefa: revisar esta branch e aguardar autorização para merge; depois seguir o protocolo em novas tarefas.
+- Branch candidata: integration/nz-studio-consolidado, base main b4d0a46. 18 PRs compatíveis (#4–8, #10–22) consolidados localmente; #1 experimental e #9 reprovado ficaram fora. Main e branches de origem preservadas.
+- Entrada Geo: docs/NZ-GEO-OPERACAO.md; plano docs/NZ_STUDIO_INTEGRACAO.md; fontes Toon-POV, Roundfolk, Reel, Obby e Mel; documentação por motor mantida. O estado das provas e evidências históricas permanece nas branches/PRs de origem.
+- Inventário: 115 IDs (83 estilos, 32 apoios), 114 manifestos, 7 motores históricos, 5 candidatos, 2 associações explícitas, zero aprovações artísticas registradas. Bloqueio comercial de effects; cartoon/ply2d pendentes. Não confundir catálogo com homologação.
+- Integração preserva finalizador v3 com master/proxy, AAC e bloqueio de silêncio; motion com overlap/bounce/idle/follow; preflight e QA, seletor, fonte original e rotas manuais. O verificador de originalidade é único. PR #20 mantido sem alterações.
+- Nick 2D: torre + escolha, 600 frames/20 s/13 planos, efeitos em revisão; quatro falas e episódio ≥60 s pendentes. Hoje o adaptador só admite provas. Roundfolk e Reel têm provas inéditas mudas e revisão artística pendente.
+- Verificação nesta integração: 79 testes Python enumerados, 2 suítes Node de movimento (540 amostras + controles editoriais), sem falhas; preparo de três peças Toon-POV gera 7 arquivos de fonte cada, 870 frames previstos (nenhum render novo). Seis workflows novos validados como manuais; PR #20 e registro comercial mantidos byte a byte. Sem execução externa, instalação, publicação ou agendamento.
+- Pendências: validar reprodução ponta a ponta com peça escrita pela Geo, liberar rota Actions somente após autorização de Nicolas, benchmark 1/3 runners e metas 60 s ≤15 min / 30 s ≤8 min, dublagem/QA artístico, inventário de assets/licenças e homologação individual. Sem merge na principal.
+- Economia: AGENTS.md e compactador preservados; testes restritos aos artefatos de integração. Não instalar RTK/Distill nem repetir renders já realizados.

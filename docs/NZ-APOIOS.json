@@ -1,0 +1,22 @@
+{
+  "hyperframes": {
+    "repo": "heygen-com/hyperframes",
+    "commit": "48e34ba831812e9a02d7d3ca0078db0e84012c66",
+    "licenca": "Apache-2.0 (código raiz)"
+  },
+  "sprite-forge": {
+    "repo": "0x0funky/agent-sprite-forge",
+    "commit": "b04eff2879d7197150dc0cc62ced638d3f0ddeb8",
+    "licenca": "MIT (código raiz)"
+  },
+  "remotion": {
+    "repo": "remotion-dev/skills",
+    "commit": "82b4a2d87e24bab5384976b91a8aa2ed3da4162a",
+    "licenca": "Pendente de conferência dos termos"
+  },
+  "video-effects": {
+    "repo": "Vibha-Ramprakash/claude-video-effects",
+    "commit": "0d0b3aae07cfcd2c87802cbb73f98bac673ef0ff",
+    "licenca": "PolyForm Noncommercial 1.0.0"
+  }
+}
