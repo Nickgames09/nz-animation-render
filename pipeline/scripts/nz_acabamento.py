@@ -21,7 +21,7 @@ PERFIS = {
 CHECKS = [
     "Originalidade, tema novo e direitos dos materiais confirmados.",
     "Gancho legível no primeiro segundo e mudança visível a cada ideia.",
-    "Pelo menos quatro cenas, normalmente seis ou mais. Revisar a câmera e a profundidade.",
+    "Pelo menos seis planos. Revisar a câmera, a profundidade e a atuação.",
     "Personagens e objetos coerentes em cada quadro. Conferir detalhes ampliados nos contatos.",
     "Legenda em português, destaque amarelo e interface sem cobrir rostos, ação ou controles do celular.",
     "Ouvir voz quando prevista, trilha, efeitos, cortes e fim no proxy de celular.",
@@ -55,8 +55,9 @@ def parse_srt(path, duration):
         cues.append((start,end,lines))
     return cues
 
-def ass(srt, duration, out):
-    # Uma linha destaca a palavra final. Duas linhas destacam a segunda.
+def ass(srt, duration, out, destaques=None):
+    # A Geo pode fornecer uma palavra explícita por legenda (ordem do SRT).
+    # Sem o arquivo, mantém a convenção anterior por compatibilidade.
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -65,7 +66,7 @@ WrapStyle: 2
 ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: NZ,Open Sans Extrabold,99,&H00FFFFFF,&H0000DDFF,&H00241212,&H660F0819,-1,0,0,0,100,100,0,0,1,8,4,2,78,78,394,1
+Style: NZ,Open Sans Extrabold,99,&H00FFFFFF,&H0000DDFF,&H00241212,&H660F0819,-1,0,0,0,100,100,0,0,1,3,1,2,78,78,394,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -73,27 +74,69 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         cs=round(ms/10)
         return f"{cs//360000}:{cs//6000%60:02}:{cs//100%60:02}.{cs%100:02}"
     events=[]
-    for a,b,lines in parse_srt(srt,duration):
+    cues = parse_srt(srt,duration)
+    if destaques is not None:
+        keywords = json.loads(destaques.read_text(encoding="utf-8-sig"))
+        if not isinstance(keywords, list) or len(keywords) != len(cues):
+            raise ValueError("Destaques: forneça uma palavra por legenda, na ordem do SRT")
+    else:
+        keywords = None
+    for i,(a,b,lines) in enumerate(cues):
         lines=[s.upper() for s in lines]
         mark=r"{\1c&H22DCFF&}"
-        if len(lines)==2:
+        if keywords is not None:
+            word = keywords[i]
+            if not isinstance(word,str) or not re.fullmatch(r"\w+(?:[-’']\w+)*",word):
+                raise ValueError(f"Destaque inválido na legenda {i+1}")
+            pattern = re.compile(r"(?<!\w)" + re.escape(word.upper()) + r"(?!\w)")
+            if sum(len(pattern.findall(line)) for line in lines) != 1:
+                raise ValueError(f"Destaque ausente ou ambíguo na legenda {i+1}")
+            text = r"\N".join(pattern.sub(lambda m: mark+m.group()+r"{\1c&HFFFFFF&}",line) for line in lines)
+        elif len(lines)==2:
             text=lines[0]+r"\N"+mark+lines[1]
         else:
             prefix,sep,last=lines[0].rpartition(" ")
             text=prefix+sep+mark+last
         width=max(sum(1.12 if x in "MWÔÕÃÁÓ" else .68 if x in " IL!.,:" else .91 for x in s) for s in lines)
         size=min(100,int(860/max(1,width)))
-        if size < 54:
+        if size < 56:
             raise ValueError(f"Encurte a legenda em {clock(a)} para leitura no celular")
         events.append(f"Dialogue: 0,{clock(a)},{clock(b)},NZ,,0,0,0,,{{\\fs{size}}}{text}\n")
     out.write_text(header+"".join(events),encoding="utf-8")
 
-def finaliza(video, trilha, voz, srt, perfil, pasta, tmp):
+def cadencia(path, fps):
+    """Confere PTS por pacote e intervalo entre quadros-chave; não prova poses nativas."""
+    if fps <= 0:
+        return {"cfr": False, "gop_segundos": None}
+    packets = json.loads(subprocess.check_output(
+        ["ffprobe","-v","error","-select_streams","v:0","-show_packets",
+         "-show_entries","packet=pts_time,flags","-of","json",str(path)])).get("packets",[])
+    if not packets or any(p.get("pts_time") in (None,"N/A") for p in packets):
+        return {"cfr": False, "gop_segundos": None}
+    pts = sorted(float(p["pts_time"]) for p in packets)
+    step = 1/fps
+    cfr = all(abs((b-a)-step)<=.001 for a,b in zip(pts,pts[1:]))
+    keys = sorted(float(p["pts_time"]) for p in packets if "K" in p.get("flags",""))
+    gop = max(b-a for a,b in zip(keys,keys[1:]+[pts[-1]+step])) if keys and abs(keys[0]-pts[0])<=.001 else None
+    return {"cfr": cfr, "gop_segundos": round(gop,6) if gop is not None else None}
+
+def orientacao_ok(v):
+    return v.get("sample_aspect_ratio") in ("1:1",None,"N/A") and not any(
+        float(s.get("rotation",0))%360 for s in v.get("side_data_list",[])) and not float(v.get("tags",{}).get("rotate",0))%360
+
+def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
     v,a,sec=probe(video)
     if v is None or v["width"]*16!=v["height"]*9:
         raise ValueError("Forneça uma composição vertical 9:16 com enquadramento definido pelo motor")
     if v.get("color_transfer") in {"smpte2084", "arib-std-b67"} or v.get("color_primaries") == "bt2020":
         raise ValueError("Exporte uma cópia SDR do motor com mapeamento de tons antes de finalizar")
+    if not orientacao_ok(v):
+        raise ValueError("Exporte pixels quadrados sem rotação no motor")
+    rate=Fraction(v["avg_frame_rate"])
+    fps=float(rate)
+    timing=cadencia(video,fps)
+    if not timing["cfr"] or fps<=0 or (fps>=29.9 and not any(abs(fps-r)<.09 for r in (30,60))):
+        raise ValueError("Forneça fonte CFR com cadência compatível; não converter para 60 fps artificialmente")
     if not trilha and not a:
         raise ValueError("Falta áudio. Use --mix com a trilha e os efeitos sincronizados")
     if perfil=="pixel" and 1080%v["width"] and v["width"]%1080:
@@ -114,16 +157,19 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp):
         audio=tmp/"voz.wav"
     run(sys.executable,Path(__file__).with_name("loudness.py").resolve(),"--audio",audio,"--out-prefix",tmp/"mix")
     # Sem interpolação de quadros. Mantém o ritmo do material original, incluindo stop motion.
-    vf=f"scale=1080:1920:flags={PERFIS[perfil][0]}:out_color_matrix=bt709,setsar=1,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709"
-    fps=float(Fraction(v["avg_frame_rate"]))
+    vf=f"scale=1080:1920:flags={PERFIS[perfil][0]}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    target_fps = 30 if fps < 29.9 else fps
     if 0 < fps < 29.9:
         vf+=",fps=30"
     if srt:
-        ass(srt,sec,tmp/"legenda.ass")
+        ass(srt,sec,tmp/"legenda.ass",destaques)
         vf+=",ass=legenda.ass"
-    encode=["-vf",vf,"-c:v","libx264","-preset","fast","-threads",6,"-crf","18","-colorspace","bt709",
+    encode=["-vf",vf,"-c:v","libx264","-preset","fast","-threads",6,"-crf","18",
+            "-profile:v","high","-g",round(target_fps*2),"-color_range","tv","-colorspace","bt709",
             "-color_trc","bt709","-color_primaries","bt709"]
     if (not srt and fps>=29.9 and v["codec_name"]=="h264" and v["width"]==1080 and v.get("pix_fmt")=="yuv420p"
+            and v.get("profile")=="High" and v.get("color_range")=="tv" and v.get("sample_aspect_ratio")=="1:1"
+            and timing["gop_segundos"] is not None and timing["gop_segundos"]<=2.01
             and all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))):
         encode=["-c:v","copy"]
     output=pasta/"NZ-final.mp4"
@@ -133,7 +179,7 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp):
         aac = tmp/f"audio-{attempt}.m4a"
         run(*FF,"-i",tmp/"mix_norm.wav","-af",
             "apad,aresample=192000,alimiter=limit=0.69:attack=4:release=60:level=0:latency=1,"
-            f"aresample=48000,volume={gain}dB","-t",sec,"-c:a","aac","-ar",48000,"-b:a","256k",aac)
+            f"aresample=48000,volume={gain}dB","-t",sec,"-c:a","aac","-ar",48000,"-ac",2,"-b:a","256k",aac)
         result = medir(str(aac))
         error = -14 - result["input_i"]
         headroom = -1.25 - result["input_tp"]
@@ -143,6 +189,11 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp):
     run(*FF,"-i",video,"-i",aac,"-map","0:v:0","-map","1:a:0",*encode,
         "-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
         "-t",sec,"-c:a","copy","-movflags","+faststart",output,cwd=tmp)
+    (pasta/"origem.json").write_text(json.dumps({
+        "fps_fonte":str(rate),"fps_entrega":target_fps,
+        "duplicacao_cadencia":fps<29.9,"video_copiado":encode==["-c:v","copy"],
+        "poses_nativas_verificadas":False,"destaques_explicitos":destaques is not None
+    },indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     return output
 
 
@@ -156,12 +207,20 @@ def revisar(video, perfil, estilo, pasta):
             erros.append(msg)
     check((v["width"],v["height"])==(1080,1920),"Resolução fora de 1080×1920")
     check(v.get("codec_name")=="h264" and v.get("pix_fmt")=="yuv420p","Codificação fora de H.264 4:2:0")
+    check(v.get("profile")=="High","Perfil H.264 fora de High")
+    check(v.get("color_range")=="tv","Revisar faixa limitada de cor")
+    check(v.get("sample_aspect_ratio")=="1:1" and orientacao_ok(v),"Revisar SAR/rotação")
     check(all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer")),"Revisar conversão BT.709")
     fps=float(Fraction(v["avg_frame_rate"]))
+    timing=cadencia(video,fps)
+    check(timing["cfr"],"Cadência variável ou PTS ausente")
+    check(timing["gop_segundos"] is not None and timing["gop_segundos"]<=2.01,"GOP acima de 2 segundos ou indeterminado")
     check(any(abs(fps-rate)<.09 for rate in [30,60]),"Revisar cadência de entrega 30/60 fps")
     check(bool(a),"Sem áudio")
     lu=peak=None
     if a:
+        check(a.get("codec_name")=="aac" and a.get("sample_rate")=="48000" and a.get("channels")==2,
+              "Áudio fora de AAC estéreo 48 kHz")
         check(abs(float(a.get("duration",sec))-float(v.get("duration",sec)))<.085,"Durações diferentes")
         med=medir(str(video))
         lu,peak=med["input_i"],med["input_tp"]
@@ -199,7 +258,9 @@ def revisar(video, perfil, estilo, pasta):
         "-c:v","libx264","-preset","veryfast","-crf",22,"-threads",4,"-c:a","aac","-b:a","160k",
         "-movflags","+faststart",pasta/"celular.mp4")
     run(*FF,"-i",video,"-vf","fps=2,scale=180:320,tile=6x6:padding=2","-q:v",2,pasta/"folha-%03d.jpg")
-    data={"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
+    data={"schema_version":2,"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
+          "video":{"profile":v.get("profile"),"color_range":v.get("color_range"),"sar":v.get("sample_aspect_ratio"),**timing},
+          "audio":{"codec":a.get("codec_name"),"sample_rate":a.get("sample_rate"),"channels":a.get("channels")} if a else None,
           "LUFS":lu if lu is not None and np.isfinite(lu) else None,
           "pico_dBTP":peak if peak is not None and np.isfinite(peak) else None,
           "uniformes":uniformes,"pausas":paradas,"falhas":erros,
@@ -220,20 +281,23 @@ def main():
     ap.add_argument("--mix",type=Path,help="Substitui o áudio da entrada por música e efeitos já sincronizados")
     ap.add_argument("--voz",type=Path,help="Voz já alinhada, com redução automática do fundo")
     ap.add_argument("--srt",type=Path,help="Usar somente sobre imagem sem legenda")
+    ap.add_argument("--destaques",type=Path,help="JSON com uma palavra-chave por legenda, na ordem do SRT")
     ap.add_argument("--somente-qa",action="store_true")
     args=ap.parse_args()
-    if args.somente_qa and (args.mix or args.voz or args.srt):
+    if args.destaques and not args.srt:
+        ap.error("--destaques requer --srt")
+    if args.somente_qa and (args.mix or args.voz or args.srt or args.destaques):
         ap.error("--somente-qa não altera mídia")
     src=args.video.resolve(strict=True)
     out=args.saida.resolve()
-    for p in (args.mix,args.voz,args.srt):
+    for p in (args.mix,args.voz,args.srt,args.destaques):
         if p and not p.is_file():
             ap.error(f"Entrada ausente {p}")
     out.mkdir(parents=True,exist_ok=False)
     with tempfile.TemporaryDirectory(dir=out) as folder:
         if not args.somente_qa:
             src=finaliza(src,args.mix.resolve() if args.mix else None,args.voz.resolve() if args.voz else None,
-                         args.srt,args.perfil,out,Path(folder))
+                         args.srt,args.perfil,out,Path(folder),args.destaques)
         return revisar(src,args.perfil,args.estilo,out)
 if __name__=="__main__":
     raise SystemExit(main())
