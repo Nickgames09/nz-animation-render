@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   toonshorts-roundfolk:
-    name: Nick e Mira • estudo sem áudio
+    name: Nick e Mira • prova 02 sem áudio
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-dupla-revisao-${{ github.run_id }}-${{ github.run_attempt }}
+          name: nz-dupla-revisao-v2-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 3
           path: |
             toonshorts-skill/examples/roundfolk/out/NZ-dupla-muda.mp4
