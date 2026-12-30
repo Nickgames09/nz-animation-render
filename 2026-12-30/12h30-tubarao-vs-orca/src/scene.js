@@ -17,9 +17,12 @@ export const FPS = 30;
 const W = 1080;
 const H = 1920;
 
-// Se o contact sheet mostrar os focinhos para fora no frame 1 (yaw com
-// sinal invertido), trocar o sinal dos yaw laterais (+-1.35) — a
-// coreografia inteira é relativa a esta convenção, como em 2026-12-28.
+// v2 (QA REPROVADO 2026-12-30): a convenção real do ply2d é oposta à
+// assumida — yaw POSITIVO = perfil p/ ESQUERDA, negativo = p/ DIREITA
+// (confirmado no frame 1 renderizado). Todos os yaw de poses() tiveram o
+// sinal invertido e o pitch acompanhou (pitch é relativo ao rumo: sem
+// inverter, a emboscada mergulharia subindo). Margens conferidas cena a
+// cena, pois focinho/cauda trocam de lado.
 const YAW_OFFSET = 0;
 
 // Início de cada microcena = t0 de cada linha da voz (timings.json).
@@ -69,13 +72,15 @@ function buildShark() {
   }
   b.bevel(1); // arredonda só o corpo; apêndices entram depois, intactos
 
-  // Boca larga em arco na frente inferior + fileira de dentes triangulares
-  // (2 voxels cada, base dentro da boca — nunca soltos).
-  b.fillBox(17, 60, 10, 30, 65, 13, mouth);
-  for (let i = 0; i < 6; i++) {
-    const x = 18 + i * 2;
-    b.set(x, 64, 13, tooth); b.set(x + 1, 64, 13, tooth);
-    b.set(x, 64, 12, tooth);
+  // Boca recuada na frente inferior, DENTRO do contorno do focinho (v2:
+  // a caixa antiga y60-65/z10-13 projetava para fora como bloco marrom).
+  // Caixa y58-61/z11-12 fica dentro da elipse do corpo nesses y; dentes
+  // em y60-61, também dentro — nunca além da ponta do focinho (y66).
+  b.fillBox(20, 58, 11, 27, 61, 12, mouth);
+  for (let i = 0; i < 4; i++) {
+    const x = 20 + i * 2;
+    b.set(x, 61, 12, tooth); b.set(x + 1, 61, 12, tooth);
+    b.set(x, 60, 11, tooth);
   }
   // Olhos laterais pretos com brilho, embutidos no crânio.
   for (const s of [-1, 1]) {
@@ -102,7 +107,9 @@ function buildShark() {
     for (let z = 9; z <= 13; z++) { b.set(23, y, z, fin); b.set(24, y, z, fin); }
 
   // Peitorais longas e grossas: raiz dentro do tronco, descendo e para
-  // trás, ponta afilando — nadadeira ligada em toda a extensão.
+  // trás, ponta afilando — nadadeira ligada em toda a extensão. Cor
+  // SÓLIDA cinza (v2: a barriga branca nas camadas de baixo lia como
+  // listras/escada no perfil).
   for (const s of [-1, 1]) {
     for (let i = 0; i <= 15; i++) {
       const x = Math.round(CX + s * (7 + i));
@@ -111,7 +118,7 @@ function buildShark() {
       const halfY = Math.max(1.4, 3.4 - i * 0.13);
       for (let y = Math.round(yc - halfY); y <= Math.round(yc + halfY); y++)
         for (let z = Math.round(zc - 1); z <= Math.round(zc + 1); z++)
-          b.set(x, y, Math.max(3, z), z <= Math.round(zc) ? belly : fin);
+          b.set(x, y, Math.max(3, z), fin);
     }
   }
   // Caudal heterocerca: pedúnculo grosso + lobo superior bem maior que o
@@ -442,8 +449,9 @@ function drawBackground(scene, t, p) {
 }
 
 // ------------------------------------------------------- poses por microcena
-// yaw +1.35 = perfil p/ direita, -1.35 = perfil p/ esquerda (convenção do
-// pacote 2026-12-28). Frame 1: os dois JÁ carregando um contra o outro.
+// yaw +1.35 = perfil p/ ESQUERDA, -1.35 = perfil p/ DIREITA (convenção
+// real do ply2d, v2). Pitch com sinal relativo ao rumo (invertido junto).
+// Frame 1: os dois JÁ carregando um contra o outro.
 function poses(scene, t, p) {
   const wigS = Math.sin(t * 6.2) * 0.045; // natação tubarão (mais rígida)
   const wigO = Math.sin(t * 4.6 + 1) * 0.055; // orca (ondulação vertical)
@@ -451,14 +459,14 @@ function poses(scene, t, p) {
     case 0: { // duelo: tubarão cima-esq -> dir, orca baixo-dir -> esq
       const u = easeOut(Math.min(1, p * 1.15));
       return {
-        shark: { x: lerp(360, 470, u), y: lerp(700, 760, u) + Math.sin(t * 3) * 14, size: 900, yaw: 1.32, pitch: 0.10, roll: wigS, show: true },
-        orca: { x: lerp(730, 620, u), y: lerp(1240, 1180, u) + Math.sin(t * 2.6 + 2) * 16, size: 960, yaw: -1.32, pitch: -0.08, roll: wigO, show: true },
+        shark: { x: lerp(360, 470, u), y: lerp(700, 760, u) + Math.sin(t * 3) * 14, size: 900, yaw: -1.32, pitch: -0.10, roll: wigS, show: true },
+        orca: { x: lerp(660, 590, u), y: lerp(1240, 1180, u) + Math.sin(t * 2.6 + 2) * 16, size: 960, yaw: 1.32, pitch: 0.08, roll: wigO, show: true },
       };
     }
     case 1: { // tubarão solo grande no recife, giro 3/4 (prova stacking)
       const u = smooth(p);
       return {
-        shark: { x: lerp(430, 600, u), y: 980 + Math.sin(t * 2.4) * 22, size: lerp(1080, 1180, p), yaw: lerp(1.35, 0.72, u), pitch: 0.03, roll: wigS, show: true },
+        shark: { x: lerp(430, 600, u), y: 980 + Math.sin(t * 2.4) * 22, size: lerp(1080, 1180, p), yaw: lerp(-1.35, -0.72, u), pitch: -0.03, roll: wigS, show: true },
         orca: { show: false },
       };
     }
@@ -466,44 +474,44 @@ function poses(scene, t, p) {
       const u = smooth(p);
       return {
         shark: { show: false },
-        orca: { x: lerp(650, 480, u), y: 970 + Math.sin(t * 2.1 + 1) * 24, size: lerp(1160, 1260, p), yaw: lerp(-1.35, -0.68, u), pitch: -0.02, roll: wigO, show: true },
+        orca: { x: lerp(610, 480, u), y: 970 + Math.sin(t * 2.1 + 1) * 24, size: lerp(1160, 1260, p), yaw: lerp(1.35, 0.68, u), pitch: 0.02, roll: wigO, show: true },
       };
     }
     case 3: { // emboscada: sobe de baixo em direção à foca-silhueta
       const u = easeOut(Math.min(1, p * 1.3));
       return {
-        shark: { x: lerp(380, 620, u), y: lerp(1420, 820, u), size: lerp(980, 1100, u), yaw: lerp(1.1, 1.35, u), pitch: lerp(-0.38, -0.12, u), roll: wigS, show: true },
+        shark: { x: lerp(380, 620, u), y: lerp(1420, 820, u), size: lerp(980, 1100, u), yaw: lerp(-1.1, -1.35, u), pitch: lerp(0.38, 0.12, u), roll: wigS, show: true },
         orca: { show: false },
       };
     }
     case 4: { // cerco: orca grande em frente + 2 silhuetas do grupo (fundo)
       const u = smooth(p);
       return {
-        shark: { x: lerp(700, 600, u), y: 1150 + Math.sin(t * 3) * 16, size: 760, yaw: -1.2, pitch: 0.05, roll: wigS, show: true },
-        orca: { x: lerp(360, 470, u), y: 830 + Math.sin(t * 2.4) * 18, size: 1020, yaw: 1.28, pitch: 0.06, roll: wigO, show: true },
+        shark: { x: lerp(700, 600, u), y: 1150 + Math.sin(t * 3) * 16, size: 760, yaw: 1.2, pitch: -0.05, roll: wigS, show: true },
+        orca: { x: lerp(410, 485, u), y: 830 + Math.sin(t * 2.4) * 18, size: 1020, yaw: -1.28, pitch: -0.06, roll: wigO, show: true },
         pod: true,
       };
     }
     case 5: { // alvo fígado: tubarão de perfil, brilho âmbar no abdômen
       const u = smooth(p);
       return {
-        shark: { x: 540, y: 980 + Math.sin(t * 2.2) * 18, size: 1180, yaw: lerp(1.35, 1.05, u), pitch: 0.02, roll: wigS * 0.6, show: true },
-        orca: { x: lerp(880, 760, u), y: 620, size: 620, yaw: -1.25, pitch: 0.14, roll: wigO, show: true },
+        shark: { x: 540, y: 980 + Math.sin(t * 2.2) * 18, size: 1180, yaw: lerp(-1.35, -1.05, u), pitch: -0.02, roll: wigS * 0.6, show: true },
+        orca: { x: lerp(815, 715, u), y: 515, size: 530, yaw: 1.25, pitch: -0.14, roll: wigO, show: true },
         liver: true,
       };
     }
     case 6: { // fuga: tubarão saindo p/ esquerda, costa atrás, orca longe
       const u = easeOut(p);
       return {
-        shark: { x: lerp(640, 300, u), y: lerp(900, 780, u) + Math.sin(t * 3.4) * 14, size: lerp(1020, 880, u), yaw: -1.35, pitch: -0.06, roll: wigS, show: true },
-        orca: { x: lerp(920, 800, u), y: 1250, size: 700, yaw: -1.15, pitch: 0.04, roll: wigO, show: true },
+        shark: { x: lerp(640, 340, u), y: lerp(900, 780, u) + Math.sin(t * 3.4) * 14, size: lerp(1020, 880, u), yaw: 1.35, pitch: 0.06, roll: wigS, show: true },
+        orca: { x: lerp(800, 700, u), y: 1250, size: 700, yaw: 1.15, pitch: -0.04, roll: wigO, show: true },
       };
     }
     default: { // vitória: orca heroína grande, tubarão pequeno fugindo fundo
       const u = easeOut(Math.min(1, p * 1.4));
       return {
-        shark: { x: lerp(300, 210, u), y: 560, size: 540, yaw: -1.3, pitch: 0, roll: wigS, show: true },
-        orca: { x: 560, y: lerp(1120, 1030, u) + Math.sin(t * 2.2) * 18, size: lerp(1120, 1220, u), yaw: lerp(-1.3, -0.55, u), pitch: -0.04, roll: wigO, show: true },
+        shark: { x: lerp(300, 210, u), y: 560, size: 540, yaw: 1.3, pitch: 0, roll: wigS, show: true },
+        orca: { x: 560, y: lerp(1120, 1030, u) + Math.sin(t * 2.2) * 18, size: lerp(1120, 1220, u), yaw: lerp(1.3, 0.55, u), pitch: 0.04, roll: wigO, show: true },
       };
     }
   }
@@ -528,7 +536,7 @@ function podSilhouettes(t, p) {
 }
 function liverGlow(pose, t) {
   // brilho âmbar pulsante sobre o abdômen do tubarão (alvo, sem gore)
-  const x = pose.x + 60, y = pose.y + 95;
+  const x = pose.x + 100, y = pose.y + 95;
   const r = 120 + Math.sin(t * 5) * 18;
   ctx.save(); ctx.globalCompositeOperation = "lighter";
   const g = ctx.createRadialGradient(x, y, 8, x, y, r);
@@ -581,8 +589,10 @@ function drawHUD(scene, t, p) {
   if (scene === 7 && p > 0.45) {
     const u = easeOut((p - 0.45) / 0.2);
     ctx.save(); ctx.globalAlpha = u;
-    ctx.translate(W / 2, 1435); ctx.scale(0.8 + u * 0.2, 0.8 + u * 0.2); ctx.translate(-W / 2, -1435);
-    pill(W / 2, 1435, "TUBARÃO ou ORCA?", 72, "rgba(122,52,20,0.92)", "#ffe9a8");
+    // y=1320 (v2): em 1435 a legenda final "TUBARÃO ou ORCA?"
+    // (28,29-29,69 s) caía exatamente sobre a pílula.
+    ctx.translate(W / 2, 1320); ctx.scale(0.8 + u * 0.2, 0.8 + u * 0.2); ctx.translate(-W / 2, -1320);
+    pill(W / 2, 1320, "TUBARÃO ou ORCA?", 72, "rgba(122,52,20,0.92)", "#ffe9a8");
     ctx.restore();
   }
 }
