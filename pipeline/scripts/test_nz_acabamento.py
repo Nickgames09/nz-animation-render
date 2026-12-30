@@ -1,0 +1,84 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import nz_acabamento as nz
+
+
+class AcabamentoTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.srt = self.root / "teste.srt"
+        self.srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nA LUZ BRILHA\n", encoding="utf8")
+        self.out = self.root / "teste.ass"
+        self.keywords = self.root / "destaques.json"
+
+    def destaque(self, word):
+        self.keywords.write_text(json.dumps([word]), encoding="utf8")
+        nz.ass(self.srt, 1, self.out, self.keywords)
+        return self.out.read_text(encoding="utf8")
+
+    def test_palavra_explicita_e_resto_branco(self):
+        self.assertIn(r"A {\1c&H22DCFF&}LUZ{\1c&HFFFFFF&} BRILHA", self.destaque("luz"))
+
+    def test_palavra_ausente_ou_parcial(self):
+        for word in ("LU", "SOL", "{LUZ}"):
+            with self.assertRaises(ValueError):
+                self.destaque(word)
+
+    def test_palavra_repetida(self):
+        self.srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nLUZ E LUZ\n", encoding="utf8")
+        with self.assertRaises(ValueError):
+            self.destaque("LUZ")
+
+    def test_compatibilidade_srt_sem_destaques(self):
+        nz.ass(self.srt, 1, self.out)
+        self.assertIn(r"{\1c&H22DCFF&}BRILHA", self.out.read_text(encoding="utf8"))
+
+    def test_cfr_com_b_frames_fora_da_ordem(self):
+        packets = [{"pts_time": str(i/30), "flags": "K_" if i == 0 else "__"} for i in (0,2,1)]
+        with patch.object(nz.subprocess, "check_output", return_value=json.dumps({"packets":packets})):
+            self.assertEqual(nz.cadencia("teste.mp4",30), {"cfr":True,"gop_segundos":.1})
+
+    def test_rejeita_cadencia_irregular(self):
+        packets = [{"pts_time":str(t),"flags":"K_" if t==0 else "__"} for t in (0,.033333,.1)]
+        with patch.object(nz.subprocess, "check_output", return_value=json.dumps({"packets":packets})):
+            self.assertFalse(nz.cadencia("teste.mp4",30)["cfr"])
+
+    def test_sar_e_rotacao(self):
+        self.assertTrue(nz.orientacao_ok({"sample_aspect_ratio":"1:1"}))
+        self.assertFalse(nz.orientacao_ok({"sample_aspect_ratio":"4:3"}))
+        self.assertFalse(nz.orientacao_ok({"side_data_list":[{"rotation":90}]}))
+
+
+    def proxy(self, video=None, audio=None):
+        v=dict(width=720,height=1280,codec_name="h264",profile="High",pix_fmt="yuv420p",
+               sample_aspect_ratio="1:1",color_range="tv",color_space="bt709",color_transfer="bt709",
+               color_primaries="bt709",avg_frame_rate="30/1",nb_frames="90",duration="3",start_time="0")
+        a=dict(codec_name="aac",channels=2,sample_rate="48000",duration="3",start_time="0")
+        with patch.object(nz,"probe",return_value=(v | (video or {}),a | (audio or {}),3)), \
+             patch.object(nz,"cadencia",return_value={"cfr":True,"gop_segundos":2}):
+            return nz.validar_proxy("celular.mp4",v,90)["falhas"]
+
+    def test_proxy_valido(self):
+        self.assertEqual(self.proxy(),[])
+
+    def test_proxy_quadro_perdido_e_fps(self):
+        for change in ({"nb_frames":"89"},{"avg_frame_rate":"60/1"},{"duration":"2.96"}):
+            self.assertTrue(self.proxy(video=change))
+
+    def test_proxy_audio(self):
+        for change in ({"channels":1},{"start_time":"0.1"},{"duration":"2.8"}):
+            self.assertTrue(self.proxy(audio=change))
+
+    def test_proxy_cor_e_geometria(self):
+        for change in ({"color_range":"pc"},{"width":540},{"color_space":"bt470bg"},{"tags":{"rotate":"90"}}):
+            self.assertTrue(self.proxy(video=change))
+
+
+if __name__ == "__main__":
+    unittest.main()
