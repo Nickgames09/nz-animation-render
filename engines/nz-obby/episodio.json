@@ -1,0 +1,26 @@
+{
+  "nome": "Nick e a porta fujona",
+  "legendas": [
+    ["Nick só tinha", "uma vida."],
+    ["E a lava", "tava subindo!"],
+    ["Dois lasers.", "Um pulo."],
+    ["", "A chave!"],
+    ["", "Pegou!"],
+    ["Era só abrir", "a porta..."],
+    ["", "Ué?!"],
+    ["Ela saiu", "correndo!"],
+    ["", "De tênis?!"]
+  ],
+  "pergunta": "E agora?",
+  "escolhas": ["Portal", "Perseguir"],
+  "chamada": "Comenta A ou B!",
+  "cores": {
+    "camisa": "#00A6BC",
+    "jaqueta": "#03728E",
+    "cabelo": "#45202A",
+    "faixa": "#773AEE",
+    "detalhe": "#FFAD18",
+    "plataformas": "#34EFEB",
+    "legenda": "#FFDC22"
+  }
+}
