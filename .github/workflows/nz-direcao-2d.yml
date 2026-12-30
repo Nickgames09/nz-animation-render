@@ -1,0 +1,72 @@
+name: NZ • Direção de cena Toon-POV
+on:
+  push:
+    branches: ['feat/nz-direcao-2d']
+    paths: ['.github/workflows/nz-direcao-2d.yml']
+  workflow_dispatch:
+    inputs:
+      peca:
+        description: Nome do JSON em nz-teste-skills/toon-pov/nz, sem extensão
+        default: ambas
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  prova:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    env:
+      NZ: nz-teste-skills/toon-pov/nz
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PECA: ${{ inputs.peca || 'ambas' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar peças sem arquivos do exemplo
+        run: |
+          set -euo pipefail
+          mkdir out
+          command -v ffmpeg
+          [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
+          targets=("$PECA")
+          if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
+          for p in "${targets[@]}"; do
+            python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p"
+          done
+      - name: Mesmo motor original e lockfile para as duas histórias
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          python3 "$NZ/figurino.py" kit
+          cd kit
+          node --check engine/kit/char.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install chromium
+      - name: Conferir e exportar, uma peça por vez
+        run: |
+          set -euo pipefail
+          status=0
+          for f in provas/*; do
+            p=$(basename "$f")
+            node kit/bin/toon-pov.mjs check "$f" 2>&1 | tee "out/$p-check.log" || status=1
+            node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
+            ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-info.json"
+            ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=2,scale=180:320,tile=6x4" -frames:v 1 "out/$p.jpg"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-direcao-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
