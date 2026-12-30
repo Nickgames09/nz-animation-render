@@ -1,9 +1,5 @@
 name: NZ prova de Nick e Mira no roundfolk
-on:
-  workflow_dispatch:
-  push:
-    branches: ['feat/nz-roundfolk-dupla']
-    paths: ['.github/workflows/nz-roundfolk-dupla.yml']
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
