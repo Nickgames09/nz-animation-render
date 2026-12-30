@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   toonshorts-roundfolk:
-    name: Espelho atrasado • prova de comédia visual
+    name: Espelho atrasado • revisão de enquadramento
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
