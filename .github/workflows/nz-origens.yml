@@ -1,0 +1,21 @@
+name: NZ • Manifestos e licenças do catálogo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir diretórios e IDs nos commits de origem
+        run: python3 scripts/nz-origens.py origens.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-origens-${{ github.run_id }}
+          path: origens.json
+          retention-days: 14

@@ -69,6 +69,8 @@ def route(root, task, renderer, style=None, animation_skill=None):
         names = [name for name in names if name != "reel-skills-choose-style"]
         names.append(animation_skill)
     names = list(dict.fromkeys(names))
+    if "effects" in names:
+        raise ValueError("effects indisponível para NZ comercial (PolyForm Noncommercial 1.0.0). Usar acabamento NZ.")
     return {"task": task, "renderer": renderer, "selected": [str(root / n / "SKILL.md") for n in names if exists(root, n)],
             "missing": [n for n in names if not exists(root, n)],
             "policy": "usar motor NZ existente por padrão; sem instalar, executar ou baixar; QA e aprovação obrigatórios"}

@@ -12,6 +12,16 @@ class Manager(unittest.TestCase):
         self.assertEqual(s['ids_com_motor_explicito'],1)
         self.assertEqual(s['pins_e_licenca_codigo'],6)
         self.assertEqual(s['candidatos_para_revisao'],4)
+    def test_manifests(self):
+        rows=[m['origem'](r[0]) for r in m['inventory']()]
+        self.assertEqual(len(rows),115)
+        self.assertEqual(len({x['url'] for x in rows}),114)
+        self.assertEqual([r['id'] for r in rows if r['uso_comercial']=='BLOQUEADO'],['effects'])
+        self.assertEqual(sum(r['exemplo_git']!='-' for r in rows),66)
+        for r in rows:
+            self.assertRegex(r['sha256'],'^[a-f0-9]{64}$')
+            self.assertIn(r['commit'],r['url'])
+
     def test_candidate(self):
         for id,fps in [('toonshorts-roundfolk',30),('corpo-por-dentro',60),('animate-cut-paper',24)]:
             r=select(motor=id,fps=fps)
