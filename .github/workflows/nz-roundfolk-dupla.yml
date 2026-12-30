@@ -1,0 +1,97 @@
+name: NZ prova de Nick e Mira no roundfolk
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  toonshorts-roundfolk:
+    name: Nick e Mira • estudo sem áudio
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      # Caminho desta pasta dentro do repo nz-animation-render.
+      TOONSHORTS_DIR: nz-teste-skills/toonshorts
+      # Commit pinned do toonshorts-skill (MIT) — não trocar sem revisar o diff.
+      TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
+      CHROME: /usr/bin/google-chrome
+      # tools/lib.js repassa CHROME_ARGS ao puppeteer; sem --no-sandbox o Chrome dos
+      # runners Ubuntu atuais costuma não subir. O lib já liga --enable-unsafe-swiftshader.
+      CHROME_ARGS: --no-sandbox --disable-dev-shm-usage
+      # Garantia de nada pago: mesmo que existam secrets no repo, este job não os recebe.
+      ELEVENLABS_API_KEY: ""
+      EXA_API_KEY: ""
+    steps:
+      - name: Checkout do repo NZ (onde está o film.js adaptado)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Conferir FFmpeg
+        run: |
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Conferir o Chrome do runner
+        run: |
+          if [ ! -x "$CHROME" ]; then
+            echo "ERRO: $CHROME não existe nesta imagem do runner."
+            echo "Instalar chromium e ajustar a env CHROME do job."
+            exit 1
+          fi
+          "$CHROME" --version
+
+      - name: Clonar toonshorts-skill no commit pinned
+        run: |
+          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
+          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
+          git -C toonshorts-skill rev-parse HEAD
+
+      # Equivalente à parte gratuita do scripts/setup.sh (lido no clone): ele verifica
+      # ffmpeg/node/Chrome (feito acima), instala three + puppeteer-core uma vez em
+      # kits/base e linka node_modules/tools/lib para dentro de cada exemplo.
+      # As seções opcionais Exa/ElevenLabs do setup.sh ficam de fora de propósito.
+      - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
+        run: |
+          cd toonshorts-skill/kits/base
+          npm ci --no-audit --no-fund --loglevel=error
+          cd ../../examples/roundfolk
+          ln -s ../../kits/base/node_modules node_modules
+          ln -s ../../kits/base/tools tools
+          ln -s ../../kits/base/lib lib
+          ls node_modules/three/package.json node_modules/puppeteer-core/package.json
+
+      - name: Aplicar somente o estudo NZ no clone temporário
+        run: |
+          mkdir -p out
+          cp "$TOONSHORTS_DIR/film/src/film.js" toonshorts-skill/examples/roundfolk/src/film.js
+          cp "$TOONSHORTS_DIR/film/film.html" toonshorts-skill/examples/roundfolk/film.html
+          cp "$TOONSHORTS_DIR/dupla.patch" out/
+          cd toonshorts-skill/examples/roundfolk
+          patch --fuzz=0 -p1 < "$GITHUB_WORKSPACE/out/dupla.patch"
+          node --input-type=module --check <src/film.js
+          node --input-type=module --check <src/folk.js
+      - name: Prova de movimento sem música ou locução
+        timeout-minutes: 45
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          set -eo pipefail
+          mkdir -p out
+          node tools/render.js film.html out/estudo.mp4 --to 6 2>&1 | tee out/render.log
+          ffmpeg -v error -i out/estudo.mp4 -an -c:v copy -movflags +faststart out/NZ-dupla-muda.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/NZ-dupla-muda.mp4)" = 180
+          ffmpeg -v error -i out/NZ-dupla-muda.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-dupla-revisao-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          path: |
+            toonshorts-skill/examples/roundfolk/out/NZ-dupla-muda.mp4
+            toonshorts-skill/examples/roundfolk/out/folha.jpg
+            toonshorts-skill/examples/roundfolk/out/render.log
+
