@@ -20,12 +20,31 @@ def registry():
             raise ValueError('Skill desconhecida: '+r['skill'])
     return {r['id']:r for r in rows}
 
+def source_catalog():
+    """Referências declaradas no upstream; não equivalem a homologação."""
+    data=json.loads((ROOT/'docs/NZ-MOTORES.json').read_text(encoding='utf8'))
+    results={}
+    for id,group,kind,_ in inventory():
+        if kind!='estilo':
+            continue
+        source=data['fontes_catalogo'].get('reel' if id.startswith('reel-skills-') else group)
+        if not source:
+            continue
+        slug=id.removeprefix(source['prefixo'])
+        slug=source.get('aliases',{}).get(slug,slug)
+        results[id]=dict(repo=source['repo'],commit=source['commit'],
+                         path=source['template'].format(grupo=group,slug=slug),
+                         licenca_codigo=source['licenca_codigo'],
+                         estado='REFERENCIA_DOCUMENTAL',evidencia=source['evidencia'])
+    return results
+
 def coverage():
     catalog=inventory()
     motors=registry()
     mapped={x['skill'] for x in motors.values() if x['skill'] is not None}
     return dict(ids=len(catalog),estilos=sum(r[2]=='estilo' for r in catalog),
                 apoios=sum(r[2]=='apoio' for r in catalog),ids_com_motor_explicito=len(mapped),
+                ids_com_fonte_documental=len(set(source_catalog())|mapped),
                 motores_historicos=len(motors),pins_e_licenca_codigo=sum(pinned(r) for r in motors.values()),
                 candidatos_para_revisao=sum(pinned(r) and not r["pendencias_execucao"] for r in motors.values()),
                 aprovacoes_artisticas_registradas=sum(r["arte_aprovada"] is True for r in motors.values()))
@@ -61,6 +80,7 @@ def select(motor=None,style=None,formato='vertical',fps=None,mode='revisao'):
     if mode=='producao':
         errors.append('Exigir tema inédito, direitos, preflight editorial, QA técnico, artístico e aprovação do modelo')
     return dict(estado='BLOQUEADO' if errors else 'CANDIDATO_REVISAO',falhas=errors,registro=row,
+                fonte_documental=source_catalog().get(style),
                 executar=False,publicacao=False,
                 requisitos=['Conferir direitos de assets e dependências','Confirmar custo zero e capacidade do Actions',
                            'Executar apenas motor original no Actions','Registrar artifact e QA técnico/artístico'])
