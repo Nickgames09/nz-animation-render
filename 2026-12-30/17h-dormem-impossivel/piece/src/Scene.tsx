@@ -178,11 +178,14 @@ const Otter: React.FC<{ t: number; p: [number, number, number]; scale?: number;
           <Sph p={[0, 0.68, 0.04]} s={[0.34, 0.36, 0.22]} c="#5d4030" />
         </group>
         {/* pata interna estendida p/ segurar a parceira */}
-        <group position={[inner * 0.5, 0.38, 0.42]} rotation={[0, 0, inner * -1.32]}>
-          <Box p={[0, 0.34, 0]} s={[0.24, 0.74, 0.2]} c="#6b4a2f" />
-          <Sph p={[0, 0.76, 0.05]} s={[0.38, 0.4, 0.24]} c="#5d4030" />
+        {/* braco curto e quase horizontal: centro da patinha em x local
+            inner*0.956, y 0.584 — parceiras posicionadas p/ as patinhas se
+            tocarem no centro sem cruzar (sem X, sem vao) */}
+        <group position={[inner * 0.5, 0.38, 0.42]} rotation={[0, 0, inner * -1.15]}>
+          <Box p={[0, 0.22, 0]} s={[0.24, 0.52, 0.2]} c="#6b4a2f" />
+          <Sph p={[0, 0.5, 0.05]} s={[0.38, 0.4, 0.24]} c="#5d4030" />
           {[-0.1, 0, 0.1].map((x, i) => (
-            <Sph key={i} p={[x, 0.94, 0.1]} s={[0.11, 0.13, 0.1]} c="#4c3423" />))}
+            <Sph key={i} p={[x, 0.6, 0.1]} s={[0.11, 0.13, 0.1]} c="#4c3423" />))}
         </group>
         {/* pes nadadeira na linha d'agua */}
         {([-1, 1] as const).map((side) => (
@@ -297,11 +300,18 @@ const Shot0: React.FC<{ t: number }> = ({ t }) => (
     <Box p={[0, 2.05, -2.6]} s={[11, 1.5, 0.3]} c="#f2a65a" />
     <Box p={[0, 0.45, -2.6]} s={[11, 1.9, 0.3]} c="#1d5f7a" />
     <Moon p={[2.55, 4.35, -2.3]} s={0.62} />
-    <Branch p={[0, 4.62, -0.6]} len={6.4} thick={0.2} />
-    <Bat t={t} p={[-0.55, 2.62, -0.4]} scale={0.62} />
-    <Bat t={t} p={[1.15, 2.85, -0.9]} scale={0.44} seed={2.4} />
-    <Otter t={t} p={[-0.78, 1.72, -0.2]} scale={0.52} inner={1} />
-    <Otter t={t} p={[0.78, 1.72, -0.2]} scale={0.52} inner={-1} seed={1.7} />
+    <Branch p={[0, 4.35, -0.6]} len={6.4} thick={0.2} />
+    {/* pes no galho: p.y = 4.35 - 1.62*scale */}
+    <Bat t={t} p={[-0.55, 3.35, -0.4]} scale={0.62} />
+    <Bat t={t} p={[1.05, 3.64, -0.9]} scale={0.44} seed={2.4} />
+    {/* lontras deitadas flutuando: corpo baixo na faixa da agua, patinhas
+        juntas no centro (x = 0.956*0.52 + 0.07), espuma na linha d'agua
+        cobrindo os pes — nada em pe sobre a faixa */}
+    <Otter t={t} p={[-0.57, 1.45, -0.2]} scale={0.52} inner={1} />
+    <Otter t={t} p={[0.57, 1.45, -0.2]} scale={0.52} inner={-1} seed={1.7} />
+    <Cyl p={[0, 1.14, -0.05]} s={[2.5, 0.07, 0.95]} c="#2e93ad" o={0.75} flat />
+    {[-0.95, -0.48, 0, 0.48, 0.95].map((x, i) => (
+      <Sph key={i} p={[x + Math.sin(t * 2 + i * 1.7) * 0.05, 1.2, 0.32]} s={[0.55, 0.2, 0.22]} c="#e8f7fd" o={0.9} flat />))}
     <Dolphin t={t} p={[0, 0.78, -0.2]} scale={0.52} eyeOpen />
     <Particles t={t} n={16} area={[6, 4.4, 1]} base={[0, 0.5, 0.6]} fall={0.16} size={0.045} c="#fff3b0" seed={3} />
   </group>);
@@ -316,8 +326,8 @@ const Shot1: React.FC<{ t: number }> = ({ t }) => (
     <Moon p={[2.6, 3.9, -3.1]} s={0.85} />
     <Branch p={[0, 3.62, 0]} len={7.4} />
     <Bat t={t} p={[0, 1.8, 0.25]} scale={1.12} />
-    <Bat t={t} p={[-2.15, 2.45, -1.5]} scale={0.55} seed={2.1} />
-    <Bat t={t} p={[2.3, 2.7, -1.8]} scale={0.46} seed={4.2} />
+    <Bat t={t} p={[-2.15, 2.73, -1.5]} scale={0.55} seed={2.1} />
+    <Bat t={t} p={[2.3, 2.87, -1.8]} scale={0.46} seed={4.2} />
     {/* cristais em primeiro plano */}
     {[-2.5, -2.05, 2.15, 2.6].map((x, i) => (
       <Cone key={i} p={[x, 0.42, 1.35]} r={[0, 0, (i % 2 ? -0.22 : 0.2)]} s={[0.5, 1.05 + (i % 2) * 0.35, 0.42]}
@@ -362,10 +372,10 @@ const Shot3: React.FC<{ t: number }> = ({ t }) => (
     <Cloud p={[2.6 + Math.sin(t * 0.3) * 0.35, 4.35, -3.2]} s={0.9} c="#ffe9d6" />
     <Kelp p={[-2.75, 0.1, -1.6]} s={1.05} t={t} seed={1} />
     <Kelp p={[2.8, 0.1, -1.9]} s={0.92} t={t} seed={5} />
-    <Otter t={t} p={[-0.82, 1.55, 0.15]} scale={0.97} inner={1} />
-    <Otter t={t} p={[0.82, 1.55, 0.15]} scale={0.97} inner={-1} seed={1.7} />
-    {/* coracaozinho sobre as patinhas juntas */}
-    <group position={[0, 2.62 + Math.sin(t * 2.4) * 0.06, 0.75]} scale={[1 + Math.sin(t * 4.8) * 0.08, 1, 1]}>
+    <Otter t={t} p={[-0.98, 1.58, 0.15]} scale={0.92} inner={1} />
+    <Otter t={t} p={[0.98, 1.58, 0.15]} scale={0.92} inner={-1} seed={1.7} />
+    {/* coracaozinho sobre as patinhas juntas (patinhas em y~2.12) */}
+    <group position={[0, 2.44 + Math.sin(t * 2.4) * 0.06, 0.75]} scale={[1 + Math.sin(t * 4.8) * 0.08, 1, 1]}>
       <Sph p={[-0.11, 0.07, 0]} s={[0.26, 0.26, 0.12]} c="#e86a92" flat />
       <Sph p={[0.11, 0.07, 0]} s={[0.26, 0.26, 0.12]} c="#e86a92" flat />
       <Cone p={[0, -0.14, 0]} r={[0, 0, Math.PI]} s={[0.42, 0.42, 0.12]} c="#e86a92" flat />
@@ -382,21 +392,26 @@ const Shot4: React.FC<{ t: number }> = ({ t }) => {
       <Box p={[0, 3.9, -3.6]} s={[11, 2.6, 0.3]} c="#7a5f96" />
       <Moon p={[2.6, 4.25, -3.3]} s={0.8} />
       <Cloud p={[-2.6, 4.4, -3.2]} s={0.85} c="#cfc4f0" />
-      <Kelp p={[-2.85, 0.05, -1.4]} s={1.15} t={t} seed={2} />
-      <Kelp p={[2.9, 0.05, -2.0]} s={0.85} t={t} seed={8} />
+      {/* kelp curto, atras e nas bordas: nao cobre pernas nem a legenda */}
+      <Kelp p={[-2.35, 0.05, -1.9]} s={0.75} t={t} seed={2} />
+      <Kelp p={[2.4, 0.05, -2.1]} s={0.68} t={t} seed={8} />
       {/* par segurado (kelp enrolado numa delas), firme no centro */}
-      <Otter t={t} p={[-0.82, 1.5, 0.15]} scale={0.97} inner={1} kelp />
-      <Otter t={t} p={[0.82, 1.5, 0.15]} scale={0.97} inner={-1} seed={1.7} />
+      <Otter t={t} p={[-0.98, 1.54, 0.15]} scale={0.92} inner={1} kelp />
+      <Otter t={t} p={[0.98, 1.54, 0.15]} scale={0.92} inner={-1} seed={1.7} />
       {/* folha solta levada pela correnteza p/ contraste */}
-      <group position={[lerp(-2.9, 3.1, (t * 0.24) % 1), 0.95 + Math.sin(t * 3) * 0.09, 1.0]}
+      <group position={[lerp(-2.9, 3.1, (t * 0.24) % 1), 0.78 + Math.sin(t * 3) * 0.05, 0.95]}
         rotation={[0, 0, t * 1.6]}>
         <Sph s={[0.62, 0.3, 0.1]} c="#46b07c" flat />
       </group>
-      {/* fitas da correnteza */}
-      {[0, 1, 2].map((i) => {
-        const ph = (t * 0.5 + i / 3) % 1;
-        return <Box key={i} p={[lerp(-3.4, 3.4, ph), 1.15 + i * 0.55, 0.95]} s={[0.95, 0.07, 0.04]}
-          c="#bfe9f7" o={0.65} flat />; })}
+      {/* correnteza ATRAS do par (z=-0.7) + espuma so nas laterais na
+          linha d'agua: nenhuma fita atravessa a barriga como barra */}
+      {[0, 1].map((i) => {
+        const ph = (t * 0.5 + i / 2) % 1;
+        return <Box key={i} p={[lerp(-3.2, 3.2, ph), 1.0 + i * 0.42, -0.7]} s={[1.25, 0.07, 0.04]}
+          c="#bfe9f7" o={0.55} flat />; })}
+      {([-1, 1] as const).map((side) => (
+        <Box key={side} p={[side * (1.68 + Math.sin(t * 2.6 + side) * 0.07), 0.82, 0.95]}
+          s={[0.55, 0.06, 0.04]} c="#dff4fc" o={0.8} flat />))}
       <Waves t={t} y={0.58} c="#2e93ad" />
       <Particles t={t} n={14} area={[6, 2.4, 1]} base={[0, 1.0, 0.7]} fall={0.34} size={0.045} c="#dff4fc" seed={17} />
       {/* leve deriva do par inteiro e volta (seguras, nao vao embora) */}
@@ -456,25 +471,33 @@ const Shot7: React.FC<{ t: number }> = ({ t }) => (
   <group>
     <Base ground="#3d3358" hill="#2c2440" path="#574a78" />
     <Box p={[0, 3.6, -3.6]} s={[11, 3.8, 0.3]} c="#241c38" />
-    <Moon p={[-2.7, 4.4, -3.3]} s={0.75} />
-    <Cloud p={[2.7, 4.5, -3.3]} s={0.8} c="#cfc4f0" />
-    {/* podio 3 - 2 - 1 (1 mais alto, centro) */}
-    <Box p={[-1.72, 0.55, -0.3]} s={[1.35, 1.15, 1.1]} c="#8a6a3b" />
-    <Box p={[1.72, 0.72, -0.3]} s={[1.35, 1.5, 1.1]} c="#a8b8c8" />
-    <Box p={[0, 0.95, -0.3]} s={[1.5, 1.95, 1.15]} c="#f6c453" />
-    {/* nº3 morcego pendurado no arco sobre o degrau dele */}
-    <Branch p={[-1.72, 3.28, -0.1]} len={2.3} thick={0.17} />
-    <Bat t={t} p={[-1.72, 2.14, 0.05]} scale={0.7} />
-    {/* nº2 lontras na banheirinha sobre o degrau */}
-    <Cyl p={[1.72, 1.62, -0.15]} s={[1.55, 0.5, 1.0]} c="#2e93ad" />
-    <Otter t={t} p={[1.38, 2.02, 0.05]} scale={0.5} inner={1} />
-    <Otter t={t} p={[2.06, 2.02, 0.05]} scale={0.5} inner={-1} seed={1.7} />
-    {/* nº1 golfinho sobre o topo, olho aberto */}
-    <Cyl p={[0, 2.02, -0.2]} s={[2.3, 0.42, 1.1]} c="#2e93ad" />
-    <Dolphin t={t} p={[0, 2.62, 0.05]} scale={0.56} eyeOpen />
-    <Brain p={[0.55, 3.62, 0.5]} s={0.72} awakeLeft />
+    <Moon p={[-2.05, 4.15, -3.3]} s={0.68} />
+    <Cloud p={[2.1, 4.3, -3.3]} s={0.72} c="#cfc4f0" />
+    {/* podio 3-2-1 compacto e baixo (tops 0.75/1.0/1.3), largura total
+        +-2.08 c/ margem nas bordas na camera afastada (z~8.45, fov 50) */}
+    <Box p={[-1.45, 0.38, -0.3]} s={[1.25, 0.75, 1.1]} c="#8a6a3b" />
+    <Box p={[1.45, 0.5, -0.3]} s={[1.25, 1.0, 1.1]} c="#a8b8c8" />
+    <Box p={[0, 0.65, -0.3]} s={[1.4, 1.3, 1.15]} c="#f6c453" />
+    {/* no3 morcego pendurado em arco com postes sobre o degrau dele */}
+    <Box p={[-1.95, 1.68, -0.1]} s={[0.09, 1.86, 0.09]} c="#6b4a2f" />
+    <Box p={[-0.95, 1.68, -0.1]} s={[0.09, 1.86, 0.09]} c="#6b4a2f" />
+    <Branch p={[-1.45, 2.6, -0.1]} len={1.5} thick={0.16} />
+    <Bat t={t} p={[-1.45, 1.63, 0.05]} scale={0.6} />
+    {/* no2 DUAS lontras na banheirinha, patinhas juntas no centro dela,
+        segunda lontra a frente e um pouco mais alta (nunca escondida) */}
+    <Cyl p={[1.45, 1.18, -0.15]} s={[1.5, 0.36, 0.95]} c="#2e93ad" />
+    <Otter t={t} p={[1.02, 1.52, 0.12]} scale={0.4} inner={1} />
+    <Otter t={t} p={[1.88, 1.57, 0.3]} scale={0.4} inner={-1} seed={1.7} />
+    {[-0.45, 0, 0.45].map((x, i) => (
+      <Sph key={i} p={[1.45 + x, 1.38, 0.42]} s={[0.42, 0.16, 0.18]} c="#e8f7fd" o={0.9} flat />))}
+    {/* no1 golfinho sobre a piscininha do topo, olho aberto */}
+    <Cyl p={[0, 1.48, -0.2]} s={[2.0, 0.36, 1.05]} c="#2e93ad" />
+    <Dolphin t={t} p={[0, 1.92, 0.1]} scale={0.44} eyeOpen />
+    {[-0.6, -0.2, 0.25, 0.65].map((x, i) => (
+      <Sph key={i} p={[x, 1.68, 0.45]} s={[0.44, 0.17, 0.18]} c="#e8f7fd" o={0.9} flat />))}
+    <Brain p={[0.5, 2.85, 0.5]} s={0.65} awakeLeft />
     {/* confete calmo */}
-    <Particles t={t} n={18} area={[6.2, 3.8, 1.2]} base={[0, 0.9, 0.8]} fall={0.28} size={0.055} c="#ffd66e" seed={31} />
+    <Particles t={t} n={18} area={[5.4, 3.4, 1.2]} base={[0, 0.7, 0.8]} fall={0.28} size={0.055} c="#ffd66e" seed={31} />
   </group>);
 
 const SHOTS = [Shot0, Shot1, Shot2, Shot3, Shot4, Shot5, Shot6, Shot7];
@@ -490,7 +513,7 @@ const CAMS: [CamKey, CamKey][] = [
   [{ pos: [0.55, 2.3, 7.0], look: [0, 2.15, 0], fov: 47 }, { pos: [-0.45, 2.18, 6.55], look: [0, 2.18, 0], fov: 47 }],
   [{ pos: [-0.5, 2.4, 7.45], look: [0, 2.3, 0], fov: 47 }, { pos: [0.4, 2.28, 7.0], look: [0, 2.32, 0], fov: 47 }],
   [{ pos: [0.5, 2.45, 7.45], look: [0, 2.35, 0], fov: 47 }, { pos: [-0.4, 2.32, 7.0], look: [0, 2.38, 0], fov: 47 }],
-  [{ pos: [-0.45, 2.5, 7.5], look: [0, 2.4, 0], fov: 47 }, { pos: [0.4, 2.38, 7.05], look: [0, 2.42, 0], fov: 47 }],
+  [{ pos: [-0.15, 2.2, 8.6], look: [0, 2.05, 0], fov: 50 }, { pos: [0.15, 2.14, 8.3], look: [0, 2.05, 0], fov: 50 }],
 ];
 const CameraRig: React.FC<{ t: number; shot: number }> = ({ t, shot }) => {
   const { camera } = useThree();
@@ -580,11 +603,11 @@ export const NzDormemImpossivel: React.FC = () => {
           <div style={{ ...pill, fontSize: 40 }}>METADE <span style={{ color: "#ffd66e" }}>ACORDADA</span></div>
         </div>)}
       {showChoice && (
-        <div style={{ position: "absolute", top: 1165, left: 40, right: 40,
-          display: "flex", justifyContent: "center", gap: 20 }}>
-          <div style={{ ...pill, fontSize: 47 }}>MORCEGO</div>
-          <div style={{ ...pill, fontSize: 47 }}>LONTRA</div>
-          <div style={{ ...pill, background: "#ffd66e", color: "#14202a", fontSize: 47 }}>GOLFINHO?</div>
+        <div style={{ position: "absolute", top: 1130, left: 72, right: 72,
+          display: "flex", justifyContent: "center", gap: 14 }}>
+          <div style={{ ...pill, fontSize: 40, padding: "12px 20px" }}>MORCEGO</div>
+          <div style={{ ...pill, fontSize: 40, padding: "12px 20px" }}>LONTRA</div>
+          <div style={{ ...pill, background: "#ffd66e", color: "#14202a", fontSize: 40, padding: "12px 20px" }}>GOLFINHO?</div>
         </div>)}
     </AbsoluteFill>);
 };

@@ -53,3 +53,17 @@ z≈6,4–7,5, look no centro), metade inferior preenchida (cristais, ondas,
 corais, pódio), nenhuma cena parada, legenda em todos os trechos (22 blocos
 sincronizados, sem buraco > gap de 0,14 s entre frases). Render enxuto:
 esferas 14×10, partículas ≤18/cena, shadow-map 512, sem pós.
+
+## v2 — correções do QA REPROVADO (2026-12-30)
+
+1. Shot 8/pódio: câmera afastada (z 8,6→8,3, fov 50, glide ±0,15),
+   blocos mais baixos (tops 0,75/1,0/1,3) e compactos (±2,08 c/ margem),
+   morcego+DUAS lontras (2ª à frente/mais alta)+golfinho centralizados,
+   pílulas fonte 40 c/ inset 72px (MORCEGO inteira).
+2. Lontras (12,07–20,68s e demais pares): braço interno curto/horizontal,
+   patinhas se tocando no centro sem cruzar (sem X, sem vão).
+3. Gancho 0–3,6s: morcegos agarrados no galho (pés em contato),
+   lontras flutuando baixas c/ espuma na linha d'água, não em pé na faixa.
+4. 16,2–20,68s: correnteza atrás do par + espuma só nas laterais (sem
+   fita atravessando a barriga); kelp curto atrás/nas bordas, sem cobrir
+   pernas/legenda.

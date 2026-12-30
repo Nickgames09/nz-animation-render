@@ -12,6 +12,9 @@
 // acordada vigia, metades trocam). Voz C speed 110, 35,767s, 1073 frames
 // a 30fps, 8 microcenas. Render enxuto p/ swangle: esferas 14x10,
 // particulas <=18/cena, shadow-map 512.
+// v2: correcoes do QA REPROVADO aplicadas em piece/src/Scene.tsx
+// (podio afastado/compacto, patinhas no centro sem X, contato no gancho,
+// correnteza atras do par, kelp fora das pernas/legenda). Sem geometria aqui.
 const TEMA = {
   nome: "nz-2026-12-30-17h-dormem-impossivel",
   formato: "RANKING3",
