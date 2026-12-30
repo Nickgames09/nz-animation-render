@@ -1,8 +1,5 @@
 name: NZ • Manifestos e licenças do catálogo
 on:
-  push:
-    branches: ['feat/nz-origens']
-    paths: ['.github/workflows/nz-origens.yml']
   workflow_dispatch:
 permissions:
   contents: read

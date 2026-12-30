@@ -101,6 +101,33 @@ def inspect_row(row, folder, files, refs):
     return result
 
 
+def index(report):
+    if report.get('schema')!=1 or report.get('publicar') is not False:
+        raise ValueError('Relatório incompatível')
+    rows=report['itens']
+    ids=[r['id'] for r in rows]
+    expected={r[0] for r in manager['inventory']()}
+    if len(ids)!=len(expected) or set(ids)!=expected:
+        raise ValueError('ID omitido ou repetido')
+    lines=['id\tfonte\tcommit\tmanifesto\tsha256\texemplo_git']
+    sources=fontes()
+    for row in sorted(rows,key=lambda item:item['id']):
+        group=row['fonte']
+        base=sources[group]
+        if any(report['fontes'][group][k]!=base[k] for k in ('repo','commit')):
+            raise ValueError('Commit diferente do registro')
+        path=row['manifesto']
+        if not path or '..' in path or not re.fullmatch(r'[a-zA-Z0-9._/-]*SKILL[.]md',path):
+            raise ValueError('Manifesto ausente ou inválido')
+        if not re.fullmatch('[a-f0-9]{64}',row['sha256']):
+            raise ValueError('Hash inválido')
+        example=row.get('exemplo_blob','')
+        if group=='reel' and row['tipo']=='estilo' and not re.fullmatch('[a-f0-9]{40}',example):
+            raise ValueError('Exemplo sem referência')
+        lines.append('\t'.join([row['id'],group,base['commit'],path,row['sha256'],example or '-']))
+    return '\n'.join(lines)+'\n'
+
+
 def main(dest):
     groups=fontes()
     rows=manager['inventory']()
@@ -139,4 +166,10 @@ def main(dest):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('saida',type=Path)
-    raise SystemExit(main(parser.parse_args().saida))
+    parser.add_argument('--indexar',type=Path,help='Gera índice local a partir de um relatório do Actions')
+    args=parser.parse_args()
+    if args.indexar:
+        txt=index(json.loads(args.indexar.read_text(encoding='utf8')))
+        args.saida.write_text(txt,encoding='utf8')
+    else:
+        raise SystemExit(main(args.saida))

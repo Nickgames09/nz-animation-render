@@ -1,5 +1,6 @@
 """Consulta catálogo NZ e evidências. Não instala ou executa motores."""
 import argparse
+import csv
 import json
 import re
 import runpy
@@ -38,11 +39,33 @@ def source_catalog():
                          estado='REFERENCIA_DOCUMENTAL',evidencia=source['evidencia'])
     return results
 
+def origem(style):
+    with (ROOT/'docs/NZ-ORIGENS.tsv').open(encoding='utf8') as stream:
+        row=next((r for r in csv.DictReader(stream,delimiter='\t') if r['id']==style),None)
+    if not row:
+        return None
+    group=row['fonte']
+    data=json.loads((ROOT/'docs/NZ-MOTORES.json').read_text(encoding='utf8'))
+    sources=json.loads((ROOT/'docs/NZ-APOIOS.json').read_text(encoding='utf8'))
+    sources.update(data['fontes_catalogo'])
+    sources['animated-shorts']=next(m for m in data['motores'] if m['id']=='cartoon-3d-short')
+    src=sources[group]
+    if row['commit']!=src['commit']:
+        raise ValueError('Refazer auditoria da origem após mudar pin')
+    route='https://github.com/{}/blob/{}/{}'.format(src['repo'],src['commit'],row['manifesto'])
+    return dict(row,url=route,uso_comercial='BLOQUEADO' if style=='effects' else 'REVISAR')
+
+
 def coverage():
     catalog=inventory()
     motors=registry()
     mapped={x['skill'] for x in motors.values() if x['skill'] is not None}
-    return dict(ids=len(catalog),estilos=sum(r[2]=='estilo' for r in catalog),
+    with (ROOT/'docs/NZ-ORIGENS.tsv').open(encoding='utf8') as stream:
+        entries=list(csv.DictReader(stream,delimiter='\t'))
+    if len(entries)!=len(catalog) or {x['id'] for x in entries}!={x[0] for x in catalog}:
+        raise ValueError('Origem ausente ou duplicada')
+    return dict(ids_com_manifesto=len(entries),manifestos_distintos=len({(r['fonte'],r['manifesto']) for r in entries}),
+                ids=len(catalog),estilos=sum(r[2]=='estilo' for r in catalog),
                 apoios=sum(r[2]=='apoio' for r in catalog),ids_com_motor_explicito=len(mapped),
                 ids_com_fonte_documental=len(set(source_catalog())|mapped),
                 motores_historicos=len(motors),pins_e_licenca_codigo=sum(pinned(r) for r in motors.values()),
@@ -80,7 +103,7 @@ def select(motor=None,style=None,formato='vertical',fps=None,mode='revisao'):
     if mode=='producao':
         errors.append('Exigir tema inédito, direitos, preflight editorial, QA técnico, artístico e aprovação do modelo')
     return dict(estado='BLOQUEADO' if errors else 'CANDIDATO_REVISAO',falhas=errors,registro=row,
-                fonte_documental=source_catalog().get(style),
+                fonte_documental=source_catalog().get(style),manifesto=origem(style) if style else None,
                 executar=False,publicacao=False,
                 requisitos=['Conferir direitos de assets e dependências','Confirmar custo zero e capacidade do Actions',
                            'Executar apenas motor original no Actions','Registrar artifact e QA técnico/artístico'])
