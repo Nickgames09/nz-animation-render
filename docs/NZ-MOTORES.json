@@ -34,9 +34,10 @@
         "fps_nativo": 30,
         "runs": [
           "51364732733",
-          "52763506109"
+          "52763506109",
+          "52810139866"
         ],
-        "status": "Histórico OK; novo modelo sem som, arte pendente"
+        "status": "Histórico OK; duas provas de modelo sem áudio, QA REVISAR, arte pendente"
       },
       "situacao": "revisao",
       "arte_aprovada": false,
