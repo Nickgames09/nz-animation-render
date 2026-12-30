@@ -33,13 +33,16 @@ def validate(plan):
         ids.add(tag)
         require(type(p['frames']) is int and p['frames'] > 0, tag+' duração')
         dur = p['frames']/FPS
-        require(p['acao'].strip() and p['fundo'] in ('telhados','torre','baia','olho','nuvens'), tag+' cenário ou ação')
+        require(p['acao'].strip() and p['fundo'] in ('telhados','torre','baia','olho','nuvens','galeria','selo'), tag+' cenário ou ação')
         words = p['texto'].split()
         require(2 <= len(words) <= 5 and 0 <= p['destaque'] < len(words), tag+' legenda')
         require(p['camera']['plano'] in ('fs','ms','cu','mcu','ws','xcu') and
                 p['camera']['move'] in ('in','out','left','right'), tag+' câmera')
         actors = [a['id'] for a in p['atores']]
         require((actors or 'caixa' in p['camera']) and len(set(actors)) == len(actors), tag+' elenco')
+        if 'escolha' in p:
+            require(p is shots[-1] and p['escolha']==['USAR','GUARDAR'] and not p.get('nivel')
+                    and not p.get('fala'),tag+' voto somente no fim, sem diálogo ou placa concorrente')
         if p.get('fala'):
             require(p['fala'] in actors and p.get('boca'),tag+' sem intérprete/tempos')
             last = 0

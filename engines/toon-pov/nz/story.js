@@ -79,7 +79,18 @@ for(const p of plan.planos){
         const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));
         textLine(c,['NICK','NV',String(n)],H*.107,58,2);
       }
-      if(p.texto && t>=(p.entrada??0) && t<(p.saida??S.dur)){
+      if(p.escolha){
+        textLine(c,['CLASSE','???'],H*.103,58,1);
+        // Etiquetas para voto por comentário. Os dois lados recebem o mesmo peso.
+        p.escolha.forEach((label,i)=>{
+          const x=W*(i ? .663 : .277),y=H*.787+follow(t,0,.19,30,0);
+          c.save();c.beginPath();c.roundRect(x-191,y-60,382,120,34);
+          c.fillStyle=i?'#183559':'#542c40';c.strokeStyle=i?'#67fff2':'#ffd269';
+          c.lineWidth=7;c.fill();c.stroke();
+          c.fillStyle='#fffef1';c.font='58px ToonHead';c.textBaseline='middle';c.textAlign='center';
+          c.fillText(label,x,y,344);c.restore()
+        })
+      }else if(p.texto && t>=(p.entrada??0) && t<(p.saida??S.dur)){
         textLine(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),H*.763,74,p.destaque)
       }
     },{screen:true,post:true})

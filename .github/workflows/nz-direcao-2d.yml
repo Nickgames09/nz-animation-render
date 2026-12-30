@@ -1,9 +1,12 @@
 name: NZ • Direção 2D e ensaio de movimento
 on:
+  push:
+    branches: ['feat/nz-direcao-2d']
+    paths: ['.github/workflows/nz-direcao-2d.yml']
   workflow_dispatch:
     inputs:
       peca:
-        description: Nome do JSON em engines/toon-pov/nz, sem extensão
+        description: torre, mare, escolha, ambas (torre e mare) ou outra peça sem extensão
         default: ambas
         required: true
         type: string
@@ -17,7 +20,7 @@ jobs:
     env:
       NZ: engines/toon-pov/nz
       PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
-      PECA: ${{ inputs.peca || 'ambas' }}
+      PECA: ${{ inputs.peca || 'escolha' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +44,7 @@ jobs:
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
           for p in "${targets[@]}"; do
             refs=()
-            for old in torre mare; do
+            for old in torre mare escolha; do
               if [[ "$p" != "$old" ]]; then refs+=(--anterior "$NZ/$old.json"); fi
             done
             python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p" "${refs[@]}"

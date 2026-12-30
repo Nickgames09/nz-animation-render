@@ -1,0 +1,47 @@
+{
+  "titulo": "A última carga",
+  "tema": "O último uso da chave devolve os níveis, mas apaga a memória de Mira",
+  "motor": "toon-pov", "tipo": "prova",
+  "planos": [
+    {
+      "id":"saldo","frames":36,"acao":"consultar_inventario","fundo":"galeria","look":"lamp",
+      "camera":{"plano":"fs","move":"left"},"nivel":[0],
+      "texto":"Uma carga restante.","destaque":1,
+      "atores":[{"id":"nick","pose":"hold-one","turn":0.32,"expr":"worried","escala":0.72,
+        "opcoes":{"dx":34,"y":34},"objeto":"chave",
+        "atuacao":[[0.05,"olhar",[0.76,0.36]],[0.32,"pose","hold-one",0.45,{"dx":34,"y":54}],[0.51,"rosto","surprised",0.24],[0.72,"virar",0.1,0.38]]}]
+    },
+    {
+      "id":"oferta","frames":36,"acao":"pesar_ganho_de_niveis","fundo":"selo","look":"night",
+      "camera":{"plano":"fs","move":"in","caixa":[-54,-161,54,-53]},
+      "texto":"Recupera 12 níveis.","destaque":1,"atores":[]
+    },
+    {
+      "id":"duvida","frames":34,"acao":"investigar_custo","fundo":"galeria","look":"lamp",
+      "camera":{"plano":"mcu","move":"left"},"texto":"Qual é o preço?","destaque":3,
+      "atores":[{"id":"mira","pose":"hips","expr":"smirk","turn":-0.38,
+        "atuacao":[[0.13,"pose","crossed",0.38],[0.31,"olhar",[-0.6,-0.55]],[0.41,"rosto","worried",0.23],[0.6,"virar",0.12,0.4]]}]
+    },
+    {
+      "id":"lembranca","frames":44,"acao":"apagar_memoria_da_amiga","fundo":"selo","look":"night",
+      "camera":{"plano":"ms","move":"out"},"texto":"Esquecer a Mira.","destaque":2,"esquecer":true,
+      "atores":[{"id":"mira","pose":"down","expr":"happy","turn":0.27,
+        "atuacao":[[0.09,"pose","chest",0.53],[0.14,"olhar",[0.65,0.1]],[0.36,"cabeca",{"tilt":8}],[0.58,"rosto","sad",0.4]]}]
+    },
+    {
+      "id":"recusa","frames":32,"acao":"recuar_antes_de_aceitar","fundo":"galeria","look":"lamp",
+      "camera":{"plano":"cu","move":"out","detalhe":true},
+      "texto":"E agora, Nick?","destaque":2,
+      "atores":[{"id":"nick","pose":"chest","expr":"shock","turn":0.33,
+        "atuacao":[[0.05,"olhar",[-0.72,0.6]],[0.24,"virar",-0.25,0.45],[0.44,"rosto","worried",0.25],[0.47,"pose","down",0.35]]}]
+    },
+    {
+      "id":"voto","frames":58,"acao":"submeter_decisao_ao_publico","fundo":"galeria","look":"lamp",
+      "camera":{"plano":"fs","move":"out","forca":0.09},"texto":"Você decide.","destaque":1,
+      "atores":[{"id":"nick","pose":"hold-one","expr":"worried","turn":-0.16,"escala":0.84,
+        "opcoes":{"dx":32,"y":32},"objeto":"chave",
+        "atuacao":[[0.1,"olhar",[-0.8,0.64]],[0.28,"pose","hold-one",0.55,{"dx":34,"y":51}],[0.71,"virar",0.28,0.42],[0.83,"olhar",[0.68,0.77]],[1.26,"virar",0,0.37],[1.45,"olhar",[0,0]]]}],
+      "escolha":["USAR","GUARDAR"]
+    }
+  ]
+}
