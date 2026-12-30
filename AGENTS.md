@@ -20,3 +20,8 @@ A prioridade é a qualidade final: preservar todos os estilos do catálogo, moto
 - Manter mudanças pequenas e reversíveis; testar o necessário e relevante, medir saídas antes/depois quando alterar a otimização. Se falhar, manter logs e comunicar o erro real. Não trocar qualidade visual ou funcional por economia.
 - Resposta final compacta: alterações, arquivos, ferramentas, economia medida (distinguir bytes/linhas de tokens), testes e pendências.
 <!-- NZ_TOKEN_PROTOCOL_END -->
+
+## Produção editorial NZ (opt-in)
+- Usar somente a especialidade necessária de .agents/skills/nz-*/SKILL.md e docs/NZ-EDITORIAL.md. São módulos do projeto, não instalação pessoal nem agentes simultâneos.
+- Preflight, transcrição, métricas, mapa de mistério e detector de congelamento: pipeline/scripts/nz_editorial.py. Resultados são subgates, jamais autorização automática; histórico/arte/áudio/licenças conferidos pela Geo; Nicolas aprova modelo novo e merge.
+- Preservar os 115 IDs originais; dez tratamentos são mapeamentos de candidatos, não homologação. Motor original via rota aprovada, sem clone, compras, afiliados ou postagem automática.
