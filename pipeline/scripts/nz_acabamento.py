@@ -197,6 +197,48 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None):
     return output
 
 
+def validar_proxy(path, master, n):
+    v,a,sec=probe(path)
+    if not v:
+        return {"falhas":["Sem imagem"]}
+    erros=[]
+    rate=Fraction(v["avg_frame_rate"])
+    timing=cadencia(path,float(rate))
+    if (v["width"],v["height"])!=(720,1280):
+        erros.append("Resolução fora de 720×1280")
+    if (v.get("codec_name")!="h264" or v.get("profile")!="High" or v.get("pix_fmt")!="yuv420p"
+            or v.get("sample_aspect_ratio")!="1:1" or not orientacao_ok(v)):
+        erros.append("Revisar H.264 High, 4:2:0, SAR e orientação")
+    if v.get("color_range")!="tv" or any(v.get(k)!="bt709" for k in ("color_space","color_transfer","color_primaries")):
+        erros.append("Revisar BT.709 e faixa limitada")
+    if not timing["cfr"] or rate!=Fraction(master["avg_frame_rate"]) or v.get("nb_frames")!=str(n):
+        erros.append("Cadência ou contagem diferente do master")
+    if timing["gop_segundos"] is None or timing["gop_segundos"]>2.01:
+        erros.append("Revisar GOP")
+    if "duration" not in master or abs(float(v.get("duration",sec))-float(master["duration"]))>.001:
+        erros.append("Duração de vídeo diferente do master")
+    if not a or (a.get("codec_name"),a.get("sample_rate"),a.get("channels"))!=("aac","48000",2):
+        erros.append("Revisar AAC estéreo 48 kHz")
+    if a and (any(k not in track for track in (a,v) for k in ("start_time","duration"))
+              or abs(float(a["start_time"])-float(v["start_time"]))>.04
+              or abs(float(a["duration"])-float(v["duration"]))>=.085):
+        erros.append("Revisar sincronismo de áudio")
+    return {"resolucao":[v["width"],v["height"]],"fps":str(rate),"quadros":v.get("nb_frames"),
+            "duracao":sec,**timing,"falhas":erros}
+
+
+def gerar_proxy(video,perfil,pasta,v,n):
+    path=pasta/"celular.mp4"
+    # Copiar o AAC mantém a medição do master. Aceitar outras fontes para diagnóstico.
+    _,a,_=probe(video)
+    audio=["-c:a","copy"] if not a or a.get("codec_name")=="aac" else ["-c:a","aac","-ar",48000,"-ac",2]
+    run(*FF,"-i",video,"-map","0:v:0","-map","0:a:0?","-vf","scale=720:1280:flags="+PERFIS[perfil][0],
+        "-c:v","libx264","-preset","veryfast","-crf",22,"-threads",4,"-profile:v","high",
+        "-g",max(1,round(2*Fraction(v["avg_frame_rate"]))),"-fps_mode","passthrough",
+        *audio,"-movflags","+faststart",path)
+    return validar_proxy(path,v,n)
+
+
 def revisar(video, perfil, estilo, pasta):
     v,a,sec=probe(video)
     if not v:
@@ -254,11 +296,10 @@ def revisar(video, perfil, estilo, pasta):
     check(n>0 and abs(n-fps*float(v.get("duration",sec)))<=1.1,"Revisar contagem de quadros")
     check(not uniformes,"Revisar quadros uniformes")
     check(not paradas,"Revisar pausas de pelo menos 750 ms")
-    run(*FF,"-i",video,"-map","0:v:0","-map","0:a:0?","-vf","scale=720:1280:flags="+PERFIS[perfil][0],
-        "-c:v","libx264","-preset","veryfast","-crf",22,"-threads",4,"-c:a","aac","-b:a","160k",
-        "-movflags","+faststart",pasta/"celular.mp4")
+    proxy=gerar_proxy(video,perfil,pasta,v,n)
+    erros.extend("Celular — "+msg for msg in proxy["falhas"])
     run(*FF,"-i",video,"-vf","fps=2,scale=180:320,tile=6x6:padding=2","-q:v",2,pasta/"folha-%03d.jpg")
-    data={"schema_version":2,"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
+    data={"schema_version":3,"proxy":proxy,"estilo":estilo,"perfil":perfil,"quadros":n,"fps":fps,"duracao":sec,
           "video":{"profile":v.get("profile"),"color_range":v.get("color_range"),"sar":v.get("sample_aspect_ratio"),**timing},
           "audio":{"codec":a.get("codec_name"),"sample_rate":a.get("sample_rate"),"channels":a.get("channels")} if a else None,
           "LUFS":lu if lu is not None and np.isfinite(lu) else None,
