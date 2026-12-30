@@ -280,8 +280,20 @@ function seal(S,p){
       if(h>0){
         spark(c,x,h-13,4+j%4*3,j%3?'#74eee1':'#ffdf77');
         glow(c,x,h,48,'#57fbe1',.52);
-        spark(c,x,h-((j*77+460*t)%885),6+j%3*3,'#65aebd')
+        spark(c,x,h-((j*77+460*t)%885),6+j%3*3,'#65aebd');
+        for(let m=0;m<3;m++){
+          const ym=h-((m*650+j*217+630*t)%2100);
+          spark(c,x,ym,3+Math.abs(idle(t,10,9,j+m)),m?'#366395':'#70c8ce')
+        }
       }
+    }
+    if(k>.59){
+      const u=follow(k,.59,.28,0,1);
+      c.save();c.translate(TOON.W*.49,TOON.H*.409);c.scale(.55+.45*u,.55+.45*u);c.globalAlpha=u;
+      c.fillStyle='#83fce5';c.lineWidth=9;c.strokeStyle='#4998b9';
+      c.beginPath();c.arc(0,0,173,0,tau);c.stroke();
+      c.font='250px ToonHead';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,0);
+      c.restore()
     }
   },{screen:true})
 }

@@ -1,5 +1,8 @@
 name: NZ • Direção 2D e ensaio de movimento
 on:
+  push:
+    branches: ['feat/nz-direcao-2d']
+    paths: ['.github/workflows/nz-direcao-2d.yml']
   workflow_dispatch:
     inputs:
       peca:
@@ -17,7 +20,7 @@ jobs:
     env:
       NZ: engines/toon-pov/nz
       PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
-      PECA: ${{ inputs.peca || 'ambas' }}
+      PECA: ${{ inputs.peca || 'escolha' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,6 +68,10 @@ jobs:
           for f in provas/*; do
             p=$(basename "$f")
             node kit/bin/toon-pov.mjs check "$f" 2>&1 | tee "out/$p-check.log" || status=1
+            if grep -Fq '[page warning] toon-pov: no ' "out/$p-check.log"; then
+              echo "Expressão ou pose não reconhecida em $p" >&2
+              status=1
+            fi
             node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
             frames=$(python3 -c 'import json,sys;print(sum(p["frames"] for p in json.load(open(sys.argv[1]))["planos"]))' "$f/roteiro.json")
             test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"

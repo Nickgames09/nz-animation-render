@@ -19,13 +19,14 @@
     {
       "id":"duvida","frames":34,"acao":"investigar_custo","fundo":"galeria","look":"lamp",
       "camera":{"plano":"mcu","move":"left"},"texto":"Qual é o preço?","destaque":3,
+      "fala":"mira","boca":[[0.04,0.34],[0.38,0.61],[0.66,1.04]],
       "atores":[{"id":"mira","pose":"hips","expr":"smirk","turn":-0.38,
         "atuacao":[[0.13,"pose","crossed",0.38],[0.31,"olhar",[-0.6,-0.55]],[0.41,"rosto","worried",0.23],[0.6,"virar",0.12,0.4]]}]
     },
     {
-      "id":"lembranca","frames":44,"acao":"apagar_memoria_da_amiga","fundo":"selo","look":"night",
-      "camera":{"plano":"ms","move":"out"},"texto":"Esquecer a Mira.","destaque":2,"esquecer":true,
-      "atores":[{"id":"mira","pose":"down","expr":"happy","turn":0.27,
+      "id":"lembranca","frames":44,"acao":"apagar_memoria_da_amiga","fundo":"selo","look":"lamp",
+      "camera":{"plano":"fs","move":"out"},"texto":"Esquecer a Mira.","destaque":2,"esquecer":true,
+      "atores":[{"id":"mira","pose":"down","expr":"smile","turn":0.27,
         "atuacao":[[0.09,"pose","chest",0.53],[0.14,"olhar",[0.65,0.1]],[0.36,"cabeca",{"tilt":8}],[0.58,"rosto","sad",0.4]]}]
     },
     {
