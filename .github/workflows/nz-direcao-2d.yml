@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       peca:
-        description: Nome do JSON em nz-teste-skills/toon-pov/nz, sem extensão
+        description: Nome do JSON em engines/toon-pov/nz, sem extensão
         default: ambas
         required: true
         type: string
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     env:
-      NZ: nz-teste-skills/toon-pov/nz
+      NZ: engines/toon-pov/nz
       PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
       PECA: ${{ inputs.peca || 'ambas' }}
     steps:
@@ -42,7 +42,11 @@ jobs:
           targets=("$PECA")
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
           for p in "${targets[@]}"; do
-            python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p"
+            refs=()
+            for old in torre mare; do
+              if [[ "$p" != "$old" ]]; then refs+=(--anterior "$NZ/$old.json"); fi
+            done
+            python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p" "${refs[@]}"
           done
       - name: Mesmo motor original e lockfile para as duas histórias
         run: |
