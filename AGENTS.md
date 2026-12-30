@@ -20,3 +20,7 @@ A prioridade é a qualidade final: preservar todos os estilos do catálogo, moto
 - Manter mudanças pequenas e reversíveis; testar o necessário e relevante, medir saídas antes/depois quando alterar a otimização. Se falhar, manter logs e comunicar o erro real. Não trocar qualidade visual ou funcional por economia.
 - Resposta final compacta: alterações, arquivos, ferramentas, economia medida (distinguir bytes/linhas de tokens), testes e pendências.
 <!-- NZ_TOKEN_PROTOCOL_END -->
+
+## Skills externas NZ (opt-in)
+- Antes de usar skills externas, consultar `engines/NZ_SKILLS.md` e executar `python3 scripts/nz-skills.py route <tarefa>`. Ler só os manifestos selecionados; `doctor` para disponibilidade, não como teste de render.
+- Manter motor, catálogo, rigs e assets existentes por padrão. Nenhuma instalação, download, uso pago, telemetria ou publicação automática; adaptar técnicas ao NZ, respeitar licenças e QA/aceite do Nicolas.

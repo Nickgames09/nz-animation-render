@@ -1,10 +1,8 @@
-# NZ_STATE — estado compacto (2026-12-28)
+# NZ_STATE — estado compacto (2026-12-29)
 
-- Branch de trabalho: `chore/nz-token-economy`; base `main` em `019a692`.
-- Estado: pipeline de renderização Nick EP1 v7; último commit da base moveu o workflow para `.github/workflows/nz-nick-ep1-v7.yml`. Catálogo e motores não inspecionados nesta tarefa.
-- Últimas alterações: protocolo permanente de economia e compactador local opt-in; nenhuma mudança em código de animação, rigs, estilos, assets ou workflows.
-- Arquivos relevantes: `AGENTS.md`, `NZ_STATE.md`, `scripts/nz-compact.sh`; workflow existente citado acima.
-- Testes anteriores (não repetidos): `bash -n`; `git --help` 2.290 → 567 bytes (75,2%; 47 → 12 linhas); código de saída, avisos, stderr, log integral e umask verificados. Medição de bytes, não de tokens.
-- Integração: protocolo e script conferidos localmente com os arquivos preparados; validação restrita aos arquivos desta alteração. Sem executar renderização ou suíte de animação.
-- Impedimentos: sem checkout local nesta sessão; RTK/Distill não instalados por decisão do usuário; merge em main não autorizado.
-- Próxima tarefa: revisar esta branch e aguardar autorização para merge; depois seguir o protocolo em novas tarefas.
+- Branch de trabalho: `feat/nz-animation-skills`; base `main` em `14511d2` (QA guepardo vs falcão v4). O protocolo de economia já está na base; não houve merge desta feature.
+- Atual: 7 repositórios externos, 115 manifestos na sessão de execução atual (`~/.agents/skills`); presença conferida pelo doctor. Persistência e acesso da Geo em outras sessões ainda não confirmados.
+- Integração opt-in: `scripts/nz-skills.py doctor|route`, `scripts/test_nz_skills.py`, `engines/NZ_SKILLS.md`, adição em `AGENTS.md`. Rota RPG seleciona 4 manifestos (não carrega os 115); motor NZ é padrão. Nenhum download/execução de terceiros pelo seletor. Não alterados os rigs, catálogo, engines executáveis ou assets existentes.
+- Prova existente de mel: `engines/hyperframes/index.html` corrige dois placeholders `{BEE}` usando SVG original NZ e preserva a escala espelhada na animação bob. Chromium, frame a 10,8 s: 0→2 abelhas, largura espelhada 80→364 px, legenda idêntica, 6 cenas e 1080×1920 preservados. Inspeção visual da captura A/B feita; não é render MP4 completo nem QA de publicação.
+- Testes: 5 unitários do seletor OK; doctor 115/115 + binários presentes; rota RPG 4/4; `git diff --check` OK. Medição anterior do compactador (não repetida): 2.290→567 bytes (75,2%; 47→12 linhas), não tokens.
+- Pendências: runtime Remotion/three e setup Python de Video Effects não validados; render A/B completo em motor existente com QA da Geo e aprovação Nicolas. Não usar telemetria, serviços pagos, auto-instalação ou replicar referências; RTK/Distill permanecem não instalados.
