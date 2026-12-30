@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: feat/nz-inventario, sobre feat/nz-horizontal-qa (#8). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Branch atual: feat/nz-editorial-motion, sobre feat/nz-inventario (#12), em revisão. Main preservada; nenhuma mudança nos PRs irmãos.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
@@ -13,3 +13,6 @@
 - PRs irmãos sobre #8, ainda separados. #9 Nick/Mira, 2160 poses, 8s/240 quadros, prova muda REVISAR. #10 longo, 4 capítulos e 3 cortes de 35s, 4 testes OK. #11 slot, controle de tempo e nova revisão de artifact, testes locais OK, Actions não executado.
 - Inventário scripts/nz-inventario.py, 115 IDs únicos (classificação sugerida 83 estilos e 32 apoios). Pendente presença no ambiente da Geo, QA individual inédito, mixagens cartoon, arte e som do modelo, teste real da grade, episódio longo com direitos e integração após revisão.
 - Sem instalação, merge, publicação ou agendamento. Revisão Geo + ok Nicolas obrigatórios.
+
+- Pesquisa Geo 30/12 integrada: 11 skills de projeto .agents/skills/nz-* (sem instalação pessoal), docs/NZ-EDITORIAL.md, docs/NZ-MISTERIO.json. Dez tratamentos mapeados a candidatos existentes, sem novos IDs. CLI pipeline/scripts/nz_editorial.py: preflight textual (histórico/tema/licenças declarados/grade), transcrição existente, métricas 48h/7d, mapa e detector FFmpeg freeze/black. Sem rede, render ou publicação. Módulo nz-motion ampliado com overlap, bounce amortecido, idle e follow.
+- Validação local direcionada: 12 testes editoriais OK, teste novo de movimento OK, regressão do módulo (540 amostras) OK. FFmpeg sintético 1,2s preto estático: REVISAR, freeze_start e black_start, exit 2. Nenhuma prova visual de estilo ou voz; nenhum motor externo executado. Próxima etapa: A/B do motor original pela Geo, corrigir #14 e integrar #10/#11/#13 após revisão; preencher histórico real, fontes e métricas e validar arte/áudio. QA técnico nunca libera postagem.
