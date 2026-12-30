@@ -14,7 +14,7 @@ class Detalhes(unittest.TestCase):
         self.areas=ler(DIR/'torre-areas.json')
 
     def test_cobertura(self):
-        for name in ['torre','mare']:
+        for name in ['torre','mare','escolha']:
             items=list(campos(ler(DIR/(name+'.json')),ler(DIR/(name+'-areas.json')),1080,1920))
             for s in items:
                 q=s['quadros']

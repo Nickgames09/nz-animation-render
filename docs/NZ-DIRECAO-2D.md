@@ -2,13 +2,38 @@
 
 **Modelo em revisão.** Trabalhar sobre o Toon-POV de 1890 em terceira pessoa. Nick é o aprendiz de lenço laranja e Mira usa violeta e turquesa. Nilo pertence à prova marítima. Estas fichas são propostas. Os personagens, a história e o vídeo dependem de aprovação artística.
 
+## Assistir ao modelo de 20 segundos
+
+A montagem mais recente reúne **torre** (12 s) e **escolha** (8 s). Nick volta do nível 12 ao zero. A última carga pode devolver os níveis ao custo de apagar a lembrança de Mira. Na galeria, duas fileiras de figurantes têm cor, desfoque e gestos separados. O selo acende doze marcas. A classe fica oculta e o voto por comentário é apenas USAR ou GUARDAR. As duas opções são desenhadas no vídeo. Esta é uma proposta de modelo, sem data de estreia.
+
+A revisão [52860508254](https://github.com/Nickgames09/nz-animation-render/actions/runs/52860508254) em b882a81 corrigiu uma expressão ausente na primeira versão do fecho. Foram 43 s no kit, 240 quadros, 18 amostras de enquadramento e 32 de texto no teste nativo. SHA-256 do pacote fd72a44f09438f5af6cb0281647c1ccf6b8d6082bc2e630069b5337f1aca7d26. Esses testes não verificam todas as sobreposições da legenda NZ.
+
+Com os dois brutos de Actions, use os comandos na raiz do projeto com Python 3.11+, FFmpeg e ffprobe. A montagem pede MP4 nativo e descarta todo áudio de origem. Ela produz o JSON de direção combinado, a guia de vozes, o SRT para gravação e o vídeo mudo em pasta nova. A conferência compara duração, cadência e parâmetros visuais. Ao trocar de plano, confirme também as cores, os gestos e a continuidade da escala.
+
+```bash
+D=engines/toon-pov/nz
+python3 pipeline/scripts/nz_montagem.py modelo --peca "$D/torre.json" torre.mp4 --peca "$D/escolha.json" escolha.mp4
+python3 pipeline/scripts/nz_falas.py modelo/plano.json --voz voz-seca-20s.wav --saida nova-direcao.json
+```
+
+Tempos de estúdio em segundos, contados do começo do modelo.
+
+| Quem | Entrada | Saída | Fala |
+|---|---:|---:|---|
+| Mira | 1,400 | 3,000 | Volta um minuto! |
+| Nick | 3,000 | 4,600 | Confia em mim. |
+| Mira | 10,000 | 12,000 | Minuto, Nick. MINUTO! |
+| Mira | 14,400 | 15,533 | Qual é o preço? |
+
+O áudio privado é da Geo. As demais palavras são textos de tela. A versão com efeitos tem 600 quadros, 13 planos e 114 amostras ampliadas. A primeira mixagem ficou abaixo da meta. Após controle de picos, o master de revisão mediu −14,00 LUFS e −1,76 dBTP. Os níveis precisam ser medidos novamente após a dublagem. Para alterar o desenho da boca, revise a nova direção e renderize de novo no ambiente autorizado. Não envie gravações ao repositório público. No pacote privado a imagem muda já está em BT.709.
+
 ## Como montar outra história
 
 1. Leia o histórico de temas da NZ e confira agendamentos. Defina o objetivo do personagem, o que impede a ação, o que muda fisicamente e a consequência. Faça um novo JSON em engines/toon-pov/nz. Mantenha as vozes e informações privadas fora do Git.
 2. Selecione o elenco em elenco.json e escreva a ordem dos planos. Cada um traz id único, frames a 30 fps, acao, texto de 2–5 palavras, destaque contando de zero, fundo, look, camera e atores. Para mudar o tempo, altere frames e os tempos das ações internas, que são segundos relativos ao plano.
 3. A câmera usa plano fs, ms, mcu, cu, xcu ou ws e move in, out, left ou right. Use seguir com um deslocamento do protagonista ou detalhe em close. Para um objeto isolado declare camera.caixa em centímetros e atores vazio. As marcações de fala associam um intérprete presente a uma lista boca de inícios e fins.
 4. A atuação aceita uma sequência de [segundo, gesto, valor, duração, opções]. Ações existentes incluem andar, correr, olhar, virar, cabeca, postura, pose e rosto. Os acessórios chave e luneta usam o fechamento da mão do motor. Vale conferir a sobreposição dos dedos nos extremos do movimento.
-5. Fundos disponíveis nesta branch são telhados, torre, baia, olho e nuvens. Para outro ambiente, acrescente uma função em arte.js sobre S.draw, core e S.layer. Registre o fundo também em preparar.py. A alteração não exige tocar no renderer, no rig nem na tomada de outro episódio.
+5. Fundos disponíveis nesta branch são telhados, torre, baia, olho, nuvens, galeria e selo. Para outro ambiente, acrescente uma função em arte.js sobre S.draw, core e S.layer. Registre o fundo também em preparar.py. A alteração não exige tocar no renderer, no rig nem na tomada de outro episódio.
 6. Use a checagem abaixo com os JSONs anteriores completos, inclusive os arquivos privados da Geo. Bases inclui três resumos identificados. O detector compara ordem das ações, falas, poses e cortes. Mudar cores, nomes e duração preservando as poses gera alerta. Revisar a semântica, causalidade e arte manualmente. A comparação não cobre vídeos sem roteiro anotado.
 7. Em Actions, o workflow NZ Direção 2D prepara apenas o material selecionado, com pin, lockfile, rig ajustado no clone efêmero e música do modelo desativada. Entrada peca recebe o nome do arquivo sem extensão ou ambas. O despacho pelo menu do GitHub depende do workflow constar na branch padrão. Até a integração, usar a revisão dedicada pela rota autorizada do projeto. Sem publicação.
 
