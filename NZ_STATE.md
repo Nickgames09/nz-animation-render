@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: fix/nz-sprite-aac, sobre feat/nz-inventario (#12). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Branch atual: feat/nz-roundfolk-dupla, sobre fix/nz-sprite-aac (#13). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
