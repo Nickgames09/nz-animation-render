@@ -288,8 +288,8 @@
         "plano": "ws",
         "move": "out"
       },
-      "texto": "Encontrou seu caminho!",
-      "destaque": 2,
+      "texto": "Luz em casa!",
+      "destaque": 0,
       "atores": [
         {
           "id": "nick",
