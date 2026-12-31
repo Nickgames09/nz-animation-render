@@ -1,0 +1,7 @@
+# Single Line Art V2 — Um traço, um lar · prova genérica cloud
+ 
+Template MIT satyaxbt/reel-skills, pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079; manifesto blob ec3fe27a8fe056a6334f60b32fb5f5ed8626da1e, story efa4d3e887838944acb2c8b88519bb1f9cc9e61a e licença bb58862b3ee49d80d51ec8b054cbd23a9f619087. Reuso estrito do pen original (uma polyline por distância e halo de ponta), tipografia e runtime genéricos, sem arte/mídia/história do demo. Peça de teste original, sem informações pessoais ou roteiro de produção.
+ 
+576 seeks t=i/60, 9,6s 720×1280; contorno conectado 651 pontos e percurso 6121,17 unidades, horizonte→montanhas→casa→árvore→flor→coração. Uma única linha com caneta visível e câmera motivada; opening V2 começa em 7,5% já desenhado e primeira legenda inteira (evita abertura quase vazia), mesma geometria e timing da prova local. SHA256 cena 839b165043dbde94735e1db3124786fc910f13ddda8463fc213208931dc769fd. Teste matemático 576 instantes: pen x217,65–604,02/y410,30–766,33, max passo9,83px, max câmera7,28px, conexões monotônicas. Prova local V2 576/576 únicos, zero near-still e strict freeze/black, BT709, não valida browser. 
+ 
+Workflow draft fora da pasta ativa até gatilho separado, runner público padrão CPU gratuito; sparse code-only allowlist 11, sem mídia/voz/música, sem MP4 no Git. Gates BT709, 576f 60/1 CFR, PTS/decode, recibo hash, strict scale=180:320 freezedetect n=-50dB/d=.65 e blackdetect d=.15/pic_th=.98; QA visual humano pendente. Sem alteração em main, sem merge, publicação ou agenda.

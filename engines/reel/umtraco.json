@@ -1,0 +1,83 @@
+{
+  "titulo": "Um traço, um lar",
+  "tema": "Peça genérica original de teste de traço único: uma linha desenha um horizonte, montanhas, casa, árvore, flor e coração em percurso contínuo",
+  "estilo": "reel-skills-single-line-art",
+  "direcao": "umtraco",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "inicio",
+      "acao": "introduzir_traco_parcial_no_horizonte",
+      "texto": "Uma linha atravessa montanhas",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "inicio",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "montanha",
+      "acao": "desenhar_montanhas_em_uma_linha",
+      "texto": "E encontra um lar",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "montanha",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "casa",
+      "acao": "contornar_casa_e_porta",
+      "texto": "O quintal ganha vida",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "casa",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "arvore",
+      "acao": "ligar_contorno_da_arvore",
+      "texto": "Os desenhos se conectam",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "arvore",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "flor",
+      "acao": "desenhar_flor_e_folhas",
+      "texto": "O jardim floresce",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "flor",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "lar",
+      "acao": "concluir_coracao_em_traco_continuo",
+      "texto": "Um traço, muitas histórias",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "paisagem-traco-escuro",
+      "camera": {
+        "plano": "lar",
+        "move": "follow"
+      }
+    }
+  ]
+}

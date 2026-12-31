@@ -13,9 +13,9 @@ ROOT=HERE.parents[1]
 
 def brief(plan):
     fps=plan.get('fps',30)
-    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'))):
+    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'))):
         raise ValueError('FPS de fonte não autorizado')
-    ratio=.5 if plan.get('estilo')=='reel-skills-cartoon-explainer' else .48
+    ratio=.53 if plan.get('estilo')=='reel-skills-single-line-art' else .5 if plan.get('estilo')=='reel-skills-cartoon-explainer' else .48
     t=0
     beats=[]
     for p in plan['planos']:
@@ -26,6 +26,8 @@ def brief(plan):
             raise ValueError('Timing ou legenda inválida')
         marks=[dict(word=w,key=i==p['destaque'],start=t+ratio*seconds*i/len(words),
                     end=t+ratio*seconds*(i+1)/len(words)) for i,w in enumerate(words)]
+        if plan.get('estilo')=='reel-skills-single-line-art' and p['id']=='inicio':
+            marks=[dict(word=w,key=i==p['destaque'],start=0,end=.85) for i,w in enumerate(words)]
         beats.append(dict(id=p['id'],line=p['texto'],words=marks,seconds=seconds,fundo=p['fundo']))
         t+=seconds
     if len(beats)<6 or len({b['id'] for b in beats})!=len(beats) or t>120:
@@ -85,6 +87,12 @@ def adapt(src, style, direcao=None):
         keys=['{ seg, lerp, clamp, hash, E, disc, text }','o','sky','bubble','cloud','land']
         entry='jardineiro.js'
         prefix=''
+    elif style=='reel-skills-single-line-art':
+        if direcao!='umtraco':
+            raise ValueError('Direção de traço não autorizada')
+        keys=['{ seg, lerp, clamp, text, E, disc }','pen']
+        entry='umtraco.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -97,6 +105,8 @@ def adapt(src, style, direcao=None):
             line=line.split('//',1)[0].rstrip()
         if style=='reel-skills-cartoon-explainer' and key.startswith('{ seg,'):
             line=line.replace('\"Comic Sans MS\", \"Segoe Print\", cursive','\"Noto Sans\", Arial, sans-serif')
+        if style=='reel-skills-single-line-art' and key.startswith('{ seg,'):
+            line=line.replace('\"Segoe UI Light\", \"Segoe UI\", sans-serif','\"Noto Sans\", Arial, sans-serif')
         if not line.endswith(';'):
             raise ValueError('Conferir API de '+key)
         keep.append(line)
@@ -130,7 +140,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',
