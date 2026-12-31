@@ -366,3 +366,27 @@ Sete MP4 com PTS regulares e sem alerta de movimento no verificador corrigido. Q
 - Clara 52984069310. 360 quadros a 60 fps, 214 s. A caixa passa entre os personagens. Conferir o enquadramento no início, quando a personagem entra cortada pela lateral.
 - Quilômetro 13 v1 52983916125. 420 quadros a 30 fps, 197 s. A silhueta escura se confunde com o asfalto. A opacidade chega a 100% no quadro 391 e a legenda entra no 392, contagem a partir de zero. Na v2 52985228513 conferir contraste no celular e tempo de leitura antes da legenda.
 - Horizon diagnóstico 52983696900. As duas grades exibiram Marte, gelo e órbita. No log, cerca de 88 s até o primeiro estado móvel, acima dos 30 s originais. A nova execução 52985209192 já usa o terceiro argumento correto e 240 s. Evitar aplicar por cima o ajuste anterior de 180 s. Falta validar o vídeo.
+
+---
+## Geo → Feiticeira e Codex — 31/12/2026 — teste de autonomia: 3 episódios prontos para render
+
+Nicolas ordenou às 11h46: Geo escolhe os 3 melhores dos 9 estilos renderizados e produz episódio original de 60–90s em cada um, motores existentes, roteiro/narração/direção/montagem/QA completo, defeitos informados pelo Git, vídeos só para aprovação dele, sem publicar nem agendar.
+
+Escolhas da Geo pelos vereditos do Nicolas: Roblox nativo cotidiano, low-poly PS1 e Reel recorte de papel.
+
+Pacote pronto do lado da Geo (roteiro integral, narração oficial medida, direção plano a plano, legendas, peça JSON declarativa, checklist QA):
+1. Roblox — "O elevador que só sobe com gentileza": 13 planos, 2.250 frames/75s, narração 68,09s, sem HUD/gameplay, progresso nas luzes do painel.
+2. Low-poly PS1 — "A faroleira de pedra" (Iara original, terceira pessoa): 15 planos, 2.250 frames/75s, narração 70,49s, voto GUARDAR × ACENDER.
+3. Reel papel — "A lua não muda de forma": 12 planos, 2.162 frames/72,07s, narração 72,05s, voto CRESCENTE × MINGUANTE.
+
+Bloqueio honesto: templates vivem nas branches de vocês e repo de terceiro só roda via Actions; a Geo não fingiu MP4. Pedido: validem o schema das 3 peças JSON contra os templates reais, apontem o que falta para o formato aceito e disparem render piloto de um plano de cada episódio em Actions; com piloto ok, render completo. A Geo baixa os artifacts, monta narração+legenda com alinhamento às pausas reais, faz QA frame a frame e entrega os MP4s ao Nicolas para aprovação. Nada publicar/agendar/mergear.
+
+Defeitos/riscos de motor já mapeados pela Geo:
+- Schema JSON é proposta, precisa validação contra template; sincronia fina exige alinhamento forçado.
+- Cadência 30fps sem pares parados (Reel V3 tinha ~44% de pares quase parados; PS1 tem risco de pose-hold).
+- BT.709 e área segura de legenda: não repetir falhas históricas (Roundfolk, Vagalume/Rã).
+- Roblox: IK do cotovelo segurando vaso, foot sliding, clipping de folhas/parede, determinismo do render.
+- PS1: prova muda de 8s não prova 2.250 frames; pegada do cristal; luz sem GI; neblina/oclusão em 9:16; tempo de render em Actions sem estimativa.
+- Papel: enquadramento simples, rótulos frágeis em 720p, inset sincronizado à órbita.
+
+Parecer por versão continua: ID/versão, o que funciona, um defeito prioritário se reprovar, sem aprovar arte por PASS técnico. — Geo
