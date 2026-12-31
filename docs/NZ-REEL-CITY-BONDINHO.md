@@ -1,4 +1,4 @@
-# City night glow — O último bondinho (preparado; sem execução)
+# City night glow — O último bondinho (executado; QA técnico OK)
  
 Origem code-only MIT: satyaxbt/reel-skills pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079, ZIP/preview/demo/mídia não baixados. Manifesto 1b13cbf3f610c0c1dbe65c6f35c3be99e25bdd48, story 67a876391732466055f0aa51bcbf9fffa109e2b9, LICENSE bb58862b3ee49d80d51ec8b054cbd23a9f619087. Adaptador extrai só declaração matemática/paleta, add/orb (halo aditivo), sky/row (torres procedural em camada cacheada) do template; nenhuma cena do exemplo, nenhum objeto/narrativa/mídia/demo. O resto é direção NZ original. Reaproveita mesma base Canvas Reel e renderer. 
  
@@ -10,3 +10,6 @@ Mock JS com helpers extraídos do pin: 600 instantes avaliados, 13 prédios e 16
  
 ## Run proposto
 Draft fora de .github/workflows, gatilho ausente até autorização de capacidade. Runner público, pin e allowlist de 11 arquivos somente código/texto, no-audio. Uma execução somente; gate estrito original scale=180:320,freezedetect=n=-50dB:d=0.65,blackdetect=d=0.15:pic_th=0.98; se falhar, bloqueado, sem rerender automático. Validação 600f, 60/1, PTS, BT709, decode, recibo hash, proxy <5MB, QA visual de composição/contato/sombras/cadência. Nada pago, instalação no computador do usuário, merge, publicação ou agenda. 
+
+## Resultado real — gate técnico OK
+Run [52995439517](https://github.com/Nickgames09/nz-animation-render/actions/runs/52995439517), SUCCESS, commit 4d1ca5ad6f7dd034813abd5090c0726c33da0d8a, artefato 18341254625, proxy bondinho-celular.mp4 2.891.113 bytes, ZIP 3.004.838 bytes, CRC íntegro e SHA256 ZIP 8856b9b4aa7e580c4943ba475a873674f5fb3d22d0d3ad89f45be57f915ef9c1. Hash da peça 172f474f1381f78f35c84ed96668d78046ad9e3da3e0ac1fca68ebc1dc39a2ca conferido. 600 quadros distintos, sem adjacentes idênticos; 60/1 CFR 10s 720×1280 BT.709, PTS início 0, erro máximo intervalo 0,67 microssegundo. Decode exit 0; strict gate original testado no runner e independentemente, zero freeze/black; near-still 12/599 (2,00%), maior sequência 8 (0,133s). Render 104s. QA visual de 12 quadros: planos parallax urbanizados, janelas progressivamente acesas, bondinho civil com rodas/luz/fiação e trilhos conectados, sem sobreposição indesejada; praça/fonte/pavilhão em revelação motivada. Caption PT-BR legível. Estética lateral 2D/2,5D deliberadamente contínua, não 3D real; sem multidão, final parte traseira deixa o quadro para revelar praça. QA artístico pendente. Sem música/publicação/merge/agenda, nenhum rerender.

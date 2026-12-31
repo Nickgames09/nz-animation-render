@@ -58,3 +58,5 @@
 - Quedas probability physics: run 52992777147 Success, 570f/60fps, 9,5s, 45s render, 0,466MB, 20 bolas no final confirmadas via pixels; global near-still alto por fundo fixo, mas máscara das bolas movimenta 429/429 pares durante queda, 5 duplicados só últimos 0,17s. Revisão artística pendente; ver docs.
 
 - Quedas V2 substitui V1 bloqueada: run 52993609497, strict gate zero freeze/black, 570/570 únicos, 60fps, near-still 269→31/569, 56s, proxy 1,38MB, mesma contagem 20. Arte pendente. Ver docs/NZ-REEL-PROBABILITY-QUEDAS-V2.md.
+
+- City night glow Bondinho: run 52995439517 Success, 600/600 quadros únicos 10s 60fps nativo, 12/599 near-still, strict gate zero freeze/black, 104s, 2,89MB, técnica OK arte pendente. Ver docs/NZ-REEL-CITY-BONDINHO.md.
