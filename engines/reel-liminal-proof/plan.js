@@ -16,4 +16,4 @@ globalThis.NZ_LIMINAL_PLAN=(()=>{
  }
  return{duration,fps,beats,at};
 })();
-globalThis.STORY={title:'A máquina zero',duration:NZ_LIMINAL_PLAN.duration,fps:NZ_LIMINAL_PLAN.fps,beats:NZ_LIMINAL_PLAN.beats};
+globalThis.STORY={title:'A máquina zero',duration:NZ_LIMINAL_PLAN.duration,fps:NZ_LIMINAL_PLAN.fps,beats:NZ_LIMINAL_PLAN.beats.map(b=>({...b,seconds:b.d,line:b.label}))};
