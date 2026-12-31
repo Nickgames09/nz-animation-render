@@ -1,0 +1,34 @@
+{
+  "title": "CELULAR",
+  "subtitle": "VISTA EXPLODIDA",
+  "labels": [
+    [
+      "Vidro",
+      "protege a tela"
+    ],
+    [
+      "Tela",
+      "exibe a imagem"
+    ],
+    [
+      "Estrutura",
+      "sustenta peças"
+    ],
+    [
+      "Placa",
+      "controla funções"
+    ],
+    [
+      "Bateria",
+      "fornece energia"
+    ],
+    [
+      "Tampa",
+      "fecha o aparelho"
+    ]
+  ],
+  "time": "08:00",
+  "date": "Tela inicial",
+  "accent": "#5ED8C0",
+  "hold": 3.8
+}

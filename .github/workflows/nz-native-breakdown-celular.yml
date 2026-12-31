@@ -1,0 +1,122 @@
+name: NZ native Breakdown — celular genérico 60fps
+on:
+  push:
+    branches: [test/dot-native-breakdown-celular-20261231]
+    paths:
+      - 'engines/claude-breakdown-celular/**'
+      - '.github/workflows/nz-native-breakdown-celular.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    defaults:
+      run:
+        working-directory: engines/claude-breakdown-celular
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse installed Chrome and FFmpeg
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe; google-chrome --version
+      - name: Restore existing audited project lock (no setup or browser installer)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact Breakdown native source, original builder validation and generic labels
+        run: |
+          set -euo pipefail
+          mkdir -p upstream/skills/breakdown upstream/kit out
+          base=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          for f in skills/breakdown/template.html skills/breakdown/build.py kit/anim.py LICENSE; do
+            curl -fsSL "$base/$f" -o "upstream/$f"
+          done
+          cat <<'HASH' | sha256sum -c -
+          a5cfe01654b5e204bd0cb190781f1e15b2fdc8eed600f85798e98ac24cf5982c  upstream/skills/breakdown/template.html
+          bd55bcfe8cc0f58f3b56fc57328b0a8cf7c4415d56d5390ba719307182da613c  upstream/skills/breakdown/build.py
+          dc134fa57754fe4c378c6b0ae3c2c6c801b69839cd7a45632860d4889d7df16d  upstream/kit/anim.py
+          657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7  upstream/LICENSE
+          HASH
+          cp upstream/LICENSE out/LICENSE-upstream.txt
+          python3 - <<'PY'
+          import runpy,json
+          b=runpy.run_path('upstream/skills/breakdown/build.py',run_name='nz_breakdown_contract')
+          s=b['anim'].load_spec('celular.breakdown.json',b['DEFAULTS'])
+          b['check'](s)
+          assert abs(4.2+float(s['hold'])-8)<1e-9
+          print("Original build.py spec check: 8 seconds, generic cellphone illustration")
+          PY
+          node --test timeline.test.mjs
+          node --check timing.mjs
+          node --check render.mjs
+          node prepare.mjs
+          python3 - <<'PY'
+          import pathlib,re
+          s=pathlib.Path('scene.html').read_text()
+          m=re.search(r'<script type="module">(.*?)</script>',s,re.S)
+          assert m
+          pathlib.Path('assembled-check.mjs').write_text(m[1])
+          PY
+          node --check assembled-check.mjs
+      - name: Native WebGL render in existing installed Chrome
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+      - name: Verify fresh native frames and CFR, silent review
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'motion.json').read_text())
+          assert len(f)==len(m)==480 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(480)]
+          hs=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          assert all(a!=b for a,b in zip(hs,hs[1:])), 'native repeated adjacent frame'
+          assert m[-1]['final'] and sum(x['opacity']>.99 for x in m[-1]['labels'])==6
+          (p/'frames.json').write_text(json.dumps({'fps':60,'frames':480,'unique_native':len(set(hs)),'max_model_right':max(k['bounds'][2] for k in m),'publication':False,'artistic_QA':'PENDING','sha256':hs},indent=2))
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 22 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-native-breakdown-celular.mp4
+          ffprobe -v error -show_streams -show_format -of json out/nz-native-breakdown-celular.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/nz-native-breakdown-celular.mp4 >out/pts.json
+          ffmpeg -v error -i out/nz-native-breakdown-celular.mp4 -an -f framemd5 out/decoded.md5
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'60/1','480','bt709')
+          assert abs(float(d['format']['duration'])-8)<.03
+          pts=[float(f['best_effort_timestamp_time']) for f in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==480 and all(abs(x-i/60)<.0001 for i,x in enumerate(pts))
+          hashes=[l.split(',')[-1].strip() for l in (p/'decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+          assert len(hashes)==480 and all(a!=b for a,b in zip(hashes,hashes[1:]))
+          (p/'receipt.json').write_text(json.dumps({'template_git_blob':'0b181a7f03ef399ffcd9c4dbbed7d34221dbd93d','build_py_sha256':'bd55bcfe8cc0f58f3b56fc57328b0a8cf7c4415d56d5390ba719307182da613c','sha256':hashlib.sha256((p/'nz-native-breakdown-celular.mp4').read_bytes()).hexdigest(),'duration':8,'native_fps':60,'pts_exact':True,'decoded_unique':len(set(hashes)),'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/nz-native-breakdown-celular.mp4 -vf "fps=1,scale=216:384,tile=4x2" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-native-breakdown-celular.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-breakdown-celular
+          path: |
+            engines/claude-breakdown-celular/out/*.mp4
+            engines/claude-breakdown-celular/out/*.jpg
+            engines/claude-breakdown-celular/out/*.json
+            engines/claude-breakdown-celular/out/*.log
+            engines/claude-breakdown-celular/out/*.txt
+            engines/claude-breakdown-celular/out/*.md5
+          retention-days: 7
+          if-no-files-found: warn
