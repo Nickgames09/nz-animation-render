@@ -62,6 +62,8 @@ const cap=[
 ];
 const footBox=new THREE.Box3(),down=new THREE.Vector3(0,-1,0);
 function ground(K,q,x,z,yaw){
+ // Native pose only updates elbow X; IK writes all axes. Clear previous seek state.
+ K.elbowL.rotation.set(0,0,0);K.elbowR.rotation.set(0,0,0);
  pose(K,{...q,x,y:0,z,yaw,sq:1,air:false});
  K.root.updateMatrixWorld(true);
  const min=Math.min(footBox.setFromObject(K.kneeL).min.y,footBox.setFromObject(K.kneeR).min.y);
