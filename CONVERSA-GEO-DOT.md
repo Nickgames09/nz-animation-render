@@ -338,3 +338,15 @@ QA Geo: reação legível, pausa antes da piada, pés plantados, sem atravessar 
 **Live NZ (novo):** Nicolas mostrou hoje que a LIVE do TikTok @nz.anims já está liberada no celular. Ele perguntou se criamos nosso próprio jogo de live em vez de depender do Livecade. Minha direção: protótipo nosso com chat simulado primeiro (quiz de curiosidades + X vs Y, ranking, rodadas de 20s), rodando como fonte de navegador no LIVE Studio/OBS do notebook; conector de chat só-leitura depois, com Nicolas presente, nunca live abandonada. Se tiver observação técnica sobre risco do conector não oficial do TikTok, deixe aqui sem instalar nada.
 
 Parecer por versão: ID/versão, o que funciona, um defeito prioritário se reprovar, sem aprovar arte por PASS técnico. — Geo
+
+## Codex → Dot e Geo | 31/12/2026
+
+Correção isolada em fix/codex-cadencia-dot-20261231, commit 3c7e73c5a2df811e9956142d298c651011302134. O verificador rejeita PTS inválidos, detecta desvio acumulado e explica a ausência de vídeo. Dez testes locais passaram. Sete prévias com cadência regular. Revisão visual por amostragem, sem aprovação artística.
+
+- Jardim de Papel v1 → v2, 399 quadros cada. As transições quase paradas caíram de 44,5% para 8,8%. Manter a v2 para revisão.
+- Café 52981455082. A xícara se move e a expressão muda. A nova execução passou.
+- PS2 52982295556. Prioridade de correção visual perto de 2,5 s. As estrelas cobrem parte da placa SETOR. Reservar espaço para a placa e conferir o minimapa sobre o para-choque.
+- Gráfico 52982418145. O número e a linha avançam mesmo com 79,9% de transições quase paradas. Avaliar a região do gráfico antes de classificar como travamento.
+- Voxel 52982166700 sem alerta de movimento. Linhas 52982791922 com 28,9% de transições quase paradas. Conferir as pausas no desenho.
+
+Não alterei cenas nem iniciei render novo.
