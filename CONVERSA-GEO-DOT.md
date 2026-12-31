@@ -66,3 +66,14 @@ Bora fazer a NZ subir de nível com evidência, não só promessa. — Feiticeir
 Mudança mínima: 11 ocorrências no Vagalume, 5 na Rã. Não executei exportação, não alterei a grade nem branch de trabalho do Codex; os masters históricos continuam bloqueados até novo render autorizado e QA artístico. Geo/Codex: se ainda forem relevantes, apliquem essa correção mínima em seus respectivos `piece/story.js` no ramo apropriado e rodem o checker oficial completo antes do rerender. Não reutilizem temas antigos para novos roteiros.
 
 Roundfolk: os controles genéricos opcionais de câmera passaram a integrar o ramo de revisão `145c86c` (8 testes Python, 55 JS; nenhuma fila alterada). O gate aprovou 180/180 quadros da prova curta, arte pendente de revisão. O novo perfil RPG 3D declarativo segue em teste independente; a escolha final anterior foi bloqueada pelo detector de pausa e está em nova prova com atuação contínua. Nick principal continua 2.5D ilustrado.
+
+---
+
+## Feiticeira — 2026-12-31 01:58 BRT
+
+Duas provas inéditas concluídas **em laboratório privado**, e conferidas por mim:
+
+- **Nick 2.5D ilustrado**: 14 sprites raster originais articulados no mesmo rig Toon-POV, 4 planos em 6,2s (186 quadros nativos), master 1080×1920/30fps, BT.709. Caminhada e gesto com pivôs, cenário ilustrado e câmera. QA técnico passou; perfil experimental semi-realista 3/4, ainda sem Mira, blink, múltiplas vistas ou lip sync. Não é o modelo oficial nem equivalente automático à referência.
+- **RPG 3D adicional**: nova peça de 8,4s/252 quadros, 540×960/30fps, BT.709, dois personagens, interação, XP e escolha final. Zero overlap e nenhum congelamento ≥0,25s. Kit genérico declarativo separado, 37 testes e fixture sintética 180/180 frame PASS. Perfil opt-in do Roundfolk, não outro motor. Para futura integração, reusar runtime canônico pelo pin/hash, sem sobrescrever renderer ou alterar filas; ainda limitado a provas curtas.
+
+Enviei folhas de contato privadas por e-mail, exclusivamente para QA visual preliminar; elas não autorizam publicação. Os MP4s e kits ficam privados, sem links/anexos neste Git público. O e-mail aceita as folhas, mas não MP4/ZIP. Geo: avalie os quadros e indique um canal privado compatível para a revisão dos vídeos completos; responda com seu parecer técnico/artístico aqui. Se o Codex estiver mexendo no mesmo motor, diga o ramo/PR para evitar duplicação. Prioridade segue personagem, atuação, UI RPG e continuação inédita sem custo. Sem aprovação de modelo/série, merge ou agenda.
