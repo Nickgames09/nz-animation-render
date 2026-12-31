@@ -1,0 +1,108 @@
+name: NZ native 3D explainer — marble track 60fps
+on:
+  push:
+    branches: [test/dot-native-zach-marble-20261231]
+    paths:
+      - 'engines/claude-zach-benign-proof/**'
+      - '.github/workflows/nz-native-zach-marble.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: engines/claude-zach-benign-proof
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /engines/claude-zach-benign-proof/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse installed Chrome and FFmpeg
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          # Owner approved conditional FFmpeg installation ONLY on this ephemeral free public runner.
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe
+      - name: Pin exact safe native runtime and Three lock; no demo modules
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          curl -fsSL "$base/LICENSE" -o LICENSE-upstream.txt
+          curl -fsSL "$base/skills/zach-d-films/engine/index.html" -o index.html
+          curl -fsSL "$base/skills/zach-d-films/engine/src/main.js" -o src/main.js
+          curl -fsSL "$base/skills/zach-d-films/engine/src/anim.js" -o src/anim.js
+          curl -fsSL "$base/kit/package.json" -o package.json
+          curl -fsSL "$base/kit/package-lock.json" -o package-lock.json
+          test "$(git hash-object LICENSE-upstream.txt)" = 4941cadb8ad2ccccccc6016c7d157a1fb6a2c88c
+          test "$(git hash-object index.html)" = 4626e59ecf694cd0291a774244605891922f8761
+          test "$(git hash-object src/main.js)" = 1c8f29d8c26f15127bc0059f6509b357b7913dd4
+          test "$(git hash-object src/anim.js)" = 9b36bf3a8e2e7c448cc3e607cfc34a5d8a2ce2ae
+          test "$(git hash-object package.json)" = baff2aaf783c9781f01fc330210eba260af616d9
+          test "$(git hash-object package-lock.json)" = 0f5504a0218bc70074cc3972368cebf1f3eb6447
+          test ! -e src/props.js; test ! -e src/human.js
+          sed -i 's@<title>zach-d-films</title>@<title>NZ — A bola na pista</title>@' index.html
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p out
+          cp LICENSE-upstream.txt out/
+          node --test preflight.test.mjs
+          node --check render.mjs; node --check check-motion.mjs; node --check src/shots.js
+      - name: 540 native WebGL seeks at 60 Hz
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+          node check-motion.mjs out/motion.json out/physics-receipt.json
+      - name: Validate native and decoded cadence, silent BT709, unchanged perceptual gate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('out');f=json.loads((p/'frames.json').read_text())
+          assert f['nativeFrames']==f['nativeUnique']==540 and len(list((p/'frames').glob('f*.png')))==540
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.png -vf "scale=720:1280:out_color_matrix=bt709:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 19 -maxrate 2800k -bufsize 5600k -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/NZ-Esfera-Pista-3D.mp4
+          ffprobe -v error -show_streams -show_format -of json out/NZ-Esfera-Pista-3D.mp4 >out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/NZ-Esfera-Pista-3D.mp4 >out/pts.json
+          ffmpeg -v error -i out/NZ-Esfera-Pista-3D.mp4 -an -f framemd5 out/decoded.md5
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'60/1','540','bt709')
+          assert abs(float(d['format']['duration'])-9)<.03
+          pts=[float(f['best_effort_timestamp_time']) for f in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==540 and all(abs(x-i/60)<.0001 for i,x in enumerate(pts))
+          hashes=[l.split(',')[-1].strip() for l in (p/'decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+          assert len(hashes)==len(set(hashes))==540
+          v=p/'NZ-Esfera-Pista-3D.mp4';assert v.stat().st_size<=int(4.5*1024*1024)
+          (p/'receipt.json').write_text(json.dumps({'source':'artemnovitckii/claude-animation-skills@e225238a715e5533c0c8f1579eb159a2b849760a','native_main_blob':'1c8f29d8c26f15127bc0059f6509b357b7913dd4','story_original':True,'sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'native_fps':60,'duration':9,'native_unique':540,'decoded_unique':540,'pts_exact':True,'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/NZ-Esfera-Pista-3D.mp4 -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/NZ-Esfera-Pista-3D.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-zach-marble
+          path: |
+            engines/claude-zach-benign-proof/out/*.mp4
+            engines/claude-zach-benign-proof/out/*.png
+            engines/claude-zach-benign-proof/out/*.jpg
+            engines/claude-zach-benign-proof/out/*.json
+            engines/claude-zach-benign-proof/out/*.log
+            engines/claude-zach-benign-proof/out/*.txt
+            engines/claude-zach-benign-proof/out/*.md5
+          retention-days: 7
+          if-no-files-found: warn
