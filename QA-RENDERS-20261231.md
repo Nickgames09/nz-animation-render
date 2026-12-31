@@ -107,3 +107,5 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Logo Reveal V3: prova nativa [53050037370](https://github.com/Nickgames09/nz-animation-render/actions/runs/53050037370), 540 quadros nativos/9 s 60 FPS distintos, BT.709; montagem e rotação do próprio emblema com folgas preservadas, câmera fixa, ROI de movimento e gate freeze/black passaram. Revisão artística pendente.
 
 - Reel Map Route V3: prova nativa [53050478279](https://github.com/Nickgames09/nz-animation-render/actions/runs/53050478279), 576 quadros nativos/9,6 s 60 FPS distintos, BT.709; trajetória fictícia e roda vinculada à distância, 575 pares distintos na região do mapa e da roda, 35 quase estáticos no mapa, gate freeze/black passou. Revisão artística pendente.
+
+- Horizon V3: prova nativa [53049797962](https://github.com/Nickgames09/nz-animation-render/actions/runs/53049797962), 468 quadros nativos/7,8 s 60 FPS distintos, BT.709; estação em arco projetado com câmera fixa, 9/9 janelas de movimento da área do objeto passaram, gate freeze/black passou. Trajetória gráfica, não simulação orbital SI. Revisão artística pendente.
