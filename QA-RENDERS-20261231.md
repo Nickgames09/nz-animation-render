@@ -44,3 +44,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 
 - Low Poly City: 540 quadros distintos/9 s, 60 FPS, BT.709, trajetória/contato validados; oclusão visual pendente. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53022616565).
 - Game Story Shorts: 540 quadros distintos/9 s, 60 FPS, BT.709, coleta e portal validados, zero freeze/black e near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53023041971).
+
+- Math Manim V2: 576 quadros distintos/9,6 s, 60 FPS, BT.709, área conservada e sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53023632275).
+- Data 3D: 540 quadros distintos/9 s, 60 FPS, BT.709, encaixe/contagem validada. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53023786725).
+- Event Replay: 540 quadros distintos/9 s, 60 FPS, BT.709, trajetória e contato validados, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53023889628).
