@@ -104,6 +104,7 @@ jobs:
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           mkdir -p out
           python3 engines/roundfolk/test_palco.py
+          node pipeline/qa/test-blocking.mjs
           python3 nz-teste-skills/toonshorts/test_render_shards.py
           refs=()
           for file in engines/roundfolk/*.json; do
@@ -120,6 +121,20 @@ jobs:
           echo "FRAMES=$frames" >> "$GITHUB_ENV"
           node --input-type=module --check <src/film.js
           node --input-type=module --check <src/folk.js
+      - name: Preflight candidato de posicionamento (sem render)
+        timeout-minutes: 5
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          set -euo pipefail
+          report="$GITHUB_WORKSPACE/out/blocking-qa.json"
+          mode=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("qa_blocking","not_requested"))' "$GITHUB_WORKSPACE/engines/roundfolk/$PECA.json")
+          if [[ "$mode" == candidate ]]; then
+            node src/nz-blocking-preflight.mjs film.html "$report"
+          elif [[ "$mode" == not_requested ]]; then
+            printf '%s\n' '{"status":"not_requested","samples":0,"violations":[]}' > "$report"
+          else
+            echo "Modo de blocking desconhecido" >&2; exit 1
+          fi
       - name: Render nativo da parte sem música ou locução
         timeout-minutes: 45
         working-directory: toonshorts-skill/examples/roundfolk

@@ -60,3 +60,13 @@ function caption(t){
     c.fillStyle=j===p.destaque?'#ffd642':'white';c.fillText(word,x,0);x+=c.measureText(word+' ').width;
   });c.restore()
 }
+
+// Optional candidate-only preflight after act, camera placement and faceAll.
+// Bounds include the complete rig, not just its root or head.
+function roundfolkBlocking(t){
+  const {p,u}=cue(t),q=p.blocking;
+  const rects=Object.fromEntries(Object.entries(troupe).filter(([,actor])=>actor.visible)
+      .map(([name,actor])=>[name,projectedBounds(actor,camera)]));
+  const result=checkFrame({t:u,rects,...q});
+  return {t,shot:p.id,rects,...result};
+}
