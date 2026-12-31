@@ -1,0 +1,152 @@
+{
+  "schema": 2,
+  "id": "geo-nick-ep1-chatterbox-ab-20261231",
+  "episodio": "geo-nick-ep1",
+  "vozes": {
+    "nick": {
+      "descricao": "Masculina jovem adulta, original sintética, curiosa e brincalhona",
+      "cfg": 0.5,
+      "referencia": {
+        "fonte": "kokoro_preset",
+        "preset": "pm_alex",
+        "texto": "Hoje começa uma nova aventura. Vamos descobrir o que está escondido nesta ponte. Respire fundo, olhe ao redor e escolha com calma.",
+        "velocidade": 1.04
+      }
+    },
+    "mira": {
+      "descricao": "Feminina jovem adulta, original sintética, firme, espirituosa",
+      "cfg": 0.5,
+      "referencia": {
+        "fonte": "kokoro_preset",
+        "preset": "pf_dora",
+        "texto": "Hoje começa uma nova aventura. Vamos descobrir o que está escondido nesta ponte. Respire fundo, olhe ao redor e escolha com calma.",
+        "velocidade": 1.0
+      }
+    }
+  },
+  "falas": [
+    {
+      "id": "acorda",
+      "personagem": "nick",
+      "texto": "Acordei num jogo?!",
+      "inicio_frame": 0,
+      "fim_frame": 120
+    },
+    {
+      "id": "classe",
+      "personagem": "nick",
+      "texto": "Minha classe é ???",
+      "inicio_frame": 120,
+      "fim_frame": 240
+    },
+    {
+      "id": "mira",
+      "personagem": "mira",
+      "texto": "Sou Mira. Nível cinco.",
+      "inicio_frame": 240,
+      "fim_frame": 375
+    },
+    {
+      "id": "quest",
+      "personagem": "mira",
+      "texto": "Protege a ponte.",
+      "inicio_frame": 375,
+      "fim_frame": 510
+    },
+    {
+      "id": "corrida",
+      "personagem": "nick",
+      "texto": "Já vou, já vou!",
+      "inicio_frame": 510,
+      "fim_frame": 660
+    },
+    {
+      "id": "eco",
+      "personagem": "nick",
+      "texto": "Ouviu isso?",
+      "inicio_frame": 660,
+      "fim_frame": 780
+    },
+    {
+      "id": "chave",
+      "personagem": "nick",
+      "texto": "Uma chave roxa!",
+      "inicio_frame": 900,
+      "fim_frame": 1035
+    },
+    {
+      "id": "aviso",
+      "personagem": "mira",
+      "texto": "Não usa ainda!",
+      "inicio_frame": 1035,
+      "fim_frame": 1155
+    },
+    {
+      "id": "queda",
+      "personagem": "nick",
+      "texto": "Eu tô caindo!",
+      "inicio_frame": 1155,
+      "fim_frame": 1290
+    },
+    {
+      "id": "resgate",
+      "personagem": "mira",
+      "texto": "Segura minha mão!",
+      "inicio_frame": 1290,
+      "fim_frame": 1425
+    },
+    {
+      "id": "xp",
+      "personagem": "nick",
+      "texto": "Ganhei quarenta XP!",
+      "inicio_frame": 1425,
+      "fim_frame": 1545
+    },
+    {
+      "id": "pocao",
+      "personagem": "mira",
+      "texto": "Poção. Guarda bem.",
+      "inicio_frame": 1545,
+      "fim_frame": 1665
+    },
+    {
+      "id": "mapa",
+      "personagem": "nick",
+      "texto": "O mapa abriu!",
+      "inicio_frame": 1665,
+      "fim_frame": 1800
+    },
+    {
+      "id": "simbolo",
+      "personagem": "nick",
+      "texto": "Isso tá na minha mão!",
+      "inicio_frame": 1800,
+      "fim_frame": 1935
+    },
+    {
+      "id": "preco",
+      "personagem": "mira",
+      "texto": "Usar apaga seu nível.",
+      "inicio_frame": 1935,
+      "fim_frame": 2085
+    },
+    {
+      "id": "duvida",
+      "personagem": "nick",
+      "texto": "E se eu guardar?",
+      "inicio_frame": 2085,
+      "fim_frame": 2220
+    },
+    {
+      "id": "fecho",
+      "personagem": "mira",
+      "texto": "USAR ou GUARDAR?",
+      "inicio_frame": 2220,
+      "fim_frame": 2370
+    }
+  ],
+  "variantes": {
+    "baixo": 0.35,
+    "alto": 0.85
+  }
+}

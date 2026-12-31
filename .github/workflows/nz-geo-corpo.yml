@@ -1,0 +1,60 @@
+name: NZ Geo corpo-por-dentro — prova nativa (sem áudio)
+on:
+  push:
+    branches: [integration/nz-geo-bridge]
+    paths:
+      - geo/queue/corpo.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nz-geo-corpo
+  cancel-in-progress: false
+
+jobs:
+  prova:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PIN: 02c6325cbee8c7df178236d42eb2fa599a69aa57
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar contrato e ferramentas locais
+        run: |
+          set -euo pipefail
+          python3 engines/corpo/test_corpo.py
+          python3 engines/corpo/test_render.py
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          filters=$(ffmpeg -hide_banner -filters)
+          grep -q ' zscale ' <<< "$filters"
+          grep -q ' freezedetect ' <<< "$filters"
+      - name: Motor original fixado
+        run: |
+          set -euo pipefail
+          git init -q corpo-runtime
+          git -C corpo-runtime fetch -q --depth 1 https://github.com/talescavalcanti/reel-corpo-por-dentro.git "$PIN"
+          git -C corpo-runtime checkout -q --detach FETCH_HEAD
+          test "$(git -C corpo-runtime rev-parse HEAD)" = "$PIN"
+      - name: Renderizar apenas a janela pedida (sem HyperFrames, áudio ou browser)
+        run: |
+          set -euo pipefail
+          python3 engines/corpo/render.py geo/queue/corpo.json corpo-runtime out 2>&1 | tee render-corpo.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-corpo-prova-revisao
+          retention-days: 3
+          path: |
+            out/
+            render-corpo.log
+          if-no-files-found: warn

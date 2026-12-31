@@ -1,0 +1,211 @@
+{
+  "titulo": "A alavanca do portão de pedra",
+  "tema": "Nick vence a resistência mecânica de uma antiga alavanca e ergue a comporta de pedra para liberar o Bosque Baixo",
+  "motor": "toon-pov",
+  "tipo": "prova",
+  "perfil": "acao-curta-portao",
+  "planos": [
+    {
+      "id": "trilha_portao",
+      "frames": 75,
+      "alavanca": "aproximar",
+      "acao": "percorrer_trilha_pedregosa_ate_portao",
+      "fundo": "portal",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "right"
+      },
+      "texto": "Ali tem passagem",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -92,
+          "turn": 0.72,
+          "pose": "down",
+          "expr": "neutral",
+          "atuacao": [
+            [
+              0,
+              "andar",
+              -14,
+              2.15
+            ],
+            [
+              2.16,
+              "olhar",
+              [
+                0.65,
+                -0.18
+              ],
+              0.2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duvida_alavanca",
+      "frames": 75,
+      "alavanca": "hesitar",
+      "acao": "examinar_engrenagem_enferrujada",
+      "fundo": "portal",
+      "look": "morning",
+      "camera": {
+        "plano": "mcu",
+        "move": "in"
+      },
+      "texto": "Será que funciona?",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -14,
+          "turn": 0.52,
+          "pose": "down",
+          "expr": "worried",
+          "atuacao": [
+            [
+              0.2,
+              "cabeca",
+              {
+                "tilt": -7
+              },
+              0.3
+            ],
+            [
+              0.65,
+              "pose",
+              "reach",
+              0.75,
+              {
+                "dx": 6,
+                "dy": 9,
+                "ha": 145,
+                "fore": 0,
+                "hand": "open"
+              }
+            ],
+            [
+              1.45,
+              "olhar",
+              [
+                0.6,
+                -0.45
+              ],
+              0.3
+            ],
+            [
+              1.92,
+              "pose",
+              "hold-both",
+              0.45,
+              {
+                "w": 9,
+                "x": 6,
+                "y": 9,
+                "ha": 180
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peso_da_maquina",
+      "frames": 75,
+      "alavanca": "puxar",
+      "acao": "puxar_alavanca_com_resistencia",
+      "fundo": "portal",
+      "look": "morning",
+      "camera": {
+        "plano": "cu",
+        "move": "left"
+      },
+      "texto": "Tá presa demais!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -14,
+          "turn": 0.52,
+          "pose": "hold-both",
+          "expr": "angry",
+          "opcoes": {
+            "w": 9,
+            "x": 6,
+            "y": 9,
+            "ha": 180
+          },
+          "atuacao": [
+            [
+              0.1,
+              "postura",
+              "crouch",
+              1.1
+            ],
+            [
+              1.5,
+              "rosto",
+              "surprised",
+              0.25
+            ],
+            [
+              1.91,
+              "postura",
+              "stand",
+              0.57
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bosque_aberto",
+      "frames": 75,
+      "alavanca": "abrir",
+      "acao": "erguer_portao_de_pedra_revelar_bosque",
+      "fundo": "portal",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "Bosque Baixo",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -14,
+          "turn": 0.52,
+          "pose": "down",
+          "expr": "surprised",
+          "atuacao": [
+            [
+              0.35,
+              "olhar",
+              [
+                0.9,
+                -0.8
+              ],
+              0.45
+            ],
+            [
+              1.35,
+              "virar",
+              0.12,
+              0.5
+            ],
+            [
+              1.87,
+              "rosto",
+              "grin",
+              0.35
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

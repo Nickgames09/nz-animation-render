@@ -1,6 +1,11 @@
 # NZ — ponto único de entrada para a Geo
 Data: 2026-12-30. Branch candidata `integration/nz-studio-consolidado`. **Não é uma liberação de produção.** Os motores originais permanecem em uso; as provas existentes não precisam ser refeitas para a integração.
 
+
+**Rota de pedidos sem merge na main:** consultar [Ponte Geo → motor original](NZ-GEO-PONTE.md). A branch isolada de ponte aceita apenas um pedido de prova Toon-POV por commit autorizado.
+
+**Atualização da rota:** este consolidado é histórico. Para o fluxo vigente na branch de testes (episódios de 60–120s, UI RPG nativa e finalização privada), use [NZ-GEO-AUTONOMIA.md](NZ-GEO-AUTONOMIA.md).
+
 ## Começar pela fonte, não pelo MP4
 - **Nick em recorte 2D:** [guia de direção](NZ-DIRECAO-2D.md), arquivos `engines/toon-pov/nz/` (elenco, planos JSON, preparação, arte e história). `torre.json` + `escolha.json`: modelo de 20 s / 600 frames / 13 planos; `mare.json` é uma história independente. A voz, o histórico de roteiros e os efeitos privados ficam fora do Git público. O adaptador atual aceita `tipo: prova`; não é ainda uma fábrica de episódios de 60 s com dublagem.
 - **Roundfolk original:** [prova Nick/Mira](../nz-teste-skills/toonshorts/NZ-DUPLA.md), [palco Lia/Beto](NZ-PALCO.md), `engines/roundfolk/`, workflow manual de direção. O PR #20 melhora o patch sem substituir o rig; render real de contato e medição 1/3 runners faltam.

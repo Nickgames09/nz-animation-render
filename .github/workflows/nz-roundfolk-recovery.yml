@@ -1,0 +1,74 @@
+name: NZ • Recuperar junção Roundfolk (sem render)
+on:
+  push:
+    branches: [integration/nz-geo-bridge]
+    paths: [geo/queue/roundfolk-recovery.json]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  juntar:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.ref == 'refs/heads/integration/nz-geo-bridge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar a recuperação declarativa
+        id: pedido
+        run: |
+          python3 - <<'PY'
+          import json,os,re,hashlib
+          from pathlib import Path
+          r=json.load(open('geo/queue/roundfolk-recovery.json'))
+          assert set(r)=={'schema','run_id','id','peca','sha256'} and type(r['schema']) is int and r['schema']==1
+          assert type(r['run_id']) is int and r['run_id']>0
+          assert all(re.fullmatch(r'[a-z][a-z0-9_-]{0,45}',r[k]) for k in ('id','peca'))
+          piece=Path('engines/roundfolk')/(r['peca']+'.json')
+          assert not piece.is_symlink() and hashlib.sha256(piece.read_bytes()).hexdigest()==r['sha256']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('run_id='+str(r['run_id'])+'\n')
+          PY
+      - name: Conferir FFmpeg
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; fi
+          command -v ffmpeg && command -v ffprobe
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: false
+          run-id: ${{ steps.pedido.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Conferir recibos e juntar apenas os 180 quadros existentes
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          r=json.load(open('geo/queue/roundfolk-recovery.json'))
+          parts=Path('parts')
+          assert {p.name for p in parts.iterdir() if p.is_dir()}=={'part-0','part-1','part-2'}
+          receipts=[json.loads((parts/f'part-{i}'/'geo-receipt.json').read_text()) for i in range(3)]
+          first=receipts[0]
+          assert all(q==first for q in receipts)
+          assert first['id']==r['id'] and first['peca']==r['peca'] and first['sha256_peca']==r['sha256']
+          assert first['publicacao'] is False and first['motor']=='toonshorts-roundfolk' and first['fps']==30 and 1<=first['frames']<=180
+          Path('out/geo-receipt.json').write_text(json.dumps(first,indent=2)+'\n')
+          Path('out/peca.json').write_bytes((Path('engines/roundfolk')/(r['peca']+'.json')).read_bytes())
+          PY
+          frames=$(python3 -c 'import json;print(json.load(open("out/geo-receipt.json"))["frames"])')
+          python3 nz-teste-skills/toonshorts/render_shards.py join --frames "$frames" --parts 3 --root parts --output out/NZ-palco.mp4
+          ffprobe -v error -show_streams -of json out/NZ-palco.mp4 >out/info.json
+          ffmpeg -v error -i out/NZ-palco.mp4 -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -movflags +faststart out/NZ-palco-celular.mp4
+          ffmpeg -v error -i out/NZ-palco.mp4 -vf 'fps=4,scale=180:320,tile=6x4' out/folha-%02d.jpg
+          python3 pipeline/scripts/nz_editorial.py freeze out/NZ-palco.mp4 >out/movimento.json
+          for d in parts/part-*; do cp "$d/render.log" "out/$(basename "$d")-render.log"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-roundfolk-revisao-recuperada-${{ github.run_id }}
+          path: out/
+          retention-days: 3
+          if-no-files-found: error

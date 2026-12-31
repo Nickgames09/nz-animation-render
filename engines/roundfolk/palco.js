@@ -44,9 +44,10 @@ function play(t){
 function shotCam(t){
   const {p,u}=cue(t),cam=p.camera;
   const k=sstep(0,p.frames/30,u),solo=cam.plano==='solo';
-  const z=cam.z+(cam.move==='out'?1:cam.move==='in'?-1:0)*k*.21;
-  const x=cam.x+(cam.move==='left'?.32*(.5-k):0);
-  return {pos:[x,solo?.96:.86,z],tgt:[cam.x,solo?.83:.72,0],fov:40,focus:[cam.x,1,0]}
+  const travel=cam.travel??.21;
+  const z=cam.z+(cam.move==='out'?1:cam.move==='in'?-1:0)*k*travel;
+  const x=cam.x+(cam.move==='left'?(cam.pan??.32)*(.5-k):0);
+  return {pos:[x,cam.y??(solo?.96:.86),z],tgt:[cam.x,cam.target_y??(solo?.83:.72),cam.target_z??0],fov:40,focus:[cam.x,1,cam.target_z??0]}
 }
 function caption(t){
   const {p}=cue(t);
@@ -59,4 +60,14 @@ function caption(t){
     c.strokeStyle='#25122f';c.lineWidth=11;c.strokeText(word,x,0);
     c.fillStyle=j===p.destaque?'#ffd642':'white';c.fillText(word,x,0);x+=c.measureText(word+' ').width;
   });c.restore()
+}
+
+// Optional candidate-only preflight after act, camera placement and faceAll.
+// Bounds include the complete rig, not just its root or head.
+function roundfolkBlocking(t){
+  const {p,u}=cue(t),q=p.blocking;
+  const rects=Object.fromEntries(Object.entries(troupe).filter(([,actor])=>actor.visible)
+      .map(([name,actor])=>[name,projectedBounds(actor,camera)]));
+  const result=checkFrame({t:u,rects,...q});
+  return {t,shot:p.id,rects,...result};
 }

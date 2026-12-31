@@ -1,0 +1,73 @@
+name: NZ • Vozes originais Geo (CPU)
+on:
+  push:
+    branches:
+      - integration/nz-geo-bridge
+    paths:
+      - geo/voice/request.json
+permissions:
+  contents: read
+jobs:
+  voz:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.ref == 'refs/heads/integration/nz-geo-bridge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      HF_HOME: /home/runner/.cache/nz-hf-chatterbox
+      KOKORO_MODEL_DIR: /home/runner/.cache/nz-kokoro-model
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      ONNX_PROVIDER: CPUExecutionProvider
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Conferir referências sintéticas e intensidades
+        run: |
+          python3 pipeline/scripts/test_nz_geo_tts.py
+          python3 pipeline/scripts/test_nz_geo_voice_ref.py
+          python3 pipeline/scripts/nz_geo_voice_ref.py geo/voice/request.json --etapa validar
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HOME }}/hub
+          key: nz-geo-voice-v1-${{ runner.os }}-chatterbox-b3952f18-5ecdb673
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.KOKORO_MODEL_DIR }}
+          key: nz-kokoro-onnx-v1.0-beb0d184-bca610b8
+      - name: Preparar dois presets sintéticos PT-BR (Kokoro ONNX isolado)
+        run: |
+          set -euo pipefail
+          mkdir -p "$KOKORO_MODEL_DIR"
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
+          if [[ ! -f "$KOKORO_MODEL_DIR/kokoro-v1.0.onnx" ]]; then curl -fLsS --retry 2 "$base/kokoro-v1.0.onnx" -o "$KOKORO_MODEL_DIR/kokoro-v1.0.onnx"; fi
+          if [[ ! -f "$KOKORO_MODEL_DIR/voices-v1.0.bin" ]]; then curl -fLsS --retry 2 "$base/voices-v1.0.bin" -o "$KOKORO_MODEL_DIR/voices-v1.0.bin"; fi
+          (cd "$KOKORO_MODEL_DIR" && printf '%s\n' 'beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx' 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum -c -)
+          if ! command -v espeak-ng >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng; fi
+          python -m venv "$RUNNER_TEMP/kokoro-env"
+          "$RUNNER_TEMP/kokoro-env/bin/pip" install -q --no-cache-dir kokoro-onnx==0.6.1 soundfile
+          "$RUNNER_TEMP/kokoro-env/bin/python" pipeline/scripts/nz_geo_voice_ref.py geo/voice/request.json --etapa referencias --modeldir "$KOKORO_MODEL_DIR" --saida "$RUNNER_TEMP/nz-refs"
+      - name: Instalar Chatterbox CPU no runner
+        run: |
+          set -euo pipefail
+          python -m pip install -q --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchaudio==2.8.0
+          python -m pip install -q --no-cache-dir numpy==1.26.0 resampy==0.4.3 librosa==0.10.0 s3tokenizer transformers==4.46.3 diffusers==0.29.0 omegaconf==2.3.0 resemble-perth==1.0.1 silero-vad==5.1.2 conformer==0.3.2 safetensors==0.5.3 huggingface_hub soundfile
+          python -c "import torch; assert not torch.cuda.is_available(); print(torch.__version__)"
+      - name: Comparar atuação baixa e alta, 17 falas cada
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM 30m python pipeline/scripts/nz_geo_voice_ref.py geo/voice/request.json --etapa sintetizar --refs "$RUNNER_TEMP/nz-refs" --saida out-voz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-voz-chatterbox-ab-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out-voz/
+          retention-days: 3
+          if-no-files-found: warn

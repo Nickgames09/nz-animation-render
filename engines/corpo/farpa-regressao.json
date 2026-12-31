@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "motor": "corpo-por-dentro",
+  "tipo": "prova",
+  "perfil": "farpa",
+  "janela": [0, 360]
+}

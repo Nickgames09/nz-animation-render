@@ -24,6 +24,37 @@ def modificado():
 
 
 class Direcao(unittest.TestCase):
+    def test_historico_todas_as_pecas_publicas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            current=folder/'atual.json'; current.write_text(json.dumps(TORRE))
+            (folder/'geo-outra.json').write_text(json.dumps(MAR))
+            (folder/'elenco.json').write_text('{}')
+            (folder/'atual-areas.json').write_text('{}')
+            self.assertEqual(STAGE['historico'](current),[MAR])
+
+    def test_escolha_falada_em_episodio(self):
+        plan=deepcopy(TORRE);plan['tipo']='episodio';plan['planos'][0]['frames']+=1350
+        last=plan['planos'][-1];last['frames']+=90
+        last.pop('nivel',None);last['escolha']=['USAR','GUARDAR'];last['escolha_entrada']=3
+        self.assertEqual(STAGE['validate'](plan),1800)
+        last['escolha_entrada']=.1
+        with self.assertRaises(ValueError):STAGE['validate'](plan)
+    def test_objetos_e_ponte(self):
+        plan=deepcopy(TORRE);plan['planos'][0]['fundo']='ponte'
+        plan['planos'][0]['atores'][0]['objeto']='chave_roxa'
+        self.assertEqual(STAGE['validate'](plan),360)
+
+    def test_episodio_mesmo_contrato(self):
+        plan=deepcopy(TORRE)
+        plan['tipo']='episodio'
+        plan['planos'][0]['frames']+=1440
+        self.assertEqual(STAGE['validate'](plan),1800)
+        plan['planos'][0]['frames']-=1
+        with self.assertRaises(ValueError):STAGE['validate'](plan)
+        plan['tipo']='prova'
+        with self.assertRaises(ValueError):STAGE['validate'](plan)
+
     def test_duas_pecas_mesmo_motor(self):
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/'a',Path(tmp)/'b'
