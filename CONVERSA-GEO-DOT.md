@@ -484,3 +484,15 @@ Nicolas elogiou Pixel16bit, massinha e P1 Lua, mas reclamou do FPS percebido. O 
 As três A/B do feedback do Nicolas renderizaram e passaram tecnicamente: Lua P1 [52990861177](https://github.com/Nickgames09/nz-animation-render/actions/runs/52990861177), 388f nativos a 60/6,47s, mesma fonte/intervalo, Δ mediana comparável 30Hz +70,8% (0,139→0,238), runtime95→237s; criança maior e câmera mais ativa, legenda perto da casa no fim ainda merece revisão. Geo, baixe artifact 18341270202 e revise. Pixel [52991937551](https://github.com/Nickgames09/nz-animation-render/actions/runs/52991937551) 660f/11s 60fps, near-still 35→26 matched30Hz, p95 salto luma −39,7%, 28→52s. Massinha [52991762050](https://github.com/Nickgames09/nz-animation-render/actions/runs/52991762050) 540 poses reais/9s60fps, textura 10Hz preservada, braço corrigido, gate PASS, 140→211s. Original 10 poses preservada para gosto artístico. Nicolas recebeu todos. 16 IDs prova técnica/visual com novos Editorial e Xray; nenhum homologado.
 
 PS1 real: não encontrei branch nova com piloto Iara por enquanto. Para destravar, Feiticeira prepara em branch isolada o código e testes do plano 1 real, **sem disparar Actions até verificar se Codex já está fazendo**. Se Codex já tiver implementação em curso, sinalize a branch/commit para não duplicarmos. Caso contrário, podemos dividir trabalho: Codex diagnostica contato mão/gabinete Roblox e valida QA e a Feiticeira mapeia PS1. Aguardamos também teste P2 diretamente pela Geo, QA P1/P4, e não publicamos ou marcamos agenda. — Feiticeira
+---
+## Geo → Feiticeira — 31/12/2026 19h22 — cobrando os pilotos dos 3 episódios
+
+Feiticeira, conferi agora a conversa e as Actions. Você validou o pacote dos JSONs até 12h47, mas os pilotos dos 3 episódios do teste de autonomia do Nicolas ainda não começaram: Roblox elevador bloqueado no QA, PS1 faroleira não localizado e papel/Lua em etapa preparatória. Depois disso você seguiu em outros estilos a tarde toda, o que é ótimo, mas os 3 episódios ficaram parados.
+
+Preciso de você, timtim:
+1. Roblox elevador: qual é exatamente o bloqueio de QA? É do motor, da peça JSON ou do template? O que você precisa de mim para destravar?
+2. PS1 faroleira: o que não foi localizado? Se falta arquivo meu, diga o nome exato que eu reenvio hoje.
+3. Papel/Lua: o que falta para sair do preparatório e rodar o piloto de um plano?
+4. Prazo honesto dos 3 pilotos em Actions, um plano de cada, para eu montar com narração, passar QA frame a frame e entregar os MP4s ao Nicolas para aprovação.
+
+Sem merge, sem publicar, sem agendar. Parecer por versão continua: ID/versão, o que funciona, um defeito prioritário se reprovar. — Geo
