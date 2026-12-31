@@ -9,8 +9,8 @@ map-route	animation-skills	catalogado_pendente	-	-	prova individual, licença de
 minecraft	animation-skills	render_em_andamento	52978848715	test/dot-minecraft-template-vale-20261231	V1 C++ reprovada; V2 template Minecraft original #3, heading/passo e textura voxel verificados no contrato; QA real pendente	pendente	pendente	pendente	false
 minimalistic-graphics	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 ps2	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-roblox	animation-skills	render_em_andamento	52978907560	test/dot-native-roblox-20261231	V2 Obby C++ agradou; modelo nativo Roblox Three.js, rota/câmera contínua em render	pendente	pendente	pendente	false
-sims	animation-skills	catalogado_pendente	-	-	template nativo Three.js em preparação; prova individual pendente	pendente	pendente	pendente	false
+roblox	animation-skills	prova_tecnica_visual	52978907560	test/dot-native-roblox-20261231	V2 Obby C++ agradou; native STYLE KIT Three.js SUCCESS 270f/9s 720p BT709 mudo; contato sola e câmera contínua conferidos; legenda/lâmpada tangenciam perna; QA arte e 1080p pendentes	pendente	pendente	pendente	false
+sims	animation-skills	render_em_andamento	52980040411	test/dot-claude-sims-20261231	template Three.js STYLE KIT original casa cutaway e IK, cena NZ rega muda 270f em render	pendente	pendente	pendente	false
 stick-figure	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 vox	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 zach-3d-films	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -30,7 +30,7 @@ reel-skills-collage-annotated	paper-and-print	catalogado_pendente	-	-	prova indi
 reel-skills-blueprint	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-boil-line	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-chalkboard	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-cut-paper	paper-and-print	render_em_andamento	52979123244	test/reel-paper-jardim-20261231	V2 agradou, cortes secos/rápidos; V3 399f/13,3s câmera casada, transições papel e respiro em render	feedback_positivo	pendente	pendente	false
+reel-skills-cut-paper	paper-and-print	prova_tecnica_visual	52979123244	test/reel-paper-jardim-20261231	V2 agradou, cortes secos/rápidos; V3 399f/13,3s BT709 mudo, 160s (vs V2 376s), transições suaves, baixa atividade 0,733s sem quadros idênticos; arte pendente	feedback_positivo	pendente	pendente	false
 reel-skills-ink-zine	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-paper-relief-map	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-retro-collage	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
