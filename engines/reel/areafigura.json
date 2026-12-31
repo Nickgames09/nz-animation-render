@@ -1,0 +1,83 @@
+{
+  "titulo": "Área que não muda",
+  "tema": "Demonstração geométrica original: recortar uma cunha de paralelogramo e transladá-la, preservando a área e formando retângulo de mesma base e altura",
+  "estilo": "reel-skills-math-manim",
+  "direcao": "areafigura",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "definir",
+      "acao": "desenhar_paralelogramo",
+      "texto": "Uma figura inclinada",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "definir",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "medir",
+      "acao": "traçar_base_altura",
+      "texto": "Base e altura",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "medir",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "separar",
+      "acao": "destacar_cunha_e_descer",
+      "texto": "Separe este triângulo",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "separar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "mover",
+      "acao": "transladar_cunha_horizontalmente",
+      "texto": "Mova sem deformar",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "mover",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "encaixar",
+      "acao": "encaixar_cunha_no_lado",
+      "texto": "Agora temos um retângulo",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "encaixar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "concluir",
+      "acao": "deduzir_area_conservada",
+      "texto": "A área não mudou",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "quadro-matematico",
+      "camera": {
+        "plano": "concluir",
+        "move": "follow"
+      }
+    }
+  ]
+}
