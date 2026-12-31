@@ -13,7 +13,7 @@ ROOT=HERE.parents[1]
 
 def brief(plan):
     fps=plan.get('fps',30)
-    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'))):
+    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'),('reel-skills-blueprint','bicicleta'))):
         raise ValueError('FPS de fonte não autorizado')
     ratio=.53 if plan.get('estilo')=='reel-skills-single-line-art' else .5 if plan.get('estilo')=='reel-skills-cartoon-explainer' else .48
     t=0
@@ -99,6 +99,12 @@ def adapt(src, style, direcao=None):
         keys=[]
         entry='plantinha.js'
         prefix="const {seg,lerp,clamp,hash,text,E,rng}=RS,F='Georgia, Times New Roman, serif',C={w:'#f1f3ea',y:'#f6dd7a',r:'#f39a86',b:'#9fd2ee'},GREEN='#b0daa1';let L;\n"
+    elif style=='reel-skills-blueprint':
+        if direcao!='bicicleta':
+            raise ValueError('Direção blueprint não autorizada')
+        keys=['{ seg, lerp, text, line }','grid','T','dim','note','axis']
+        entry='bicicleta.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -155,7 +161,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard','reel-skills-blueprint'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',

@@ -1,0 +1,83 @@
+{
+  "titulo": "Como a bicicleta se move?",
+  "tema": "Esquema técnico didático original da transmissão de bicicleta civil: coroa acionada pelo pedal, corrente em contato tangente, pinhão menor aciona roda traseira, sem medidas reais",
+  "estilo": "reel-skills-blueprint",
+  "direcao": "bicicleta",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "vista",
+      "acao": "mostrar_vista_lateral_da_bicicleta",
+      "texto": "Como a bicicleta anda?",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "vista",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "pedal",
+      "acao": "girar_pedal_e_coroa",
+      "texto": "O pedal gira a coroa",
+      "destaque": 4,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "pedal",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "corrente",
+      "acao": "seguir_corrente_em_contato",
+      "texto": "A corrente transmite movimento",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "corrente",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "pinhao",
+      "acao": "mostrar_pinhao_menor_girando",
+      "texto": "O pinhão gira mais rápido",
+      "destaque": 4,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "pinhao",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "roda",
+      "acao": "ligar_pinhao_a_roda_traseira",
+      "texto": "Move a roda traseira",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "roda",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "conjunto",
+      "acao": "revelar_transmissao_em_conjunto",
+      "texto": "Tudo funciona em conjunto",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "prancha-blueprint",
+      "camera": {
+        "plano": "conjunto",
+        "move": "follow"
+      }
+    }
+  ]
+}
