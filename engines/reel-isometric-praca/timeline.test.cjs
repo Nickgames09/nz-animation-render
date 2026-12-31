@@ -6,5 +6,5 @@ test('true 60Hz, unique deterministic states, all progress monotonic, bus moves 
  assert.ok(s.bus>=-4.42&&s.bus+1.80<=4.42);if(s.bus>prev.bus+1e-7)moves++;
  assert.ok(s.ripple>=prev.ripple);prev=s;
  }
- assert.equal(FRAME_COUNT,540);assert.ok(moves>180&&truckMoves>200);assert.equal(prev.t,539/60);assert.ok(prev.walk>.99&&prev.trees===1&&prev.fountain===1);
+ assert.equal(FRAME_COUNT,540);assert.ok(moves===Math.round((require("./timeline.js").BUS_STOP-require("./timeline.js").BUS_START)*FPS)&&truckMoves>200);assert.equal(prev.t,539/60);assert.ok(prev.walk>.99&&prev.trees===1&&prev.fountain===1);
 });

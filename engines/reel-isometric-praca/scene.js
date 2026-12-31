@@ -40,14 +40,31 @@
     }
     for(let i=0;i<2;i++){const r=(t*.9+i*.5)%1,center=iso(x+.59,y+.59,.23*q);g.save();g.strokeStyle='rgba(255,255,255,'+(.40*(1-r))+')';g.lineWidth=1.3;g.beginPath();g.ellipse(center[0],center[1],(.17+r*.75)*15*q,(.17+r*.75)*8*q,0,0,7);g.stroke();g.restore();}
   }
-  function bus(g,x,y,t){
-    shadow(g,x+.88,y+.36,0,.87,.17);
-    // Wheels actually touch road (z=0), bus body above tyre radius. Native isometric right face nose and left face doors.
-    for(const dx of [.24,1.36])block(g,x+dx,y+.74,0,.25,.16,.29,'#2d2b5c');
-    block(g,x,y,.14,1.80,.88,.71,'#4f8ef0');block(g,x+.06,y+.05,.85,1.68,.78,.10,'#f3f1fa');
-    for(let i=0;i<4;i++)block(g,x+.10+i*.31,y+.885,.49,.24,.022,.25,'#304b6b');
-    block(g,x+1.80,y+.09,.47,.025,.67,.31,'#304b6b');block(g,x+1.81,y+.08,.26,.021,.12,.095,'#ffd257');block(g,x+1.81,y+.69,.26,.021,.12,.095,'#ffd257');
-    block(g,x+1.38,y+.89,.18,.27,.026,.57,'#4a4c78');block(g,x+.07,y+.88,.79,1.52,.025,.07,'#ffd257');
+  // Native 30° projection; rotating tyre geometry sits on the actual road plane, spokes derive from travel.
+  function wheel(g,x,y,z,r,angle){
+    const circle=(r,n=24)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n;return iso(x+Math.cos(a)*r,y,z+Math.sin(a)*r);});
+    poly(g,circle(r),'#2d2b5c');poly(g,circle(r*.60),'#b9bddb');
+    const p=iso(x,y+.002,z);
+    g.strokeStyle='#4a4c78';g.lineWidth=1.5;g.lineCap='round';
+    for(let i=0;i<4;i++){const a=angle+i*Math.PI/2,e=iso(x+r*.53*Math.cos(a),y+.002,z+r*.53*Math.sin(a));g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(e[0],e[1]);g.stroke();}
+    RS.disc(g,p[0],p[1],1.8,'#f3f1fa');
+  }
+  function bus(g,v){
+    const {x,y,z,door,wheelZ,radius,wheelAngle}=v;
+    shadow(g,x+.88,y+.36,z,.87,.17);
+    // Curb-side door is at the plaza side (small y), NOT facing traffic. Aperture and sliding leaf are on the far face.
+    block(g,x,y,z+.14,1.80,.88,.06,'#4a4c78');
+    block(g,x,y,z+.20,1.28,.08,.65,'#4f8ef0');block(g,x+1.64,y,z+.20,.16,.08,.65,'#4f8ef0');
+    block(g,x+1.28,y+.012,z+.20,.36,.06,.64,'#263b58');
+    block(g,x+1.28-door*.32,y-.015,z+.20,.36,.08,.64,'#5e95e1');
+    // Main body is set behind the door gap, roof continuous.
+    block(g,x,y+.08,z+.20,1.80,.80,.65,'#4f8ef0');block(g,x+.06,y+.05,z+.85,1.68,.78,.10,'#f3f1fa');
+    for(let i=0;i<5;i++)block(g,x+.10+i*.31,y+.885,z+.49,.24,.022,.25,'#304b6b');
+    block(g,x+1.80,y+.09,z+.47,.025,.67,.31,'#304b6b');block(g,x+1.81,y+.08,z+.26,.021,.12,.095,'#ffd257');block(g,x+1.81,y+.69,z+.26,.021,.12,.095,'#ffd257');
+    block(g,x+.07,y+.88,z+.79,1.52,.025,.07,'#ffd257');
+    // Arrival light changes only on brake/stop. Animated door is physically at curb and occluded from this angle.
+    block(g,x+1.825,y+.36,z+.82,.025,.18,.045,v.speed<1e-6&&door>0?'#8fd6a4':v.brake?'#ffb03a':'#4a4c78');
+    for(const dx of [.24,1.36])wheel(g,x+dx,y+.895,wheelZ,radius,wheelAngle);
   }
   function gardenTruck(g,x,y,t){
     shadow(g,x+.70,y+.30,0,.70,.19);
@@ -60,12 +77,28 @@
     block(g,x+1.32,y+.1,.35,.13,.42,.19,'#9a7456');
     for(let i=0;i<3;i++){const xx=x+.64+i*.26;block(g,xx,y+.16,.36,.21,.30,.19,'#98715c');block(g,xx+.035,y+.20,.55,.14,.20,.23,'#4fb583');}
   }
-  function citizen(g,x,y,t,c,walking){
-    const z=.110; // finished paved path top, feet planted
+  function limb(g,a,b,c,w){
+    const A=iso(...a),B=iso(...b);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+  }
+  function citizen(g,p,c){
+    const {x,y,z,feet,bob,armNear,armFar}=p;
     shadow(g,x,y,z,.14,.14);
-    const swing=walking?Math.sin(t*13)*.08:0;for(const s of [-1,1])block(g,x+s*.072-.035,y+(s*swing)-.035,z,.075,.09,.18,'#4a4c78');
-    block(g,x-.13,y-.10,z+.18,.26,.20,.28,c);
-    const p=iso(x,y,z+.54);ball(g,p[0],p[1],4.4,'#d8a586');
+    // Hip -> knee -> ankle are continuous; stance world foot is locked, swing foot follows a raised arc.
+    for(let i=0;i<2;i++){
+      const f=feet[i],side=i?1:-1;
+      const hip=[x,y+.063*side,z+.235+bob],knee=[(x+f.x)*.5+.035,f.y,z+.125+(f.z-z)*.5],ankle=[f.x,f.y,f.z+.06];
+      limb(g,hip,knee,'#4a4c78',4.3);limb(g,knee,ankle,'#4a4c78',4.0);
+      block(g,f.x-.054,f.y-.046,f.z,.108,.092,.063,'#33355e');
+    }
+    const drawArm=(side,angle)=>{
+      const sh=[x,y+side*.127,z+.43+bob],el=[x+.13*Math.sin(angle),y+side*.16,z+.43+bob-.13*Math.cos(angle)];
+      const theta=angle+.27,w=[el[0]+.12*Math.sin(theta),el[1],el[2]-.12*Math.cos(theta)];
+      limb(g,sh,el,c,4.0);limb(g,el,w,'#d8a586',3.25);const W=iso(...w);RS.disc(g,W[0],W[1],2.0,'#d8a586');
+    };
+    drawArm(-1,armFar);
+    block(g,x-.13,y-.10,z+.22+bob,.26,.20,.27,c);
+    drawArm(1,armNear);
+    const h=iso(x,y,z+.575+bob);ball(g,h[0],h[1],5.1,'#d8a586');
   }
   const Z=0.012;
   function world(g,k){
@@ -111,16 +144,20 @@
     const q=NZISO.grow(t,3.4,4.2);
     if(q>0)add(2.15,2.16,1.12,.31,()=>{block(g,2.15,2.16,0,.09,.09,.90*q,dark);block(g,3.18,2.16,0,.09,.09,.90*q,dark);block(g,2.10,2.10,.90*q,1.25,.41,.12*q,'#ffb03a');block(g,2.25,2.17,.11*q,.80,.15,.12*q,'#f3f1fa');});
     add(s.truck,3.80,1.45,.62,()=>gardenTruck(g,s.truck,3.80,t));
-    if(t>=4.35)add(s.bus,2.82,1.8,.88,()=>bus(g,s.bus,2.82,t));
-    if(t>6.85)add(.12+.98*s.walk,2.10,.24,.24,()=>citizen(g,.12+.98*s.walk,2.10,t,accent,s.walk<1));
-    if(t>4.3)add(-2.92+1.02*NZISO.grow(t,4.3,8.5),1.94,.24,.24,()=>citizen(g,-2.92+1.02*NZISO.grow(t,4.3,8.5),1.94,t,'#ffb03a',t<8.5));
+    if(t>=NZISO.BUS_START)add(s.vehicle.x,s.vehicle.y,1.8,.88,()=>bus(g,s.vehicle));
+    if(t>=4.3){
+      const p=s.passenger,gr=s.gardener;
+      add(p.x-.2,p.y-.18,.4,.36,()=>citizen(g,p,accent));
+      add(gr.x-.2,gr.y-.18,.4,.36,()=>citizen(g,gr,'#ffb03a'));
+    }
+    window.NZ_PHYSICS_LAST=NZISO.traceFrame(t,s);
     queue.sort((a,b)=>a.depth-b.depth).forEach(o=>o.fn());
     g.restore();
   }
   RS.define({scenes:[world],caption:(g,k)=>{
     text(g,'PRAÇA DO BAIRRO',360,135,{font:F,weight:900,size:48,align:'center',color:dark});
     text(g,'Uma pequena transformação',360,192,{font:F,weight:600,size:27,align:'center',color:'#666d8d'});
-    const line=k.t<2.2?'Chegam os materiais do jardim':k.t<4.3?'Verde, sombra e descanso':k.t<7.6?'O ônibus está chegando':'O bairro ganhou vida';
+    const line=k.t<2.2?'Chegam os materiais do jardim':k.t<4.3?'Verde, sombra e descanso':k.t<NZISO.BUS_STOP?'O ônibus está chegando':'Chegou! O bairro ganhou vida';
     const a=.95;g.fillStyle='rgba(58,58,120,'+a+')';g.beginPath();g.roundRect(57,1081,606,76,18);g.fill();
     text(g,line,360,1130,{font:F,weight:800,size:32,align:'center',color:'#ffffff'});
   }});
