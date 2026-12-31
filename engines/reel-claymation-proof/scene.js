@@ -66,16 +66,20 @@
  }
  function segment(m,a,b,r){const d=V(b).sub(V(a));m.position.copy(V(a).addScaledVector(d,.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());m.scale.set(r,d.length()*.5+r*.63,r);}
  function arm(a,h,side){
-  const s=a.shoulder.position.toArray(),e=[lerp(s[0],h[0],.48)+side*.22,lerp(s[1],h[1],.51)-.19,lerp(s[2],h[2],.53)-.06];
-  segment(a.upper,s,e,.16);segment(a.fore,e,h,.12);a.hand.position.set(...h);
+  const s=a.shoulder.position.toArray(),start=V(s),end=V(h),dir=end.clone().sub(start),d=dir.length();dir.normalize();
+  // Two-link elbow, fixed upper/forearm lengths; bend toward the side/down, not a stretchy midpoint.
+  const L1=1.04,L2=.94,l=Math.min(d,L1+L2-.001),along=(L1*L1-L2*L2+l*l)/(2*l),offset=Math.sqrt(Math.max(0,L1*L1-along*along));
+  const pole=new T.Vector3(side*.55,-1,-.15);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+  const elbow=start.clone().addScaledVector(dir,along).addScaledVector(pole,offset);
+  segment(a.upper,s,elbow.toArray(),.16);segment(a.fore,elbow.toArray(),h,.12);a.hand.position.set(...h);
  }
  function draw(g,k){
-  const q=NZ_CLAY_PLAN.at(k.t);st=q;const j=(hash(q.f*1.7+3)-.5)*.023;
-  M.print.offset.set(hash(q.f%3),hash((q.f%3)+9));
-  chef.position.x=q.shift;arms[0].shoulder.position.x=-1.37+q.shift;arms[1].shoulder.position.x=-.07+q.shift;
+  const q=NZ_CLAY_PLAN.at(k.t);st=q;const frame10=q.t*10,fi=Math.floor(frame10),j=(lerp(hash(fi*1.7+3),hash((fi+1)*1.7+3),frame10-fi)-.5)*.018;
+  M.print.offset.set(hash(fi%3),hash((fi%3)+9));
+  chef.position.x=q.shift;head.position.x=-.72+q.headLean;arms[0].shoulder.position.x=-1.37+q.shift;arms[1].shoulder.position.x=-.07+q.shift;
   head.rotation.z=(q.mood==='worry'?-.08:.035)+j;head.rotation.y=q.phase==='held'?-.11:q.phase==='caught'?.12:.19;
   body.scale.y=.92*(1+j);apron.scale.y=.72*(1+j);
-  eyes.forEach(e=>e.scale.y=q.blink?.025:.18);pupils.forEach((e,i)=>{const sign=i?1:-1;e.position.x=sign*.22+(q.phase==='held'?-.04:.045);e.position.y=.08+(q.phase==='held'?.025:-.016);e.scale.y=q.blink?.014:.077;});
+  eyes.forEach(e=>e.scale.y=Math.max(.025,.18*q.blink));pupils.forEach((e,i)=>{const sign=i?1:-1;e.position.x=sign*.22+(q.phase==='held'?-.04:.045);e.position.y=.08+(q.phase==='held'?.025:-.016);e.scale.y=Math.max(.014,.077*q.blink);});
   brows.forEach((b,i)=>b.rotation.z=(i?1:-1)*(q.mood==='worry'?.24:.07));
   mouth.scale.set(q.mood==='worry'?.09:.15,q.mood==='worry'?.11:.052,.055);
   arm(arms[0],q.left,-1);arm(arms[1],q.right,1);
@@ -84,7 +88,7 @@
  }
  const after=(g,k)=>{RS.grain(g,.12,k.t,{fps:10});RS.vignette(g,.3,'60,30,10');g.fillStyle='rgba(255,236,200,'+(.05*hash(Math.floor(k.t*10)))+')';g.fillRect(0,0,720,1280);};
  RS.cues=()=>[];
- RS.define({step:10,scenes:Array(3).fill(draw),transition:'cut',init:build,after,caption(g,k){
+ RS.define({scenes:Array(3).fill(draw),transition:'cut',init:build,after,caption(g,k){
    if(!NZ_CLAY_PLAN.at(k.t).title)return;
    g.fillStyle='#593d2e';g.beginPath();g.roundRect(93,120,534,76,20);g.fill();g.font='700 39px Arial,sans-serif';g.textAlign='center';g.fillStyle='#fff6e4';g.fillText('O BOLINHO FUGITIVO',360,170);
  }});

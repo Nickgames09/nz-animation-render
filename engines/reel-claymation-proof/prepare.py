@@ -1,7 +1,7 @@
 """Local build from audited pinned Reel clay code and existing Three kit; no external media."""
 import pathlib,hashlib,shutil
 d=pathlib.Path(__file__).resolve().parent
-checks={'story-kit.js':'c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71','r3-helpers.js':'27f680aab9531fe23d3314b2716c8fe4de8c84960251315e997489bf732f3945','scene.js':'9f788075f896b4d82b60ace94e54f1de343c45a84039a3544b0b785c57b02fb3','plan.js':'3fc4b48714deac883da83d87981a03cdbae490823d01a5e89a9389837e767704'}
+checks={'story-kit.js':'c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71','r3-helpers.js':'27f680aab9531fe23d3314b2716c8fe4de8c84960251315e997489bf732f3945','scene.js':'4406e4bfbdab7717b8d324cf925d867921ba0ec920633ec3a7ba54c5461d1339','plan.js':'f086e074312d75dd6c9d21622f4a03d9236af49e265b0657777be544265fe693'}
 for f,x in checks.items():assert hashlib.sha256((d/f).read_bytes()).hexdigest()==x, f
 v=d/'vendor';v.mkdir(exist_ok=True)
 for p in (d/'node_modules'/'three'/'build').glob('*.js'):shutil.copy2(p,v/p.name)
