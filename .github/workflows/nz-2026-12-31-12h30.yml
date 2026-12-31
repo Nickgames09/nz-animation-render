@@ -1,0 +1,119 @@
+name: NZ 2026-12-31 12h30 lobo vs hiena (toonshorts)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "2026-12-31/12h30-lobo-hiena/**"
+      - ".github/workflows/nz-2026-12-31-12h30.yml"
+jobs:
+  nz-2026-12-31-12h30:
+    name: NZ 2026-12-31 12h30 — lobo vs hiena (toonshorts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120          # render CPU (SwiftShader): ~887 frames, estimativa 60-80 min
+    permissions:
+      contents: read
+    env:
+      TOONSHORTS_DIR: 2026-12-31/12h30-lobo-hiena
+      TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
+      CHROME: /usr/bin/google-chrome
+      CHROME_ARGS: --no-sandbox --disable-dev-shm-usage
+    steps:
+      - name: Checkout do repo NZ (onde está o film.js adaptado)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg + fonte para o contact sheet
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Conferir o Chrome do runner
+        run: |
+          if [ ! -x "$CHROME" ]; then
+            echo "ERRO: $CHROME não existe nesta imagem do runner."
+            echo "Instalar chromium e ajustar a env CHROME do job."
+            exit 1
+          fi
+          "$CHROME" --version
+
+      - name: Clonar toonshorts-skill no commit pinned
+        run: |
+          git clone --filter=blob:none https://github.com/sannatkrdev-art/toonshorts-skill.git toonshorts-skill
+          git -C toonshorts-skill checkout --detach "$TOONSHORTS_SHA"
+          git -C toonshorts-skill rev-parse HEAD
+
+      - name: Instalar dependências do kit (three + puppeteer-core) e linkar no exemplo
+        run: |
+          cd toonshorts-skill/kits/base
+          npm ci --no-audit --no-fund --loglevel=error
+          cd ../../examples/roundfolk
+          ln -s ../../kits/base/node_modules node_modules
+          ln -s ../../kits/base/tools tools
+          ln -s ../../kits/base/lib lib
+          ls node_modules/three/package.json node_modules/puppeteer-core/package.json
+
+      - name: Aplicar a adaptação NZ sobre o exemplo roundfolk
+        run: |
+          cp "$TOONSHORTS_DIR/film/src/film.js" toonshorts-skill/examples/roundfolk/src/film.js
+          cp "$TOONSHORTS_DIR/film/film.html"   toonshorts-skill/examples/roundfolk/film.html
+          # Os demais src/ (util, folk, world, pops, post) e o cues.json de 12 s
+          # vêm intactos do clone pinned — diff nosso = só film.js (+ título do html).
+
+      - name: Gerar trilha por código e estender até a duração do filme (29.562 s)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          mkdir -p out
+          node tools/score.js cues.json out/score-12s.wav 2>&1 | tee out/score.log
+          # cues.json é fixo em 12 s: loop da trilha até 30.4 s com fade-out de 1,2 s.
+          ffmpeg -hide_banner -y -stream_loop -1 -i out/score-12s.wav \
+            -af "atrim=0:30.4,afade=t=out:st=28.4:d=1.2" -ar 48000 out/score.wav
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/score.wav
+
+      # Smoke de 2 s com o MESMO nome de saída: o render.js é restart-safe
+      # (stamp do código + frames em disco), então os 60 frames são reaproveitados.
+      # Se passar de ~7 s/frame no log, cancelar: 887 frames não cabem no timeout.
+      - name: Smoke render (2 s) — custo por frame em CPU
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-2026-12-31-12h30-lobo-hiena.mp4 out/score.wav --to 2 \
+            2>&1 | tee out/render-smoke.log
+
+      - name: Render completo (29.562 s, 887 frames a 30 fps)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          node tools/render.js film.html out/nz-2026-12-31-12h30-lobo-hiena.mp4 out/score.wav \
+            2>&1 | tee out/render.log
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,duration \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            out/nz-2026-12-31-12h30-lobo-hiena.mp4 | tee out/ffprobe.log
+
+      - name: Contact sheet (1 frame por segundo, grade 4x7)
+        working-directory: toonshorts-skill/examples/roundfolk
+        run: |
+          ffmpeg -hide_banner -y -i out/nz-2026-12-31-12h30-lobo-hiena.mp4 \
+            -vf "fps=1,scale=270:480,tile=4x7:margin=4:padding=4" \
+            -frames:v 1 out/contact-sheet.jpg
+
+      - name: Coletar mp4, contact sheet e logs em out/
+        if: always()
+        run: |
+          mkdir -p out
+          cp -v toonshorts-skill/examples/roundfolk/out/nz-2026-12-31-12h30-lobo-hiena.mp4 out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/contact-sheet.jpg out/ 2>/dev/null || true
+          cp -v toonshorts-skill/examples/roundfolk/out/*.log out/ 2>/dev/null || true
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-31-12h30
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
