@@ -36,3 +36,5 @@
 - A/B cadência V3 em `test/dot-reel-paper-cadence-20261231`: somente step Jardim 15→30 poses/s, preserva arte/roteiro e histórico. Teste local confirma 399 instantes distintos + regressão Correio 12; Actions/medição de luma e QA visual pendentes. Sem merge/publicação.
 
 - A/B Reel 30 poses, run 52981264377 Success, 157s (V3 160s). PTS/399, hashes e decode íntegros. Near-still luma 43,97→9,30%, isolados 156→2; visual comparado preservado. Mesma peça, sem audio/merge/publicação. Pausa planejada baixa atividade preservada.
+
+- Farol de encaixe, pack Reel de brinquedo blocado genérico, branch test/dot-reel-brick-farol-20261231: 6 planos/336f/11,2s, 30 poses nativas, 28 peças, encaixes e câmera contínua. Pin/MIT e extração de helpers verificados; 336 instantes/28 assentamentos local PASS. Render e QA visual pendentes. Papel 30 poses preservado; sem merge/publicação.

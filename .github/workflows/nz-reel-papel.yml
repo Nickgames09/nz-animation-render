@@ -1,14 +1,14 @@
-name: NZ • Direção de recorte no kit Reel
+name: NZ • Direção de blocos no kit Reel
 on:
   push:
-    branches: [test/dot-reel-paper-cadence-20261231]
+    branches: [test/dot-reel-brick-farol-20261231]
     paths: ['engines/reel/**', '.github/workflows/nz-reel-papel.yml']
   workflow_dispatch:
     inputs:
       peca:
         description: Plano JSON em engines/reel, sem extensão
         type: string
-        default: correio
+        default: farol
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 12
     env:
       PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
-      PECA: ${{ inputs.peca || (github.event_name == 'push' && 'jardim') || 'correio' }}
+      PECA: ${{ inputs.peca || (github.event_name == 'push' && 'farol') || 'farol' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,11 @@ jobs:
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           python3 engines/reel/test_papel.py
           node engines/reel/test_jardim.cjs
-          if [[ "$PECA" == jardim ]]; then
+          python3 engines/reel/test_farol.py
+          node engines/reel/test_farol.cjs
+          if [[ "$PECA" == farol ]]; then
+            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json engines/reel/jardim.json
+          elif [[ "$PECA" == jardim ]]; then
             python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json
           else
             python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json"
@@ -41,7 +45,7 @@ jobs:
           git init -q kit
           git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
           git -C kit sparse-checkout init --cone
-          git -C kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper
+          git -C kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper styles/game-and-retro/lego-brick
           git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
           git -C kit checkout -q --detach FETCH_HEAD
           python3 engines/reel/preparar.py kit "engines/reel/$PECA.json"
@@ -56,7 +60,7 @@ jobs:
           set -euo pipefail
           node kit/scripts/render-video.mjs kit/nz/index.html --size 1080x1920 --query scale=1.5 --crf 16 --no-audio --out out/"$PECA".mp4 2>&1 | tee out/render.log
           ffprobe -v error -show_streams -of json out/"$PECA".mp4 >out/info.json
-          ffmpeg -v error -i out/"$PECA".mp4 -vf 'fps=2,scale=180:320,tile=6x3' -frames:v 1 out/folha.jpg
+          ffmpeg -v error -i out/"$PECA".mp4 -vf 'fps=2,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
           ffmpeg -v error -i out/"$PECA".mp4 -vf scale=720:1280 -c:v libx264 -crf 24 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart -an out/"$PECA"-celular.mp4
           python3 - <<'PY'
           import hashlib,json,os,subprocess

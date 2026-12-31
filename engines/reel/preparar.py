@@ -30,19 +30,32 @@ def brief(plan):
 
 
 def adapt(src, style):
-    if style!='reel-skills-cut-paper':
+    if style=='reel-skills-cut-paper':
+        keys=['sheet','cut','hill','cloud']
+        entry='papel.js'
+        prefix=''
+    elif style=='reel-skills-lego-brick':
+        # Só os quatro construtores do pack pinado; o exemplo completo não entra.
+        keys=['pl','stud','brick','add']
+        entry='farol.js'
+        prefix='let T, env; const M={}, G={};\n'
+    else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
-    for key in ['sheet','cut','hill','cloud']:
+    for key in keys:
         matched=[line for line in src.splitlines() if line.startswith('  const '+key+' = ')]
-        if len(matched)!=1 or not matched[0].endswith(';'):
+        if len(matched)!=1:
             raise ValueError('Conferir API de '+key)
-        keep.append(matched[0])
-    code='(() => {\n'+'\n'.join(keep)+'\n'+(HERE/'papel.js').read_text()+'\n})();\n'
+        line=matched[0]
+        if style=='reel-skills-lego-brick' and key=='stud':
+            line=line.split('//',1)[0].rstrip()
+        if not line.endswith(';'):
+            raise ValueError('Conferir API de '+key)
+        keep.append(line)
+    code='(() => {\n'+prefix+'\n'.join(keep)+'\n'+(HERE/entry).read_text()+'\n})();\n'
     if 'rocket' in code.lower() or 'telemetry' in code or code.count('RS.define(')!=1:
         raise ValueError('Verificar isolamento do exemplo')
     return code
-
 
 def prepare(kit,plan):
     with (ROOT/'docs/NZ-ORIGENS.tsv').open() as f:

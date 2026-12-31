@@ -1,0 +1,81 @@
+{
+  "titulo": "O farol de encaixe",
+  "tema": "Blocos de brinquedo constroem um farol sobre uma ilha; a luz guia um barco civil ao cais",
+  "estilo": "reel-skills-lego-brick",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "fundacao_farol",
+      "acao": "encaixar_plataforma_no_rochedo",
+      "texto": "Monte a fundação",
+      "destaque": 2,
+      "fundo": "ilha-azul",
+      "frames": 54,
+      "camera": {
+        "plano": "base",
+        "move": "in"
+      }
+    },
+    {
+      "id": "base_farol",
+      "acao": "travar_blocos_cruzados_na_base",
+      "texto": "Trave as peças",
+      "destaque": 2,
+      "fundo": "ilha-azul",
+      "frames": 54,
+      "camera": {
+        "plano": "tato",
+        "move": "up"
+      }
+    },
+    {
+      "id": "torre_farol",
+      "acao": "empilhar_fiadas_ate_o_alto",
+      "texto": "A torre cresceu",
+      "destaque": 1,
+      "fundo": "ilha-azul",
+      "frames": 54,
+      "camera": {
+        "plano": "torre",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "lanterna_farol",
+      "acao": "assentar_vidros_e_tampa",
+      "texto": "Encaixe a lanterna",
+      "destaque": 2,
+      "fundo": "ilha-azul",
+      "frames": 54,
+      "camera": {
+        "plano": "lanterna",
+        "move": "macro"
+      }
+    },
+    {
+      "id": "feixe_farol",
+      "acao": "ligar_luz_giratoria",
+      "texto": "A luz guia",
+      "destaque": 1,
+      "fundo": "ilha-entardecer",
+      "frames": 54,
+      "camera": {
+        "plano": "luz",
+        "move": "orbit"
+      }
+    },
+    {
+      "id": "cais_farol",
+      "acao": "barco_civil_alcanca_cais",
+      "texto": "Barco em segurança!",
+      "destaque": 2,
+      "fundo": "ilha-entardecer",
+      "frames": 66,
+      "camera": {
+        "plano": "aberto",
+        "move": "out"
+      }
+    }
+  ]
+}
