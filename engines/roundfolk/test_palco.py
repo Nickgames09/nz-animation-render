@@ -52,6 +52,13 @@ class Palco(unittest.TestCase):
             self.setUp();self.candidate();edit(self.plan['planos'][0]['blocking'])
             with self.assertRaises(ValueError):API['validate'](self.plan,self.cast)
 
+    def test_camera_enquadramento_opcional(self):
+        self.plan['planos'][0]['camera'].update(y=.95,target_y=.53,target_z=0,travel=.13,pan=.13)
+        self.assertEqual(API['validate'](self.plan,self.cast)[1],180)
+        for key,value in [('y',float('nan')),('target_y',True),('target_z',10),('travel',-.01),('pan',.41)]:
+            self.setUp();self.plan['planos'][0]['camera'][key]=value
+            with self.assertRaises(ValueError):API['validate'](self.plan,self.cast)
+
     def test_encenacao(self):
         for fields in [dict(frames=0),dict(atores=[]),dict(id='final'),dict(destaque=8)]:
             self.setUp()

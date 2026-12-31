@@ -44,9 +44,10 @@ function play(t){
 function shotCam(t){
   const {p,u}=cue(t),cam=p.camera;
   const k=sstep(0,p.frames/30,u),solo=cam.plano==='solo';
-  const z=cam.z+(cam.move==='out'?1:cam.move==='in'?-1:0)*k*.21;
-  const x=cam.x+(cam.move==='left'?.32*(.5-k):0);
-  return {pos:[x,solo?.96:.86,z],tgt:[cam.x,solo?.83:.72,0],fov:40,focus:[cam.x,1,0]}
+  const travel=cam.travel??.21;
+  const z=cam.z+(cam.move==='out'?1:cam.move==='in'?-1:0)*k*travel;
+  const x=cam.x+(cam.move==='left'?(cam.pan??.32)*(.5-k):0);
+  return {pos:[x,cam.y??(solo?.96:.86),z],tgt:[cam.x,cam.target_y??(solo?.83:.72),cam.target_z??0],fov:40,focus:[cam.x,1,cam.target_z??0]}
 }
 function caption(t){
   const {p}=cue(t);

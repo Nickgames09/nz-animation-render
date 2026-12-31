@@ -57,6 +57,9 @@ def validate(plan,cast):
         if (camera['move'] not in ('in','out','left') or not math.isfinite(camera['x'])
             or not math.isfinite(camera['z']) or camera['z']<=.21):
             raise ValueError('Câmera fora do domínio')
+        for key,lo,hi in (('y',.3,2.2),('target_y',.2,1.4),('target_z',-.8,.8),('travel',0,.5),('pan',0,.4)):
+            if key in camera and (type(camera[key]) not in (int,float) or not math.isfinite(camera[key]) or not lo<=camera[key]<=hi):
+                raise ValueError('Parâmetro de câmera fora do domínio: '+key)
         if len({a['id'] for a in p['atores']})!=len(p['atores']):
             raise ValueError('Ator repetido')
         if camera['plano']=='solo' and sum(abs(a['x']-camera['x'])<.2 for a in p['atores'])!=1:
