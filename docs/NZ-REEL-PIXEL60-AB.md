@@ -1,6 +1,6 @@
-# A/B Lanterna pixel: 60fps de fonte (preparado, sem execução)
+# A/B Lanterna pixel: 60fps de fonte (prova executada, QA técnico OK)
 
-Revisão autorizada para preparar, sem disparar até nova liberação de capacidade. Base 30fps histórica `5eda5dc` e run `52989128465`, artefato 18338963040: 330f/11s, PTS sem gaps, 330 hashes únicos, 35/329 near-still (10,64%, 12 isolados, maior corrida 5), render 28s. Roteiro e arte preservados: `lanterna60.json` replica título, tema, cenas, textos, ações, fundos, câmera e duração, dobra quadros para 660 e especifica fps60. Grade nativa 144×256, paleta, cenário, recortes, lanternas e caption iguais.
+Revisão preparada e depois autorizada para uma única execução. Base 30fps histórica `5eda5dc` e run `52989128465`, artefato 18338963040: 330f/11s, PTS sem gaps, 330 hashes únicos, 35/329 near-still (10,64%, 12 isolados, maior corrida 5), render 28s. Roteiro e arte preservados: `lanterna60.json` replica título, tema, cenas, textos, ações, fundos, câmera e duração, dobra quadros para 660 e especifica fps60. Grade nativa 144×256, paleta, cenário, recortes, lanternas e caption iguais.
 
 ## Fonte temporal
 
@@ -15,3 +15,18 @@ Teste local candidato: 660 instantes distintos, 907 amostras de pé plantado, 21
 ## Como comparar depois do aval
 
 `qa_pixel_ab.py` compara MP4s locais autorizados: PTS, hashes, decodificação, near-still luma 180×320 (MAD<=0,2 e fração |dif|>5<=0,005), maior corrida, p50/p95/p99 MAD. Compara candidato60 bruto e `[::2]` em mesmos instantes 30fps; near-still em 60 pode aumentar por passos menores e não significa congelamento. Verificar perceptualmente os saltos de gesto/contato, custo de render, retenção visual e ausência de filtro de interpolação. Não iniciar até autorização de capacidade. Workflow draft fora da pasta ativa, sem trigger, 720p60 fonte, proxy <=5MB, sem som/master, público runner padrão; uma execução autorizada, sem merge/publicação.
+
+## Resultado real 31/12 — QA técnico OK, aprovação artística pendente
+
+Run [52991937551](https://github.com/Nickgames09/nz-animation-render/actions/runs/52991937551), commit 4d1522a60fe102e7c3caeb44d0129c49eaa45b3e, artefato 18341675184 (retenção 1 dia). Proxy lanterna60-celular.mp4 2.953.442 bytes, ZIP CRC íntegro, digest ZIP SHA256 ec161c4f7d1214faeee82d7c97e90b367b05d891f4700b2e385f0632561e810e, hash da peça 5dacf3a94f63b1c6c66d82db4753380891d28daa885013b58a0b00ebd4bbf45d conferido. 660 quadros únicos por framemd5, 60/1 CFR, 720×1280 BT.709, 11s, início PTS 0 e erro máximo do intervalo 0,67 microssegundo; decode exit 0 sem alertas freeze/black. Sem áudio, sem master, sem autorização para publicar.
+
+| Métrica | Base 30 | Candidato 60 | Candidato 60 subamostra 30 |
+|---|---:|---:|---:|
+| Near-still | 35/329 (10,64%) | 140/659 (21,24%) | 26/329 (7,90%) |
+| Isolados | 12 | 44 | 9 |
+| Maior sequência | 5 | 12 (=0,20s) | 5 |
+| MAD luma p95 por par | 8,550 | 5,153 | 8,417 |
+| MAD luma p99 | 9,619 | 6,991 | 9,384 |
+| Render fonte | 28s | 52s | — |
+
+Comparação ao mesmo intervalo temporal mostra redução near-still de 35 para 26, em 60fps o deslocamento interquadro p95 cai 39,7%. A maior proporção near-still no 60 bruto é esperada pela grade e metade do intervalo (não há quadros idênticos); também há pausas narrativas. Comparação visual lado a lado em 8 tempos (1,2;3,2;3,5;4,1;5,5;7,3;8,8;9,7) confirma preservação de cenário, legenda, iluminação, personagem e paleta; ajustes pequenos de posição e movimento. Limite: pixel snapping continua intencional, a diferença subjetiva exige avaliação em tela 60Hz e Nicolas/Geo. Aprovar tecnicamente para revisão, nunca publicação. Nenhum rerender iniciado.

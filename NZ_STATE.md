@@ -50,3 +50,5 @@
 - Lanterna pixel16bit run 52989128465 Success após aval: 28s render, 330f/11s/720p/30 CFR BT.709 mudo, grade 144×256 5x. MP4 2,61MB, PTS/hashes/decode íntegros, 35/329 near-still (10,64%, maior corrida 5), sem freeze/preto. 22+3 quadros revisados, personagem e lanterna legíveis; fundo homogêneo/brilho discreto, QA artístico pendente. Sem rerun/merge/publicação.
 
 - A/B Lanterna 60fps fonte preparado em test/dot-reel-pixel60-lanterna-20261231: 660 seeks/11s/144×256 5x, 907 contatos/212 mãos sincronizadas, transições de pé/tronco e gesto melhorados apenas no 60, baseline30 sequência de desenho idêntica. Métrica sintética max corpo/mão/câmera 5/5,83/4,12→2/2,83/2,24; vídeo real não renderizado. QA comparativo offline e workflow rascunho sem on. Aguardando capacidade. Sem publicação/merge.
+
+- Pixel A/B 60fps: prova única 52991937551 Success; 660 quadros nativos e únicos, 11s 720p BT.709, proxy 2,95MB, 52s render, near-still comparável 35/329→26/329, p95 salto interquadro 8,55→5,153, PTS/decode/arte comparativa OK. QA artístico pendente. Ver docs/NZ-REEL-PIXEL60-AB.md.
