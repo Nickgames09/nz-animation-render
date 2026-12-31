@@ -34,11 +34,17 @@ head=head.replace('</style>',style+'\n</style>')
 data=json.dumps(spec,ensure_ascii=False).replace('</','<\\/')
 head=head.replace('__SPEC__',data).replace('__DURATION__',f'{dur:.3f}')
 scene=(HERE/'scene.mjs').read_text()
-final=head+scene+'\n</script>\n</div>\n</body></html>\n'
+closing='\n</script>\n</div>\n</body></html>\n'
+baseline=head.replace('<script type="module">','<script>window.__NZ_RESET=false;</script>\n<script type="module">')+scene+closing
+renderer_line='const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById(\'c\'), antialias: true });'
+assert head.count(renderer_line)==1
+head=head.replace(renderer_line,renderer_line.replace('antialias: true','antialias: true, preserveDrawingBuffer: true'))
+final=head+scene+closing
 assert 'My Sim tries to make toast' not in final and 'const TE = 2.3' not in final
 work=HERE/'work'
 work.mkdir(parents=True,exist_ok=True)
 (work/'index.html').write_text(final)
+(work/'baseline.html').write_text(baseline)
 three=base/'node_modules/three'
 files={'build/three.module.js':'vendor/three/three.module.js'}
 for rel in ['environments/RoomEnvironment.js','geometries/RoundedBoxGeometry.js','utils/BufferGeometryUtils.js']:

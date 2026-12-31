@@ -68,6 +68,7 @@ jobs:
             engines/claude-sims-proof/out/part.mp4
             engines/claude-sims-proof/out/*.json
             engines/claude-sims-proof/out/*.log
+            engines/claude-sims-proof/out/*.jpg
             engines/claude-sims-proof/out/source.sha256
             engines/claude-sims-proof/out/LICENSE.txt
           retention-days: 3
@@ -103,6 +104,8 @@ jobs:
             cp "parts/sims-part-$i/determinism.json" "out/determinism-part-$i.json"
             cp "parts/sims-part-$i/frames.json" "out/frames-part-$i.json"
           done
+          cp parts/sims-part-2/diagnosis.json out/diagnosis.json
+          for f in parts/sims-part-2/control-*.jpg; do if test -f "$f"; then cp "$f" out/; fi; done
           cp parts/sims-part-0/LICENSE.txt out/LICENSE.txt
           cp parts/sims-part-0/source.sha256 out/source.sha256
           python3 - <<'PY'

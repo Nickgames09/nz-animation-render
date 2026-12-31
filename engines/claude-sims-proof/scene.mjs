@@ -54,6 +54,7 @@ const NZ_waterMat=new THREE.MeshStandardMaterial({color:0x80dcea,roughness:.28,m
 const NZ_drops=Array.from({length:11},()=>add(scene,new THREE.SphereGeometry(.017,10,7),NZ_waterMat,0,0,0,{cast:false,recv:false}));
 
 const NZ_sim=makeSim({shirt:SPEC.shirt,trim:'#e3c68a',jeans:'#405b68',skin:'#d29b76',hair:'#3c2928',shoes:'#e4e4d4'});
+const NZ_bind=Object.values(NZ_sim.B).map(b=>({b,p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}));
 const NZ_footShadow=blob(scene,.73,.58,0,0,.58,.016);
 const NZ_rest=[-.09,1.095,.27],NZ_yaw=-1.35;
 const NZ_from=[.72,0,.10],NZ_to=[.30,0,.10];
@@ -76,6 +77,7 @@ function renderAt(t) {
  const pour=smooth(3.50,3.80,t)*(1-smooth(4.66,5.04,t)),grow=smooth(4.30,6.30,t);
  const cheer=smooth(6.08,6.72,t)*(1-smooth(7.22,8.38,t));
  const bend=.11*reach+.07*pour, breath=.015*Math.sin(t*3.4);
+ if(window.__NZ_RESET!==false){for(const {b,p,q,s} of NZ_bind){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}NZ_sim.root.updateMatrixWorld(true);}
  NZ_sim.place(pos,NZ_yaw);
  const desired=NZ_desiredGrip(t),wrist=NZ_sim.local([desired[0],desired[1]+.045,desired[2]]);
  const idle=[.25,.84+.028*Math.sin(t*4.6)*walk,.06];
@@ -95,7 +97,7 @@ function renderAt(t) {
  for(let i=0;i<NZ_drops.length;i++){
   const d=NZ_drops[i],q=((t-3.69)*4+i/NZ_drops.length)%1;
   d.visible=pour>.18&&q>=0&&t>=3.69&&t<=4.96&&tip.y>soil.y+.02;
-  if(d.visible){d.position.copy(tip).lerp(soil,q);d.position.y=lerp(tip.y,soil.y,q*q);d.scale.set(.75,1.45,.75);}
+  if(d.visible){d.position.copy(tip).lerp(soil,q);d.position.y=lerp(tip.y,soil.y,q*q);d.scale.set(.75,1.45,.75);}else if(window.__NZ_RESET!==false){d.position.set(0,0,0);d.scale.setScalar(1);}
  }
  const height=.17+.33*grow;
  NZ_stem.scale.y=height/.5;NZ_stem.position.y=height/2;
@@ -104,6 +106,7 @@ function renderAt(t) {
  const progress=smooth(3.72,5.04,t);
  gameCam({target:track(t,[[0,[-.38,.91,.03]],[1.45,[-.26,.99,.10]],[3.65,[-.23,1.06,.10]],[5.10,[-.24,1.04,.10]],[6.60,[-.28,1.02,.10]],[9,[-.32,1.00,.10]]]),
    az:track(t,[[0,-15],[3.65,-25],[6.6,-19],[9,-14]]),pitch:track(t,[[0,43],[2.3,33],[5.2,30],[9,35]]),zoom:track(t,[[0,292],[1.45,365],[3.65,428],[5.5,430],[7.1,400],[9,388]])});
+ if(window.__NZ_RESET!==false)renderer.clear(true,true,true);
  renderer.render(scene,camera);renderer.getContext().finish();
  const title=t<1.35?'Muda esquecida':t<2.6?'Pegar o regador':t<5.05?'Regar a muda':t<6.3?'Nova folha':'Horta concluída';
  NZ_task.querySelector('.nz-title').textContent=title;NZ_task.querySelector('.nz-progress i').style.width=Math.round(progress*100)+'%';
@@ -116,5 +119,7 @@ function renderAt(t) {
 }
 window.seek=renderAt;
 window.nzState=()=>NZ_q;
+// Diagnostic snapshot immediately after native render, before compositor presentation.
+window.nzSnapshot=()=>{const round=v=>Math.round(v*1e7)/1e7,mat=m=>m.elements.map(round);const gl=renderer.getContext(),pixels=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let h=2166136261;for(let i=0;i<pixels.length;i++)h=Math.imul(h^pixels[i],16777619);return {pixelHash:(h>>>0).toString(16),state:{q:NZ_q,bones:Object.fromEntries(Object.entries(NZ_sim.B).map(([n,b])=>[n,mat(b.matrixWorld)])),can:mat(NZ_can.matrixWorld),camera:mat(camera.matrixWorld),drops:NZ_drops.filter(d=>d.visible).map(d=>d.position.toArray().map(round)),ui:[NZ_task.textContent,NZ_panel.p.textContent,NZ_xp.style.visibility,NZ_xp.style.transform]}};};
 window.addEventListener('hf-seek',e=>renderAt(e.detail.time));
 renderAt(0);
