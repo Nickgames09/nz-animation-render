@@ -1,0 +1,3 @@
+# Bauhaus Beat: ponte de formas
+
+Template MIT Reel Bauhaus Beat pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079, sq/tri/rd/rule/num nativos, grade 60px e primárias. Cena original: disco rola, espera ponte nivelar, atravessa, bandeira geométrica desdobra sem tocar disco. Não há trilha ou áudio; endpoints na grade, movimento real contínuo entre poses. 576 estados de contato no piso/ponte, 371 passos de rolagem, 101 elevação, 104 bandeira, rotação sem deslizar, câmera fixa. Preflight Canvas 576 sem flags strict; composição nove quadros revisada. Prova muda, QA Chromium e artístico pendentes, sem cena demo/mídia/publicação/merge/agenda.

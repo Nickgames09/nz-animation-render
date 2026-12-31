@@ -1,0 +1,83 @@
+{
+  "titulo": "A ponte de formas",
+  "tema": "Prova abstrata original Bauhaus: disco vermelho rola até a borda segura, plataforma azul ergue-se em guias, disco atravessa o vão e bandeira triangular confirma chegada. Geometria ilustrativa, sem áudio ou música.",
+  "estilo": "reel-skills-bauhaus-beat",
+  "direcao": "ponteformas",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "aproximar",
+      "acao": "rolar_ate_borda_segura",
+      "texto": "Um disco em movimento",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "erguer",
+      "acao": "plataforma_ergue_ate_nivel",
+      "texto": "A ponte sobe",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "cruzar",
+      "acao": "disco_entra_sobre_ponte",
+      "texto": "Agora pode cruzar",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "atravessar",
+      "acao": "disco_rola_sobre_ponte",
+      "texto": "Atravessa o vão",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "chegar",
+      "acao": "disco_chega_ao_outro_lado",
+      "texto": "Chegou do outro lado",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "sinal",
+      "acao": "desdobrar_bandeira_triangular_de_chegada",
+      "texto": "Fim do percurso",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "grade-bauhaus",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}

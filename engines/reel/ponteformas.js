@@ -1,0 +1,21 @@
+// Original Bauhaus composition using native grid/shape primitives; continuous 60Hz geometry.
+const ids=['aproximar','erguer','cruzar','atravessar','chegar','sinal'];if(RS.story.beats.map(b=>b.id).join('|')!==ids.join('|'))throw Error('IDs');
+const clip=x=>Math.max(0,Math.min(1,x)),E=x=>x*x*(3-2*x),ph=(t,a,b)=>E(clip((t-a)/(b-a)));
+const R=1,ground=12,edges=[4,8];
+function pose(t){const q=Math.max(0,t),x=2+ph(q,0,1.52)+7*ph(q,3.2,7.85),bridgeY=15-3*ph(q,1.52,3.2),flag=clip((q-7.85)/(9.58-7.85));return {x,y:ground-R,bridgeY,flag,rotation:(x-2)/R};}
+function frame(g,k){const p=pose(k.t);field(g);
+sq(g,0,0,12,.7,C.k);sq(g,.9,2.2,10.2,.06,C.k);
+num(g,'A PONTE',1,3.6,76);num(g,'DE FORMAS',1,4.9,76,C.b);
+rd(g,10.4,3.6,.65,C.r);tri(g,[[9.75,5.4],[11.05,5.4],[10.4,4.45]],C.y);
+for(let i=1;i<=11;i++)sq(g,i,6.1,.025,10.5,'rgba(22,19,15,.1)');
+sq(g,0,ground,4,1,C.k);sq(g,8,ground,4,1,C.k);
+sq(g,4,15.7,4,.5,C.k);sq(g,4.1,12.65,.25,3.15,C.y);sq(g,7.65,12.65,.25,3.15,C.y);
+tri(g,[[4.4,15.7],[5.4,15.7],[4.4,14.7]],C.y);tri(g,[[6.6,15.7],[7.6,15.7],[7.6,14.7]],C.y);
+sq(g,4,p.bridgeY,4,.7,C.b);rule(g,[4,p.bridgeY,4],8);
+g.save();g.translate(p.x*G,p.y*G);g.rotate(p.rotation);rd(g,0,0,R,C.r);rd(g,0,0,.16,C.c);tri(g,[[0,-.75],[.18,-.12],[-.18,-.12]],C.c);g.restore();
+rule(g,[11.4,7,5,1],7);if(p.flag>0.001){tri(g,[[11.4,7.05],[11.4-4.25*p.flag,8.3],[11.4,9.55]],C.b);tri(g,[[11.4,7.65],[11.4-2.1*p.flag,8.3],[11.4,8.95]],C.y);}
+sq(g,1,17.1,10,.1,C.k);sq(g,1,17.1,10*clip((p.x-2)/8),.1,C.r);
+for(let i=0;i<3;i++){const xx=4.1+i*1.9;let active=[k.t>=1.52,k.t>=3.2,k.t>=7.85][i];sq(g,xx,17.8,1.4,.48,active?[C.r,C.b,C.y][i]:C.w);}
+}
+RS.cues=()=>[];RS.define({scenes:ids.map(()=>frame),transition:'cut',transDur:0,caption:{y:1150,size:42,weight:900,mode:'line',color:C.k,key:C.r},sound:{}});
+if(globalThis.NZ_BAUHAUS_TEST)globalThis.NZ_BAUHAUS_TEST={pose,R,ground,edges};
