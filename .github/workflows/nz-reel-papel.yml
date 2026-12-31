@@ -1,5 +1,8 @@
 name: NZ • Direção de recorte no kit Reel
 on:
+  push:
+    branches: [test/reel-paper-jardim-20261231]
+    paths: ['engines/reel/**', '.github/workflows/nz-reel-papel.yml']
   workflow_dispatch:
     inputs:
       peca:
@@ -14,7 +17,7 @@ jobs:
     timeout-minutes: 12
     env:
       PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
-      PECA: ${{ inputs.peca || 'correio' }}
+      PECA: ${{ inputs.peca || (github.event_name == 'push' && 'jardim') || 'correio' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +31,13 @@ jobs:
           mkdir out
           exec > >(tee out/preparar.log) 2>&1
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
-          python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json"
+          python3 engines/reel/test_papel.py
+          node engines/reel/test_jardim.cjs
+          if [[ "$PECA" == jardim ]]; then
+            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json
+          else
+            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json"
+          fi
           git init -q kit
           git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
           git -C kit sparse-checkout init --cone
@@ -45,9 +54,25 @@ jobs:
       - name: Render em 1080 por 1920 pelo kit, sem trilha de exemplo
         run: |
           set -euo pipefail
-          node kit/scripts/render-video.mjs kit/nz/index.html --size 1080x1920 --query scale=1.5 --crf 16 --no-audio --out out/correio.mp4 2>&1 | tee out/render.log
-          ffprobe -v error -show_streams -of json out/correio.mp4 >out/info.json
-          ffmpeg -v error -i out/correio.mp4 -vf 'fps=2,scale=180:320,tile=6x3' -frames:v 1 out/folha.jpg
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 1080x1920 --query scale=1.5 --crf 16 --no-audio --out out/"$PECA".mp4 2>&1 | tee out/render.log
+          ffprobe -v error -show_streams -of json out/"$PECA".mp4 >out/info.json
+          ffmpeg -v error -i out/"$PECA".mp4 -vf 'fps=2,scale=180:320,tile=6x3' -frames:v 1 out/folha.jpg
+          ffmpeg -v error -i out/"$PECA".mp4 -vf scale=720:1280 -c:v libx264 -crf 24 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart -an out/"$PECA"-celular.mp4
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          p=Path("engines/reel")/(os.environ["PECA"]+".json")
+          frames=sum(s["frames"] for s in json.loads(p.read_text())["planos"])
+          proof={"peca":p.stem,"frames":frames,"fps":30,"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"publicacao":False,"arte_aprovada":False,"audio":"mudo"}
+          for suffix,wh in [("",(1080,1920)),("-celular",(720,1280))]:
+              file="out/"+p.stem+suffix+".mp4"
+              s=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",file],text=True))["streams"]
+              assert len(s)==1 and s[0]["codec_type"]=="video"
+              v=s[0]
+              assert (v["width"],v["height"])==wh and v["r_frame_rate"]=="30/1" and int(v["nb_frames"])==frames
+              assert all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))
+          Path("out/recibo.json").write_text(json.dumps(proof,indent=2)+"\n")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

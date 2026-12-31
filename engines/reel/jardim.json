@@ -1,0 +1,81 @@
+{
+  "titulo": "O jardim da semente",
+  "tema": "Semente carregada pelo vento encontra fenda no chão seco; uma chuva acorda raízes e nasce um jardim",
+  "estilo": "reel-skills-cut-paper",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "queda",
+      "acao": "descer_semente_espiral",
+      "texto": "Uma semente perdida",
+      "destaque": 1,
+      "fundo": "solo-seco",
+      "frames": 45,
+      "camera": {
+        "plano": "macro",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "fenda",
+      "acao": "repousar_na_fenda",
+      "texto": "O chão rachou",
+      "destaque": 2,
+      "fundo": "solo-seco",
+      "frames": 45,
+      "camera": {
+        "plano": "detalhe",
+        "move": "in"
+      }
+    },
+    {
+      "id": "rega",
+      "acao": "gota_infiltra_no_solo",
+      "texto": "Uma gota chegou",
+      "destaque": 1,
+      "fundo": "chuva-jardim",
+      "frames": 45,
+      "camera": {
+        "plano": "gota",
+        "move": "down"
+      }
+    },
+    {
+      "id": "raizes",
+      "acao": "raizes_ramificar_subsolo",
+      "texto": "Raízes buscam água",
+      "destaque": 0,
+      "fundo": "terra-janela",
+      "frames": 45,
+      "camera": {
+        "plano": "corte",
+        "move": "down"
+      }
+    },
+    {
+      "id": "broto",
+      "acao": "broto_rompe_casca",
+      "texto": "A vida rompeu",
+      "destaque": 2,
+      "fundo": "terra-viva",
+      "frames": 45,
+      "camera": {
+        "plano": "broto",
+        "move": "up"
+      }
+    },
+    {
+      "id": "flor",
+      "acao": "abrir_petalas_e_jardim",
+      "texto": "Um jardim nasceu",
+      "destaque": 1,
+      "fundo": "terra-viva",
+      "frames": 45,
+      "camera": {
+        "plano": "jardim",
+        "move": "out"
+      }
+    }
+  ]
+}

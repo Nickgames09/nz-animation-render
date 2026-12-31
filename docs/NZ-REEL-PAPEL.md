@@ -15,3 +15,7 @@ No PR de procedência, a ficha reel-skills-cut-paper em docs/NZ-ORIGENS.tsv fixa
 ## Evidência
 
 [Execução 52859054500](https://github.com/Nickgames09/nz-animation-render/actions/runs/52859054500) em 14184fc, 303 s de render no kit. Seis planos, 8,4 s e 252 quadros 1080 × 1920. ZIP de origem com SHA-256 4992b61b85e485d84b0406ac06b168fe4ef207a31636fe347c54fe1d2265e2df. Controle local sem alerta de preto ou congelamento prolongado. Revisão das bordas e da passagem pássaro–envelope ainda necessária. A prova vale para este único pack. Os demais exigem adaptação de direção e prova própria.
+
+## Prova adicional: O jardim da semente
+
+Na branch de testes foi criada uma peça inédita de 9 s/270 quadros no mesmo kit: queda de uma semente, fenda, gota, raízes, broto e flor. A semente mantém coordenadas de contato e silhueta de plano a plano, separando a transformação em eventos contínuos, sem depender de trocar um desenho inteiro pelo outro. As camadas de solo, relevo, nuvens, chuva e plantas usam apenas recortes do kit já pinado. A peça não é uma homologação. As 108 amostras de geometria dos dois roteiros verificam valores finitos e preservam o contrato anterior; a imagem final ainda precisa de render e revisão humana. Workflow experimental da branch dispara em push relevante, com prévia 720×1280, verificação de quadros e BT.709 e recibo contendo hash do JSON, sem áudio ou publicação. O Correio existente permanece disponível. Para reusar: adicionar roteiro com ações inéditas e direção de cena explícita; não basta trocar legendas. Sem merge na principal.
