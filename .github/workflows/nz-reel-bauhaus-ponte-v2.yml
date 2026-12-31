@@ -1,7 +1,7 @@
-name: NZ • Ponte V2 • Bauhaus beat 60fps
+name: NZ • Ponte V2 • sinal final • Bauhaus beat 60fps
 on:
   push:
-    branches: [test/dot-reel-bauhaus-ponte-v2-20261231]
+    branches: [test/dot-reel-bauhaus-ponte-v2-20261231, fix/codex-ponte-enquadramento]
     paths: ['.github/workflows/nz-reel-bauhaus-ponte-v2.yml']
 permissions:
   contents: read
@@ -85,7 +85,14 @@ jobs:
           assert (s["width"],s["height"])==(720,1280) and s["r_frame_rate"]=="60/1" and frames==576 and int(s["nb_frames"])==frames
           assert all(s.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))
           assert v.stat().st_size <= 5000000
-          proof={"peca":p.stem,"frames":frames,"fps":60,"source_seeks":576,"canvas":[720,1280],"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"preview":True,"master":False,"publicacao":False,"arte_aprovada":False,"audio":"mudo","bytes":v.stat().st_size}
+          pts=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_frames","-show_entries","frame=best_effort_timestamp_time","-of","json",str(v)]))["frames"]
+          if len(pts)!=frames or any(abs(float(f["best_effort_timestamp_time"])-i/60)>.00001 for i,f in enumerate(pts)):
+              raise ValueError("PTS fora da grade de 60 fps")
+          hashes=subprocess.check_output(["ffmpeg","-v","error","-xerror","-i",str(v),"-map","0:v:0","-fps_mode","passthrough","-f","framemd5","-"],text=True)
+          decoded=[x.split(",")[-1].strip() for x in hashes.splitlines() if x and not x.startswith("#")]
+          if len(decoded)!=frames or len(set(decoded))!=frames:
+              raise ValueError("Quadros perdidos ou repetidos na prova contínua")
+          proof={"decoded_unique":len(set(decoded)),"pts_checked":len(pts),"peca":p.stem,"frames":frames,"fps":60,"source_seeks":576,"canvas":[720,1280],"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"preview":True,"master":False,"publicacao":False,"arte_aprovada":False,"audio":"mudo","bytes":v.stat().st_size}
           Path("out/recibo.json").write_text(json.dumps(proof,indent=2)+"\n")
           PY
           if grep -E 'freeze_start|black_start' out/gate.log; then echo 'QA: bloqueado por freeze/black'; exit 1; fi
