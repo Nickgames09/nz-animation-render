@@ -1,0 +1,31 @@
+name: NZ QA de cadência
+on:
+  push:
+    branches: ['test/codex-qa-multimotores-20261231']
+    paths:
+      - '.github/workflows/nz-qa-cadencia.yml'
+      - 'pipeline/scripts/nz_cadencia.py'
+      - 'pipeline/scripts/test_nz_cadencia.py'
+      - 'pipeline/scripts/nz_qa_prova.py'
+      - 'pipeline/scripts/test_nz_qa_prova.py'
+      - 'pipeline/scripts/nz_acabamento.py'
+permissions:
+  contents: read
+jobs:
+  cadencia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Cadência e limites de movimento
+        working-directory: pipeline/scripts
+        run: |
+          set -euo pipefail
+          python3 -m unittest -v test_nz_cadencia
+          if command -v ffmpeg && command -v ffprobe && python3 -c 'import numpy'; then
+            python3 -m unittest test_nz_acabamento test_nz_qa_prova
+          else
+            echo "::warning::Sem FFmpeg, ffprobe ou NumPy. Suíte de vídeo pendente neste runner."
+          fi

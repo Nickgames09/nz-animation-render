@@ -8,6 +8,7 @@ import subprocess
 from fractions import Fraction
 from pathlib import Path
 
+from nz_cadencia import pares_suspeitos, pausas_breves
 from nz_acabamento import probe, cadencia, orientacao_ok, examinar_quadros
 
 
@@ -19,23 +20,6 @@ def ranges(indices):
         else:
             result.append([i, i])
     return result
-
-
-def pares_suspeitos(deltas):
-    """Janelas de 1 s a 60 fps com quase toda a variação em uma só paridade."""
-    hits = []
-    for start in range(0, len(deltas)-58, 30):
-        part = deltas[start:start+59]
-        # Aceitar um corte ou pequeno ruído de compressão. Ignorar trechos imóveis.
-        for parity in (0, 1):
-            quiet, moving = part[parity::2], part[1-parity::2]
-            if sum(d < .12 for d in quiet) >= len(quiet)-2 and sum(d >= .36 for d in moving) >= len(moving)-2:
-                if hits and hits[-1][1] >= start:
-                    hits[-1][1] = start+59
-                else:
-                    hits.append([start,start+59])
-                break
-    return hits
 
 
 def revisar_prova(video, frames, width, fps=30):
@@ -63,16 +47,20 @@ def revisar_prova(video, frames, width, fps=30):
     check(math.isfinite(duration) and abs(duration - frames/fps) <= 1/fps, "duração")
     timing = cadencia(video, fps)
     check(timing["cfr"], "PTS/CFR")
-    deltas = [] if fps == 60 else None
+    deltas = []
     n, uniform, pauses = examinar_quadros(video, fps, deltas=deltas)
-    pairs = pares_suspeitos(deltas) if fps == 60 else []
-    check(not pairs, "60 fps com movimento alternado: conferir duplicação de quadros")
+    pairs = pares_suspeitos(deltas, fps)
+    short = pausas_breves(deltas, fps)
+    check(fps != 60 or not pairs, "60 fps com movimento alternado: conferir duplicação de quadros")
     check(n == frames, "total de quadros decodificados")
     check(not uniform, "quadros uniformes")
     check(not pauses, "pausa a revisar (>=750 ms)")
     with video.open("rb") as handle:
         digest = hashlib.file_digest(handle, "sha256").hexdigest()
-    return {"schema":2, "pares_suspeitos_60fps":pairs, "arquivo":video.name, "sha256":digest,
+    return {"schema":3, "pares_suspeitos_60fps":pairs if fps == 60 else [],
+            "pares_suspeitos":pairs, "pausas_breves":short,
+            "revisao_visual_sugerida":bool(pairs or short or pauses or uniform),
+            "indice":"quadros a partir de zero, limites inclusivos", "arquivo":video.name, "sha256":digest,
             "prova_tecnica":"REVISAR" if failures else "SEM_ALERTA_DETECTADO",
             "arte":"PENDENTE", "publicacao":False, "quadros_previstos":frames,
             "quadros_decodificados":n, "fps":str(v.get("avg_frame_rate")),
