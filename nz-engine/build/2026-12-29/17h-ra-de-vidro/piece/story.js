@@ -222,7 +222,7 @@ scenes.coracao = (S) => {
   S.draw((c, t) => stream(c, t, 118), { depth: 0.75, blur: 1 });
   handsHold(S, heldLeaf({ transp: 0.82, liver: 0.9 }), 'folha');
   S.callout('CORAÇÃO VISÍVEL', { at: 'coração!', y: 0.13, size: 0.082 });
-  S.captions({ y: 0.79 });
+  S.captions({ y: 0.75 });
   S.cam.move({ from: { x: 0, y: -24, h: 196 }, to: { x: 0, y: -28, h: 182 } });
 };
 
@@ -286,7 +286,7 @@ scenes.oitenta = (S) => {
     heldLeaf({ transp: lerp(0.3, 0.88, k), liver: lerp(0.15, 0.92, k) })(c, t, info);
   }, 'folha');
   S.callout('89%', { at: '89%', y: 0.13, size: 0.11 });
-  S.captions({ y: 0.79 });
+  S.captions({ y: 0.75 });
   S.cam.move({ from: { x: 0, y: -24, h: 198 }, to: { x: 0, y: -28, h: 184 } });
 };
 
@@ -335,7 +335,7 @@ scenes.vidro = (S) => {
   S.draw((c, t) => { stream(c, t, 118); }, { depth: 0.8 });
   handsHold(S, heldLeaf({ transp: 0.94, liver: 0.97, sleep: 1 }), 'folha');
   S.callout('3x MAIS TRANSPARENTE', { at: 'três', y: 0.2, size: 0.072 });
-  S.captions({ y: 0.79 });
+  S.captions({ y: 0.75 });
   S.cam.move({ from: { x: 0, y: -26, h: 202 }, to: { x: 0, y: -30, h: 188 } });
 };
 
@@ -362,7 +362,7 @@ scenes.acorda = (S) => {
     const k = span(t, 0.4, 2.6);
     heldLeaf({ transp: lerp(0.92, 0.4, k), liver: lerp(0.95, 0.25, k), sleep: 1 - span(t, 0.2, 1.0) })(c, t, info);
   }, 'folha');
-  S.captions({ y: 0.79 });
+  S.captions({ y: 0.75 });
   S.cam.move({ from: { x: 0, y: -24, h: 196 }, to: { x: 0, y: -28, h: 182 } });
 };
 
@@ -396,6 +396,6 @@ scenes.voto = (S) => {
   S.draw((c, t) => stream(c, t, 118), { depth: 0.75, blur: 1 });
   handsHold(S, heldLeaf({ transp: 0.85, liver: 0.9 }), 'folha');
   S.callout('TRANSPARENTE x CAMUFLA', { at: 'TRANSPARENTE', y: 0.14, size: 0.068 });
-  S.captions({ y: 0.79 });
+  S.captions({ y: 0.75 });
   S.cam.move({ from: { x: 0, y: -22, h: 200 }, to: { x: 0, y: -28, h: 184 } });
 };
