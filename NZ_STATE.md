@@ -40,3 +40,5 @@
 - Farol de encaixe, pack Reel de brinquedo blocado genérico, branch test/dot-reel-brick-farol-20261231: 6 planos/336f/11,2s, 30 poses nativas, 28 peças, encaixes e câmera contínua. Pin/MIT e extração de helpers verificados; 336 instantes/28 assentamentos local PASS. Render e QA visual pendentes. Papel 30 poses preservado; sem merge/publicação.
 
 - Farol/brinquedo blocado run 52983433503 SUCCESS: 457s render, 336f/11,2s/30 CFR BT.709 mudo, PTS/decode master+proxy PASS. Proxy 336 hashes únicos e 0/335 near-still, sem congelamento/preto. Visual 23 quadros; barco pequeno no fecho, cenário simples; QA artístico pendente. Sem merge/publicação.
+
+- Estação do Vale, branch test/dot-reel-blocos-estacao-20261231: nova peça 405f/13,5s/30 poses, 47 encaixes, miniatura com estação, trilhos/sinal e trem civil de duas carruagens. Teste local contato/folgas/AABB e câmera PASS, adapter original pinado preserva Farol/Papel. Única prévia 720 nativa, até 5MB, retenção 1 dia, Actions público padrão. Render/arte pendentes. Sem merge/publicação.

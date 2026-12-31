@@ -1,0 +1,82 @@
+{
+  "titulo": "A estação do vale",
+  "tema": "Estação ferroviária civil de brinquedo blocado construída em miniatura; plataforma, paredes, cobertura, trilhos, sinal verde e chegada tranquila do trem",
+  "estilo": "reel-skills-lego-brick",
+  "direcao": "estacao",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "plataforma",
+      "acao": "unir_placas_da_estacao",
+      "texto": "Monte a plataforma",
+      "destaque": 2,
+      "fundo": "vale-miniatura",
+      "frames": 63,
+      "camera": {
+        "plano": "base-estacao",
+        "move": "in"
+      }
+    },
+    {
+      "id": "paredes",
+      "acao": "encaixar_paredes_e_janelas",
+      "texto": "Paredes e janelas",
+      "destaque": 0,
+      "fundo": "vale-miniatura",
+      "frames": 69,
+      "camera": {
+        "plano": "fachada",
+        "move": "orbit"
+      }
+    },
+    {
+      "id": "cobertura",
+      "acao": "encaixar_cobertura_e_marquesina",
+      "texto": "Cubra a estação",
+      "destaque": 0,
+      "fundo": "vale-miniatura",
+      "frames": 63,
+      "camera": {
+        "plano": "telhado",
+        "move": "up"
+      }
+    },
+    {
+      "id": "trilhos",
+      "acao": "montar_trilhos_e_sinal",
+      "texto": "Trilhos. Sinal verde!",
+      "destaque": 2,
+      "fundo": "vale-miniatura",
+      "frames": 63,
+      "camera": {
+        "plano": "trilhos",
+        "move": "down"
+      }
+    },
+    {
+      "id": "entrada",
+      "acao": "trem_civil_entrar_e_frear",
+      "texto": "O trem chegou",
+      "destaque": 1,
+      "fundo": "vale-miniatura",
+      "frames": 75,
+      "camera": {
+        "plano": "trem",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "parada",
+      "acao": "trem_parar_na_plataforma",
+      "texto": "Destino: Estação do Vale",
+      "destaque": 1,
+      "fundo": "vale-miniatura",
+      "frames": 72,
+      "camera": {
+        "plano": "diorama",
+        "move": "out"
+      }
+    }
+  ]
+}

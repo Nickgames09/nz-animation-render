@@ -1,23 +1,19 @@
-name: NZ • Direção de blocos no kit Reel
+name: NZ • Estação de blocos 720p
 on:
   push:
-    branches: [test/dot-reel-brick-farol-20261231]
+    branches: [test/dot-reel-blocos-estacao-20261231]
     paths: ['engines/reel/**', '.github/workflows/nz-reel-papel.yml']
   workflow_dispatch:
-    inputs:
-      peca:
-        description: Plano JSON em engines/reel, sem extensão
-        type: string
-        default: farol
 permissions:
   contents: read
 jobs:
   prova:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
       PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
-      PECA: ${{ inputs.peca || (github.event_name == 'push' && 'farol') || 'farol' }}
+      PECA: estacao
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,23 +21,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Preparar o pack original e as cenas NZ
+      - name: Preparar o pack original e rodar contratos
         run: |
           set -euo pipefail
           mkdir out
           exec > >(tee out/preparar.log) 2>&1
-          [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           python3 engines/reel/test_papel.py
           node engines/reel/test_jardim.cjs
           python3 engines/reel/test_farol.py
           node engines/reel/test_farol.cjs
-          if [[ "$PECA" == farol ]]; then
-            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json engines/reel/jardim.json
-          elif [[ "$PECA" == jardim ]]; then
-            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json
-          else
-            python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json"
-          fi
+          python3 engines/reel/test_estacao.py
+          node engines/reel/test_estacao.cjs
+          python3 pipeline/scripts/nz_originalidade.py "engines/reel/$PECA.json" engines/reel/correio.json engines/reel/jardim.json engines/reel/farol.json
           git init -q kit
           git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
           git -C kit sparse-checkout init --cone
@@ -55,31 +46,34 @@ jobs:
             sudo apt-get install -qq -y --no-install-recommends ffmpeg
           fi
           command -v google-chrome
-      - name: Render em 1080 por 1920 pelo kit, sem trilha de exemplo
+      - name: Render nativo 720×1280 a 30fps, sem som
         run: |
           set -euo pipefail
-          node kit/scripts/render-video.mjs kit/nz/index.html --size 1080x1920 --query scale=1.5 --crf 16 --no-audio --out out/"$PECA".mp4 2>&1 | tee out/render.log
-          ffprobe -v error -show_streams -of json out/"$PECA".mp4 >out/info.json
-          ffmpeg -v error -i out/"$PECA".mp4 -vf 'fps=2,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
-          ffmpeg -v error -i out/"$PECA".mp4 -vf scale=720:1280 -c:v libx264 -crf 24 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart -an out/"$PECA"-celular.mp4
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --crf 22 --no-audio --out out/estacao-celular.mp4 2>&1 | tee out/render.log
+          if [[ $(stat -c%s out/estacao-celular.mp4) -gt 5000000 ]]; then
+            ffmpeg -v error -i out/estacao-celular.mp4 -c:v libx264 -crf 26 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart -an out/revisao-temp.mp4
+            mv out/revisao-temp.mp4 out/estacao-celular.mp4
+          fi
+          ffprobe -v error -show_streams -of json out/estacao-celular.mp4 >out/info.json
+          ffmpeg -v error -i out/estacao-celular.mp4 -vf 'fps=2,scale=160:284,tile=7x4' -frames:v 1 out/folha.jpg
           python3 - <<'PY'
-          import hashlib,json,os,subprocess
+          import hashlib,json,subprocess
           from pathlib import Path
-          p=Path("engines/reel")/(os.environ["PECA"]+".json")
+          p=Path("engines/reel/estacao.json")
           frames=sum(s["frames"] for s in json.loads(p.read_text())["planos"])
-          proof={"peca":p.stem,"frames":frames,"fps":30,"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"publicacao":False,"arte_aprovada":False,"audio":"mudo"}
-          for suffix,wh in [("",(1080,1920)),("-celular",(720,1280))]:
-              file="out/"+p.stem+suffix+".mp4"
-              s=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",file],text=True))["streams"]
-              assert len(s)==1 and s[0]["codec_type"]=="video"
-              v=s[0]
-              assert (v["width"],v["height"])==wh and v["r_frame_rate"]=="30/1" and int(v["nb_frames"])==frames
-              assert all(v.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))
+          v=Path("out/estacao-celular.mp4")
+          streams=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(v)],text=True))["streams"]
+          assert len(streams)==1 and streams[0]["codec_type"]=="video"
+          s=streams[0]
+          assert (s["width"],s["height"])==(720,1280) and s["r_frame_rate"]=="30/1" and int(s["nb_frames"])==frames
+          assert all(s.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))
+          assert v.stat().st_size <= 5000000
+          proof={"peca":p.stem,"frames":frames,"fps":30,"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"preview":True,"master":False,"publicacao":False,"arte_aprovada":False,"audio":"mudo","bytes":v.stat().st_size}
           Path("out/recibo.json").write_text(json.dumps(proof,indent=2)+"\n")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-reel-${{ github.run_id }}
+          name: nz-reel-estacao-${{ github.run_id }}
           path: out/
-          retention-days: 7
+          retention-days: 1

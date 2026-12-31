@@ -29,15 +29,20 @@ def brief(plan):
     return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=30,beats=beats)
 
 
-def adapt(src, style):
+def adapt(src, style, direcao=None):
     if style=='reel-skills-cut-paper':
         keys=['sheet','cut','hill','cloud']
+        if direcao not in (None, 'papel'):
+            raise ValueError('Direção incompatível com papel')
         entry='papel.js'
         prefix=''
     elif style=='reel-skills-lego-brick':
         # Só os quatro construtores do pack pinado; o exemplo completo não entra.
         keys=['pl','stud','brick','add']
-        entry='farol.js'
+        entries={'farol':'farol.js','estacao':'estacao.js'}
+        if (direcao or 'farol') not in entries:
+            raise ValueError('Direção de blocos não autorizada')
+        entry=entries[direcao or 'farol']
         prefix='let T, env; const M={}, G={};\n'
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
@@ -71,7 +76,7 @@ def prepare(kit,plan):
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
     package=brief(plan)
-    adapter=adapt(src.read_text(),row['id'])
+    adapter=adapt(src.read_text(),row['id'],plan.get('direcao'))
     dest=kit/'nz'
     dest.mkdir()
     shutil.copyfile(kit/'template/index.html',dest/'index.html')
