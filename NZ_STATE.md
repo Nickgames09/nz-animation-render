@@ -10,3 +10,5 @@
 - Economia: AGENTS.md e compactador preservados; testes restritos aos artefatos de integração. Não instalar RTK/Distill nem repetir renders já realizados.
 
 - fix/codex-cadencia-dot-20261231 sobre e43efab. QA visual: valida PTS finitos, desvio acumulado máximo 1,1 ms relativo à origem e ausência de vídeo/PTS. FFmpeg em modo estrito. 10 testes locais PASS. Café, entrega PS2, gráfico e Jardim A/B com PTS constantes. Arte pendente. Sem merge.
+
+- fix/codex-acabamento-83-estilos | nz_acabamento.py e test_nz_estilos.py. 35 testes locais passaram. 83 IDs mapeados, quebra de linhas, grade ASS e deriva temporal. Revisar perfis sugeridos com a Geo. Sem homologação automática.
