@@ -1,3 +1,4 @@
+import {openScene} from './ready.mjs';
 import {chromium} from 'playwright';import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';
 const spec=JSON.parse(fs.readFileSync('spec.json','utf8')),FPS=30,N=Math.round(spec.duration*FPS),folder=path.resolve(process.argv[2]||'out'),chrome=process.env.CHROME;
 if(!chrome||!fs.existsSync(chrome))throw Error('Use installed Chrome only');
@@ -6,10 +7,8 @@ const base=path.dirname(new URL(import.meta.url).pathname),root=pathToFileURL(ba
 const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-networking']});
 try{
  const page=await browser.newPage({viewport:{width:720,height:1280},deviceScaleFactor:1}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
  await page.route('**/*',r=>r.request().url().startsWith(root)?r.continue():r.abort());
- await page.goto(pathToFileURL(path.join(base,'scene.html')).href,{waitUntil:'load',timeout:180000});
- await page.waitForFunction(()=>typeof window.seek==='function',{timeout:180000});
+ await openScene(page,pathToFileURL(path.join(base,"scene.html")).href,errors);
  const seek=async t=>{let m=await page.evaluate(t=>window.seek(t),t);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));return m};
  const hash=x=>createHash('sha256').update(x).digest('hex'),qa=[];
  for(const t of [.35,2.5,2.9,4.8,5.2,6.7,7.6]){
