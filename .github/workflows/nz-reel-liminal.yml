@@ -1,4 +1,4 @@
-name: NZ Reel liminal · A máquina zero
+name: NZ Reel liminal · A máquina zero (native contract verified)
 on:
   push:
     branches: [test/dot-reel-liminal-20261231]
