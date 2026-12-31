@@ -1,0 +1,100 @@
+name: NZ native Reel — praça isométrica V2 60fps
+on:
+  push:
+    branches: [test/dot-native-reel-isometric-praca-v2-20261231]
+    paths:
+      - 'engines/reel-isometric-praca/**'
+      - '.github/workflows/nz-native-reel-isometric-praca-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: engines/reel-isometric-praca
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engines/reel-isometric-praca/
+            /engines/claude-ps2-entrega/package.json
+            /engines/claude-ps2-entrega/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Existing pinned project runtime and installed Chrome
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe
+          cp ../claude-ps2-entrega/package.json ../claude-ps2-entrega/package-lock.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify native MIT source and test story timing
+        run: |
+          set -euo pipefail
+          mkdir -p upstream/styles/flat-and-sticker/isometric-2-5d upstream/kit out
+          base=https://raw.githubusercontent.com/satyaxbt/reel-skills/abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          for f in LICENSE styles/flat-and-sticker/isometric-2-5d/SKILL.md styles/flat-and-sticker/isometric-2-5d/story.js kit/story-kit.js kit/pixel-font.js; do
+            curl -fsSL "$base/$f" -o "upstream/$f"
+          done
+          cp upstream/LICENSE out/LICENSE-upstream.txt
+          python3 prepare.py
+          node --test timeline.test.cjs
+          node --check story.js; node --check render.mjs
+      - name: Render 540 actual native Canvas frames
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+      - name: Validate all 540 unique native states and encode true 60 fps
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('out');a=json.loads((p/'frames.json').read_text())
+          assert a['count']==a['unique']==540 and a['adjacentDuplicates']==0,a['unique']
+          assert len(list((p/'frames').glob('f*.png')))==540
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.png -vf "scale=720:1280:out_color_matrix=bt709:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 19 -maxrate 3200k -bufsize 6400k -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/NZ-Ilha-Praca-Isometrica-V2.mp4
+          ffprobe -v error -show_streams -show_format -of json out/NZ-Ilha-Praca-Isometrica-V2.mp4 >out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/NZ-Ilha-Praca-Isometrica-V2.mp4 >out/pts.json
+          ffmpeg -v error -i out/NZ-Ilha-Praca-Isometrica-V2.mp4 -an -f framemd5 out/decoded.md5
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'60/1','540','bt709')
+          assert abs(float(d['format']['duration'])-9)<.03
+          pts=[float(f['best_effort_timestamp_time']) for f in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==540 and all(abs(x-i/60)<.0001 for i,x in enumerate(pts))
+          hashes=[l.split(',')[-1].strip() for l in (p/'decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+          assert len(hashes)==540 and len(set(hashes))==540
+          (p/'receipt.json').write_text(json.dumps({'source':'satyaxbt/reel-skills@abb8f8b0849714fe220bf7a8c49b4e00b6e96079','story_original':True,'sha256':hashlib.sha256((p/'NZ-Ilha-Praca-Isometrica-V2.mp4').read_bytes()).hexdigest(),'native_fps':60,'duration':9,'native_unique':540,'decoded_unique':540,'pts_exact':True,'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/NZ-Ilha-Praca-Isometrica-V2.mp4 -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/NZ-Ilha-Praca-Isometrica-V2.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-isometric-praca-v2
+          path: |
+            engines/reel-isometric-praca/out/*.mp4
+            engines/reel-isometric-praca/out/*.png
+            engines/reel-isometric-praca/out/*.jpg
+            engines/reel-isometric-praca/out/*.json
+            engines/reel-isometric-praca/out/*.log
+            engines/reel-isometric-praca/out/*.txt
+            engines/reel-isometric-praca/out/*.md5
+          retention-days: 7
+          if-no-files-found: warn

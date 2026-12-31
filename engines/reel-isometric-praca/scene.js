@@ -49,11 +49,23 @@
     block(g,x+1.80,y+.09,.47,.025,.67,.31,'#304b6b');block(g,x+1.81,y+.08,.26,.021,.12,.095,'#ffd257');block(g,x+1.81,y+.69,.26,.021,.12,.095,'#ffd257');
     block(g,x+1.38,y+.89,.18,.27,.026,.57,'#4a4c78');block(g,x+.07,y+.88,.79,1.52,.025,.07,'#ffd257');
   }
+  function gardenTruck(g,x,y,t){
+    shadow(g,x+.70,y+.30,0,.70,.19);
+    for(const dx of [.20,1.08])block(g,x+dx,y+.50,0,.23,.145,.26,'#2d2b5c');
+    block(g,x,y,.12,1.45,.62,.23,'#d28a55');
+    block(g,x,y,.35,.49,.62,.46,'#ffb03a');
+    block(g,x-.012,y+.10,.48,.023,.43,.24,'#304b6b');
+    block(g,x+.10,y+.63,.49,.28,.022,.19,'#304b6b');
+    block(g,x+.49,y,.35,.91,.10,.18,'#9a7456');block(g,x+.49,y+.52,.35,.91,.10,.18,'#9a7456');
+    block(g,x+1.32,y+.1,.35,.13,.42,.19,'#9a7456');
+    for(let i=0;i<3;i++){const xx=x+.64+i*.26;block(g,xx,y+.16,.36,.21,.30,.19,'#98715c');block(g,xx+.035,y+.20,.55,.14,.20,.23,'#4fb583');}
+  }
   function citizen(g,x,y,t,c,walking){
-    shadow(g,x,y,0,.14,.14);
-    const swing=walking?Math.sin(t*13)*.08:0;for(const s of [-1,1])block(g,x+s*.072-.035,y+(s*swing)-.035,0,.075,.09,.18,'#4a4c78');
-    block(g,x-.13,y-.10,.18,.26,.20,.28,c);
-    const p=iso(x,y,.54);ball(g,p[0],p[1],4.4,'#d8a586');
+    const z=.110; // finished paved path top, feet planted
+    shadow(g,x,y,z,.14,.14);
+    const swing=walking?Math.sin(t*13)*.08:0;for(const s of [-1,1])block(g,x+s*.072-.035,y+(s*swing)-.035,z,.075,.09,.18,'#4a4c78');
+    block(g,x-.13,y-.10,z+.18,.26,.20,.28,c);
+    const p=iso(x,y,z+.54);ball(g,p[0],p[1],4.4,'#d8a586');
   }
   const Z=0.012;
   function world(g,k){
@@ -68,7 +80,18 @@
     patch(g,2.0,-4.43,2.42,2.93,.032,'#d2c4b9');
     // Empty dirt lot becomes a plaza through continuous in-plane growth, grass, fountain, furniture and trees.
     patch(g,-4.35,-1.35,8.72,3.56,.025,'#d0b29e');
-    if(s.path>0){patch(g,-4.35,1.80,8.72*s.path,.41,.044,paving);patch(g,-.36,-1.35,.72,3.56*s.path,.041,paving);}
+    // Build a visibly animated raised chain of individual paving stones rather than a changing flat colour.
+    // Each rises from the lot, then settles at the common grade. Tiles never overlap.
+    for(let i=0;i<10;i++){
+      const q=NZISO.grow(t,.16+i*.11,.65+i*.11);
+      const rise=.76*Math.sin(Math.PI*q),w=.847,h=.085+.10*Math.sin(Math.PI*q);
+      if(q>0)block(g,-4.35+i*.872,1.80,.025+rise,w,.41*q,h,paving);
+    }
+    for(let i=0;i<5;i++){
+      const q=NZISO.grow(t,.76+i*.13,1.34+i*.13);
+      const rise=.80*Math.sin(Math.PI*q),d=.64;
+      if(q>0)block(g,-.36,-1.35+i*.63,.026+rise,.72*q,d-.025,.085+.11*Math.sin(Math.PI*q),paving);
+    }
     if(s.lawn>0){patch(g,-4.21,-1.18,3.72*s.lawn,2.78,.043,'#8fd6a4');patch(g,.50,-1.18,3.72*s.lawn,2.78,.043,'#8fd6a4');}
     queue.length=0;
     add(-4.18,-4.12,2.52,2.28,()=>building(g,-4.18,-4.12,2.52,2.28,2.40,'#e0ac93'));
@@ -87,7 +110,8 @@
     // Stop pole and shelter are raised from the sidewalk. Bus translates smoothly along X at constant roadway Y.
     const q=NZISO.grow(t,3.4,4.2);
     if(q>0)add(2.15,2.16,1.12,.31,()=>{block(g,2.15,2.16,0,.09,.09,.90*q,dark);block(g,3.18,2.16,0,.09,.09,.90*q,dark);block(g,2.10,2.10,.90*q,1.25,.41,.12*q,'#ffb03a');block(g,2.25,2.17,.11*q,.80,.15,.12*q,'#f3f1fa');});
-    if(t>=4.35)add(s.bus,2.83,1.8,.88,()=>bus(g,s.bus,2.83,t));
+    add(s.truck,3.80,1.45,.62,()=>gardenTruck(g,s.truck,3.80,t));
+    if(t>=4.35)add(s.bus,2.82,1.8,.88,()=>bus(g,s.bus,2.82,t));
     if(t>6.85)add(.12+.98*s.walk,2.10,.24,.24,()=>citizen(g,.12+.98*s.walk,2.10,t,accent,s.walk<1));
     if(t>4.3)add(-2.92+1.02*NZISO.grow(t,4.3,8.5),1.94,.24,.24,()=>citizen(g,-2.92+1.02*NZISO.grow(t,4.3,8.5),1.94,t,'#ffb03a',t<8.5));
     queue.sort((a,b)=>a.depth-b.depth).forEach(o=>o.fn());
@@ -96,7 +120,7 @@
   RS.define({scenes:[world],caption:(g,k)=>{
     text(g,'PRAÇA DO BAIRRO',360,135,{font:F,weight:900,size:48,align:'center',color:dark});
     text(g,'Uma pequena transformação',360,192,{font:F,weight:600,size:27,align:'center',color:'#666d8d'});
-    const line=k.t<2.2?'Um espaço para todos':k.t<4.3?'Verde, sombra e descanso':k.t<7.6?'O ônibus está chegando':'O bairro ganhou vida';
+    const line=k.t<2.2?'Chegam os materiais do jardim':k.t<4.3?'Verde, sombra e descanso':k.t<7.6?'O ônibus está chegando':'O bairro ganhou vida';
     const a=.95;g.fillStyle='rgba(58,58,120,'+a+')';g.beginPath();g.roundRect(57,1081,606,76,18);g.fill();
     text(g,line,360,1130,{font:F,weight:800,size:32,align:'center',color:'#ffffff'});
   }});
