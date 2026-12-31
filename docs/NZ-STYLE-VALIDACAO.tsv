@@ -22,7 +22,7 @@ reel-skills-kinetic-black	data-and-charts	catalogado_pendente	-	-	prova individu
 reel-skills-line-graph	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-map-route	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-math-manim	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-probability-physics	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-probability-physics	data-and-charts	bloqueado	52992777147	test/dot-reel-probability-quedas-20261231	570f/9,5s 60fps, 20 bolas preservadas, PTS e ciência; freeze perceptual global 5 intervalos; macro dirigida V2 em preparo, sem relaxar gate	pendente	pendente	pendente	false
 reel-skills-stat-reveal	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-timeline-rail	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-versus	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -39,15 +39,15 @@ reel-skills-vox-editorial	paper-and-print	prova_tecnica_visual	52990539090	test/
 reel-skills-bauhaus-beat	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-cartoon-explainer	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-flat-vector	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-isometric-2-5d	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-isometric-2-5d	flat-and-sticker	bloqueado	52992710096	test/dot-native-reel-isometric-praca-v2-20261231	540f/9s 60fps únicos e PTS OK; V1 freeze inicial, V2 corrigiu início, novo hold perceptual 6,25–7,083s acima de .8s; manter bloqueado sem terceira execução	pendente	pendente	pendente	false
 reel-skills-shape-morph	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-sticker-explainer	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-stickman	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-tool-reel-host	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-variety-captions	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-pixel-16bit	game-and-retro	prova_tecnica_visual	52989128465	test/dot-reel-pixel16-lanterna-20261231	A lanterna do bosque 330f/11s 30fps 720p BT709; grid 144×256 ampliado 5×, 16 cores, 330 únicas, PTS sem gap, render 28s, near-still 10,64%, sem freeze; entregue QA artístico pendente; Nicolas gostou mas pediu FPS maior, A/B 660 seeks em preparo/run	feedback_positivo	pendente	pendente	false
+reel-skills-pixel-16bit	game-and-retro	prova_tecnica_visual	52991937551	test/dot-reel-pixel60-lanterna-20261231	A/B 660f/11s 60fps native, 660 únicos, matched near-still 35→26, p95 salto -39,7%, 52s vs28s, sem freeze; enviado	feedback_positivo	pendente	pendente	false
 reel-skills-lego-brick	game-and-retro	prova_tecnica_visual	52985996624	test/dot-reel-blocos-estacao-20261231	Estação original 405f/13,5s 720p30 BT709, 47 encaixes, 0,74% near-still e nenhum freeze, 477s, entregue, Nicolas gostou	feedback_positivo	pendente	pendente	false
-reel-skills-claymation	game-and-retro	prova_tecnica_visual	52989213881	test/dot-reel-claymation-20261231	O bolinho fugitivo 270f/9s 30fps BT709, 90 poses autorais a 10/s x3 frames, 10 seeks, zero freeze/black, 140s; entregue; revisar braço alongado e composição; Nicolas gostou mas FPS baixo, A/B run 52991762050	feedback_positivo	pendente	pendente	false
+reel-skills-claymation	game-and-retro	prova_tecnica_visual	52991762050	test/dot-reel-claymation-60-20261231	A/B 540f/9s 60 poses/s reais, textura 10Hz, braço/pegada corrigidos, 10 seeks, sem freeze, 211s vs140; 90 poses V1 preservada; entregue	feedback_positivo	pendente	pendente	false
 reel-skills-crt-matrix	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-low-poly-city	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-pixel-diorama	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -64,7 +64,7 @@ reel-skills-glossy-space	3d-and-cinematic	catalogado_pendente	-	-	prova individu
 reel-skills-process-3d-host	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-hero-object-doc	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-liminal-horror	3d-and-cinematic	prova_tecnica_visual	52987930115	test/dot-reel-liminal-20261231	A máquina zero original, 306f/10,2s 30fps BT709, 10/10 seeks, 0 dup/freeze/black, 26,9s render; entregue, Nicolas gostou, QA artístico pendente	feedback_positivo	pendente	pendente	false
-reel-skills-miniature-room	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-miniature-room	3d-and-cinematic	render_em_andamento	52993107681	test/dot-reel-miniature-room-20261231	600f/10s 60fps, maquete quarto/móveis, 6 testes, render ativo	pendente	pendente	pendente	false
 reel-skills-case-file-moody	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-product-spin	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-terrain-flyover	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
