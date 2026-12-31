@@ -78,3 +78,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Bar Race: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709, ranking/valores fictícios verificados; sem freeze/black/near-still. Actions pendente.
 - Dot Matrix Art: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709, trajetória contínua e raízes ancoradas, sem freeze/black/near-still. Actions pendente.
 - Line Graph: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709, dados simulados e cursor sincronizados, sem freeze/black/near-still. Actions pendente.
+
+- Timeline Rail: prova local Canvas, 576 quadros distintos/9,6 s, 60 FPS, BT.709; apoio e sequência de etapas verificados, sem freeze/black. Actions pendente.
+- ASCII Art: prova local com compositor ASCII nativo e fonte Canvas2D, 540 quadros distintos/9 s, 60 FPS, BT.709; trajetória e apoio, sem freeze/black/near-still. Three/Actions pendente.
+- Versus: prova local Canvas, 576 quadros distintos/9,6 s, 60 FPS, BT.709; 1.152 contatos tangentes e rotação sem deslizamento, zero freeze/black/near-still. Actions pendente.
