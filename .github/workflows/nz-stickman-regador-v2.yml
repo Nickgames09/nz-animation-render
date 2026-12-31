@@ -1,0 +1,55 @@
+name: NZ • Reel Stickman — regador revisão física V2
+on:
+  push:
+    branches: [test/dot-native-stickman-regador-v2-20261231]
+    paths: [engines/reel-stickman-regador-v2/.render-once]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirmar fonte e preparar cena visual original
+        run: |
+          set -euo pipefail
+          mkdir out
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+          node engines/reel-stickman-regador-v2/test_timeline.cjs
+          node engines/reel-stickman-regador-v2/test_warmup.cjs
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --cone
+          git -C kit sparse-checkout set kit scripts template styles/flat-and-sticker/stickman
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel-stickman-regador-v2/preparar.py kit kit/nz-stickman-regador-v2 > out/prepare.json
+          node --check kit/nz-stickman-regador-v2/story.js
+      - name: Verificar contato e seek reais, renderizar 540 poses nativas
+        run: |
+          set -euo pipefail
+          node kit/scripts/render-video.mjs kit/nz-stickman-regador-v2/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel-stickman-regador-v2/seek.js)" > out/seek.json
+          node kit/scripts/render-video.mjs kit/nz-stickman-regador-v2/index.html --size 720x1280 --query scale=1 --fps 60 --crf 20 --no-audio --out out/nz-stickman-regador-v2.mp4 2>&1 | tee out/render.log
+          ffmpeg -v error -i out/nz-stickman-regador-v2.mp4 -vf 'fps=2,scale=180:320,tile=6x3' -frames:v 1 out/folha.jpg
+          python3 engines/reel-stickman-regador-v2/qa.py out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-stickman-regador-v2-${{ github.run_id }}
+          path: out/
+          retention-days: 3
+          if-no-files-found: warn
