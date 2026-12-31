@@ -86,3 +86,5 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Stat Reveal: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; contagem por encaixe, 24 peças, 102.188 verificações de pares sem sobreposição; gate freeze/black passou. Actions pendente.
 - Kinetic Black: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; pêndulo amortecido, pivô fixo, comprimento constante, energia decrescente; gate freeze/black passou. Actions pendente.
 - UI Launch: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; arrastar/soltar e ativação condicional, gate freeze/black passou; leitura do estado final precisa melhorar. Actions pendente.
+
+- Variety Captions: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; 482 amostras de contato de ponta e traço, destaque sincronizado com leitura simulada, sem voz; gate freeze/black passou. Actions pendente.
