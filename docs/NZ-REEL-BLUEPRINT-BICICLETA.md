@@ -10,3 +10,6 @@ Origem MIT satyaxbt/reel-skills pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079, ma
  
 ## Render
 Branch de testes isolada, draft sem trigger até commit separado; uma execução autorizada, runner público CPU padrão, sparse allowlist 11 somente código/texto, no-audio, sem MP4 no Git. Strict gate escala180×320 n=-50dB/d=.65 e blackdetect d=.15/pic_th=.98, PTS, 60/1 CFR, BT709, recibo hash, proxy <5MB, arte humana pendente. Se falhar, bloqueada e sem retentativa automática. Sem merge/publicação/agenda.
+
+## Resultado V1 — bloqueada antes do render
+Run [53018977036](https://github.com/Nickgames09/nz-animation-render/actions/runs/53018977036) FAILURE, commit ffcd147cda1afc3a9fa05cf62647c4c39276fe47, artefato diagnóstico 18352091744 somente preparar.log (nenhum MP4). Testes prévios e QA de originalidade (15 comparações, sem alertas) passaram, preparação recusada pelo guard de isolamento do exemplo: identificador genérico inglês sprocket contém a substring proibida rocket. Réguas e contornos do objeto original não foram renderizados em Actions; não classificar como prova técnica visual. Correção proposta apenas renomear esse identificador para gearWheel (sem enfraquecer guard nem mudar desenho/geometria) e testar adaptador final antes de nova execução se autorizada. Sem retentativa automática.
