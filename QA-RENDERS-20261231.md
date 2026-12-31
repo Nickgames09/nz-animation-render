@@ -88,3 +88,10 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - UI Launch: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; arrastar/soltar e ativação condicional, gate freeze/black passou; leitura do estado final precisa melhorar. Actions pendente.
 
 - Variety Captions: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; 482 amostras de contato de ponta e traço, destaque sincronizado com leitura simulada, sem voz; gate freeze/black passou. Actions pendente.
+
+- Kinetic Quote: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; timing e preenchimento tipográfico verificados, sem áudio. Gate freeze/black passou. Actions pendente.
+- Flat Space (Kurzgesagt template): prova SVG/Canvas local usando função de arte do template, 540 quadros distintos/9 s, 60 FPS, BT.709; modelo orbital fictício, centro de massa fixo, separação e trajetória verificadas. Gate freeze/black passou; GSAP/browser Actions pendentes.
+- Audio Viz: prova Canvas local muda, 360 quadros distintos/6 s, 60 FPS, BT.709; FFT de sinal sintético, barras e onda derivadas da análise, sem trilha. Gate freeze/black passou. Actions pendente.
+- Code Live Split: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; interpretador restrito com transformação de saída real, gate freeze/black passou; cadência localizada exige revisão. Actions pendente.
+- Glitch Cut V2: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; fechamento, contato do selo, cortes moderados, gate freeze/black passou. Actions pendente.
+- Catálogo: auditoria identificou 80 templates, 2 engines adicionais de código (Stick Figure Canvas2D e Cartoon 3D Three.js) e 1 alias explícito. Não equivalem a 83 motores distintos ou homologados.
