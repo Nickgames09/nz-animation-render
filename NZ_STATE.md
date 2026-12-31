@@ -60,3 +60,5 @@
 - Quedas V2 substitui V1 bloqueada: run 52993609497, strict gate zero freeze/black, 570/570 únicos, 60fps, near-still 269→31/569, 56s, proxy 1,38MB, mesma contagem 20. Arte pendente. Ver docs/NZ-REEL-PROBABILITY-QUEDAS-V2.md.
 
 - City night glow Bondinho: run 52995439517 Success, 600/600 quadros únicos 10s 60fps nativo, 12/599 near-still, strict gate zero freeze/black, 104s, 2,89MB, técnica OK arte pendente. Ver docs/NZ-REEL-CITY-BONDINHO.md.
+
+- Shape morph V1 bloqueada: run 52996478248 Failure strict freeze 2,217–3,083s, 576f únicos 9,6s 60fps, 84s render, near-still 188/575. Não entregar/retentar automaticamente. Ver docs/NZ-REEL-SHAPE-METAMORFOSE.md.
