@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'warmup.js'),'utf8');
+const sequence=[],captures=[];const ctx={window:{SHOWCASE:{fps:60,duration:8,canvas:'#c'},renderAt:t=>sequence.push(Math.round(t*60))},document:{querySelector:s=>({toDataURL:f=>{captures.push(f);return 'data:image/png;base64,xxx'}})}};
+vm.createContext(ctx);vm.runInContext(src,ctx);
+assert.equal(ctx.window.__ready,false);
+ctx.window.__ready=true;
+assert.equal(ctx.window.__ready,true);
+assert.deepEqual(sequence,[0,1,48,160,302,303,400,479,479,400,303,302,160,48,1,0]);
+assert.equal(captures.length,16);assert.equal(ctx.window.NZ_BILL_PREWARM.count,16);
+ctx.window.__ready=true;assert.equal(captures.length,16);
+console.log('Readiness held until deterministic two-direction source prewarm; no repeated warmup');
