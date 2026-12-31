@@ -55,3 +55,8 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Sticker Explainer: 576 quadros distintos/9,6 s, 60 FPS, BT.709, 651 pares de objetos e sequência de fechamento verificados, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53025678137).
 - Pixel Diorama V2: 540 quadros distintos/9 s, 60 FPS, BT.709, 148 blocos com apoio verificado, movimento de cena validado com câmera fixa, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53026687177).
 - QA físico genérico: 37 testes 2D/3D aprovados; integração por motor pendente. [Código e contrato de QA](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-physics-qa-kit-20261231/pipeline/physics).
+
+- PS1 Lowpoly (Reel): 540 quadros distintos/9 s, 60 FPS, BT.709, rolagem/apoio de carga verificados; zero freeze/black e near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53026857509).
+- Boil Line: 576 quadros distintos/9,6 s, 60 FPS, BT.709, seis contatos sem penetração, câmera fixa/pose-state verificados, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53027279839).
+- PS2-Y2K (Reel): 540 quadros distintos/9 s, 60 FPS, BT.709, rolagem/apoio/encaixe verificados, movimento em câmera fixa, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53027417983).
+- Registry QA físico: 83 estilos, 46 testes locais aprovados, critérios por ação e sensores aplicáveis; integração real por motor pendente. [Registro genérico](https://github.com/Nickgames09/nz-animation-render/blob/test/dot-physics-qa-kit-20261231/pipeline/physics/STYLE-REGISTRY.md).
