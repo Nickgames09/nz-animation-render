@@ -1,0 +1,141 @@
+name: NZ Geo gateway — intake e executor Toon-POV
+on:
+  push:
+    branches: [test/nz-geo-gateway-20261231]
+    paths: [geo/gateway/inbox/*.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-gateway-20261231
+  cancel-in-progress: false
+jobs:
+  gateway:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    env:
+      NZ: engines/toon-pov/nz
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Testes do contrato e rotas existentes
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_mail.py
+          python3 scripts/test_nz_geo_request.py
+      - name: Validar entrada única (sem exportação implícita)
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out
+          python3 - <<'PY'
+          import json,os,re
+          r=json.load(open('gateway-out/receipt.json'))
+          op=r['operacao']
+          if r['estado']=='validated' and r['motor']=='toon-pov' and op in ('check','render','check-regressao'):
+              assert re.fullmatch(r'[a-z][a-z0-9_-]{0,45}',r['peca'])
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  f.write('NATIVE_TOON=1\nPECA='+r['peca']+'\nOPERACAO='+op+'\n')
+          PY
+      - uses: actions/setup-node@v4
+        if: env.NATIVE_TOON == '1'
+        with:
+          node-version: 22
+      - name: Preparar exatamente a peça validada
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
+          python3 pipeline/scripts/test_nz_direcao.py
+          node "$NZ/test-direction.mjs"
+          python3 "$NZ/test-rpg-ui.py"
+          node "$NZ/test-rpg-ui.mjs"
+          python3 "$NZ/test-rpg-locais.py"
+          args=(--historico-publico)
+          if [[ "$OPERACAO" == check-regressao ]]; then args=(); fi
+          python3 "$NZ/preparar.py" "$NZ/$PECA.json" provas/peca "${args[@]}"
+      - name: Motor original pinado, sem credencial ou API paga
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          python3 "$NZ/test-figurino.py" kit
+          python3 "$NZ/figurino.py" kit
+          cd kit
+          node --check engine/kit/char.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install chromium
+      - name: Check nativo obrigatório antes de qualquer exportação
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check provas/peca 2>&1 | tee gateway-out/check.log
+          if grep -Fq '[page warning] toon-pov: no ' gateway-out/check.log; then exit 1; fi
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text());r.update(estado='checked',check_nativo=True,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Exportar só se pedido explícito de render e check passou
+        if: env.NATIVE_TOON == '1' && env.OPERACAO == 'render'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/test_nz_geo_color.py
+          node kit/bin/toon-pov.mjs export provas/peca gateway-out/fonte.mp4 --workers 2 --no-audio 2>&1 | tee gateway-out/render.log
+          python3 scripts/nz_geo_color.py gateway-out/fonte.mp4 gateway-out/master.mp4
+          rm gateway-out/fonte.mp4
+          frames=$(python3 -c 'import json; print(json.load(open("gateway-out/receipt.json"))["frames"])')
+          rate=3500
+          if (( frames > 900 )); then rate=1100; fi
+          ffmpeg -v error -i gateway-out/master.mp4 -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart gateway-out/review.mp4
+          ffmpeg -v error -i gateway-out/master.mp4 -f null -
+          ffmpeg -v error -i gateway-out/review.mp4 -f null -
+          python3 pipeline/scripts/nz_editorial.py freeze gateway-out/master.mp4 > gateway-out/movimento.json
+          ffmpeg -v error -i gateway-out/review.mp4 -vf 'fps=2,scale=180:320,tile=6x4' gateway-out/folha-%02d.jpg
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          from fractions import Fraction
+          out=pathlib.Path('gateway-out');p=out/'receipt.json';r=json.loads(p.read_text())
+          for name,wh in [('master.mp4',(1080,1920)),('review.mp4',(720,1280))]:
+              file=out/name; info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(file)]))
+              streams=info['streams']; assert len(streams)==1
+              s=streams[0]; assert s['codec_type']=='video' and (s['width'],s['height'])==wh
+              assert int(s['nb_frames'])==r['frames'] and Fraction(s['avg_frame_rate'])==30
+              assert all(s[k]=='bt709' for k in ('color_space','color_primaries','color_transfer'))
+              assert name!='review.mp4' or file.stat().st_size<=20000000
+              r[name+'_sha256']=hashlib.file_digest(file.open('rb'),'sha256').hexdigest()
+          r.update(estado='rendered',qa_tecnico='PASS',qa_artistico='PENDENTE',publicacao=False,audio='mudo_aguarda_voz_privada')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Recibo de falha sem eco de payload
+        if: failure()
+        run: |
+          mkdir -p gateway-out
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          if r.get('estado')!='failed_validation':
+              r.update(estado='failed',publicacao=False,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-gateway-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error

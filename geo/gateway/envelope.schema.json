@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NZ Gateway v2",
+  "description": "Envelope de revisão pública. Contratos específicos e segurança adicional no validador Python.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "destino",
+    "operacao",
+    "pedido",
+    "peca"
+  ],
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "destino": {
+      "const": "github-public-review"
+    },
+    "operacao": {
+      "enum": [
+        "validar",
+        "check",
+        "render",
+        "check-regressao"
+      ]
+    },
+    "origem_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pedido": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "peca",
+        "motor",
+        "modo"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$"
+        },
+        "peca": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$"
+        },
+        "motor": {
+          "enum": [
+            "toon-pov",
+            "toonshorts-roundfolk",
+            "corpo-por-dentro",
+            "roblox-nativo",
+            "low-poly-ps1",
+            "reel-recorte-papel"
+          ]
+        },
+        "modo": {
+          "enum": [
+            "prova",
+            "episodio",
+            "episodio-autonomia"
+          ]
+        }
+      }
+    },
+    "peca": {
+      "type": "object",
+      "required": [
+        "motor",
+        "tipo"
+      ],
+      "properties": {
+        "motor": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "enum": [
+                  "roblox-nativo",
+                  "low-poly-ps1",
+                  "reel-recorte-papel"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "origem_sha256"
+        ],
+        "properties": {
+          "pedido": {
+            "properties": {
+              "modo": {
+                "const": "episodio-autonomia"
+              }
+            }
+          },
+          "peca": {
+            "required": [
+              "titulo",
+              "tema",
+              "fps",
+              "total_frames",
+              "planos"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "episodio-autonomia"
+              },
+              "fps": {
+                "const": 30
+              },
+              "total_frames": {
+                "type": "integer",
+                "minimum": 1800,
+                "maximum": 3600
+              },
+              "planos": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 60
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

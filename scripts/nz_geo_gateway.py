@@ -1,0 +1,191 @@
+"""NZ Gateway: one immutable public-review JSON, closed routes, no publication."""
+import argparse, hashlib, json, math, re, runpy, shutil, subprocess, tempfile
+from pathlib import Path
+from nz_geo_mail import decode_envelope, inspect, unique, const, stage_mail
+from nz_geo_request import KEYS, SLUG, validate_request
+ROOT=Path(__file__).resolve().parents[1]
+INBOX="geo/gateway/inbox"
+PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
+NATIVE={"toon-pov","toonshorts-roundfolk","corpo-por-dentro"}
+MODES={"validar","check","render","check-regressao"}
+SHA=re.compile(r"[0-9a-f]{64}\Z")
+BLOCK=re.compile(r"<\s*/?\s*(?:script|iframe|object|embed)|javascript:|\beval\s*\(|\b(?:curl|wget|sudo|bash|powershell)\s+|\bGITHUB_TOKEN\b|\b(?:github_pat_|gh[opusr]_|sk-)[A-Za-z0-9_-]+",re.I)
+PRIVATE={"narracao","narracao_arquivo","narracao_duracao_segundos","roteiro_arquivo","observacao_schema"}
+BASE={"titulo","tema","motor","tipo","fps","total_frames","planos"}
+EXTRA={"roblox-nativo":{"duracao_alvo_segundos","formato","personagens","progresso_visivel"},"low-poly-ps1":{"duracao_alvo_s","episodio","formato"},"reel-recorte-papel":{"duracao_segundos"}}
+SHOT={"id","frames","acao","fundo","camera","texto","destaque"}
+SHOT_EXTRA={"roblox-nativo":{"atores"},"low-poly-ps1":{"atores","inicio_s"},"reel-recorte-papel":{"elementos"}}
+
+def require(ok,reason):
+ if not ok:raise ValueError(reason)
+def canonical(x):
+ return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode("utf-8")
+def digest(x):return hashlib.sha256(x).hexdigest()
+def read(raw):
+ require(len(raw)<=272*1024,"JSON excede 272 KiB")
+ try:return json.loads(raw,object_pairs_hook=unique,parse_constant=const)
+ except (UnicodeError,json.JSONDecodeError,RecursionError) as e:raise ValueError("JSON inválido") from e
+def clean(x):
+ inspect(x)
+ def walk(v):
+  if isinstance(v,str):require(not BLOCK.search(v) and not re.search(r"<\\s*/?\\s*[a-zA-Z]",v),"Comando ou markup executável não permitido")
+  elif isinstance(v,dict):
+   for k,w in v.items():
+    require(k not in PRIVATE,"Metadado privado não admitido")
+    walk(k);walk(w)
+  elif isinstance(v,list):
+   for w in v:walk(w)
+ walk(x)
+def string(v,maxlen=400):
+ return isinstance(v,str) and 0<len(v.strip())<=maxlen
+def precise(v):
+ return type(v) in (int,float) and math.isfinite(v)
+def fields(x,required,allowed=None):
+ require(isinstance(x,dict) and required<=set(x) and set(x)<=(allowed if allowed is not None else required),"Campos fora do contrato")
+def proposal(p):
+ m=p.get("motor") if isinstance(p,dict) else None
+ require(m in PROPOSALS,"Motor de proposta não permitido")
+ fields(p,BASE,BASE|EXTRA[m])
+ require(p["tipo"]=="episodio-autonomia","Tipo de proposta não é episódio renderizável")
+ require(type(p["fps"]) is int and p["fps"]==30 and type(p["total_frames"]) is int and 1800<=p["total_frames"]<=3600,"Quadros da proposta fora da faixa")
+ require(string(p["titulo"]) and string(p["tema"]),"Título/tema ausente")
+ duration_keys=[k for k in p if k.startswith("duracao_")]
+ require(len(duration_keys)==1 and precise(p[duration_keys[0]]) and abs(p[duration_keys[0]]-p["total_frames"]/30)<=.011,"Duração declarada diverge dos quadros")
+ if "personagens" in p:
+  require(isinstance(p["personagens"],list) and 1<=len(p["personagens"])<=8,"Elenco da proposta")
+  for a in p["personagens"]:
+   fields(a,{"nome","descricao"});require(all(string(v) for v in a.values()),"Ficha de elenco inválida")
+ if "episodio" in p:require(type(p["episodio"]) is int and 1<=p["episodio"]<=9999,"Número de episódio")
+ for key in ("formato","progresso_visivel"):
+  if key in p:require(string(p[key]),"Metadado visual inválido")
+ shots=p["planos"];require(isinstance(shots,list) and 6<=len(shots)<=60,"Quantidade de planos")
+ offset=0;seen=set()
+ for s in shots:
+  fields(s,SHOT|SHOT_EXTRA[m])
+  sid=s["id"]
+  require((type(sid) is int and 1<=sid<=3600) or (isinstance(sid,str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,45}",sid)),"ID de plano inválido")
+  require(str(sid) not in seen,"ID de plano repetido");seen.add(str(sid))
+  require(type(s["frames"]) is int and 1<=s["frames"]<=900,"Quadros de plano inválidos")
+  require(all(string(s[k]) for k in ("acao","fundo","camera","texto","destaque")),"Descrição visual inválida")
+  require(s["destaque"].casefold() in s["texto"].casefold(),"Destaque ausente no texto")
+  if m=="low-poly-ps1":
+   require(precise(s["inicio_s"]) and abs(s["inicio_s"]-offset/30)<=.011,"Início absoluto diverge da soma de quadros")
+  if m=="roblox-nativo":
+   require(isinstance(s["atores"],list) and 1<=len(s["atores"])<=8,"Elenco de plano")
+   for a in s["atores"]:
+    fields(a,{"nome","atuacao"});require(all(string(v) for v in a.values()),"Atuação declarativa inválida")
+  else:
+   a=s["elementos" if m=="reel-recorte-papel" else "atores"]
+   require(isinstance(a,list) and 1<=len(a)<=30 and all(string(v) for v in a),"Lista visual inválida")
+  offset+=s["frames"]
+ require(offset==p["total_frames"],"Soma de quadros divergente")
+ return offset
+def decode(raw):
+ x=read(raw)
+ fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256"})
+ require(type(x["schema"]) is int and x["schema"] in (1,2),"Schema do envelope")
+ if x["schema"]==1:
+  require(set(x)=={"schema","destino","pedido","peca"},"Schema 1 legado")
+  x=x|{"schema":2,"operacao":"validar"}
+ require(x.get("operacao") in MODES and x["destino"]=="github-public-review","Operação/destino não permitido")
+ clean(x)
+ r,p=x["pedido"],x["peca"]; fields(r,KEYS)
+ require(type(r["schema"]) is int and r["schema"]==1 and all(isinstance(r[k],str) and SLUG.fullmatch(r[k]) and r[k]!="ambas" for k in ("id","peca")),"ID ou slug inválido")
+ require(isinstance(r["motor"],str) and r["motor"] in NATIVE|PROPOSALS,"Motor não permitido")
+ require(isinstance(p,dict) and (p.get("motor"),p.get("tipo"))==(r["motor"],r["modo"]),"Motor/tipo divergem")
+ if r["motor"] in PROPOSALS:
+  require(isinstance(x.get("origem_sha256"),str) and SHA.fullmatch(x["origem_sha256"]),"Hash da origem declarado obrigatório")
+  require(x["operacao"]!="check-regressao","Regressão só rota fixa")
+  proposal(p)
+ else:
+  require("origem_sha256" not in x or isinstance(x["origem_sha256"],str) and SHA.fullmatch(x["origem_sha256"]),"Hash de origem inválido")
+  decode_envelope(canonical({"schema":1,"destino":x["destino"],"pedido":r,"peca":p}))
+  if x["operacao"]=="check-regressao":
+   require(r["motor"]=="toon-pov" and r["peca"]=="torre" and r["modo"]=="prova","Única regressão permitida: torre")
+ return x
+def normalize_proposal(raw,request_id,slug):
+ p=read(raw);require(isinstance(p,dict) and p.get("motor") in PROPOSALS,"Proposta desconhecida")
+ fields(p,BASE,BASE|EXTRA[p["motor"]]|PRIVATE)
+ safe={k:v for k,v in p.items() if k not in PRIVATE}
+ x={"schema":2,"destino":"github-public-review","operacao":"validar","origem_sha256":digest(raw),"pedido":{"schema":1,"id":request_id,"motor":safe["motor"],"peca":slug,"modo":"episodio-autonomia"},"peca":safe}
+ return decode(canonical(x))
+def changed_request(diff):
+ rows=diff.strip().splitlines()
+ require(len(rows)==1,"Um único arquivo de pedido por push")
+ m=re.fullmatch(r"A\t(geo/gateway/inbox/[a-z][a-z0-9_-]{0,45}\.json)",rows[0]);require(m,"Intake deve acrescentar um JSON, sem edição de código/arquivo existente")
+ return m.group(1)
+def history_gate(x,previous):
+ r=x["pedido"];h=digest(canonical(x["peca"]))
+ for old in previous:
+  q=old["pedido"];oldh=digest(canonical(old["peca"]))
+  require(q["id"]!=r["id"],"ID já recebido")
+  if q["peca"]==r["peca"] or oldh==h:
+   require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
+   require(old["operacao"]!=x["operacao"],"Operação já recebida; consultar recibo anterior")
+   require((old["operacao"],x["operacao"]) in {("validar","check"),("validar","render"),("check","render")},"Operação fora da progressão prevista")
+ return h
+def receipt(x):
+ r=x["pedido"];p=x["peca"];m=r["motor"];op=x["operacao"]
+ blocked=m in PROPOSALS or (op in {"check","render"} and m!="toon-pov")
+ y={**r,"envelope_schema":2,"operacao":op,"sha256_peca_canonica":digest(canonical(p)),"estado":"blocked_adapter" if blocked else "validating","publicacao":False,"qa_artistico":"PENDENTE","audio":"aguarda_voz_privada","render_interval":None}
+ if "origem_sha256" in x:y["origem_sha256_declarado"]=x["origem_sha256"]
+ if m in PROPOSALS:
+  y.update(frames=p["total_frames"],fps=p["fps"],originalidade="PENDENTE_ADAPTADOR")
+  y["motivo"]="Proposta textual válida, adaptador/piloto e QA visual pendentes; sem exportação"
+ elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
+ return y
+def stage(x,root,out):
+ rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
+ if m in PROPOSALS:return rec
+ if op=="check-regressao":
+  actual=root/"engines/toon-pov/nz/torre.json"
+  require(json.loads(actual.read_text())==x["peca"],"Regressão exige peça existente byte-semântica")
+  rec.update(validate_request(root,r),estado="validated",originalidade="REGRESSAO_HISTORICA_NAO_INEDITA",sha256_peca=digest(actual.read_bytes()))
+  return rec
+ with tempfile.TemporaryDirectory() as t:
+  d=Path(t);env=d/"envelope.json";env.write_bytes(canonical({"schema":1,"destino":x["destino"],"pedido":r,"peca":x["peca"]}))
+  p=stage_mail(env,d/"stage",root)
+  rec.update(p)
+  if rec["estado"]!="blocked_adapter":
+   rec["estado"]="validated"
+  # No queues are committed; only runner-local staging. Existing scripts retain native checks.
+  if m=="toon-pov" and op in ("check","render"):
+   dest=root/p["diretorio"]/(r["peca"]+".json")
+   require(not dest.exists(),"Peça existente")
+   shutil.copyfile(d/"stage"/(r["peca"]+".json"),dest)
+   rec.update(validate_request(root,r))
+ return rec
+def main():
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ if a.normalize:
+  print(canonical(normalize_proposal(a.normalize.read_bytes(),a.id,a.slug)).decode(),end="");return
+ out=a.out;out.mkdir(parents=True,exist_ok=True);target=out/"receipt.json"
+ try:
+  import os
+  require(os.environ.get("GITHUB_RUN_ATTEMPT","1")=="1","Reexecução automática bloqueada; consultar recibo original")
+  # Only the first parent can be the GitHub push's previous head. No batched pushes.
+  parent=subprocess.check_output(["git","rev-parse","HEAD^"],text=True).strip()
+  require(a.before==parent,"Push deve conter exatamente um commit")
+  diff=subprocess.check_output(["git","diff","--name-status","--no-renames",parent,"HEAD"],text=True)
+  file=changed_request(diff);p=ROOT/file;require(p.is_file() and not p.is_symlink(),"JSON regular obrigatório")
+  x=decode(p.read_bytes());require(p.stem==x["pedido"]["id"],"Nome do arquivo deve coincidir com ID")
+  previous=[]
+  for path in sorted(p.parent.glob("*.json")):
+   if path!=p:
+    require(not path.is_symlink(),"Histórico não regular")
+    prior=decode(path.read_bytes());require(path.stem==prior["pedido"]["id"],"Histórico inválido");previous.append(prior)
+  history_gate(x,previous)
+  # Existing native originality also compares the previously submitted gateway pieces.
+  m=x["pedido"]["motor"]
+  if m in {"toon-pov","toonshorts-roundfolk"} and x["operacao"]!="check-regressao":
+   original=runpy.run_path(str(ROOT/"pipeline/scripts/nz_originalidade.py"))
+   refs=[y["peca"] for y in previous if y["pedido"]["motor"]==m and y["pedido"]["peca"]!=x["pedido"]["peca"] and y["operacao"]!="check-regressao"]
+   if refs:require(not original["comparar"](x["peca"],refs)["alertas"],"Revisar originalidade no histórico da entrada única")
+  rec=stage(x,ROOT,out);rec.update(request_sha256=digest(p.read_bytes()),git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),history_entries=len(previous))
+  target.write_bytes(canonical(rec))
+  print("Estado:",rec["estado"],"; motor:",m,"; QA artístico: PENDENTE")
+ except (ValueError, OSError, TypeError, KeyError, subprocess.CalledProcessError, RecursionError):
+  # Never echo untrusted payload or detected secrets to public logs/artifacts.
+  target.write_bytes(canonical({"estado":"failed_validation","publicacao":False,"qa_artistico":"PENDENTE","motivo":"Contrato, histórico ou segurança rejeitou o pedido. Revisar localmente."}))
+  raise SystemExit(1)
+if __name__=="__main__":main()
