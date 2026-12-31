@@ -4,6 +4,7 @@ on:
     branches: [test/dot-hyperframes-flight-20261231]
     paths:
       - 'engines/hyperframes/flight.html'
+      - 'engines/hyperframes/flight-split.py'
       - '.github/workflows/nz-hyperframes-flight.yml'
   workflow_dispatch:
 permissions:
@@ -31,12 +32,14 @@ jobs:
           export OUT="$GITHUB_WORKSPACE/out"
           sha256sum engines/hyperframes/flight.html > "$OUT/source.sha256"
           npx -y hyperframes@0.10.51 --version | tee "$OUT/version.txt"
-          # index.html is the entire project. Avoid init and auto-install of agent skills.
-          mkdir -p /tmp/hf-nz-flight
-          cp engines/hyperframes/flight.html /tmp/hf-nz-flight/index.html
-          (cd /tmp/hf-nz-flight && npx -y hyperframes@0.10.51 lint) > "$OUT/lint.log" 2>&1 || true
+          python3 engines/hyperframes/flight-split.py engines/hyperframes/flight.html /tmp/hf-nz-flight
           start=$(date +%s)
-          (cd /tmp/hf-nz-flight && npx -y hyperframes@0.10.51 render --fps 30 --quality delivery -o "$OUT/master.mp4") 2>&1 | tee "$OUT/render.log"
+          for i in 1 2 3; do
+            (cd "/tmp/hf-nz-flight/$i" && npx -y hyperframes@0.10.51 lint) > "$OUT/lint-$i.log" 2>&1 || true
+            (cd "/tmp/hf-nz-flight/$i" && npx -y hyperframes@0.10.51 render --fps 30 --quality delivery -o "$OUT/shot-$i.mp4") 2>&1 | tee "$OUT/render-$i.log"
+          done
+          printf "file '%s'\n" "$OUT/shot-1.mp4" "$OUT/shot-2.mp4" "$OUT/shot-3.mp4" > "$OUT/concat.txt"
+          ffmpeg -v error -y -f concat -safe 0 -i "$OUT/concat.txt" -map 0:v:0 -an -c:v copy "$OUT/master.mp4"
           echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
           ffprobe -v error -show_format -show_streams -of json "$OUT/master.mp4" > "$OUT/ffprobe.json"
           python3 - <<'PY'
@@ -49,7 +52,9 @@ jobs:
           PY
           ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v:0 -an -c:v libx264 -vf "scale=720:1280:out_color_matrix=bt709" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
           ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
-          rm "$OUT/master.mp4"
+          ffmpeg -hide_banner -i "$OUT/review.mp4" -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>"$OUT/quality.log"
+          if grep -qE "freeze_start|black_start" "$OUT/quality.log"; then exit 1; fi
+          rm "$OUT"/shot-*.mp4 "$OUT/master.mp4" "$OUT/concat.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
