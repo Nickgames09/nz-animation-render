@@ -1,0 +1,89 @@
+name: NZ PS1 native • synthetic hinge and grip bench
+on:
+  push:
+    branches: [test/dot-ps1-hinge-grip-demo-20261231]
+    paths: ['engines/ps1-hinge-grip-demo/RUN-DEMO.json']
+permissions:
+  contents: read
+jobs:
+  synthetic-demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: engines/ps1-hinge-grip-demo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate explicit generic fixture request and mathematical preflight
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          assert json.loads(pathlib.Path('RUN-DEMO.json').read_text())=={'fixture':'synthetic-hinge-grip','native_fps':60,'frames':360,'publication':False}
+          PY
+          node --test timeline.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+      - name: Standard public runner — conditional FFmpeg only on ephemeral runner
+        run: |
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Restore exact already-proven native PS1 dependency lock
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Browser preflight all 360 native states then capture
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s)-start ))" > out/time.txt
+      - name: Verify native cadence, no black or freeze, BT709 and silent MP4
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'browser-preflight.json').read_text());q=json.loads((p/'math-preflight.json').read_text())
+          assert q['frames']==360 and not q['failures'] and q['maxPenetration']<=.015 and q['maxElbowDelta']<=.065 and q['maxGripError']<=.008
+          assert len(f)==len(m)==360 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(360)]
+          assert [x['globalNativeFrame'] for x in m]==list(range(360))
+          hashes=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          eq=[i for i in range(1,len(hashes)) if hashes[i]==hashes[i-1]]
+          (p/'frame-hashes.json').write_text(json.dumps({'frames':360,'native_fps':60,'adjacent_equal':eq}))
+          assert len(eq)<36 and not any(i+1 in eq and i+2 in eq for i in eq)
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:flags=neighbor:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -fps_mode passthrough -c:v libx264 -crf 24 -preset veryfast -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-ps1-hinge-grip-demo.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,nb_frames,color_space,color_range,color_primaries,color_transfer:format=duration -of json out/nz-ps1-hinge-grip-demo.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -show_frames -of json out/nz-ps1-hinge-grip-demo.mp4 > out/pts.json
+          ffmpeg -v error -y -i out/nz-ps1-hinge-grip-demo.mp4 -vf "fps=2,scale=180:320,tile=6x2" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-ps1-hinge-grip-demo.mp4 -vf "freezedetect=n=-50dB:d=0.20,blackdetect=d=0.20:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -Eq 'black_start|freeze_start' out/quality.log; then exit 1; fi
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams'][0];q=json.loads((p/'math-preflight.json').read_text())
+          assert len(d['streams'])==1 and s['codec_type']=='video' and (s['width'],s['height'],s['r_frame_rate'],s['nb_frames'])==(720,1280,'60/1','360')
+          assert all(s[k]=='bt709' for k in ('color_space','color_primaries','color_transfer')) and abs(float(d['format']['duration'])-6)<.002
+          pts=[float(x['best_effort_timestamp_time']) for x in json.loads((p/'pts.json').read_text())['frames']];assert len(pts)==360 and all(abs((b-a)-1/60)<.000002 for a,b in zip(pts,pts[1:]))
+          receipt={'schema':'nz-synthetic-fixture-receipt/1','fixture':'synthetic-hinge-grip','status':'pilot_review_only','native_fps':60,'frames':360,'duration':6,'analytic_geometry':q,'visual_QA':'PENDING','publication':False,'sound':False,'sha256':hashlib.sha256((p/'nz-ps1-hinge-grip-demo.mp4').read_bytes()).hexdigest()}
+          (p/'receipt.json').write_text(json.dumps(receipt,indent=2))
+          PY
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-ps1-hinge-grip-demo
+          path: |
+            engines/ps1-hinge-grip-demo/out/*.mp4
+            engines/ps1-hinge-grip-demo/out/*.jpg
+            engines/ps1-hinge-grip-demo/out/*.json
+            engines/ps1-hinge-grip-demo/out/*.log
+            engines/ps1-hinge-grip-demo/out/*.txt
+          retention-days: 7
+          if-no-files-found: warn
