@@ -104,8 +104,6 @@ jobs:
             cp "parts/sims-part-$i/determinism.json" "out/determinism-part-$i.json"
             cp "parts/sims-part-$i/frames.json" "out/frames-part-$i.json"
           done
-          cp parts/sims-part-2/diagnosis.json out/diagnosis.json
-          for f in parts/sims-part-2/control-*.jpg; do if test -f "$f"; then cp "$f" out/; fi; done
           cp parts/sims-part-0/LICENSE.txt out/LICENSE.txt
           cp parts/sims-part-0/source.sha256 out/source.sha256
           python3 - <<'PY'
@@ -124,6 +122,18 @@ jobs:
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/master.mp4)" = 270
           ffmpeg -v error -y -i out/master.mp4 -vf "scale=720:1280:flags=lanczos:out_color_matrix=bt709" -an -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
           ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 out/sheet.jpg
+          for name in master review; do
+            ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -show_frames -of json "out/$name.mp4" > "out/pts-$name.json"
+          done
+          python3 - <<'PY'
+          import json
+          for name in ('master','review'):
+            ts=[float(f['best_effort_timestamp_time']) for f in json.load(open(f'out/pts-{name}.json'))['frames']]
+            step=[b-a for a,b in zip(ts,ts[1:])]
+            assert len(ts)==270 and abs(ts[0])<1e-6
+            assert all(abs(d-1/30)<2e-6 for d in step), (name,min(step),max(step))
+            print(name, '270 PTS cadence 30fps', min(step),max(step),'last',ts[-1])
+          PY
           ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
           if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
           rm out/list.txt

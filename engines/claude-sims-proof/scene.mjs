@@ -69,6 +69,48 @@ const NZ_tilt=t=>track(t,[[0,0],[3.25,0],[3.73,.55],[4.65,.58],[5.20,0],[9,0]]);
 const NZ_task=el('glass nz-task','<div class="nz-label">NZ · ROTINA</div><strong class="nz-title"></strong><div class="nz-progress"><i></i></div><b class="nz-count"></b>');
 const NZ_panel=needPanel(SPEC.needs);
 const NZ_xp=el('nz-xp','+25 XP');
+// Canvas2D composite: native WebGL canvas stays unchanged; HUD values come from the
+// same native needPanel state. Avoid subpixel compositor rasterization of CSS borders.
+const NZ_output=document.createElement('canvas');NZ_output.width=W;NZ_output.height=H;
+const NZ_hud=NZ_output.getContext('2d',{alpha:false,willReadFrequently:true});
+function NZ_round(x,y,w,h,r,fill,stroke=null,lw=1){
+ const g=NZ_hud;g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke();}
+}
+function NZ_grad(y,h,stops){const g=NZ_hud.createLinearGradient(0,y,0,y+h);stops.forEach(([p,c])=>g.addColorStop(p,c));return g;}
+function NZ_text(t,x,y,size,weight,color,align='left'){
+ const g=NZ_hud;g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=color;g.fillText(t,x,y);
+}
+function NZ_glass(x,y,w,h,r){
+ NZ_round(x+3,y+7,w,h,r,'#17313b99');
+ NZ_round(x,y,w,h,r,NZ_grad(y,h,[[0,'#34616b'],[.48,'#1d414e'],[.51,'#183339'],[1,'#275765']]),'#b9d3c7',4);
+}
+function NZ_compose(t,title,progress,needs,hp){
+ const g=NZ_hud;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);g.drawImage(renderer.domElement,0,0,W,H);
+ NZ_glass(75,268,930,166,26);
+ NZ_text('NZ · ROTINA',107,307,26,700,'#eccb86');
+ NZ_text(title,107,365,54,700,'#f8f5e8');
+ const barX=107,barY=396,barW=658,barH=19;
+ NZ_round(barX,barY,barW,barH,10,'#122e38','#adc5b6',2);
+ if(progress>0)NZ_round(barX+2,barY+2,Math.max(1,(barW-4)*progress),barH-4,7,NZ_grad(barY,barH,[[0,'#e4e886'],[1,'#5ab56f']]));
+ NZ_text(Math.round(progress*100)+'%'+(t>=6.3?' · +25 XP':''),974,412,29,700,'#ffe49a','right');
+ NZ_glass(75,1381,930,143,26);
+ for(let i=0;i<4;i++){
+   const x=104+(i%2)*447,y=1407+Math.floor(i/2)*52,v=needs[i],bx=x+140,by=y+6,bw=279,bh=26;
+   NZ_text(SPEC.needs[i],x,y+29,31,700,'#ffffff');
+   NZ_round(bx,by,bw,bh,13,NZ_grad(by,bh,[[0,'#0b2450'],[1,'#17438a']]),'#cfe7ff',2);
+   const hue=clamp(v*150-12,2,118),on=v<.2?.72+.28*Math.sin(t*16+i):1;
+   const fw=clamp(v,.07,1)*(bw-4);
+   NZ_round(bx+2,by+2,fw,bh-4,11,NZ_grad(by,bh,[[0,'hsl('+hue+',92%,'+(58*on)+'%)'],[1,'hsl('+hue+',90%,'+(38*on)+'%)']]));
+   if(fw>10)NZ_round(bx+5,by+4,fw-6,5,3,'#ffffff88');
+ }
+ if(t>6.25&&t<8.90){
+   const x=clamp(hp[0]-85,110,860),y=clamp(hp[1]-102-22*smooth(6.25,8.9,t),425,1030),scale=.88+.12*pop(t-6.25,.35);
+   g.save();g.translate(x,y);g.scale(scale,scale);NZ_round(0,5,188,68,25,'#214438');NZ_round(0,0,188,68,25,'#2a604c','#d9eab3',3);NZ_text('+25 XP',94,50,46,900,'#fff6af','center');g.restore();
+ }
+}
+function NZ_pixelHash(pixels){let h=2166136261;for(let i=0;i<pixels.length;i++)h=Math.imul(h^pixels[i],16777619);return(h>>>0).toString(16);}
+window.nzOutput=(quality=.93)=>NZ_output.toDataURL('image/jpeg',quality);
+
 let NZ_q={};
 function renderAt(t) {
  const approach=smooth(0,1.15,t),walk=1-smooth(.95,1.18,t);
@@ -115,11 +157,12 @@ function renderAt(t) {
  const hp=onScreen(NZ_sim.top(.10)),pp=onScreen(soil),cp=onScreen(NZ_can.position);
  show(NZ_xp,t>6.25&&t<8.90);NZ_xp.style.left=clamp(hp[0]-85,110,860)+'px';NZ_xp.style.top=clamp(hp[1]-102-22*smooth(6.25,8.9,t),425,1030)+'px';
  NZ_xp.style.transform='scale('+(.88+.12*pop(t-6.25,.35))+')';
+ NZ_compose(t,title,progress,needs,hp);
  NZ_q={t,hold,handGap:palm.distanceTo(NZ_can.position),desiredGap:palm.distanceTo(new THREE.Vector3(...desired)),head:hp,pot:pp,can:cp,feet:[P.footL[1],P.footR[1]],progress,pour,tipY:tip.y,soilY:soil.y};
 }
 window.seek=renderAt;
 window.nzState=()=>NZ_q;
 // Diagnostic snapshot immediately after native render, before compositor presentation.
-window.nzSnapshot=()=>{const round=v=>Math.round(v*1e7)/1e7,mat=m=>m.elements.map(round);const gl=renderer.getContext(),pixels=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let h=2166136261;for(let i=0;i<pixels.length;i++)h=Math.imul(h^pixels[i],16777619);return {pixelHash:(h>>>0).toString(16),state:{q:NZ_q,bones:Object.fromEntries(Object.entries(NZ_sim.B).map(([n,b])=>[n,mat(b.matrixWorld)])),can:mat(NZ_can.matrixWorld),camera:mat(camera.matrixWorld),drops:NZ_drops.filter(d=>d.visible).map(d=>d.position.toArray().map(round)),ui:[NZ_task.textContent,NZ_panel.p.textContent,NZ_xp.style.visibility,NZ_xp.style.transform]}};};
+window.nzSnapshot=()=>{const round=v=>Math.round(v*1e7)/1e7,mat=m=>m.elements.map(round);const gl=renderer.getContext(),pixels=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pixels);const outputHash=NZ_pixelHash(NZ_hud.getImageData(0,0,W,H).data);return {pixelHash:NZ_pixelHash(pixels),outputHash,state:{q:NZ_q,bones:Object.fromEntries(Object.entries(NZ_sim.B).map(([n,b])=>[n,mat(b.matrixWorld)])),can:mat(NZ_can.matrixWorld),camera:mat(camera.matrixWorld),drops:NZ_drops.filter(d=>d.visible).map(d=>d.position.toArray().map(round)),ui:[NZ_task.textContent,NZ_panel.p.textContent,NZ_xp.style.visibility,NZ_xp.style.transform]}};};
 window.addEventListener('hf-seek',e=>renderAt(e.detail.time));
 renderAt(0);
