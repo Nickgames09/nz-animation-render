@@ -1,0 +1,77 @@
+"""Validate a single, public, bounded Geo render request. Never execute a motor."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+KEYS = {"schema", "id", "motor", "peca", "modo"}
+SLUG = re.compile(r"[a-z][a-z0-9_-]{0,45}\Z")
+MAX_FRAMES = 900  # 30 s of proof at native 30 fps
+
+
+def validate_request(root, req):
+    if not isinstance(req, dict) or set(req) != KEYS:
+        raise ValueError("Pedido deve conter exatamente schema, id, motor, peca e modo")
+    if type(req["schema"]) is not int or req["schema"] != 1:
+        raise ValueError("Schema desconhecido")
+    if req["motor"] != "toon-pov" or req["modo"] != "prova":
+        raise ValueError("Nesta ponte, somente prova Toon-POV; produção/publicação bloqueadas")
+    for key in ("id", "peca"):
+        if not isinstance(req[key], str) or not SLUG.fullmatch(req[key]):
+            raise ValueError(f"{key}: slug inválido")
+    if req["peca"] == "ambas":
+        raise ValueError("Uma peça por pedido")
+    directory = Path(root).resolve() / "engines/toon-pov/nz"
+    source = directory / (req["peca"] + ".json")
+    if source.is_symlink() or not source.is_file() or source.resolve().parent != directory.resolve():
+        raise ValueError("Peça ausente ou caminho inválido")
+    if source.stat().st_size > 256 * 1024:
+        raise ValueError("Peça excede limite de 256 KiB")
+    data = source.read_bytes()
+    try:
+        piece = json.loads(data)
+        if piece["tipo"] != "prova" or piece["motor"] != "toon-pov":
+            raise ValueError("Peça deve usar o contrato de prova Toon-POV")
+        shots = piece["planos"]
+        if not isinstance(shots, list) or not shots:
+            raise ValueError("Planos ausentes")
+        counts = [p["frames"] for p in shots]
+        if any(type(n) is not int or n <= 0 for n in counts):
+            raise ValueError("Cadência inválida")
+        frames = sum(counts)
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("Peça JSON inválida") from exc
+    if not 1 <= frames <= MAX_FRAMES:
+        raise ValueError("Prova limitada a 900 quadros / 30 s")
+    return {
+        **req, "frames":frames, "fps":30,
+        "sha256_peca":hashlib.sha256(data).hexdigest(),
+        "publicacao":False,
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("request", type=Path)
+    p.add_argument("--root", type=Path, default=Path("."))
+    p.add_argument("--receipt", type=Path)
+    p.add_argument("--github-env", action="store_true")
+    args = p.parse_args()
+    try:
+        if args.request.stat().st_size > 16 * 1024:
+            raise ValueError("Pedido excede limite de 16 KiB")
+        receipt = validate_request(args.root, json.loads(args.request.read_text(encoding="utf8")))
+        if args.receipt:
+            args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
+        if args.github_env:
+            print("PECA="+receipt["peca"])
+            print("GEO_REQUEST_ID="+receipt["id"])
+        else:
+            print(json.dumps(receipt, ensure_ascii=False))
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
