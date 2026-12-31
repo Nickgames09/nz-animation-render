@@ -25,11 +25,11 @@ void proof_course(){
  float active=smooth(8.56f,8.90f,t);
  T base{{17.55f,.025f,0}};
  for(float s:{-1.f,1.f}) {
-   T arch=base.at({1.1f,0,s*1.55f});box(arch,{0,1.4f,0},{.26f,2.8f,.28f},0x28294f,.04f);
+   T arch=base.at({-1.38f,0,s*1.55f});box(arch,{0,1.4f,0},{.26f,2.8f,.28f},0x28294f,.04f);
    box(arch,{0,1.43f,0},{.10f,2.56f,.30f},active>.5f?0x69ffba:0xd99b37,.02f,.75f);
  }
- box(base,{1.1f,2.84f,0},{.30f,.30f,3.46f},0x353353,.045f);
- box(base,{1.1f,2.86f,0},{.34f,.10f,3.36f},active>.5f?0x55ff9c:0xffaf33,.02f,1.25f);
+ box(base,{-1.38f,2.84f,0},{.30f,.30f,3.46f},0x353353,.045f);
+ box(base,{-1.38f,2.86f,0},{.34f,.10f,3.36f},active>.5f?0x55ff9c:0xffaf33,.02f,1.25f);
  float rad=1.1f+.06f*sinf(t*4);
  for(int i=0;i<24;i++){
    float r=2*PI*i/24;
