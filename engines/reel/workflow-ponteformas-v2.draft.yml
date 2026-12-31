@@ -42,10 +42,9 @@ jobs:
           python3 engines/reel/preparar.py kit engines/reel/ponteformas.json
           node --check kit/nz/story.js
           node engines/reel/test_ponteformas.cjs kit/nz/story.js
-          if ! command -v ffmpeg; then
-            sudo apt-get update -qq
-            sudo apt-get install -qq -y --no-install-recommends ffmpeg
-          fi
+          # Use somente o FFmpeg preexistente no runner; não instalar nada.
+          if ! command -v ffmpeg; then echo 'BLOQUEADO: FFmpeg ausente no runner; nenhuma instalação autorizada'; exit 1; fi
+          ffmpeg -version | sed -n '1p'
           command -v google-chrome
           google-chrome --version
           node --input-type=module <<'JS'
