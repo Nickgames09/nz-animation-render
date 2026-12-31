@@ -1,0 +1,6 @@
+# NZ Reel Claymation: O bolinho fugitivo
+Ficção original NZ de cozinha em miniatura. Chef tenta empilhar três bolinhos, um escapa e o chef recupera com prato. Três beats, 9s vertical, 720x1280, 30fps com 90 poses artesanais nativas a 10fps e 3 quadros por pose. Cadência intencional, não interpolação/perda de quadro. Sem mídia externa, sem áudio.
+## Proveniência
+Entrada reel-skills-claymation em NZ-STYLE-TEMPLATES.json: satyaxbt/reel-skills commit abb8f8b0849714fe220bf7a8c49b4e00b6e96079, MIT LICENSE incluída. Original styles/game-and-retro/claymation/story.js blob 8a7e32e272a4a6ecc26598e4cc71237aeec1e03b; reutilização literal de print, ballGeo, blob, material clay/pós/cadência e adaptação de formas/câmera. Compositor original kit/story-kit.js blob 46bb1c28b030a2e64519baba570974a88b7042e7; extrato geométrico R3 mesh, box, cyl, rbox, tex, sun e lump do kit/story-3d.js blob 2c35d4b6061f38d81a1704509665f60f4633750f. Sem objeto ou enredo demo, sem música e sem áudio. RS.cues retorna vazio.
+## QA
+6 testes de contrato, cadência, causalidade, contato, posição e câmera projetada em todas as 90 poses; render/check determinismo, qualidade e PTS em runner GitHub público, 1 execução autorizada. Não publicar, mergear ou agendar sem aprovação. Alterações Geo em plan.js/cena declarativa, regenerar hashes próprios e testar.
