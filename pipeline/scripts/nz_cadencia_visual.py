@@ -9,11 +9,15 @@ import numpy as np
 
 W,H=180,320
 def timing(pts,fps,expected):
-    dt=np.diff(np.array(pts,dtype=float))
+    values=np.asarray(pts,dtype=float)
+    finite=bool(np.isfinite(values).all())
+    dt=np.diff(values) if finite else np.array([])
+    drift=np.abs(values-values[0]-np.arange(len(values))/fps) if len(values) and finite else None
+    worst=float(drift.max()) if drift is not None else None
     target=1/fps
     gaps=np.flatnonzero(dt>1.5*target).tolist()
     irregular=np.flatnonzero(np.abs(dt-target)>0.001).tolist()
-    return {"timestamps":len(pts),"fps_esperado":fps,"min_intervalo_ms":round(float(dt.min())*1000,4) if len(dt) else None,"max_intervalo_ms":round(float(dt.max())*1000,4) if len(dt) else None,"gaps":gaps,"irregulares":irregular,"cfr":len(pts)==expected and len(dt)==expected-1 and not irregular}
+    return {"desvio_max_ms":round(worst*1000,4) if worst is not None else None,"timestamps":len(pts),"fps_esperado":fps,"min_intervalo_ms":round(float(dt.min())*1000,4) if len(dt) else None,"max_intervalo_ms":round(float(dt.max())*1000,4) if len(dt) else None,"gaps":gaps,"irregulares":irregular,"cfr":worst is not None and worst<=.0011 and len(pts)==expected and len(dt)==expected-1 and not irregular}
 
 def motion_summary(mad,moved,fps):
     mad=np.asarray(mad,dtype=float);moved=np.asarray(moved,dtype=float)
@@ -37,12 +41,17 @@ def motion_summary(mad,moved,fps):
 
 def analyze(path,fps,expected):
     raw=subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=avg_frame_rate,nb_frames,width,height,codec_name:frame=best_effort_timestamp_time:format=duration,size","-show_frames","-of","json",str(path)])
-    d=json.loads(raw);s=d["streams"][0]
+    d=json.loads(raw)
+    if not d.get("streams"):
+        raise ValueError("Sem faixa de vídeo")
+    s=d["streams"][0]
     pts=[float(f["best_effort_timestamp_time"]) for f in d["frames"] if "best_effort_timestamp_time" in f]
     time=timing(pts,fps,expected)
+    if len(pts)!=len(d["frames"]):
+        raise ValueError("Quadro sem timestamp")
     previous=None;mad=[];moved=[];n=0
     with tempfile.TemporaryFile() as err:
-        proc=subprocess.Popen(["ffmpeg","-v","error","-nostdin","-i",str(path),"-map","0:v:0","-vf",f"scale={W}:{H}:flags=area,format=gray","-fps_mode","passthrough","-f","rawvideo","-"],stdout=subprocess.PIPE,stderr=err)
+        proc=subprocess.Popen(["ffmpeg","-v","error","-xerror","-nostdin","-i",str(path),"-map","0:v:0","-vf",f"scale={W}:{H}:flags=area,format=gray","-fps_mode","passthrough","-f","rawvideo","-"],stdout=subprocess.PIPE,stderr=err)
         try:
             while True:
                 b=proc.stdout.read(W*H)
@@ -67,3 +76,4 @@ def main():
     except (OSError,ValueError,KeyError,TypeError,ZeroDivisionError,subprocess.SubprocessError) as e:
         print(json.dumps({"status":"REVISAR","erro":str(e),"arte":"PENDENTE","publicacao":False},ensure_ascii=False));return 2
 if __name__=="__main__":raise SystemExit(main())
+

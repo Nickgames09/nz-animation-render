@@ -8,3 +8,5 @@
 - Verificação nesta integração: 79 testes Python enumerados, 2 suítes Node de movimento (540 amostras + controles editoriais), sem falhas; preparo de três peças Toon-POV gera 7 arquivos de fonte cada, 870 frames previstos (nenhum render novo). Seis workflows novos validados como manuais; PR #20 e registro comercial mantidos byte a byte. Sem execução externa, instalação, publicação ou agendamento.
 - Pendências: validar reprodução ponta a ponta com peça escrita pela Geo, liberar rota Actions somente após autorização de Nicolas, benchmark 1/3 runners e metas 60 s ≤15 min / 30 s ≤8 min, dublagem/QA artístico, inventário de assets/licenças e homologação individual. Sem merge na principal.
 - Economia: AGENTS.md e compactador preservados; testes restritos aos artefatos de integração. Não instalar RTK/Distill nem repetir renders já realizados.
+
+- fix/codex-cadencia-dot-20261231 sobre e43efab. QA visual: valida PTS finitos, desvio acumulado máximo 1,1 ms relativo à origem e ausência de vídeo/PTS. FFmpeg em modo estrito. 10 testes locais PASS. Café, entrega PS2, gráfico e Jardim A/B com PTS constantes. Arte pendente. Sem merge.
