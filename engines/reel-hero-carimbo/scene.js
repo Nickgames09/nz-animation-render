@@ -1,5 +1,6 @@
 // NZ original desk press. Museum-object style primitives from the pinned native pack.
 let renderer,scene,camera,plinth,pressFrame,head,shaft,tray,seal,env,T,M={};
+const diagnostic={finish:false,double:false,noGrain:false};
 const {lerp}=RS;
 const INK='#2a2723',RED='#b5382a',F='"Helvetica Neue","Segoe UI",Arial,sans-serif',SER='Georgia,"Times New Roman",serif';
 // NATIVE_MATERIAL_CALL
@@ -51,12 +52,14 @@ function groundBounds(){const p=[];for(const y of [0,.30])for(let i=0;i<64;i++){
 function QA(t){const s=pose(t),b=[groundBounds(),...([pressFrame,head,tray].map(bounds))];return {...s,bounds:b,gap:s.height-.385,shaftLength:shaft.scale.y,markVisible:seal.visible};}
 function draw(g,k){
  const t=Math.min(8-1e-5,Math.max(0,k.t)),s=pose(t);renderer.render(scene,camera);
+ if(diagnostic.double)renderer.render(scene,camera);
+ if(diagnostic.finish)renderer.getContext().finish();
  const l=g.createRadialGradient(330,470,60,360,620,900);l.addColorStop(0,'#fbf9f4');l.addColorStop(.6,'#ece6da');l.addColorStop(1,'#d6cdbd');g.fillStyle=l;g.fillRect(0,0,720,1280);g.drawImage(renderer.domElement,0,0,720,1280);
  RS.text(g,'OBJETO EM FOCO',360,155,{font:F,size:23,weight:600,color:INK,ls:4,align:'center'});
  if(t<2.32)call(g,project(0,s.height+1.08,0),500,278,'CABO','cerâmica',RS.seg(t,.20,.84));
  else if(t<5.55)call(g,project(.75,s.height+.08,0),512,710,'PRESSÃO','contato',RS.seg(t,2.35,3.05));
  else call(g,project(.25,.386,s.slide),488,850,'MARCA','tinta no papel',RS.seg(t,5.72,6.35));
 }
-globalThis.NZ_HERO_STAMP={state:NZStamp.state,qa:QA};
+globalThis.NZ_HERO_STAMP={state:NZStamp.state,qa:QA,diagnostic,probe:()=>({canvas:renderer.domElement,matrices:[camera,head,shaft,tray].map(o=>o.matrixWorld.elements.slice()),sealVisible:seal.visible})};
 RS.define({three:true,step:60,scenes:Array(3).fill(draw),init,transition:'cut',transDur:0,
- after:(g,k)=>RS.grain(g,.06,k.t),caption:{font:SER,size:46,weight:400,y:1090,color:INK,hi:RED,shadow:null,stroke:'rgba(240,235,226,.92)',sw:14,maxw:600}});
+ after:(g,k)=>{if(!diagnostic.noGrain)RS.grain(g,.06,k.t)},caption:{font:SER,size:46,weight:400,y:1090,color:INK,hi:RED,shadow:null,stroke:'rgba(240,235,226,.92)',sw:14,maxw:600}});

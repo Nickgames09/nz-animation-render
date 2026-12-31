@@ -1,0 +1,53 @@
+name: NZ • Hero Object determinism diagnostic only
+on:
+  push:
+    branches: [test/dot-native-hero-carimbo-seekdiag-20261231]
+    paths: [engines/reel-hero-carimbo/.diagnose-once]
+permissions:
+  contents: read
+jobs:
+  diag:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Materializar cena genérica pinada, sem produção
+        run: |
+          set -euo pipefail
+          mkdir out
+          command -v google-chrome
+          node engines/reel-hero-carimbo/test_timeline.cjs
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --cone
+          git -C kit sparse-checkout set kit scripts template styles/3d-and-cinematic/hero-object-doc
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel-hero-carimbo/preparar.py kit kit/nz-hero-carimbo > out/prepare.json
+          node --check kit/nz-hero-carimbo/story.js
+      - name: Apenas seeks diagnósticos e comparação de pixels — nunca MP4
+        run: |
+          set -euo pipefail
+          node kit/scripts/render-video.mjs kit/nz-hero-carimbo/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel-hero-carimbo/diagnose-seek.js)" > out/diagnostics.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('out/diagnostics.json'))
+          assert x['diagnosticOnly'] and not x['fullRender']
+          for v in x['rounds']:
+              print(v['name'], 'final PNG',v['exactFinal'],'RGBA',v['exactFinalRGBA'],'source PNG',v['exactRaw'],'source RGBA',v['exactRawRGBA'],'pose',v['poseEqual'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-hero-seekdiag-${{ github.run_id }}
+          path: out/
+          retention-days: 3
