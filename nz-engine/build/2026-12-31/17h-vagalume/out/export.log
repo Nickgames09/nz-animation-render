@@ -1,0 +1,20 @@
+gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | 1080x1920, 1005 frames @ 30fps (33.47s)
+  60/1005 frames, 76 ms/frame
+  120/1005 frames, 77 ms/frame
+  180/1005 frames, 80 ms/frame
+  240/1005 frames, 80 ms/frame
+  300/1005 frames, 80 ms/frame
+  360/1005 frames, 80 ms/frame
+  420/1005 frames, 79 ms/frame
+  480/1005 frames, 79 ms/frame
+  540/1005 frames, 78 ms/frame
+  600/1005 frames, 78 ms/frame
+  660/1005 frames, 78 ms/frame
+  720/1005 frames, 77 ms/frame
+  780/1005 frames, 77 ms/frame
+  840/1005 frames, 77 ms/frame
+  900/1005 frames, 77 ms/frame
+  960/1005 frames, 77 ms/frame
+frames written in 77.7s
+wrote /home/runner/work/nz-animation-render/nz-animation-render/toon-pov/pieces/nz-2026-12-31-17h/renders/final-9x16.mp4 (22.7 MB, -14.2 LUFS) + captions.srt in 135s
+-> /home/runner/work/nz-animation-render/nz-animation-render/out/nz-2026-12-31-17h.mp4
