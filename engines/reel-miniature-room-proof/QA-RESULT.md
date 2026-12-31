@@ -1,0 +1,6 @@
+# Miniature Room — QA da prova
+Execução https://github.com/Nickgames09/nz-animation-render/actions/runs/52993107681 SUCCESS, commit 0b6b32b0d8b8fa371ffa530c96223e08c9c1f576. Artefato 18341079547: ZIP 8681695B SHA256 c7f74a59bfdff87247df1207dc2cf6c94fe937e10436ac66d09bf9f3f2c746f4, CRC OK. review.mp4 2827830B / master.mp4 3824159B.
+- 10s, 720×1280, 60fps CFR BT.709 mudo; 600 timestamps independentes, 600 quadros únicos nativos e decodificados, zero duplicados/black/freeze. PTS exato, decode OK, 11/11 seek, 6 testes, 180.563s render.
+- QA visual folha + 18 quadros em início/meio/fim dos seis deslizamentos: montagem legível, cada móvel entra na tomada apoiado no piso e percorre trajetória, peças anteriores fixas; sombras coerentes, nenhum cruzamento de footprint, janela/sombras, lápis e notebook representam escala miniatura, tilt-shift nativo. Luminária final aquece o cômodo, modelo inteiro visível (enquadramento amplo). Sem HUD, texto, personagem ou áudio. Aprovação artística humana pendente.
+- Para Geo: plan.js declara o mobiliário, dimensões aproximadas, trajetória e câmera; scene.js define o mobiliário procedural/decoração. Adicionar novo tema sem copiar demo; preservar contato/clearance e timing, validar hashes/6 testes e revisar vídeo antes de liberar.
+- Sem merge, publicação ou agenda.
