@@ -1,0 +1,83 @@
+{
+  "titulo": "O pequeno jardineiro",
+  "tema": "Peça ficcional original de teste cartoon: jardineiro Lima cuida de uma flor abatida e os dois celebram, com gestos e contato de regador",
+  "estilo": "reel-skills-cartoon-explainer",
+  "direcao": "jardineiro",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "murcha",
+      "acao": "observar_flor_murcha",
+      "texto": "A flor está tristinha",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "murcha",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "ideia",
+      "acao": "decidir_cuidar_do_jardim",
+      "texto": "Lima teve uma ideia",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "ideia",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "pegar",
+      "acao": "agachar_e_pegar_regador",
+      "texto": "Pega o regador",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "pegar",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "regar",
+      "acao": "inclinar_regador_ate_vaso",
+      "texto": "Água para a flor",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "regar",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "acorda",
+      "acao": "flor_reage_e_se_ergue",
+      "texto": "A flor ganha vida",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "acorda",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "sorriso",
+      "acao": "soltar_regador_e_celebrar",
+      "texto": "Um jardim de sorrisos",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "jardim-cartoon",
+      "camera": {
+        "plano": "sorriso",
+        "move": "in-out"
+      }
+    }
+  ]
+}

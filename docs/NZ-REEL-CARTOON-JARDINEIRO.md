@@ -1,0 +1,9 @@
+# Cartoon Explainer — O pequeno jardineiro · prova técnica genérica
+ 
+Template MIT satyaxbt/reel-skills pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079; manifesto blob 511ccad6971eb90e06e3e07e895abc9df5e00ee5, story 85b8b8190d64ba35fafb0e31a95818dd915524f3, licença bb58862b3ee49d80d51ec8b054cbd23a9f619087. Extração limitada às rotinas genéricas de contorno, ellipse, sky, cloud, land, bubble + runtime, sem objetos/cenas/áudio/demo. Fonte genérica original NZ de teste, personagem fictício Lima, flor e regador, sem informações pessoais ou conteúdo de produção. 
+ 
+## Prova
+576 quadros de fonte 60fps, 9,6s, vertical 720×1280. Ação original: observa flor murcha, agacha, pega regador, levanta, água sai do bico para vaso, flor fica alegre, solta regador e celebra. Personagens e ambiente procedural, braços conectados, olhos e expressão animada, pequenas aproximações, sombra em contato, contorno grosso, balões e captions. SHA256 código da cena 97c6f4b24501c43787d3761420ecf5e897e8a0047e87774eba9c81ae40ecc29b, exatamente mesma geometria e atuação da prova Canvas local já verificada; fonte sans-serif genérica no browser. Teste local geométrico: 576 amostras, 297 grip exatos, max erro0, max braço157,21px, passo mão8,45px, água94f. Prova local técnica já aprovada: 576/576 hashes únicos, zero freeze/black, 26/575 near-still; não valida browser. 
+ 
+## Prova cloud
+Branch isolada, workflow draft sem trigger nesta etapa, runner público gratuito padrão, sparse code-only 11 arquivos, 60 seeks fonte sem duplicação/interpolação, sem áudio/MP4 no Git. Uma execução autorizada por gatilho separado, strict gate escala180x320 n=-50dB/d=.65, blackdetect d=.15/pic_th=.98; BT709, decode, PTS, originalidade, recibo hash. A aprovação técnica não autoriza aprovação artística, main merge, publicação ou agenda. Não há dados privados, mídia de terceiros ou roteiro de produção.
