@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/nz-nick-ep1-v6.yml'
       - 'nz-nick-ep1-v6/**'
 jobs:
   nick-ep1:
@@ -131,36 +130,45 @@ jobs:
           print("voice/voice.wav montado")
           PY
 
-      - name: Check (safe zone, layout, determinismo)
+      - name: Check obrigatório (safe zone, layout, determinismo)
         id: check
-        continue-on-error: true
+        shell: bash
         run: |
-          mkdir -p out
-          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+          bash scripts/nz-toon-pov-qa.sh out/check.log node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16
 
       - name: Still sheet (todas as cenas)
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
+        shell: bash
         run: |
           node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
             --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
 
       - name: Export 1080x1920
+        id: export
+        if: ${{ success() && steps.check.outcome == 'success' }}
+        shell: bash
         run: |
           node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nick-ep1-v6.mp4 \
             --format 9:16 2>&1 | tee out/export.log
           cp "$PIECE_DIR/voice.json" out/voice.json
           ffmpeg -y -hide_banner -loglevel error -i out/nick-ep1-v6.mp4 -c:v copy -af "stereotools=mode=lr>ms:level_in=1:level_out=1:balance_in=0:balance_out=0:softclip=1:mutel=0:muter=0:phasel=0:phaser=0:mode=lr>lr:sbal=0.35" -c:a aac -ar 48000 out/nick-ep1-v6-stereo.mp4 && mv out/nick-ep1-v6-stereo.mp4 out/nick-ep1-v6.mp4
+          test -s out/nick-ep1-v6.mp4
           ls -la out
 
-      - name: Upload dos artefatos (mp4, srt, sheet, logs)
-        if: always()
+      - name: Upload de vídeo aprovado no QA técnico
+        if: ${{ success() && steps.check.outcome == 'success' && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: nick-ep1-v6
           path: out/
-          if-no-files-found: warn
+          if-no-files-found: error
 
-      - name: Falhar o job se o check reprovou (artefatos ja subiram)
-        if: steps.check.outcome == 'failure'
-        run: |
-          echo "check reprovou — ver out/check.log e out/sheet.png no artefato"
-          exit 1
+      - name: Upload de diagnóstico (sem vídeo)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nick-ep1-v6-qa-diagnostico
+          path: |
+            out/*.log
+            out/sheet.png
+          if-no-files-found: warn

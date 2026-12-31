@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'nz-engine/build/2026-12-29/17h-ra-de-vidro/piece/**'
-      - '.github/workflows/nz-2026-12-29-17h.yml'
 permissions:
   contents: write
 jobs:
@@ -127,47 +126,57 @@ jobs:
           print("voice/voice.wav montado")
           PY
 
-      - name: Check (safe zone, layout, determinismo)
+      - name: Check obrigatório (safe zone, layout, determinismo)
         id: check
-        continue-on-error: true
+        shell: bash
         run: |
-          mkdir -p out
-          node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16 2>&1 | tee out/check.log
+          bash scripts/nz-toon-pov-qa.sh out/check.log node toon-pov/bin/toon-pov.mjs check "$PIECE_DIR" --format 9:16
 
       - name: Still sheet (todas as cenas)
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
+        shell: bash
         run: |
           node toon-pov/bin/toon-pov.mjs still "$PIECE_DIR" shots out/sheet.png \
             --format 9:16 --scale 0.25 --cols 4 2>&1 | tee out/still.log
 
       - name: Export 1080x1920
+        id: export
+        if: ${{ success() && steps.check.outcome == 'success' }}
+        shell: bash
         run: |
           node toon-pov/bin/toon-pov.mjs export "$PIECE_DIR" out/nz-2026-12-29-17h.mp4 \
             --format 9:16 2>&1 | tee out/export.log
           cp "$PIECE_DIR/voice.json" out/voice.json
+          test -s out/nz-2026-12-29-17h.mp4
           ls -la out
 
-      - name: Upload dos artefatos (mp4, srt, sheet, logs sempre)
-        if: always()
+      - name: Upload de vídeo aprovado no QA técnico
+        if: ${{ success() && steps.check.outcome == 'success' && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: nz-2026-12-29-17h
           path: out/
+          if-no-files-found: error
+
+      - name: Upload de diagnóstico (sem vídeo)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-29-17h-qa-diagnostico
+          path: |
+            out/*.log
+            out/sheet.png
           if-no-files-found: warn
 
       - name: Commitar saída no repo (download do produtor)
-        if: always()
+        if: ${{ success() && steps.check.outcome == 'success' && steps.export.outcome == 'success' && github.ref == 'refs/heads/main' }}
+        shell: bash
         run: |
           mkdir -p nz-engine/build/2026-12-29/17h-ra-de-vidro/out
-          cp -r out/* nz-engine/build/2026-12-29/17h-ra-de-vidro/out/ || true
+          cp -r out/* nz-engine/build/2026-12-29/17h-ra-de-vidro/out/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add nz-engine/build/2026-12-29/17h-ra-de-vidro/out
           git diff --cached --quiet || git commit -m "NZ 2026-12-29 17h ra-de-vidro out [skip ci]"
-          git pull --rebase origin main || true
+          # Não rebasear saída de uma revisão antiga: push concorrente deve falhar.
           git push origin HEAD:main
-
-      - name: Falhar o job se o check reprovou (artefatos já subiram)
-        if: steps.check.outcome == 'failure'
-        run: |
-          echo "check reprovou — ver out/check.log e out/sheet.png no artefato"
-          exit 1
