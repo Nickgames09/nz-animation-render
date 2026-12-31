@@ -1,6 +1,7 @@
 // Adereços e cenografia próprios sobre o painter e as camadas do toon-pov.
 import {follow, bounce, idle, overlap} from './nz-motion.mjs';
 import {sceneObject,storyBackdrop} from './direction.mjs';
+import {cineOrb} from './cine25d.mjs';
 import {leverState} from './lever.mjs';
 const {paint,ellipse,circle,rect,rrect,poly,line,vgrad,glow}=TOON.core;
 const pi=Math.PI, tau=2*pi, ink='#261d3e', gold='#ffcb60';
@@ -258,6 +259,7 @@ export function stage(S,p,rpg=false){
   else if(p.queda)fallingSky(S);
   else if(['baia','nuvens'].includes(p.fundo))ship(S,p);
   else if(!['selo','ponte'].includes(p.fundo))floor(S,p);
+  if(Number.isInteger(p.cine25d)) cinematicDepth(S,p);
   const object=sceneObject(p);
   if(object)S.draw((c,t)=>{
     const k=syncPulse(t,S.dur);
@@ -446,7 +448,7 @@ function forest(S,p){
       for(let j=0;j<3;j++)shape(c,ellipse(x+j*9-9,y-4+13*j,46-j*4,33),'#608877',.26)
     }
     for(let i=0;i<10;i++)spark(c,i*59%390-195,-330+i*47%190,1.6+idle(t,.5,.7,i),'#e4d5a2')
-  },{depth:.20,blur:1.6});
+  },{depth:.20,blur:Number.isInteger(p.cine25d)?3.2:1.6});
   S.draw((c,t)=>{
     for(let i=-4;i<=4;i++){
       if(i===0)continue;
@@ -530,4 +532,40 @@ function leverPortal(S,p){
     for(let i=-9;i<=9;i++){const x=i*28;shape(c,poly([[x-12,-5],[x+9,-8],[x+15,7],[x-17,11]]),i%2?'#9a9b87':'#777e6d',.48);}
     for(let i=-5;i<=5;i++){const x=i*41;shape(c,ellipse(x,14+Math.sin(i)*3,17,4),'#596551',.28)}
   },{depth:.987});
+}
+
+/* Opt-in proof only: colored aerial perspective, moving light in world coordinates and
+   near defocused cutout. General depth/easing principles from Animated Shorts, original NZ art. */
+function cinematicDepth(S,p){
+  const near=p.cine25d===1||p.cine25d===3;
+  S.draw((c,t)=>{
+    const fog=c.createLinearGradient(0,-260,0,12);fog.addColorStop(0,'rgba(174,198,188,.02)');fog.addColorStop(1,'rgba(188,196,156,.18)');
+    c.fillStyle=fog;c.fillRect(-500,-310,1000,322);
+  },{depth:.36,blur:1});
+  S.draw((c,t)=>{
+    const o=cineOrb(p.cine25d,t,S.dur);
+    // Only the firefly emits light: not the face or the complete frame.
+    glow(c,o.x,o.y,19,'#ffcb62',.60+.12*Math.sin(t*7.2));
+    c.save();c.translate(o.x,o.y);c.rotate(Math.sin(t*5)*.18);
+    const w=3.7+Math.sin(t*38)*1.7;
+    c.globalAlpha=.76;shape(c,ellipse(-w,-1,w,2.3),'#ffedb7',.23);
+    shape(c,ellipse(w,-1,w,2.3),'#ffedb7',.23);
+    c.globalAlpha=1;disc(c,0,0,4.5,'#ffd65c',.55);disc(c,-.8,-1.2,2,'#fff8d8',0);
+    c.restore();
+    for(let j=0;j<3;j++){const a=(t*.85+j*.31)%1;c.save();c.globalAlpha=(1-a)*.48;
+      disc(c,o.x-8*a-3,o.y+6*a,1.7*(1-a)+.4,'#fce8ad',0);c.restore()}
+  },{depth:.955});
+  // Defocused crop at the edges of the lens, deliberately leaves actor/feet and caption area clear.
+  S.draw((c,t)=>{
+    for(const side of [-1,1]){
+      const x=side*(near?94:138),y=34;
+      c.save();c.globalAlpha=near?.68:.80;
+      stroke(c,[[x+side*12,y+78],[x,y+10],[x+side*11,y-31]],'#304d49',9);
+      for(let i=0;i<5;i++){
+        const dx=side*(i%2?-1:1)*(7+i*2);
+        const yy=y+22-i*16+idle(t,1.1,.42,side+i);
+        c.save();c.translate(x+dx,yy);c.rotate(side*(.6+i*.09));shape(c,ellipse(0,0,16+i*1.4,6.7),'#355b51',.42);c.restore();
+      }c.restore();
+    }
+  },{depth:1.22,blur:near?3.4:2.1});
 }

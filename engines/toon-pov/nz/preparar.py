@@ -90,7 +90,10 @@ def validate(plan):
                 all(p.get('fundo')=='portal' and len(p.get('atores',[]))==1 and p['atores'][0].get('id')=='nick' for p in shots) and
                 all(type(p.get('frames')) is int and 45<=p['frames']<=105 for p in shots) and
                 240<=sum(p['frames'] for p in shots)<=360, 'Prova mecânica exige as quatro fases contínuas, 8–12s, sem episódio')
+    elif plan.get('perfil') == 'prova-25d-luz':
+        require(plan['tipo']=='prova' and len(shots)==6 and [p.get('cine25d') for p in shots]==list(range(6)) and all(type(p.get('cine25d')) is int and 'alavanca' not in p for p in shots) and len({p['fundo'] for p in shots})>=3 and 300<=sum(p['frames'] for p in shots)<=480, 'Prova 2.5D exige seis fases e três cenários, 10–16s')
     else:
+        require(not any('cine25d' in p for p in shots), 'Perfil 2.5D específico obrigatório')
         require(not any('alavanca' in p for p in shots), 'Alavanca exige perfil de prova')
         require(len(shots) >= 6 and len({p['fundo'] for p in shots}) > 1, 'Variar planos e cenários')
     ids = set()
@@ -179,7 +182,7 @@ def prepare(plan, dest, previous=()):
         words = [dict(w=w,t0=times[i],t1=times[i+1]) for i,w in enumerate(tokens)]
         lines.append(dict(id=p['id'],text=p['texto'],t0=start,t1=end,words=words))
     dest.mkdir(parents=True,exist_ok=False)
-    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs','lever.mjs'):
+    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs','lever.mjs','cine25d.mjs'):
         shutil.copyfile(HERE/f,dest/f)
     shutil.copyfile(ROOT/'engines/shared/nz-motion.mjs',dest/'nz-motion.mjs')
     piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)

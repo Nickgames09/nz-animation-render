@@ -1,5 +1,6 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
+import {cineCamera,cine25dProfile} from './cine25d.mjs';
 import {drawRpgUI} from './rpg-ui.mjs';
 import {leverBody,leverCamera,drawLeverHud} from './lever.mjs';
 import {follow,bounce} from './nz-motion.mjs';
@@ -22,13 +23,13 @@ function textLine(c,words,y,size,highlight,center=W*.47){
   });
   c.restore()
 }
-function ator(S,item,lever=false){
+function ator(S,item,lever=false,cine=false){
   item=propPose(item);
   const base=cast[item.id];
   if(!base)throw Error('Ficha ausente');
   const {id,x=0,turn=0,pose='down',expr='neutral',gaze,escala=1,objeto}=item;
-  const A=S.char({...base,x,y:0,turn,pose,expr,gaze,headScale:lever?1.52:2.04,scale:escala,
-    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13,...(lever?{idle:.12}: {})});
+  const A=S.char({...base,x,y:0,turn,pose,expr,gaze,headScale:lever?1.52:cine?1.62:2.04,scale:escala,
+    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13,...(lever?{idle:.12}:cine?{idle:.09}:{})});
   for(const [at,key,value,d=.3,opts={}] of item.atuacao||[]){
     switch(key){
       case 'pose': A.pose(value,at,d,opts);break;
@@ -56,9 +57,10 @@ function ator(S,item,lever=false){
 }
 for(const p of plan.planos){
   scenes[p.id]=S=>{
-    S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca);
+    const cine=plan.perfil===cine25dProfile;
+    S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca||cine);
     const staged=blocking(p.atores,p.acao);
-    const people=staged.map(a=>ator(S,a,!!p.alavanca));
+    const people=staged.map(a=>ator(S,a,!!p.alavanca,cine));
     if(p.alavanca)leverBody(S,p,people[0]);
     if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
     const object=sceneObject(p);
@@ -69,6 +71,8 @@ for(const p of plan.planos){
     }
     if(p.alavanca){
       S.cam.fn(t=>leverCamera(p.alavanca,t,S.dur));
+    }else if(cine){
+      S.cam.fn(t=>cineCamera(p.cine25d,t,S.dur));
     }else if(p.queda){
       S.cam.fn(t=>({x:0,y:follow(t,0,S.dur*.82,-180,p.queda-75),h:267,rot:follow(t,0,S.dur,-4,3)}));
     } else if(p.camera.seguir){

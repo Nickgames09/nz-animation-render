@@ -1,0 +1,345 @@
+{
+  "titulo": "O caminho da luz",
+  "tema": "Um pequeno vaga-lume se perde na mata e atravessa a ponte acompanhando Nick e Mira de volta às luzes do mercado; os dois celebram quando ele encontra seu caminho",
+  "motor": "toon-pov",
+  "tipo": "prova",
+  "perfil": "prova-25d-luz",
+  "planos": [
+    {
+      "id": "trilha_luz_errante",
+      "frames": 60,
+      "cine25d": 0,
+      "acao": "acompanhar_luz_entre_sombras",
+      "fundo": "bosque",
+      "look": "morning",
+      "camera": {
+        "plano": "fs",
+        "move": "right"
+      },
+      "texto": "Que luz é essa?",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -61,
+          "turn": 0.7,
+          "pose": "down",
+          "expr": "neutral",
+          "atuacao": [
+            [
+              0,
+              "andar",
+              -18,
+              1.76
+            ],
+            [
+              1.76,
+              "olhar",
+              [
+                0.75,
+                -0.48
+              ],
+              0.2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luz_na_folhagem",
+      "frames": 60,
+      "cine25d": 1,
+      "acao": "parar_e_estender_mao_ao_vagalume",
+      "fundo": "bosque",
+      "look": "morning",
+      "camera": {
+        "plano": "mcu",
+        "move": "in"
+      },
+      "texto": "Está perdida!",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -18,
+          "turn": 0.66,
+          "pose": "down",
+          "expr": "worried",
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.9,
+                -0.65
+              ],
+              0.35
+            ],
+            [
+              0.6,
+              "pose",
+              "reach",
+              0.6,
+              {
+                "dx": 9,
+                "dy": 18,
+                "ha": 65,
+                "fore": 0,
+                "hand": "open"
+              }
+            ],
+            [
+              1.22,
+              "rosto",
+              "surprised",
+              0.4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ponte_encontro_mira",
+      "frames": 60,
+      "cine25d": 2,
+      "acao": "chamar_mira_na_ponte",
+      "fundo": "ponte",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "Mira! Vem ver",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -49,
+          "turn": 0.46,
+          "pose": "down",
+          "expr": "surprised",
+          "atuacao": [
+            [
+              0.2,
+              "pose",
+              "reach",
+              0.4,
+              {
+                "dx": 6,
+                "dy": 14,
+                "ha": 45,
+                "fore": 0,
+                "hand": "open"
+              }
+            ],
+            [
+              1,
+              "olhar",
+              [
+                0.55,
+                -0.25
+              ],
+              0.3
+            ]
+          ]
+        },
+        {
+          "id": "mira",
+          "x": 52,
+          "turn": -0.64,
+          "pose": "down",
+          "expr": "neutral",
+          "atuacao": [
+            [
+              0.2,
+              "rosto",
+              "surprised",
+              0.4
+            ],
+            [
+              0.7,
+              "olhar",
+              [
+                -0.75,
+                -0.4
+              ],
+              0.3
+            ],
+            [
+              1.2,
+              "cabeca",
+              {
+                "tilt": -6
+              },
+              0.4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mira_acha_destino",
+      "frames": 60,
+      "cine25d": 3,
+      "acao": "observar_luz_e_sinalizar_retorno",
+      "fundo": "ponte",
+      "look": "morning",
+      "camera": {
+        "plano": "cu",
+        "move": "left"
+      },
+      "texto": "Seguiu a gente!",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "mira",
+          "x": 16,
+          "turn": -0.6,
+          "pose": "down",
+          "expr": "worried",
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                -0.6,
+                -0.45
+              ],
+              0.4
+            ],
+            [
+              0.5,
+              "pose",
+              "reach",
+              0.5,
+              {
+                "side": "left",
+                "dx": 10,
+                "dy": 15,
+                "ha": 0,
+                "fore": 0,
+                "hand": "open"
+              }
+            ],
+            [
+              1.1,
+              "rosto",
+              "grin",
+              0.3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "volta_com_luz",
+      "frames": 60,
+      "cine25d": 4,
+      "acao": "escoltar_vagalume_na_trilha_de_volta",
+      "fundo": "bosque",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "right"
+      },
+      "texto": "Vamos voltar juntos",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -68,
+          "turn": 0.65,
+          "pose": "down",
+          "expr": "grin",
+          "atuacao": [
+            [
+              0,
+              "andar",
+              -48,
+              1.8
+            ]
+          ]
+        },
+        {
+          "id": "mira",
+          "x": 35,
+          "turn": 0.65,
+          "pose": "down",
+          "expr": "grin",
+          "atuacao": [
+            [
+              0,
+              "andar",
+              54,
+              1.8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mercado_luz_livre",
+      "frames": 60,
+      "cine25d": 5,
+      "acao": "libertar_luz_no_mercado_e_comemorar",
+      "fundo": "mercado",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "Encontrou seu caminho!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "x": -48,
+          "turn": 0.35,
+          "pose": "down",
+          "expr": "grin",
+          "atuacao": [
+            [
+              0.3,
+              "olhar",
+              [
+                0.5,
+                -0.9
+              ],
+              0.4
+            ],
+            [
+              0.85,
+              "pose",
+              "hips",
+              0.4
+            ]
+          ]
+        },
+        {
+          "id": "mira",
+          "x": 48,
+          "turn": -0.35,
+          "pose": "down",
+          "expr": "grin",
+          "atuacao": [
+            [
+              0.3,
+              "olhar",
+              [
+                -0.5,
+                -0.9
+              ],
+              0.4
+            ],
+            [
+              0.85,
+              "pose",
+              "hips",
+              0.4
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
