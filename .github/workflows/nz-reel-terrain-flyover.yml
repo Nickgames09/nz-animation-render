@@ -1,0 +1,99 @@
+name: NZ Reel terrain-flyover · Vale das Nuvens
+on:
+  push:
+    branches: [test/dot-reel-terrain-flyover-20261231]
+    paths:
+      - '.github/workflows/nz-reel-terrain-flyover.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    defaults:
+      run:
+        working-directory: engines/reel-terrain-flyover-proof
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engines/reel-terrain-flyover-proof/
+            /engines/claude-lowpoly-proof/package.json
+            /engines/claude-lowpoly-proof/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reuse existing kit and runner FFmpeg
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp ../claude-lowpoly-proof/package.json ../claude-lowpoly-proof/package-lock.json .
+          test "$(sha256sum package-lock.json | cut -d' ' -f1)" = 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Verify source, timing and framing
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          node --test plan.test.mjs | tee out/tests.txt
+          python3 prepare.py | tee out/provenance.txt
+          node --check render-scene.mjs
+          node --check render.mjs
+      - name: Render original vertical terrain-flyover proof
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome)" node render.mjs | tee out/render.log
+          test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 576
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v 576 -an -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset fast -crf 21 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/master.mp4
+          ffmpeg -v error -y -i out/master.mp4 -an -c:v libx264 -preset fast -crf 23 -maxrate 2600k -bufsize 2600k -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
+          test "$(stat -c %s out/review.mp4)" -le 5242880
+          for f in master review; do
+            ffprobe -v error -show_streams -show_format -of json "out/$f.mp4" > "out/$f-probe.json"
+            ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of json "out/$f.mp4" > "out/$f-pts.json"
+            ffmpeg -v error -i "out/$f.mp4" -map 0:v -an -f framemd5 "out/$f-decoded.md5"
+          done
+          python3 - <<'PY'
+          import json
+          n=json.load(open('out/frames.json'));qa=json.load(open('out/qa.json'));assert n['native']==n['unique']==576 and n['adjacentDuplicates']==0
+          assert len(qa)==10 and all(a['same'] and a['stateEqual'] for a in qa)
+          rep={'native':n['native'],'unique_native':n['unique'],'native_adjacent_duplicates':n['adjacentDuplicates'],'seconds':n['seconds'],'duration':9.6}
+          for name in ['master','review']:
+            d=json.load(open(f'out/{name}-probe.json'));v=d['streams'][0]
+            assert len(d['streams'])==1 and v['codec_type']=='video'
+            assert (v['width'],v['height'],v['r_frame_rate'],v['avg_frame_rate'],int(v['nb_frames']))==(720,1280,'60/1','60/1',576)
+            assert abs(float(d['format']['duration'])-9.6)<.002 and v['color_space']==v['color_transfer']==v['color_primaries']=='bt709'
+            pts=[float(f['best_effort_timestamp_time']) for f in json.load(open(f'out/{name}-pts.json'))['frames']]
+            assert len(pts)==576 and all(abs(x-n/60)<.000002 for n,x in enumerate(pts))
+            hashes=[l.split(',')[-1].strip() for l in open(f'out/{name}-decoded.md5') if not l.startswith('#')]
+            assert len(hashes)==576
+            rep[name]={'unique_decoded':len(set(hashes)),'adjacent_duplicates':sum(a==b for a,b in zip(hashes,hashes[1:])),'pts_valid':True,'frame_count':576}
+          print(rep);json.dump(rep,open('out/cadence.json','w'),indent=2)
+          PY
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=192:341,tile=4x3" -frames:v 1 out/sheet.jpg
+          ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE 'freeze_start|black_start' out/quality.log; then exit 1; fi
+          sha256sum out/master.mp4 out/review.mp4 > out/video.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-reel-terrain-flyover-review
+          path: |
+            engines/reel-terrain-flyover-proof/out/*.mp4
+            engines/reel-terrain-flyover-proof/out/*.json
+            engines/reel-terrain-flyover-proof/out/*.md5
+            engines/reel-terrain-flyover-proof/out/*.txt
+            engines/reel-terrain-flyover-proof/out/*.log
+            engines/reel-terrain-flyover-proof/out/*.jpg
+            engines/reel-terrain-flyover-proof/out/*.sha256
+          retention-days: 7
+          if-no-files-found: warn
