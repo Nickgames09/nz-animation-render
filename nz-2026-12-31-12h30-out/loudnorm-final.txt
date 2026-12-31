@@ -3,7 +3,7 @@
       encoder         : Lavc62.11.100 pcm_s16le
       handler_name    : SoundHandler
       vendor_id       : [0][0][0][0]
-frame=  106 fps=0.0 q=-0.0 size=N/A time=00:00:01.00 bitrate=N/A speed=   2x elapsed=0:00:00.50    frame=  235 fps=235 q=-0.0 size=N/A time=00:00:05.30 bitrate=N/A speed= 5.3x elapsed=0:00:01.00    frame=  362 fps=241 q=-0.0 size=N/A time=00:00:09.60 bitrate=N/A speed= 6.4x elapsed=0:00:01.50    frame=  491 fps=245 q=-0.0 size=N/A time=00:00:13.80 bitrate=N/A speed= 6.9x elapsed=0:00:02.00    frame=  628 fps=251 q=-0.0 size=N/A time=00:00:18.40 bitrate=N/A speed=7.36x elapsed=0:00:02.50    frame=  769 fps=256 q=-0.0 size=N/A time=00:00:23.00 bitrate=N/A speed=7.66x elapsed=0:00:03.00    [Parsed_loudnorm_0 @ 0x7f6934002080] 
+frame=  107 fps=0.0 q=-0.0 size=N/A time=00:00:01.00 bitrate=N/A speed=1.98x elapsed=0:00:00.50    frame=  236 fps=235 q=-0.0 size=N/A time=00:00:05.40 bitrate=N/A speed=5.37x elapsed=0:00:01.00    frame=  362 fps=241 q=-0.0 size=N/A time=00:00:09.50 bitrate=N/A speed=6.31x elapsed=0:00:01.50    frame=  491 fps=245 q=-0.0 size=N/A time=00:00:13.90 bitrate=N/A speed=6.93x elapsed=0:00:02.00    frame=  627 fps=250 q=-0.0 size=N/A time=00:00:18.40 bitrate=N/A speed=7.34x elapsed=0:00:02.50    frame=  763 fps=254 q=-0.0 size=N/A time=00:00:22.90 bitrate=N/A speed=7.61x elapsed=0:00:03.00    [Parsed_loudnorm_0 @ 0x7f566c002080] 
 {
 	"input_i" : "-13.91",
 	"input_tp" : "-0.78",
@@ -16,5 +16,5 @@ frame=  106 fps=0.0 q=-0.0 size=N/A time=00:00:01.00 bitrate=N/A speed=   2x ela
 	"normalization_type" : "dynamic",
 	"target_offset" : "0.23"
 }
-[out#0/null @ 0x556c4907e000] video:360KiB audio:22176KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
-frame=  887 fps=256 q=-0.0 Lsize=N/A time=00:00:29.56 bitrate=N/A speed=8.55x elapsed=0:00:03.45    
+[out#0/null @ 0x5557fc1da0c0] video:360KiB audio:22176KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  887 fps=254 q=-0.0 Lsize=N/A time=00:00:29.56 bitrate=N/A speed=8.46x elapsed=0:00:03.49    
