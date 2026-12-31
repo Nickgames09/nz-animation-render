@@ -1,7 +1,7 @@
 // Adereços e cenografia próprios sobre o painter e as camadas do toon-pov.
 import {follow, bounce, idle, overlap} from './nz-motion.mjs';
 import {sceneObject,storyBackdrop} from './direction.mjs';
-import {cineOrb} from './cine25d.mjs';
+import {cineOrb,cineCamera} from './cine25d.mjs';
 import {leverState} from './lever.mjs';
 const {paint,ellipse,circle,rect,rrect,poly,line,vgrad,glow}=TOON.core;
 const pi=Math.PI, tau=2*pi, ink='#261d3e', gold='#ffcb60';
@@ -392,6 +392,7 @@ function rpgFloor(S,p){
   const inside=['galeria','torre'].includes(p.fundo);
   const morning=p.look==='morning';
   const forest=p.fundo==='bosque',base=forest?'#73816a':inside?'#747580':morning?'#93908b':'#747b83',shade=forest?'#4b6358':inside?'#53586a':morning?'#77727b':'#535c6b',light=forest?'#a9a88b':inside?'#a39b94':morning?'#c7b7a4':'#b1ada3';
+  if(Number.isInteger(p.cine25d)&&forest)return cinematicForestFloor(S,p);
   S.draw(c=>{
     vgrad(c,-440,-8,880,300,[base,shade,'#293646']);
     // large staggered stone slabs; no high-contrast grid behind the character
@@ -448,7 +449,7 @@ function forest(S,p){
       for(let j=0;j<3;j++)shape(c,ellipse(x+j*9-9,y-4+13*j,46-j*4,33),'#608877',.26)
     }
     for(let i=0;i<10;i++)spark(c,i*59%390-195,-330+i*47%190,1.6+idle(t,.5,.7,i),'#e4d5a2')
-  },{depth:.20,blur:Number.isInteger(p.cine25d)?3.2:1.6});
+  },{depth:.20,blur:Number.isInteger(p.cine25d)?8:1.6});
   S.draw((c,t)=>{
     for(let i=-4;i<=4;i++){
       if(i===0)continue;
@@ -534,38 +535,100 @@ function leverPortal(S,p){
   },{depth:.987});
 }
 
-/* Opt-in proof only: colored aerial perspective, moving light in world coordinates and
-   near defocused cutout. General depth/easing principles from Animated Shorts, original NZ art. */
-function cinematicDepth(S,p){
-  const near=p.cine25d===1||p.cine25d===3;
+/* Refinement: three atmospheric distance planes, original forest trail and identifiable
+   firefly. Near objects stay outside the actors; native character rig and painter intact. */
+function cinematicForestFloor(S,p){
   S.draw((c,t)=>{
-    const fog=c.createLinearGradient(0,-260,0,12);fog.addColorStop(0,'rgba(174,198,188,.02)');fog.addColorStop(1,'rgba(188,196,156,.18)');
-    c.fillStyle=fog;c.fillRect(-500,-310,1000,322);
-  },{depth:.36,blur:1});
-  S.draw((c,t)=>{
-    const o=cineOrb(p.cine25d,t,S.dur);
-    // Only the firefly emits light: not the face or the complete frame.
-    glow(c,o.x,o.y,19,'#ffcb62',.60+.12*Math.sin(t*7.2));
-    c.save();c.translate(o.x,o.y);c.rotate(Math.sin(t*5)*.18);
-    const w=3.7+Math.sin(t*38)*1.7;
-    c.globalAlpha=.76;shape(c,ellipse(-w,-1,w,2.3),'#ffedb7',.23);
-    shape(c,ellipse(w,-1,w,2.3),'#ffedb7',.23);
-    c.globalAlpha=1;disc(c,0,0,4.5,'#ffd65c',.55);disc(c,-.8,-1.2,2,'#fff8d8',0);
-    c.restore();
-    for(let j=0;j<3;j++){const a=(t*.85+j*.31)%1;c.save();c.globalAlpha=(1-a)*.48;
-      disc(c,o.x-8*a-3,o.y+6*a,1.7*(1-a)+.4,'#fce8ad',0);c.restore()}
-  },{depth:.955});
-  // Defocused crop at the edges of the lens, deliberately leaves actor/feet and caption area clear.
-  S.draw((c,t)=>{
-    for(const side of [-1,1]){
-      const x=side*(near?94:138),y=34;
-      c.save();c.globalAlpha=near?.68:.80;
-      stroke(c,[[x+side*12,y+78],[x,y+10],[x+side*11,y-31]],'#304d49',9);
-      for(let i=0;i<5;i++){
-        const dx=side*(i%2?-1:1)*(7+i*2);
-        const yy=y+22-i*16+idle(t,1.1,.42,side+i);
-        c.save();c.translate(x+dx,yy);c.rotate(side*(.6+i*.09));shape(c,ellipse(0,0,16+i*1.4,6.7),'#355b51',.42);c.restore();
-      }c.restore();
+    vgrad(c,-550,-7,1100,390,['#737b64','#4f6556','#263e3c']);
+    // Organic trail widens toward camera, irregular banks and stones indicate perspective.
+    shape(c,poly([[-31,-8],[31,-8],[57,34],[113,100],[178,218],[236,350],[-277,350],[-183,203],[-96,90],[-55,38]]),'#b3aa89',.3);
+    shape(c,poly([[-31,-8],[-55,38],[-96,90],[-183,203],[-277,350],[-305,350],[-208,201],[-125,88],[-74,35]]),'#788566',.28);
+    shape(c,poly([[31,-8],[56,34],[113,100],[178,218],[236,350],[273,350],[204,214],[137,99],[72,37]]),'#667d63',.28);
+    for(let i=0;i<28;i++){
+      const q=(i+3)/31,y=-4+q*q*285,x=Math.sin(i*4.8)*(19+q*135),w=5+q*21;
+      shape(c,ellipse(x,y,w,w*.26),i%3?'#c4b69a':'#8e9074',.36);
     }
-  },{depth:1.22,blur:near?3.4:2.1});
+    for(let i=0;i<26;i++){
+      const q=(i+2)/28,y=5+q*q*270,side=i%2?1:-1,x=side*(39+q*169)+Math.sin(i*7)*9;
+      for(let j=0;j<3;j++)stroke(c,[[x+j*2,y],[x+(j-1)*4+idle(t,1,.5,i+j),y-4-q*13]],i%3?'#9c9a70':'#436b59',.65+q*.55);
+    }
+  },{depth:.979})
+}
+function cinematicDepth(S,p){
+  const near=p.cine25d===1||p.cine25d===3, first=cineCamera(p.cine25d,0,S.dur);
+  if(p.fundo==='ponte'){
+    S.draw(c=>{
+      // Distant shoreline, two mountain silhouettes with atmospheric distance.
+      shape(c,poly([[-520,-140],[-390,-202],[-315,-188],[-260,-245],[-177,-221],[-104,-191],[-28,-232],[46,-199],[122,-240],[194,-213],[272,-167],[375,-206],[515,-148],[515,-110],[-520,-110]]),'#9caeb2',.20);
+      shape(c,poly([[-550,-117],[-340,-155],[-253,-137],[-170,-176],[-85,-142],[20,-170],[102,-137],[190,-162],[310,-125],[550,-143],[550,-110],[-550,-110]]),'#698b91',.30);
+      for(let i=0;i<8;i++){
+        const x=-190+i*52;
+        shape(c,ellipse(x,-127+Math.sin(i*3)*7,24,7),'#7d9b9d',.12)
+      }
+    },{depth:.45,blur:7});
+  }
+  if(p.fundo==='bosque'){
+    S.draw((c,t)=>{
+      for(let i=-7;i<=7;i++){
+        const x=i*38+11,y=-188+Math.sin(i*6)*17;
+        stroke(c,[[x,-8],[x-4,y+50],[x+2,y-60]],'#7b9585',2.3);
+        for(let j=0;j<4;j++){
+          shape(c,ellipse(x-18+j*12,y-j*7,25,13),'#8ea591',.15);
+        }
+      }
+    },{depth:.41,blur:5.5});
+  }
+  S.draw((c,t)=>{
+    const fog=c.createLinearGradient(0,-263,0,12);fog.addColorStop(0,'rgba(174,198,188,.01)');fog.addColorStop(1,'rgba(203,207,164,.16)');
+    c.fillStyle=fog;c.fillRect(-500,-310,1000,322);
+  },{depth:.47,blur:3});
+  S.draw((c,t)=>{
+    const o=cineOrb(p.cine25d,t,S.dur),beat=Math.sin(t*38+2*p.cine25d);
+    c.save();c.translate(o.x,o.y);c.rotate(.24+.20*Math.sin(t*4));
+    // Abdomen is emissive; body, antenna and two flapping wings stay sharp.
+    glow(c,-4,0,15,'#ffcc5d',.43+.12*Math.sin(t*6.2));
+    for(const side of [-1,1]){
+      c.save();c.translate(-.2,side*1.3);c.rotate(side*(.45+.28*beat));
+      c.globalAlpha=.84;shape(c,ellipse(-2.0,side*(3+Math.abs(beat)*1.6),5.7,2.8),'#e9f4dd',.40);
+      stroke(c,[[-4.3,side*2.0],[-.4,side*4.5]],'#acc5af',.45);c.restore();
+    }
+    shape(c,ellipse(-3.7,0,6.0,3.7),'#e8ab44',.78);
+    disc(c,-5.1,-.2,2.7,'#fff4ae',.08);
+    shape(c,ellipse(1.7,0,3.7,3.0),'#494637',.78);
+    disc(c,5.0,-.15,2.55,'#666044',.65);
+    stroke(c,[[6,-1.2],[9,-3.0],[10,-4.0]],'#302f29',.75);
+    stroke(c,[[6,.8],[9,2.8],[10,3.8]],'#302f29',.75);
+    disc(c,5.8,-.8,.65,'#fff9d0',0);c.restore();
+    for(let j=0;j<2;j++){const a=(t*.85+j*.41)%1;c.save();c.globalAlpha=(1-a)*.37;
+      disc(c,o.x-12*a-9,o.y+4*a,1.3*(1-a)+.4,'#fce8ad',0);c.restore()}
+  },{depth:.955});
+  // World-anchored near planes, not screen overlay. As camera trucks horizontally
+  // the edge leaves move out earlier than the distant trunks/shoreline.
+  if(p.fundo==='bosque'){
+    S.draw((c,t)=>{
+      const x=first.x-first.h*.278,y=first.y-first.h*.48;
+      c.save();c.globalAlpha=.88;
+      stroke(c,[[x-11,y-20],[x-9,y+42],[x-17,y+94]],'#324e45',19);
+      stroke(c,[[x-8,y+33],[x+14,y+9],[x+23,y-5]],'#354d44',5);
+      for(let i=0;i<6;i++){
+        c.save();c.translate(x+2+i*6,y-5+Math.sin(i*3)*10+idle(t,1,.4,i));c.rotate(.45+i*.07);
+        shape(c,ellipse(0,0,13+i,7.6),'#3d6953',.46);c.restore();
+      }c.restore();
+    },{depth:1.24,blur:near?12:9});
+  }else if(p.fundo==='ponte'){
+    S.draw((c,t)=>{
+      const x=first.x-first.h*.29;
+      c.save();c.globalAlpha=.76;
+      box(c,x-8,15,13,78,'#4b4e50',2);
+      stroke(c,[[x-13,35],[x+47,55]],'#756d62',9);
+      c.restore()
+    },{depth:1.13,blur:near?10:7})
+  }else if(p.fundo==='mercado'){
+    S.draw((c,t)=>{
+      const x=first.x-first.h*.27,y=first.y-first.h*.46;
+      c.save();c.globalAlpha=.88;
+      for(let j=0;j<5;j++)shape(c,poly([[x-14+j*10,y-16],[x-4+j*10,y-16],[x+2+j*10,y+7],[x-9+j*10,y+9]]),j%2?'#785b6b':'#a49476',.43);
+      c.restore()
+    },{depth:1.21,blur:8})
+  }
 }

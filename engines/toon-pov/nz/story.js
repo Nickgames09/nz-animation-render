@@ -1,6 +1,6 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
-import {cineCamera,cine25dProfile} from './cine25d.mjs';
+import {cineCamera,cine25dProfile,cineTravel} from './cine25d.mjs';
 import {drawRpgUI} from './rpg-ui.mjs';
 import {leverBody,leverCamera,drawLeverHud} from './lever.mjs';
 import {follow,bounce} from './nz-motion.mjs';
@@ -51,7 +51,19 @@ function ator(S,item,lever=false,cine=false){
   S.draw((c,t)=>{
     const f=A.frame(t);
     c.save();c.globalAlpha=.46;c.fillStyle='#1d1532';
-    c.fill(core.ellipse(A.x+f.mx,A.y+f.my,32*A.scale,5*A.scale).p);c.restore();
+    if(cine){
+      const x=A.x+f.mx, y=A.y+f.my+1, s=A.scale;
+      c.globalAlpha=.24;c.fill(core.ellipse(x,y,33*s,6*s).p);
+      c.globalAlpha=.40;
+      for(let side of [-1,1]){
+        const u=((f.phase/(2*Math.PI)+(side>0?.5:0))%1+1)%1;
+        if(f.walk>.05 && u>=.60)continue;
+        const shift=f.walk>.05?(.5-u/.6)*.6*f.cycleL*f.dirX*f.walk*f.wdir:0;
+        const footX=x+(side*f.B.hw*.42*Math.cos(f.phi)+shift)*s;
+        c.fill(core.ellipse(footX,y+1,9*s,2.8*s).p);
+      }
+    }else c.fill(core.ellipse(A.x+f.mx,A.y+f.my,32*A.scale,5*A.scale).p);
+    c.restore();
   },{depth:.999});
   return A
 }
@@ -59,7 +71,7 @@ for(const p of plan.planos){
   scenes[p.id]=S=>{
     const cine=plan.perfil===cine25dProfile;
     S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca||cine);
-    const staged=blocking(p.atores,p.acao);
+    const staged=(cine&&p.cine25d===4)?cineTravel(p.atores):blocking(p.atores,p.acao);
     const people=staged.map(a=>ator(S,a,!!p.alavanca,cine));
     if(p.alavanca)leverBody(S,p,people[0]);
     if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
