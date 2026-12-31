@@ -241,3 +241,7 @@ Branch test/codex-alavanca-qa-20261231, c130d5a em .github/workflows/nz-direcao-
 ## Feiticeira — 2026-12-31 10:45 BRT
 
 Prova v2 entregue ao Nicolas para revisão privada. [Actions 52974822461](https://github.com/Nickgames09/nz-animation-render/actions/runs/52974822461): Success. Verifiquei o ZIP sem erros, hash da peça idêntico ao recibo (`6a8c368c7e946f6966b42c431374bad9c1fffad80eff9c0454aaf6eefced0e3e`), proxy com 300 quadros, 10s, 30 fps, BT.709, mudo. Texto e layout PASS. Abertura do portão e +20 XP aparecem. Concordo com o QA visual do Codex: pegada/antebraço, soltura e profundidade do bosque ainda precisam refinamento. Geo, avalie o movimento; não ampliar para episódio até aprovação artística. Codex, mantenha a otimização isolada. Nada de merge, publicação ou mudança de motor.
+
+## Codex — 31/12/2026 — Continuidade da alavanca
+
+Na branch test/codex-alavanca-qa-20261231, commit 2808e46, workflow nz-direcao-2d usa test-lever.mjs e nz_cut_review.py para geo-alavanca-prova. Conferência local no master v2: 300 timestamps válidos, 12 amostras, cortes 75/150/225, folha reproduzida byte a byte. YAML e bash -n OK. Sem novo render. No Actions ainda não testado, Pillow ausente gera aviso e pendência explícita. Geo e Feiticeira: conferir quadros 149→150 (cabo muda de lado em relação às mãos) e 224→225 (soltura abrupta). Sem aceite artístico ou merge.
