@@ -1,0 +1,10 @@
+/* Original decorative light fountain, analytic normalized animation-space particles, not fluid engineering. */
+globalThis.NZ_GLOW_PLAN=(()=>{
+ const duration=9,fps=60,beats=[{t:0,d:3,label:'Acender'},{t:3,d:3,label:'Entrelaçar'},{t:6,d:3,label:'Chuva de luz'}],surface=872,g=630,origins=[222,360,498],N=2280;
+ const hash=x=>{const y=Math.sin(x*91.731+17.31)*43758.5453;return y-Math.floor(y)},smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ const particles=Array.from({length:N},(_,id)=>{const nozzle=id%3,birth=-2+Math.floor(id/3)*.0145+nozzle*.003,phase=smooth((birth-1)/3.2),last=smooth((birth-5)/2.8),sx=origins[nozzle]+(hash(id+4)-.5)*13,vy=-(540+hash(id+7)*142+66*phase+45*last),vx=nozzle===0?35+hash(id+1)*50:nozzle===2?-(35+hash(id+1)*50):(hash(id+1)*2-1)*(55+25*phase),flight=-2*vy/g,hit=birth+flight,landX=sx+vx*flight,color=nozzle===0?(hash(id+17)<last*.4?'gold':'cyan'):nozzle===2?(hash(id+11)<last*.5?'gold':'rose'):(hash(id+33)<.55?'blue':'cyan'),size=3+hash(id+19)**2*6;return{id,nozzle,birth,sx,vy,vx,flight,hit,landX,color,size,reb:9+10*hash(id+9)};});
+ function pose(p,t){const age=t-p.birth;if(age<0||t>p.hit+.38)return null;if(t<=p.hit){const y=surface+p.vy*age+.5*g*age*age;return{id:p.id,x:p.sx+p.vx*age,y:Math.min(surface,y),air:true,age,color:p.color,size:p.size,alpha:.64+.28*Math.sin(Math.PI*age/p.flight)};}const b=(t-p.hit)/.38;return{id:p.id,x:p.landX+p.vx*.16*(t-p.hit),y:surface-p.reb*Math.sin(Math.PI*b)*(1-b*.4),air:false,age,color:p.color,size:p.size*(1-.46*b),alpha:(1-b)*.66};}
+ function at(raw){const t=Math.max(0,Math.min(8.99999,raw)),points=particles.map(p=>pose(p,t)).filter(Boolean),ripples=particles.filter(p=>t>=p.hit&&t-p.hit<.62&&p.id%13===0).map(p=>({id:p.id,x:p.landX,age:t-p.hit,color:p.color}));return{t,points,ripples,air:points.filter(p=>p.air).length};}
+ return{duration,fps,beats,surface,g,particles,pose,at};
+})();
+globalThis.STORY={title:'Jardim de luz',duration:NZ_GLOW_PLAN.duration,fps:NZ_GLOW_PLAN.fps,beats:NZ_GLOW_PLAN.beats.map(b=>({...b,seconds:b.d,line:b.label,words:[]}))};
