@@ -23,3 +23,13 @@ O TSV contém somente status de homologação dos estilos, não autorização de
 Já existem modelos prontos nos repositórios: priorizar templates e kits originais de cada skill, não reconstruir estética do zero a partir de outros motores. Skill minecraft e skill roblox do pin e225238a têm templates próprios Three.js, texturas voxel procedurais e rig/poses articuladas; usar suas rotinas prontas e criar história/cena original, nunca copiar assets do jogo/prova de terceiros. As provas C++ voxel/obby são independentes e não equivalem à validação das respectivas skills nativas. Nenhum setup.sh executado na máquina do usuário. Próximos modelos: outros templates existentes (Sims, PS2, voxel, low-poly, etc.), um por vez com prova.
 
 Feedback 11h06 BRT: Reel v2 e Obby v2 agradaram, mas cortes secos/rápidos e movimento ainda precisam suavizar. Não aprovar modelo ou grade só pelo elogio. Reel v3 em revisão e native Roblox em preparação.
+
+## Reuso de modelos prontos (roteador nativo)
+`docs/NZ-STYLE-TEMPLATES.json` mapeia 83 IDs à origem pinada e hashes Git: 66 story.js originais Reel, 13 templates HTML + build.py do Claude Animation Skills, 1 kit Animated Shorts atual de mromidev (somente código de bridge). Três IDs têm apenas guia, sem modelo executável independente: stick-figure, zach-3d-films, zach-d-films. 80 entradas com código NÃO equivalem a 80 vídeos funcionais/homologados. O roteador apenas consulta, ou baixa explicitamente arquivos de código permitidos com verificação de hash e licença; não executa script, não instala nada, não busca mídia, nem renderiza sozinho. Use o runtime existente em runner descartável.
+
+```
+python3 scripts/nz-template.py --id minecraft
+python3 scripts/nz-template.py --id minecraft --stage /tmp/nz-minecraft
+python3 scripts/nz-template.py --id reel-skills-cut-paper --stage /tmp/nz-paper
+```
+Testes reais de staging: Minecraft, quatro arquivos (37.294 bytes); Reel cut-paper, três arquivos (15.698 bytes), todos hashes confirmados; 83 IDs e 80 templates, 3 guias. Nenhum script executado. O caminho `--runtime` só baixa código de referência listado e não comprova dependências; revisar antes de usar. Inclua apenas código autorizado e mantenha licenças na adaptação. Não copiar exemplos como história inédita.
