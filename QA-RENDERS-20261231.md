@@ -95,3 +95,5 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Code Live Split: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; interpretador restrito com transformação de saída real, gate freeze/black passou; cadência localizada exige revisão. Actions pendente.
 - Glitch Cut V2: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; fechamento, contato do selo, cortes moderados, gate freeze/black passou. Actions pendente.
 - Catálogo: auditoria identificou 80 templates, 2 engines adicionais de código (Stick Figure Canvas2D e Cartoon 3D Three.js) e 1 alias explícito. Não equivalem a 83 motores distintos ou homologados.
+
+- Stick Figure: motor Canvas2D original recuperado, prova local V2 de 540 quadros distintos/9 s, 60 FPS, BT.709; IK de mão, pés ancorados, 1.620 verificações de pares de blocos sem penetração; gate freeze/black passou inclusive sem grain. Actions e revisão artística pendentes.
