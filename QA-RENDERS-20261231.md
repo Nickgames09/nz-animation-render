@@ -34,3 +34,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Billboard 2.5D: 480 quadros distintos/8 s, 60 FPS, BT.709, parallax e contato validados, sem freeze/black. Anatomia e arte pendentes. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53019293239).
 
 - Product Spin: 540 quadros distintos/9 s, 60 FPS, BT.709, 10 seeks exatos, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53019529798).
+
+- CRT Matrix V2: 540 quadros distintos/9 s, 60 FPS, BT.709, contraste melhorado, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53020789465).
+- Process 3D Host: 540 quadros distintos/9 s, 60 FPS, BT.709, montagem validada. Campo de duração do recibo original divergente; MP4 verificado em 9 s e código corrigido. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53020452853).
+- Case File Moody: 540 quadros distintos/9 s, 60 FPS, BT.709, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53021414525).
