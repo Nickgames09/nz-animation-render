@@ -34,3 +34,5 @@
 - Jardim V3, run 52979123244 Success: 160s de render (-57,4% vs V2, uma execução cada), 399f/13,3s, BT.709, master/proxy íntegros e mudos; 27 quadros revisados, legenda segura e fecho pausado. Alerta baixa atividade 2,1–2,833s, hashes distintos; QA artístico pendente. Sem merge/publicação.
 
 - A/B cadência V3 em `test/dot-reel-paper-cadence-20261231`: somente step Jardim 15→30 poses/s, preserva arte/roteiro e histórico. Teste local confirma 399 instantes distintos + regressão Correio 12; Actions/medição de luma e QA visual pendentes. Sem merge/publicação.
+
+- A/B Reel 30 poses, run 52981264377 Success, 157s (V3 160s). PTS/399, hashes e decode íntegros. Near-still luma 43,97→9,30%, isolados 156→2; visual comparado preservado. Mesma peça, sem audio/merge/publicação. Pausa planejada baixa atividade preservada.
