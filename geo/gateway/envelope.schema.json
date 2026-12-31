@@ -24,7 +24,8 @@
         "check",
         "render",
         "check-regressao",
-        "piloto"
+        "piloto",
+        "piloto-revisao-60"
       ]
     },
     "origem_sha256": {
@@ -168,7 +169,10 @@
       "if": {
         "properties": {
           "operacao": {
-            "const": "piloto"
+            "enum": [
+              "piloto",
+              "piloto-revisao-60"
+            ]
           }
         }
       },
@@ -197,6 +201,22 @@
           "required": [
             "plano_id"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operacao": {
+            "const": "piloto-revisao-60"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "plano_id": {
+            "const": 1
+          }
         }
       }
     }

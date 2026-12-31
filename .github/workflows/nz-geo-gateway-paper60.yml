@@ -1,0 +1,81 @@
+name: NZ Geo gateway — revisão P01 nativa 60
+on:
+  push:
+    branches: [test/nz-geo-gateway-paper60-20261231]
+    paths: [geo/gateway/inbox/geo-lua-pilot-01-revisao60.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-gateway-paper60-20261231
+  cancel-in-progress: false
+jobs:
+  revision:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gateway e deduplicação — validar revisão única
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_gateway_paper.py
+          python3 scripts/test_nz_geo_gateway_paper60.py
+          python3 engines/reel/test_geo_ep.py
+          node engines/reel/test_geo_ep.cjs
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out
+          python3 -c 'import json; r=json.load(open("gateway-out/receipt.json")); assert r["estado"]=="revision_ready_60" and r["plano_id"]==1 and r["frames"]==388 and r["source_frames"]==194 and r["fps"]==60 and r["publicacao"] is False'
+      - name: Kit pinado, preparo normal e derivação nativa half-frame
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+          git init -q paper-kit
+          git -C paper-kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C paper-kit sparse-checkout init --cone
+          git -C paper-kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper
+          git -C paper-kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C paper-kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel/preparar_geo_ep.py prepare gateway-pilot/envelope.json gateway-pilot/intervalo.json paper-kit paper-kit/nz-geo-lua-episode
+          python3 engines/reel/preparar_gateway_revisao60.py paper-kit/nz-geo-lua-episode
+          node --check paper-kit/nz-geo-lua-episode/story.js
+          node engines/reel/test_gateway_revisao60.cjs paper-kit/nz-geo-lua-episode/story.js
+          cp paper-kit/nz-geo-lua-episode/{interval-receipt,revision-receipt}.json gateway-out/
+      - name: Seek pixels reais em 60 e captura i/60 pelo renderer original
+        run: |
+          set -euo pipefail
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel/qa_gateway_seek60.js)" > gateway-out/seek.json
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --fps 60 --crf 20 --no-audio --out gateway-out/geo-paper-pilot60.mp4 2>&1 | tee gateway-out/render-paper.log
+          ffmpeg -v error -i gateway-out/geo-paper-pilot60.mp4 -vf 'fps=2,scale=180:320,tile=4x4' -frames:v 1 gateway-out/folha-paper.jpg
+          python3 engines/reel/qa_gateway_paper60.py gateway-out/geo-paper-pilot60.mp4 gateway-out/interval-receipt.json gateway-out/revision-receipt.json gateway-out/seek.json gateway-pilot/envelope.json gateway-pilot/intervalo.json
+      - name: Marcar falha sem publicar
+        if: failure()
+        run: |
+          mkdir -p gateway-out
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          if r.get('estado')!='failed_validation':r.update(estado='failed',publicacao=False,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-paper60-receipt-${{ github.run_id }}
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error

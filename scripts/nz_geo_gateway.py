@@ -8,7 +8,7 @@ sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
 NATIVE={"toon-pov","toonshorts-roundfolk","corpo-por-dentro"}
-MODES={"validar","check","render","check-regressao","piloto"}
+MODES={"validar","check","render","check-regressao","piloto","piloto-revisao-60"}
 SHA=re.compile(r"[0-9a-f]{64}\Z")
 BLOCK=re.compile(r"<\s*/?\s*(?:script|iframe|object|embed)|javascript:|\beval\s*\(|\b(?:curl|wget|sudo|bash|powershell)\s+|\bGITHUB_TOKEN\b|\b(?:github_pat_|gh[opusr]_|sk-)[A-Za-z0-9_-]+",re.I)
 PRIVATE={"narracao","narracao_arquivo","narracao_duracao_segundos","roteiro_arquivo","observacao_schema"}
@@ -106,7 +106,7 @@ def decode(raw):
   require(set(x)=={"schema","destino","pedido","peca"},"Schema 1 legado")
   x=x|{"schema":2,"operacao":"validar"}
  require(x.get("operacao") in MODES and x["destino"]=="github-public-review","Operação/destino não permitido")
- require(("plano_id" in x)==(x["operacao"]=="piloto"),"plano_id somente em piloto")
+ require(("plano_id" in x)==(x["operacao"] in ("piloto","piloto-revisao-60")),"plano_id somente em piloto")
  clean(x)
  r,p=x["pedido"],x["peca"]; fields(r,KEYS)
  require(type(r["schema"]) is int and r["schema"]==1 and all(isinstance(r[k],str) and SLUG.fullmatch(r[k]) and r[k]!="ambas" for k in ("id","peca")),"ID ou slug inválido")
@@ -116,9 +116,11 @@ def decode(raw):
   require(isinstance(x.get("origem_sha256"),str) and SHA.fullmatch(x["origem_sha256"]),"Hash da origem declarado obrigatório")
   require(x["operacao"]!="check-regressao","Regressão só rota fixa")
   proposal(p)
-  if x["operacao"]=="piloto":pilot_inputs(x)
+  if x["operacao"] in ("piloto","piloto-revisao-60"):
+   pilot_inputs(x)
+   if x["operacao"]=="piloto-revisao-60":require(x["plano_id"]==1,"Revisão 60 somente P01")
  else:
-  require(x["operacao"]!="piloto","Piloto permitido só na rota papel")
+  require(x["operacao"] not in ("piloto","piloto-revisao-60"),"Piloto permitido só na rota papel")
   require("origem_sha256" not in x or isinstance(x["origem_sha256"],str) and SHA.fullmatch(x["origem_sha256"]),"Hash de origem inválido")
   decode_envelope(canonical({"schema":1,"destino":x["destino"],"pedido":r,"peca":p}))
   if x["operacao"]=="check-regressao":
@@ -143,13 +145,17 @@ def history_gate(x,previous):
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
    require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
-   if x["operacao"]=="piloto":
+   if x["operacao"]=="piloto-revisao-60":
+    require(old["operacao"] in {"validar","piloto"},"Revisão já pedida ou progressão inválida")
+   elif x["operacao"]=="piloto":
     require(old["operacao"] in {"validar","piloto"},"Piloto fora da progressão prevista")
     require(old["operacao"]!="piloto" or old.get("plano_id")!=x["plano_id"],"Piloto deste plano já recebido; consultar recibo")
    else:
     require(old["operacao"]!=x["operacao"],"Operação já recebida; consultar recibo anterior")
     require((old["operacao"],x["operacao"]) in {("validar","check"),("validar","render"),("check","render")},"Operação fora da progressão prevista")
- if x["operacao"]=="piloto":
+ if x["operacao"]=="piloto-revisao-60":
+  require(any(y["operacao"]=="piloto" and y.get("plano_id")==1 and y["pedido"]["peca"]==r["peca"] and digest(canonical(y["peca"]))==h and y.get("origem_sha256")==x.get("origem_sha256") for y in previous),"Revisão exige piloto P01 prévio idêntico")
+ if x["operacao"] in ("piloto","piloto-revisao-60"):
   require(any(y["operacao"]=="validar" and y["pedido"]["peca"]==r["peca"] and digest(canonical(y["peca"]))==h and y.get("origem_sha256")==x.get("origem_sha256") for y in previous),"Piloto exige intake anterior idêntico")
  return h
 def parse_history(entries):
@@ -171,18 +177,19 @@ def receipt(x):
  if m in PROPOSALS:
   y.update(frames=p["total_frames"],fps=p["fps"],originalidade="PENDENTE_ADAPTADOR")
   y["motivo"]="Proposta textual válida, adaptador/piloto e QA visual pendentes; sem exportação"
-  if op=="piloto":
+  if op in ("piloto","piloto-revisao-60"):
    _,interval,made=pilot_inputs(x)
    y.pop("motivo",None)
    y.update(estado="pilot_ready",frames_peca=p["total_frames"],frames=interval["frames"],render_interval=interval,
             plano_id=x["plano_id"],sha256_intervalo_canonico=made["sha256_intervalo_canonico"],segments=made["segments"],
             originalidade="GATE_ADAPTADOR_EXISTENTE_QA_HUMANO_PENDENTE")
+   if op=="piloto-revisao-60":y.update(estado="revision_ready_60",source_frames=194,source_fps=30,frames=388,fps=60)
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
  rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
  if m in PROPOSALS:
-  if op=="piloto":
+  if op in ("piloto","piloto-revisao-60"):
    internal,interval,_=pilot_inputs(x)
    dest=out.parent/"gateway-pilot";dest.mkdir(exist_ok=False)
    (dest/"envelope.json").write_bytes(canonical(internal))
