@@ -1,13 +1,1 @@
-{
-  "title": "A casa é azul",
-  "worlds": [
-    "mars",
-    "ice",
-    "orbit"
-  ],
-  "grain": 0.55,
-  "lastCut": 150,
-  "duration": 7.8,
-  "startX": 168,
-  "speed": 143
-}
+{"title":"A casa é azul","worlds":["mars","ice","orbit"],"grain":0.55,"fps":60,"lastCut":300,"duration":7.8,"startX":168,"speed":143,"orbit":{"xStart":220,"xEnd":860,"extraLift":236,"nativeScale":1.12}}
