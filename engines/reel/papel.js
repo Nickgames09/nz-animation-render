@@ -111,10 +111,10 @@ function plant(g,x,y,grow,petal=0,t=0){
   ribbon(g,[[x,y],[x-15*grow,y-h*.45],[x+9*grow,y-h*.74],top],25,gardenColor.green,5);
   for(const [p,side,col] of [[.43,-1,'#63ab5a'],[.69,1,'#479c5e']]){
     const q=smooth01((grow-p)/.32);
-    leaf(g,x+3*grow,y-h*p,side,q,side*.08+sin(t*2+p)*.08,col)
+    leaf(g,x+3*grow,y-h*p,side,q,side*.08+sin(t*2+p)*.09+sin(q*Math.PI*2)*.06*(1-q),col)
   }
   if(petal>0){
-    for(let i=0;i<9;i++){const a=i*tau/9;ovalPaper(g,top[0]+cos(a)*72*petal,top[1]+sin(a)*72*petal,53*petal,32*petal,a,'#ea805b',i+31,7)}
+    for(let i=0;i<9;i++){const a=i*tau/9, q=smooth01((petal-i*.035)/(.72+(8-i)*.035));if(q>.01)ovalPaper(g,top[0]+cos(a)*72*q,top[1]+sin(a)*72*q,53*q,32*q,a+sin(t*2+i)*.03,'#ea805b',i+31,7)}
     ovalPaper(g,top[0],top[1],35*petal,35*petal,0,'#ffd86b',55,7);
     for(let i=0;i<5;i++)ovalPaper(g,top[0]+cos(i*tau/5)*13*petal,top[1]+sin(i*tau/5)*13*petal,3*petal,4*petal,0,'#925c36',i,1)
   }
@@ -125,83 +125,132 @@ function waterDrop(g,x,y,s){
     ovalPaper(g,-14,9,8,21,.28,'#d3f4f6',16,2)
   })
 }
-function garden(g,k,where){
+function gardenBackdrop(g,where){
   const rainy=where==='chuva-jardim',live=where==='terra-viva',cutaway=where==='terra-janela';
   const groundY=758;
-  g.fillStyle=rainy?'#a7c5c4':gardenColor.sky;g.fillRect(-50,-50,820,1400);
-  ovalPaper(g,555-k.t*4,158,81,81,0,rainy?'#d0ddcd':'#f6d17d',15,4);
-  for(let j=0;j<3;j++)cloud(g,((j*340-k.t*15)%1080+1080)%1080-160,190+52*(j%2),.8+j*.17,j+31,rainy?'#799b9c':'#f4eed8');
-  for(let i=0;i<5;i++){
-    const x=i*198-150-k.t*(8+i%2*3),y=563+25*sin(i*3);
-    paper(g,[[x-180,groundY],[x-80,y+25],[x+26,y-35],[x+113,y+20],[x+244,groundY]],i%2?gardenColor.mid:gardenColor.far,70+i,6)
-  }
+  g.fillStyle=rainy?'#a9c5c9':live?'#e3eccb':'#e8dfba';g.fillRect(-50,-50,820,1400);
+  ovalPaper(g,570,154,84,84,0,rainy?'#d2dbcf':'#f4ca75',15,4);
+  // Camadas contínuas, com relevo e cores próprias para cada etapa do jardim.
+  const far=rainy?'#97b3b3':live?'#b2cbb0':'#c7c6a0';
+  const middle=rainy?'#799e9c':live?'#82aa79':'#a5b28b';
+  hill(g,525,62,62,far,3);hill(g,618,58,64,middle,5);hill(g,706,48,66,rainy?'#638b8c':live?'#5e9670':'#8e9d75',7);
   if(cutaway){
-    paper(g,[[-30,groundY],[180,groundY-14],[470,groundY-9],[750,groundY],[750,1350],[-30,1350]],'#845333',60,8);
-    for(let i=0;i<38;i++)ovalPaper(g,(i*131)%790-30,797+(i*59)%472,9+i%14,4+i%5,i*.6,i%2?'#b47d4b':'#5f493a',i,2)
-  } else {
-    paper(g,[[-50,groundY],[90,groundY-12],[230,groundY+4],[360,groundY-5],[540,groundY-13],[780,groundY],[780,1350],[-50,1350]],live?'#8cae71':gardenColor.dry,48,9);
-    paper(g,[[-40,988],[127,940],[344,974],[534,948],[780,1010],[780,1350],[-40,1350]],live?'#527f57':'#8f6344',49,10);
-    for(let i=0;i<19;i++){
-      const x=(i*97+k.t*7)%770-25,y=801+(i*67)%132;
-      ovalPaper(g,x,y,8+i%8,4+i%5,i*.27,live?'#a7c883':'#b77c46',i,2)
+    paper(g,[[-30,groundY],[180,groundY-14],[470,groundY-9],[750,groundY],[750,1350],[-30,1350]],'#865939',60,8);
+    paper(g,[[-30,920],[125,899],[265,940],[420,905],[550,918],[750,884],[750,1350],[-30,1350]],'#634039',61,6);
+    paper(g,[[-30,1114],[130,1080],[315,1103],[510,1067],[750,1112],[750,1350],[-30,1350]],'#4d3935',62,5);
+    for(let i=0;i<22;i++)ovalPaper(g,(i*131)%790-30,797+(i*59)%470,9+i%14,4+i%5,i*.6,i%2?'#b88550':'#5f493a',i,2)
+  }else{
+    paper(g,[[-50,groundY],[90,groundY-12],[230,groundY+4],[360,groundY-5],[540,groundY-13],[780,groundY],[780,1350],[-50,1350]],live?'#91b978':rainy?'#ae855d':gardenColor.dry,48,9);
+    paper(g,[[-40,988],[127,940],[344,974],[534,948],[780,1010],[780,1350],[-40,1350]],live?'#52845d':rainy?'#765b45':'#8f6344',49,10);
+    for(let i=0;i<12;i++){const x=(i*113)%770-25,y=811+(i*67)%132;
+      ovalPaper(g,x,y,8+i%8,4+i%5,i*.27,live?'#b6d18f':rainy?'#956e51':'#d29b69',i,2)}
+    if(!live){
+      for(const [x,y,sg] of [[65,816,1],[630,794,-1],[171,878,-1],[542,916,1]])
+        ribbon(g,[[x,y],[x+30*sg,y+13],[x+10*sg,y+45],[x+50*sg,y+71]],5,'#79543b');
+      // Pequenos tufos/pedras na borda, sem disputar espaço com a semente.
+      for(const [x,y,sg] of [[56,743,1],[663,746,-1]]){
+        ribbon(g,[[x,y],[x+sg*10,y-45],[x+sg*40,y-65]],8,'#9a844e');
+        ovalPaper(g,x+sg*48,y+1,38,12,.12,'#b79364',37,5)
+      }
+      if(rainy){ovalPaper(g,143,788,77,11,-.06,'#88aeb2',61,2);ovalPaper(g,581,804,70,12,.05,'#779ba7',62,2)}
+    }else{
+      for(const [x,y] of [[38,742],[100,748],[641,741],[700,747]]){
+        leaf(g,x,y,-1,.32,-.23,'#578d5e');leaf(g,x,y,1,.36,.15,'#79ab67')
+      }
+      for(const [x,y] of [[30,990],[689,1000]]){leaf(g,x,y,1,.62,-.21,'#669857');leaf(g,x,y,-1,.5,.4,'#41784c')}
     }
-    if(!live)for(const [x,y,sg] of [[65,816,1],[630,794,-1],[171,878,-1],[542,916,1]]){
-      ribbon(g,[[x,y],[x+30*sg,y+13],[x+10*sg,y+45],[x+50*sg,y+71]],5,'#79543b')
-    }
-  }
-  if(rainy)for(let i=0;i<30;i++){
-    const y=(i*67+k.t*500)%1000-80,x=(i*123-y*.19+980)%790-30;
-    ribbon(g,[[x,y],[x-13,y+35]],4,'#c3e8e6',i)
   }
 }
+function gardenCachedBackdrop(where){
+  // 3x as dimensões lógicas: o macro de até 2,18x mantém nitidez Full HD.
+  return RS.cache('nz-jardim-v3-'+where,(g)=>{g.save();g.scale(3,3);gardenBackdrop(g,where);g.restore()},2160,3840);
+}
+function garden(g,k,where){
+  const rainy=where==='chuva-jardim';
+  g.drawImage(gardenCachedBackdrop(where),0,0,720,1280);
+  for(let j=0;j<2;j++)cloud(g,((j*450-k.t*12)%1080+1080)%1080-135,222+78*j,.94+j*.24,j+31,rainy?'#78999d':'#f6ecd4');
+  if(rainy)for(let i=0;i<18;i++){
+    const y=(i*97+k.t*475)%1000-80,x=(i*143-y*.19+980)%790-30;
+    ribbon(g,[[x,y],[x-13,y+43]],4,'#c5e9e9',i)
+  }
+}
+const easeWindow=(p,a,b)=>smooth01((p-a)/(b-a));
+const mixGarden=(a,b,q)=>a+(b-a)*q;
+const landedAngle=.25+tau*1.3;
+function crack(g,q=1){
+  if(q<=0)return;
+  ribbon(g,[[354,758],[mixGarden(354,325,q),758+20*q],[mixGarden(354,369,q),758+41*q],[mixGarden(354,335,q),758+71*q]],9,'#5d4031');
+}
+function seedFalling(p){
+  const q=easeWindow(p,.01,.69),settle=easeWindow(p,.69,.94),idle=(1-settle);
+  const bounce=p<.69?0:Math.abs(sin(settle*Math.PI*2))*20*idle;
+  const flutter=sin(q*Math.PI*2)*20*(1-q);
+  return {x:130+230*q+flutter,y:250+474*q-bounce,a:.25+q*tau*1.3+sin(settle*Math.PI*2)*.18*idle}
+}
 const gardenShots={
-  queda(g,k){const q=smooth01(k.p),x=130+230*q,y=250+474*q+sin(q*Math.PI*3)*12;
-    ovalPaper(g,x,752,50*q+8,6+3*q,0,'#a4774f',30,1);seedPaper(g,x,y,.94,.25+q*tau*1.3)
+  queda(g,k){const {x,y,a}=seedFalling(k.p),q=easeWindow(k.p,.01,.69);
+    crack(g,easeWindow(k.p,.58,.94));
+    ovalPaper(g,x,752,50*q+8,6+3*q,0,'#a4774f',30,1);seedPaper(g,x,y,.94,a)
   },
-  fenda(g,k){const q=smooth01(k.p);ribbon(g,[[354,758],[325,778],[369,799],[335,829]],9,'#5d4031');
-    seedPaper(g,360,724,.94,.25+tau*1.3,.13*q);
+  fenda(g,k){const q=easeWindow(k.p,.15,.82);crack(g);
+    const wobble=sin(q*Math.PI*2)*.045;
+    seedPaper(g,360,724,.94,landedAngle+wobble,.13*q);
     for(let i=0;i<3;i++)ovalPaper(g,327+i*29,755-q*6,6,4,i,'#d8a77a',i,2)
   },
-  rega(g,k){const q=smooth01(k.p);ribbon(g,[[354,758],[325,778],[369,799],[335,829]],9,'#5d4031');
-    seedPaper(g,360,724,.94,.25+tau*1.3,.13+.47*smooth01((q-.6)/.4));
-    if(q<.72)waterDrop(g,360,182+514*(q/.72),1.05);
-    else{const e=(q-.72)/.28;for(let i=0;i<7;i++){const a=i*Math.PI/6;ovalPaper(g,360+cos(a)*(24+76*e),722-sin(a)*58*e,8*(1-e)+2,5*(1-e)+2,a,'#74cce3',i,3)}}
+  rega(g,k){const fall=easeWindow(k.p,.06,.58),open=easeWindow(k.p,.49,.94),splash=easeWindow(k.p,.58,.88);
+    crack(g);if(k.p>.58)ovalPaper(g,360,751,34+49*splash,8+4*splash,0,'#9a7759',33,2);
+    seedPaper(g,360,724,.94,landedAngle,.13+.47*open);
+    if(k.p<.58)waterDrop(g,360,238+421*fall,1.02-.12*fall);
+    else if(splash<1){for(let i=0;i<7;i++){const a=i*Math.PI/6;ovalPaper(g,360+cos(a)*(24+71*splash),722-sin(a)*52*sin(splash*Math.PI),8*(1-splash)+2,5*(1-splash)+2,a,'#74cce3',i,3)}}
   },
-  raizes(g,k){const q=smooth01(k.p);seedPaper(g,360,724,.94,.25+tau*1.3,.6);
-    const end=777+112*q,pts=[[360,751],[359,770+40*q],[345,777+78*q],[375,end]];
-    ribbon(g,pts,17,'#f4e0b0',8);
-    for(const side of [-1,1])if(q>.2)ribbon(g,[[359,770+40*q],[359+side*35*q,790+49*q],[359+side*71*q,810+71*q]],9,'#e6c58e',11+side)
+  raizes(g,k){const q=easeWindow(k.p,.06,.79);seedPaper(g,360,724,.94,landedAngle,.6);
+    if(q>.015){
+      const pts=[[360,751],[360-q,751+59*q],[360-15*q,751+104*q],[360+15*q,751+138*q]];
+      ribbon(g,pts,17,'#f4e0b0',8);
+      for(const side of [-1,1]){const z=easeWindow(k.p,.31+side*.03,.87);
+        if(z>.02)ribbon(g,[[359,751+59*q],[359+side*35*z,751+59*q+24*z],[359+side*71*z,751+59*q+52*z]],9,'#e6c58e',11+side)}
+    }
   },
-  broto(g,k){const q=smooth01(k.p);seedPaper(g,360,724,.94,.25+tau*1.3,.6+.4*q);
-    plant(g,360,730,.12+.58*q,0,k.t)
+  broto(g,k){const q=easeWindow(k.p,.08,.78),bury=easeWindow(k.p,.66,.98);
+    seedPaper(g,360,724+31*bury,.94*(1-.75*bury),landedAngle,.6+.4*q);
+    if(q>.01)plant(g,360,730,.7*q,0,k.t)
   },
-  flor(g,k){const q=smooth01(k.p);plant(g,360,730,.7+.3*q,smooth01((q-.13)/.65),k.t);
-    const side=smooth01((q-.4)/.6);if(side>.03){plant(g,166,750,.42*side,.65*side,k.t+.6);plant(g,563,753,.53*side,.72*side,k.t+1)}
-    for(let i=0;i<6;i++)if(q>.55)star(g,236+(i*83)%267,230+70*sin(i*2)+q*19,5+q*6,i)
+  flor(g,k){const q=easeWindow(k.p,.04,.71),petal=easeWindow(k.p,.15,.64),bury=easeWindow(k.p,0,.22);
+    if(bury<1)seedPaper(g,360,755+15*bury,.235*(1-bury),landedAngle,1);
+    plant(g,360,730,.7+.3*q,petal,k.t);
+    const s1=easeWindow(k.p,.30,.82),s2=easeWindow(k.p,.40,.89);
+    if(s1>.03)plant(g,166,750,.42*s1,.48*easeWindow(k.p,.44,.82),k.t+.6);
+    if(s2>.03)plant(g,563,753,.53*s2,.63*easeWindow(k.p,.54,.89),k.t+1);
+    for(let i=0;i<3;i++)if(k.p>.5){const d=easeWindow(k.p,.5,.75),y=315+85*sin(i*2+.4*k.t)-25*d;
+      ovalPaper(g,190+i*140+18*sin(k.t*.9+i),y,5*d+1,3*d+1,k.t*.2+i,'#f5d785',44+i,1)}
   }
 };
 
 function gardenCamera(id,k){
-  const q=smooth01(k.p);
+  const q=easeWindow(k.p,.03,.94);
   let s=1,x=360,y=640;
   switch(id){
-    case 'queda':s=1.8+.5*q;x=130+230*q;y=250+474*q;break;
-    case 'fenda':s=2.75+.2*q;y=734;break;
-    case 'rega':s=1.5+1.15*smooth01((q-.18)/.76);y=480+250*q;break;
-    case 'raizes':s=2.65+.15*q;y=780+28*q;break;
-    case 'broto':s=2.65-.95*q;y=720-70*q;break;
-    case 'flor':s=1.7-.7*q;y=630;break;
+    case 'queda':s=mixGarden(1.55,2.15,q);x=mixGarden(235,360,q);y=mixGarden(418,680,q);break;
+    case 'fenda':{const p=easeWindow(k.p,.40,.98);s=mixGarden(2.15,1.35,p);y=mixGarden(680,570,p);break}
+    case 'rega':s=mixGarden(1.35,2.05,q);y=mixGarden(570,700,q);break;
+    case 'raizes':s=mixGarden(2.05,2.18,q);y=mixGarden(700,800,q);break;
+    case 'broto':s=mixGarden(2.18,1.55,q);y=mixGarden(800,660,q);break;
+    case 'flor':s=mixGarden(1.55,1.05,easeWindow(k.p,.06,.82));y=mixGarden(660,630,easeWindow(k.p,.06,.82));break;
   }
-  // O mundo cobre a tela; clamp evita revelar bordas fora do cenário.
-  x=Math.max(360/s,Math.min(720-360/s,x));
-  y=Math.max(640/s,Math.min(1280-640/s,y));
+  x=Math.max(360/s,Math.min(720-360/s,x));y=Math.max(640/s,Math.min(1280-640/s,y));
   return {s,x,y};
 }
 function gardenFrame(g,k,b){
   const {s,x,y}=gardenCamera(b.id,k);
   g.save();g.translate(360-s*x,640-s*y);g.scale(s,s);
-  garden(g,k,b.fundo);gardenShots[b.id](g,k);
-  g.restore();
+  garden(g,k,b.fundo);gardenShots[b.id](g,k);g.restore();
+}
+function gardenTransition(g,A,B,q,k){
+  const cut=RS.story.beats.slice(1).reduce((a,b)=>Math.abs(k.t-b.t)<Math.abs(k.t-a.t)?b:a,RS.story.beats[1]);
+  // Virada de página só na abertura/fechamento do corte subterrâneo; nas
+  // demais cenas o enquadramento casado e a dissolução preservam o objeto.
+  if(cut.id==='raizes'||cut.id==='broto')RS.TRANS.page(g,A,B,q,k);
+  else RS.TRANS.fade(g,A,B,q,k);
 }
 
 const shots={
@@ -228,13 +277,14 @@ const shots={
     mail(g,357,640+91*k.p,.7,-.13)
   }
 };
+const gardenMode=RS.story.beats.every(b=>Object.hasOwn(gardenShots,b.id));
 RS.define({
-  step:12,scenes:RS.story.beats.map(b=>{
+  step:gardenMode?15:12,scenes:RS.story.beats.map(b=>{
     if(!Object.hasOwn(shots,b.id))throw Error('Cena sem direção artística');
     return (g,k)=>{if(Object.hasOwn(gardenShots,b.id))gardenFrame(g,k,b);else {sky(g,k,b.fundo);shots[b.id](g,k)}}
   }),
   after:(g,k)=>{RS.grain(g,.16,0,{blend:'multiply',scale:1.4});RS.grain(g,.08,.3,{blend:'screen'})},
-  transition:'tear',transDur:.26,
-  caption:{font:'sans-serif',size:47,weight:800,x:344,y:942,color:'#fffbee',hi:'#ffdc3d',
-    stroke:'#151833',sw:8,maxw:540,upper:true,space:15,pop:true}
+  transition:gardenMode?gardenTransition:'tear',transDur:gardenMode ? .56 : .26,
+  caption:{font:'sans-serif',size:gardenMode?42:47,weight:800,x:344,y:gardenMode?1050:942,color:'#fffbee',hi:'#ffdc3d',
+    stroke:'#151833',sw:8,maxw:gardenMode?625:540,upper:true,space:gardenMode?10:15,pop:true}
 });

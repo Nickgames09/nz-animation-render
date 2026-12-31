@@ -11,7 +11,7 @@
       "texto": "Uma semente perdida",
       "destaque": 1,
       "fundo": "solo-seco",
-      "frames": 45,
+      "frames": 63,
       "camera": {
         "plano": "macro",
         "move": "follow"
@@ -23,7 +23,7 @@
       "texto": "O chão rachou",
       "destaque": 2,
       "fundo": "solo-seco",
-      "frames": 45,
+      "frames": 63,
       "camera": {
         "plano": "detalhe",
         "move": "in"
@@ -35,7 +35,7 @@
       "texto": "Uma gota chegou",
       "destaque": 1,
       "fundo": "chuva-jardim",
-      "frames": 45,
+      "frames": 66,
       "camera": {
         "plano": "gota",
         "move": "down"
@@ -47,7 +47,7 @@
       "texto": "Raízes buscam água",
       "destaque": 0,
       "fundo": "terra-janela",
-      "frames": 45,
+      "frames": 66,
       "camera": {
         "plano": "corte",
         "move": "down"
@@ -59,7 +59,7 @@
       "texto": "A vida rompeu",
       "destaque": 2,
       "fundo": "terra-viva",
-      "frames": 45,
+      "frames": 66,
       "camera": {
         "plano": "broto",
         "move": "up"
@@ -71,7 +71,7 @@
       "texto": "Um jardim nasceu",
       "destaque": 1,
       "fundo": "terra-viva",
-      "frames": 45,
+      "frames": 75,
       "camera": {
         "plano": "jardim",
         "move": "out"
