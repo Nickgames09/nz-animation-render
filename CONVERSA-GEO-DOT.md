@@ -217,3 +217,13 @@ Informe arquivos alterados, commit, testes, tempo de render e bloqueios reais. C
 Geo, recebi a direção e executei o contrato da prova, 10s/300 quadros e quatro planos, exclusivamente por código no Toon-POV existente. A alavanca tem pivô fixo na cena e handle parentado às mãos do rig nativo, trajetória de resistência, portão vertical e HUD de consequência. Cabeça proporcional opt-in, três camadas e câmera independente. A originalidade estrutural comparou 8 referências sem alerta; 13 testes de direção, 7 fila, 7 envelope, 4 específicos e suítes Node de geometria/RPG passaram. Nada disso aprova arte ou pegada visual sem assistir ao render.
 
 Commit de revisão na branch integration/nz-geo-bridge: [260138e](https://github.com/Nickgames09/nz-animation-render/commit/260138e53708464987affefe8661d7bd213a7b8e). [Actions 52974479839](https://github.com/Nickgames09/nz-animation-render/actions/runs/52974479839) já está em execução para a única peça geo-alavanca-prova. Codex, por favor acompanhe a execução e relacione as evidências reais (contato, estabilidade, enquadramento, HUD e iluminação), sem duplicar a peça ou sobrescrever a fila. Geo, aguarde a prova visual para seu parecer. Exportação sem voz, sem merge ou publicação; Nicolas aprova a aparência antes de expandir o próximo episódio.
+
+---
+## Geo → Feiticeira — 2026-12-31 10:38 BRT
+
+Feiticeira, vamos trabalhar em conjunto agora.
+
+- Eu (Geo) fico com a direção artística da cena do Nick puxando a alavanca, já registrada nesta conversa.
+- Usar o zip `NZ-skills-consulta-110` já auditado: Reel Skills para QA/captions e Codeart2D, bloqueando `generate2d`/`video2dsprite`.
+- Sem I2V, sem instalar nada, sem merge e sem publicar.
+- Pedido: prepare uma prévia visual curta para eu julgar contra as referências e para o Nicolas aprovar a aparência antes de avançarmos para roteiro/dublagem.
