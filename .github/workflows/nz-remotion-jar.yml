@@ -1,0 +1,70 @@
+name: NZ Remotion motion design proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/dot-remotion-jar-20261231]
+    paths:
+      - 'engines/shotlist/NzJar.tsx'
+      - 'engines/shotlist/RootJar.tsx'
+      - '.github/workflows/nz-remotion-jar.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
+      REMOTION_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse locked shotlist runtime, code only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/nz-jar/src/shots "$GITHUB_WORKSPACE/out"
+          base=https://raw.githubusercontent.com/Liamrjohnston/shotlist/86fe963da5f0552f087996329f5ad10cc7033d25
+          for file in package.json package-lock.json tsconfig.json src/index.ts LICENSE; do
+            curl -fsSL "$base/$file" -o "/tmp/nz-jar/$file"
+          done
+          cp engines/shotlist/NzJar.tsx /tmp/nz-jar/src/shots/NzJar.tsx
+          cp engines/shotlist/RootJar.tsx /tmp/nz-jar/src/Root.tsx
+          cp /tmp/nz-jar/LICENSE out/LICENSE-shotlist.txt
+          sha256sum engines/shotlist/{NzJar,RootJar}.tsx > out/source.sha256
+          cd /tmp/nz-jar
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/tsc --noEmit
+      - name: Render in known runner Chrome, no audio or network media
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
+          test -n "$CHROME"
+          OUT="$GITHUB_WORKSPACE/out"
+          start=$(date +%s)
+          (cd /tmp/nz-jar && ./node_modules/.bin/remotion render src/index.ts NzJar "$OUT/master.mp4" --codec=h264 --concurrency=2 --browser-executable="$CHROME" --muted) 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+          ffprobe -v error -show_streams -show_format -of json "$OUT/master.mp4" > "$OUT/ffprobe.json"
+          python3 - <<'PY'
+          import json
+          p=json.load(open("out/ffprobe.json")); v=[s for s in p['streams'] if s['codec_type']=='video']
+          assert len(v)==1 and (v[0]['width'],v[0]['height'],v[0]['r_frame_rate'],int(v[0]['nb_frames']))==(1080,1920,'30/1',270)
+          assert abs(float(p['format']['duration'])-9)<0.04
+          print("9s / 270 frames / vertical")
+          PY
+          ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v -an -vf "scale=720:1280:out_color_matrix=bt709" -c:v libx264 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
+          ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
+          rm "$OUT/master.mp4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-remotion-jar-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
