@@ -6,7 +6,7 @@ const allowed=pathToFileURL(root+'/').href,hash=b=>createHash('sha256').update(b
 try{
  const page=await browser.newPage({viewport:{width:720,height:1280},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  await page.route('**/*',r=>r.request().url().startsWith(allowed)?r.continue():r.abort());
- await page.goto(pathToFileURL(path.join(root,'index.html')).href,{waitUntil:'load'});await page.waitForFunction(()=>window.__ready,{timeout:30000});
+ await page.goto(pathToFileURL(path.join(root,'index.html')).href,{waitUntil:'load'});try{await page.waitForFunction(()=>window.__ready,{timeout:30000});}catch(e){throw Error('Runtime initialization failed: '+errors.join(' | '),{cause:e});}
  if(await page.evaluate(()=>window.__error))throw Error(await page.evaluate(()=>window.__error));
  async function capture(f,quality=.94,inspect=false){
   const result=await page.evaluate(({t,quality,inspect})=>{window.renderAt(t);const c=document.getElementById('c'),s=window.nzState();let qa=null;
