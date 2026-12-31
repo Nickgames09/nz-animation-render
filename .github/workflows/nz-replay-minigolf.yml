@@ -1,7 +1,7 @@
 name: NZ • Reel Event Replay — mini-golfe original
 on:
   push:
-    branches: [test/dot-native-replay-minigolf-20261231]
+    branches: [test/dot-native-replay-minigolf-20261231, fix/codex-dot-minigolf-legenda-20261231]
     paths: [engines/reel-replay-minigolf/.render-once]
 permissions:
   contents: read
