@@ -31,9 +31,10 @@ def build(kit,dest):
  require(story.count("RS.define(")==1 and "R3.make(" not in story and "rocket" not in story.lower(),"Stock scene leaked")
  b={"id":"nz-replay-minigolf","title":"Replay ilustrativo de mini-golfe","size":[720,1280],"duration":9,"fps":60,"beats":[]}
  offset=0
- for id,frames,words,key in [("rolando",126,["A","BOLA","ROLA"],1),("trilha",270,["VEJA","O","CAMINHO"],2),("copo",144,["CAIU","NO","COPO"],0)]:
+ for id,frames,words,key in [("rolando",126,["A","BOLA","ROLA"],1),("trilha",286,["VEJA","O","CAMINHO"],2),("copo",128,["CAIU","NO","COPO"],0)]:
   d=frames/60;line=" ".join(words);marks=[{"word":w,"key":j==key,"start":offset+.42*d*j/len(words),"end":offset+.42*d*(j+1)/len(words)} for j,w in enumerate(words)]
-  b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset+=d
+  b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset=round(offset*b["fps"]+frames)/b["fps"]
+ require(b["beats"][-1]["words"][0]["start"]==412/b["fps"],"Cup caption out of sync")
  require(abs(offset-9)<1e-9,"Timeline duration")
  require(dest.resolve().parent==kit.resolve(),"Destination outside kit")
  dest.mkdir(exist_ok=False);shutil.copyfile(kit/"LICENSE",dest/"LICENSE")

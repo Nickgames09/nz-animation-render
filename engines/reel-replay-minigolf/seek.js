@@ -2,9 +2,14 @@
  const m=window.SHOWCASE;if(m.fps!==60||m.duration!==9||m.cues.length!==0||RS.def.step!==60)throw Error("grid");
  const frames=[0,1,120,240,360,374,411,539],order=[...frames,...[...frames].reverse()],warm=window.NZ_REPLAY_PREWARM;
  if(!warm||warm.count!==16||JSON.stringify(warm.order)!==JSON.stringify(order))throw Error("prewarm");
+ const cupBeat=globalThis.STORY.beats.find(b=>b.id==="copo");
+ const cupTime=cupBeat.words[0].start;
+ const cupFrame=Math.round(cupTime*m.fps);
+ if(!Number.isFinite(cupTime)||Math.abs(cupTime*m.fps-cupFrame)>1e-8)throw Error("off-grid caption");
  let minFit=Infinity,minGhost=Infinity,firstDone=null,fall=0,prev=Infinity,bb=[Infinity,Infinity,-Infinity,-Infinity],minWidth=Infinity;
  for(let i=0;i<540;i++){
   const q=NZ_REPLAY.qa(i/60);if(q.z>prev+1e-9)throw Error("reversed");
+  if(q.done!==(i>=cupFrame))throw Error("caption and scoreboard disagree at "+i);
   prev=q.z;if(q.cupFit!==null){fall++;minFit=Math.min(minFit,q.cupFit);}
   minGhost=Math.min(minGhost,q.minGhostGap);
   if(q.done&&firstDone===null)firstDone=i;
