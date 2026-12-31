@@ -116,7 +116,7 @@ const TEMA = {
     { s: "GATILHO GÁS", q: [960, 1180], alvo: [98, 294], pos: [12, 78] },
     { s: "RESETANDO", q: [1210, 1470], alvo: [206, 288], pos: [118, 78] },
     { s: "NÃO É O ESTÔMAGO", q: [1500, 1760], alvo: [134, 232], pos: [96, 84] },
-    { s: "SOLUÇA OU SEGURA", q: [1790, 1975], alvo: [104, 128], pos: [92, 104] },
+    { s: "SOLUÇA OU SEGURA", q: [1790, 1975], alvo: [134, 232], pos: [92, 104] },
   ],
   fora: {
     ferida: [150, 238], corte: [[0, -1], [0, 1]], abertura: 0.01, sangue: 0,
