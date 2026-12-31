@@ -1,0 +1,82 @@
+{
+  "titulo": "A lanterna do bosque",
+  "tema": "Jardineira explora trilha cotidiana, cruza pedras do riacho, recupera lanterna perdida e a pendura no mirante para iluminar caminho ao anoitecer",
+  "estilo": "reel-skills-pixel-16bit",
+  "direcao": "lanterna",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "trilha",
+      "acao": "seguir_trilha_viva_do_bosque",
+      "texto": "No bosque...",
+      "destaque": 1,
+      "fundo": "bosque-por-do-sol",
+      "frames": 54,
+      "camera": {
+        "plano": "lateral",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "margem",
+      "acao": "notar_lanterna_perdida_na_margem",
+      "texto": "Algo brilhou!",
+      "destaque": 1,
+      "fundo": "riacho",
+      "frames": 54,
+      "camera": {
+        "plano": "margem",
+        "move": "right"
+      }
+    },
+    {
+      "id": "pedras",
+      "acao": "pisar_pedras_para_cruzar_riacho",
+      "texto": "Cruze as pedras",
+      "destaque": 2,
+      "fundo": "riacho",
+      "frames": 54,
+      "camera": {
+        "plano": "travessia",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "pegar",
+      "acao": "agachar_e_recolher_lanterna",
+      "texto": "Pegue a lanterna",
+      "destaque": 2,
+      "fundo": "margem-verde",
+      "frames": 54,
+      "camera": {
+        "plano": "gesto",
+        "move": "hold"
+      }
+    },
+    {
+      "id": "subir",
+      "acao": "subir_degraus_com_lanterna_na_mao",
+      "texto": "Suba ao mirante",
+      "destaque": 2,
+      "fundo": "encosta",
+      "frames": 54,
+      "camera": {
+        "plano": "subida",
+        "move": "up"
+      }
+    },
+    {
+      "id": "acender",
+      "acao": "pendurar_lanterna_e_revelar_trilha",
+      "texto": "O caminho acendeu!",
+      "destaque": 2,
+      "fundo": "mirante-anoitecer",
+      "frames": 60,
+      "camera": {
+        "plano": "reveal",
+        "move": "right"
+      }
+    }
+  ]
+}

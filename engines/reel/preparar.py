@@ -44,6 +44,13 @@ def adapt(src, style, direcao=None):
             raise ValueError('Direção de blocos não autorizada')
         entry=entries[direcao or 'farol']
         prefix='let T, env; const M={}, G={};\n'
+    elif style=='reel-skills-pixel-16bit':
+        if direcao!='lanterna':
+            raise ValueError('Direção pixel não autorizada')
+        # Paleta, grade e quatro rotinas genéricas do story.js pinado.
+        keys=['{ seg, lerp, clamp, hash, fbm }','px','ball','hills']
+        entry='lanterna.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -75,6 +82,18 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
+    if row['id']=='reel-skills-pixel-16bit':
+        # Mapa de templates aprovado: confirmar licença e runtime usados.
+        allowed={
+            'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',
+            'kit/story-kit.js':'46bb1c28b030a2e64519baba570974a88b7042e7',
+            'kit/word-captions.js':'5c3a550040fcf463583774d96a9f27a95486ede6',
+            'kit/pixel-font.js':'10558fdeb0cfb47fcc0f10c37a98a02c169dea6a',
+        }
+        for rel,expected in allowed.items():
+            real=subprocess.check_output(['git','hash-object',str(kit/rel)],text=True).strip()
+            if real!=expected:
+                raise ValueError('Runtime/licença pixel divergente: '+rel)
     package=brief(plan)
     adapter=adapt(src.read_text(),row['id'],plan.get('direcao'))
     dest=kit/'nz'

@@ -44,3 +44,5 @@
 - Estação do Vale, branch test/dot-reel-blocos-estacao-20261231: nova peça 405f/13,5s/30 poses, 47 encaixes, miniatura com estação, trilhos/sinal e trem civil de duas carruagens. Teste local contato/folgas/AABB e câmera PASS, adapter original pinado preserva Farol/Papel. Única prévia 720 nativa, até 5MB, retenção 1 dia, Actions público padrão. Render/arte pendentes. Sem merge/publicação.
 
 - Estação do Vale, run 52985996624 Success: 477s render, 405f/13,5s 720p nativo BT.709/30 CFR, prévia 3,12MB mudo, PTS sem gap, 405 hashes únicos, near-still 3/404 (0,74%), sem freeze/preto. 27+3 quadros verificados: encaixes, estação e chegada civil legíveis; placa parcialmente oculta e cenário simples. QA artístico pendente; sem merge/publicação.
+
+- Lanterna do bosque pixel16bit, branch test/dot-reel-pixel16-lanterna-20261231: 6 planos/330f/11s, 144×256 grade e 16 cores, 30 instantes/reais, personagem/passo, 476 contatos de pé e 106 encaixes da lanterna na mão verificados localmente. Seis blobs allowlist/MIT verificados. Workflow rascunho fora de .github/workflows sem on; aguardando aval para render único. Farol/Estação/Papel preservados; sem publicação/merge.
