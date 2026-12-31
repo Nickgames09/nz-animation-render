@@ -45,6 +45,16 @@ class GeoRequestTests(unittest.TestCase):
                     else:
                         with self.assertRaises(ValueError):
                             validate_request(root,req|{"modo":mode})
+    def test_roundfolk_isolated_review(self):
+        req={"schema":1,"id":"geo-roundfolk-01","motor":"toonshorts-roundfolk","peca":"palco","modo":"prova"}
+        with self.assertRaises(ValueError):validate_request(ROOT,req)
+        r=validate_request(ROOT,req,expected_motor="toonshorts-roundfolk")
+        self.assertEqual(r["frames"],180)
+        self.assertFalse(r["publicacao"])
+        self.assertEqual(r["homologacao"],"pendente")
+        with self.assertRaises(ValueError):validate_request(ROOT,req|{"modo":"episodio"},expected_motor="toonshorts-roundfolk")
+        with self.assertRaises(ValueError):validate_request(ROOT,self.req,expected_motor="toonshorts-roundfolk")
+
     def test_missing_piece(self):
         with self.assertRaises(ValueError):
             validate_request(ROOT,self.req|{"peca":"nao-existe"})
