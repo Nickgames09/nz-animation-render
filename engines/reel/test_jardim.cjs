@@ -11,6 +11,21 @@ function check(plan) {
   sandbox.RS={story:{beats:plan.planos},seg:(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),define:d=>sandbox.dir=d,grain:()=>{}};
   vm.runInNewContext(source,sandbox);
   assert.equal(sandbox.dir.scenes.length,plan.planos.length);
+  if(plan.titulo==='O jardim da semente'){
+    assert.equal(typeof sandbox.gardenCamera,'function');
+    const levels=new Set();
+    for(const p of plan.planos)for(let i=0;i<=8;i++){
+      const {s,x,y}=sandbox.gardenCamera(p.id,{p:i/8});
+      assert(s>=1);
+      assert(x-360/s>=-1e-8 && x+360/s<=720+1e-8);
+      assert(y-640/s>=-1e-8 && y+640/s<=1280+1e-8);
+      levels.add(Math.round(s*10));
+    }
+    assert(levels.size>=10);
+    assert(sandbox.gardenCamera('fenda',{p:.5}).s>=2.75);
+    assert(sandbox.gardenCamera('raizes',{p:.5}).s>=2.6);
+  }
+
   for(const f of sandbox.dir.scenes)for(let i=0;i<=8;i++){
     events.length=0;f(g,{p:i/8,u:i/8,t:i/8});assert(events.length>0);
   }
@@ -20,4 +35,4 @@ assert.equal(next.planos.reduce((n,p)=>n+p.frames,0),270);
 assert.equal(new Set(next.planos.map(p=>p.id)).size,6);
 assert(!next.planos.some(p=>previous.planos.some(a=>a.id===p.id||a.acao===p.acao)));
 check(previous);check(next);
-console.log('12 planos, 108 amostras de geometria finita; 270 quadros previstos na peça nova');
+console.log('12 planos, 108 amostras de geometria finita e câmera sem bordas; 270 quadros previstos na peça nova');

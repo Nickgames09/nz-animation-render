@@ -24,3 +24,5 @@
 - Registro integrado às provas de #19, #21 e #22. No catálogo de 115 IDs (83 estilos e 32 apoios), dois estilos com vínculo explícito. Sete motores no registro, cinco candidatos para revisão, zero aprovações de arte registradas. O pack de papel aceita consulta vertical a 30 fps. Outros 65 packs Reel bloqueados. Oito testes do registro passaram. Sem execução pelo seletor.
 
 - test/reel-paper-jardim-20261231: peça inédita jardim (270 quadros), 108 amostras locais finitas nas duas direções. Novo fluxo teste com originalidade contra correio, master/proxy BT.709 e recibo. Render e QA visual ainda pendentes. Sem merge/publicação.
+
+- Jardim V1 Actions 52976211035: 210s de render, 9s/270 quadros, master/proxy BT.709, recibo e integridade conferidos. Visual revelou objeto pequeno e composição repetitiva; V2 adiciona câmera opt-in por plano com enquadramento limitado, 108 amostras e teste de cobertura. Novo render/arte pendentes.

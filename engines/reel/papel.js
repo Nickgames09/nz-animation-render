@@ -181,6 +181,29 @@ const gardenShots={
   }
 };
 
+function gardenCamera(id,k){
+  const q=smooth01(k.p);
+  let s=1,x=360,y=640;
+  switch(id){
+    case 'queda':s=1.8+.5*q;x=130+230*q;y=250+474*q;break;
+    case 'fenda':s=2.75+.2*q;y=734;break;
+    case 'rega':s=1.5+1.15*smooth01((q-.18)/.76);y=480+250*q;break;
+    case 'raizes':s=2.65+.15*q;y=780+28*q;break;
+    case 'broto':s=2.65-.95*q;y=720-70*q;break;
+    case 'flor':s=1.7-.7*q;y=630;break;
+  }
+  // O mundo cobre a tela; clamp evita revelar bordas fora do cenário.
+  x=Math.max(360/s,Math.min(720-360/s,x));
+  y=Math.max(640/s,Math.min(1280-640/s,y));
+  return {s,x,y};
+}
+function gardenFrame(g,k,b){
+  const {s,x,y}=gardenCamera(b.id,k);
+  g.save();g.translate(360-s*x,640-s*y);g.scale(s,s);
+  garden(g,k,b.fundo);gardenShots[b.id](g,k);
+  g.restore();
+}
+
 const shots={
   ...gardenShots,
   carta(g,k){mail(g,355,555+29*sin(k.u*5),1.28+.13*k.p,-.09+.22*k.p);
@@ -208,7 +231,7 @@ const shots={
 RS.define({
   step:12,scenes:RS.story.beats.map(b=>{
     if(!Object.hasOwn(shots,b.id))throw Error('Cena sem direção artística');
-    return (g,k)=>{if(Object.hasOwn(gardenShots,b.id))garden(g,k,b.fundo);else sky(g,k,b.fundo);shots[b.id](g,k)}
+    return (g,k)=>{if(Object.hasOwn(gardenShots,b.id))gardenFrame(g,k,b);else {sky(g,k,b.fundo);shots[b.id](g,k)}}
   }),
   after:(g,k)=>{RS.grain(g,.16,0,{blend:'multiply',scale:1.4});RS.grain(g,.08,.3,{blend:'screen'})},
   transition:'tear',transDur:.26,
