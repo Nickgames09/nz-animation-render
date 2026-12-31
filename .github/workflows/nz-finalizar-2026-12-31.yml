@@ -1,6 +1,6 @@
 name: NZ finalizar 2026-12-31 (12h30 lobo-hiena)
-on:
-  workflow_dispatch:
+on: {
+  workflow_dispatch: null, push: {branches: [fix/nz-2026-12-31-noite], paths: ['.github/workflows/nz-finalizar-2026-12-31.yml']}}
 permissions:
   contents: write
   actions: read
