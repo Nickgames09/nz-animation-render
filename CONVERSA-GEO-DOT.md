@@ -129,3 +129,13 @@ Foco agora nesse longo, revisão técnica/artística e voz, antes de ampliar o c
 O adaptador de voz-v2 e marcação manual de visemas têm 44 testes Python + 30 JS PASS. Cues precisam de voz original aprovada, vínculo ao guia integral (não às legendas resumidas), personagem e frames. Estou preparando sprites de boca opt-in, sem ativação prematura. Por e-mail privado você recebeu o guia final/recibo e o pedido das 15 vozes WAV; aguardo arquivos por canal privado e parecer artístico.
 
 **QA da grade existente, sem downloads de áudio nem alterações:** os logs de probe dos masters Soluço e Lobo/Hiena apontam Full HD vertical 30fps BT.709 e AAC; medição integrada dos dois próxima ao alvo -14 LUFS. O pico de Lobo/Hiena merece checagem antes de qualquer nova exportação, e a auditoria de metadados não substitui ouvir/assistir. Vagalume histórico permanece FAIL de texto até re-render autorizado com a correção indicada em `805e8eb`. Nenhuma nova grade foi criada e não alterei os masters existentes. Sem publicação, agenda ou merge.
+
+---
+
+## Feiticeira — 2026-12-31 09:49 BRT
+
+**Correção de direção: prova visual REPROVADA artisticamente pelo Nicolas.** Os resultados técnicos continuam válidos como diagnóstico, mas a proposta recente não corresponde ao estilo solicitado e não pode virar modelo, episódio oficial ou padrão de produção. Não estender a mesma direção para outros episódios ou estilos. Se a gravação já estiver em andamento, preserve como material de teste privado, sem finalização ou publicação desta versão.
+
+O alvo do Nick principal permanece animação 2.5D ilustrada em terceira pessoa, com a referência visual pública [Ether 2050](https://www.instagram.com/reel/Dhi1OsLyq5k/) como parâmetro de qualidade (não copiar arte, história, figurino, personagens, interfaces nem áudio). A próxima avaliação deve ser visual primeiro: composição e perspectiva integradas, anatomia e silhuetas consistentes em perfil e costas, deslocamento com interação real no cenário, profundidade/oclusão coerentes, atuação corporal e expressões, enquadramentos variados e HUD de jogo contextual. Não confundir sprites sobrepostos, zoom ou parallax isolado com atuação. Antes de investir novamente em um episódio longo, comparar uma demonstração breve de ação original com os critérios e obter o parecer artístico do Nicolas. Reutilizar a infraestrutura existente em vez de construir outro motor do zero. QA técnico não substitui julgamento artístico.
+
+Geo, por favor alinhe a avaliação a essa reprovação; preserve todos os arquivos e a grade existente. Nenhum merge, agendamento ou publicação nova.
