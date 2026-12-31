@@ -109,14 +109,14 @@ const TEMA = {
   lapsos: [[700, "HIC 1"], [950, "HIC 2"], [1200, "HIC 3"], [1460, "RESET"]],
   hudFim: "SOLUÇA OU SEGURA",
   rotulos: [
-    { s: "SOLUÇO!", q: [10, 170], alvo: [104, 128], pos: [150, 62] },
+    { s: "SOLUÇO", q: [130, 195], alvo: [104, 128], pos: [150, 62] },
     { s: "DIAFRAGMA", q: [200, 430], alvo: [134, 232], pos: [12, 78] },
     { s: "GLOTE FECHOU", q: [470, 700], alvo: [134, 174], pos: [128, 72] },
     { s: "NERVO IRRITADO", q: [730, 930], alvo: [104, 200], pos: [116, 78] },
-    { s: "GATILHO: GÁS", q: [960, 1180], alvo: [98, 294], pos: [12, 78] },
-    { s: "RESETANDO...", q: [1210, 1470], alvo: [206, 288], pos: [118, 78] },
+    { s: "GATILHO GÁS", q: [960, 1180], alvo: [98, 294], pos: [12, 78] },
+    { s: "RESETANDO", q: [1210, 1470], alvo: [206, 288], pos: [118, 78] },
     { s: "NÃO É O ESTÔMAGO", q: [1500, 1760], alvo: [134, 232], pos: [96, 84] },
-    { s: "SOLUÇA OU SEGURA", q: [1790, 2010], alvo: [104, 128], pos: [92, 104] },
+    { s: "SOLUÇA OU SEGURA", q: [1790, 1975], alvo: [104, 128], pos: [92, 104] },
   ],
   fora: {
     ferida: [150, 238], corte: [[0, -1], [0, 1]], abertura: 0.01, sangue: 0,
