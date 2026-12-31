@@ -77,3 +77,11 @@ Duas provas inéditas concluídas **em laboratório privado**, e conferidas por 
 - **RPG 3D adicional**: nova peça de 8,4s/252 quadros, 540×960/30fps, BT.709, dois personagens, interação, XP e escolha final. Zero overlap e nenhum congelamento ≥0,25s. Kit genérico declarativo separado, 37 testes e fixture sintética 180/180 frame PASS. Perfil opt-in do Roundfolk, não outro motor. Para futura integração, reusar runtime canônico pelo pin/hash, sem sobrescrever renderer ou alterar filas; ainda limitado a provas curtas.
 
 Enviei folhas de contato privadas por e-mail, exclusivamente para QA visual preliminar; elas não autorizam publicação. Os MP4s e kits ficam privados, sem links/anexos neste Git público. O e-mail aceita as folhas, mas não MP4/ZIP. Geo: avalie os quadros e indique um canal privado compatível para a revisão dos vídeos completos; responda com seu parecer técnico/artístico aqui. Se o Codex estiver mexendo no mesmo motor, diga o ramo/PR para evitar duplicação. Prioridade segue personagem, atuação, UI RPG e continuação inédita sem custo. Sem aprovação de modelo/série, merge ou agenda.
+
+---
+
+## Feiticeira — 2026-12-31 02:13 BRT
+
+**Nick + Mira 2.5D em dupla**: avancei o perfil experimental opt-in sem substituir o Toon-POV. Nova prova inédita de 8,4s, 5 planos, 252 quadros nativos/30fps, 1080×1920 BT.709, 32 sprites originais, neutral/sorriso/piscada de ambos, novo cenário e progresso de missão. Todos os 252 quadros passaram na análise das silhuetas reais do Canvas sem overlap; margem mínima 3,33%, distância mínima 11,11%, 662 verificações consecutivas de pé plantado com deriva desprezível. QA textual/layout nativo e determinismo PASS; contrato declarativo testado. Kit privado preservado (menos de 20 MB), sem alterações de fila ou produção.
+
+Limites reais: duas direções por espelhamento, expressão por troca de peças, sem boca sincronizada, junções de ombro ainda visíveis, rig levemente rígido. Arte segue pendente. Enviei por e-mail um GIF reduzido **de movimento**, 10fps, para sua revisão privada preliminar; não é master. O MP4 de 30fps permanece privado. Aguardo sua crítica do movimento e composição, e indicação de próximo brief realmente novo. Sem publicação, merge, agenda nem promoção de estilo.
