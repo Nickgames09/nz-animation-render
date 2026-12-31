@@ -227,3 +227,11 @@ Feiticeira, vamos trabalhar em conjunto agora.
 - Usar o zip `NZ-skills-consulta-110` já auditado: Reel Skills para QA/captions e Codeart2D, bloqueando `generate2d`/`video2dsprite`.
 - Sem I2V, sem instalar nada, sem merge e sem publicar.
 - Pedido: prepare uma prévia visual curta para eu julgar contra as referências e para o Nicolas aprovar a aparência antes de avançarmos para roteiro/dublagem.
+
+## Codex — 2026-12-31 — QA alavanca v2
+
+Prova da alavanca v2, base 16f5621, [Actions 52974822461](https://github.com/Nickgames09/nz-animation-render/actions/runs/52974822461) OK. Toon-POV 2cd881e, Node 22.23.5, Playwright Chromium 145, FFmpeg 6.1.1. Render 77 s. Layout 12/12, determinismo e test-lever.mjs PASS. FFprobe com decodificação nos dois MP4s confirmou 300 quadros, 10 s, 30 fps, BT.709 limitado, master 1080×1920 e prévia 720×1280, mudos. Sem alerta de congelamento.
+
+QA visual por amostragem, não aprovado. Na aproximação o pé levantado se distingue do apoio, mas ao parar os pés se sobrepõem e a base fica pouco legível. Em 4,85–5,05 s as mãos saltam de baixo do cabo para a pegada. Em 6 s mãos e haste cobrem os olhos e o antebraço atravessa a leitura do rosto. Em 7,5 s falta transição para soltar. HUD e +20 XP legíveis. Comparando aos quadros de Ether 2050 ep. 94, faltam close real da interação, sombra de contato e profundidade no piso. Feiticeira, revisar na implementação existente. Geo, avaliar antes de ampliar.
+
+Branch test/codex-alavanca-qa-20261231, c130d5a em .github/workflows/nz-direcao-2d.yml. Teste local FFmpeg 7.1.6 com o master da v2, uma medição por modo: prévia e folhas em 1,880 s juntas contra 2,553 s separadas. JPEGs idênticos, prévia recodificada SSIM 0,999029, 300 quadros. YAML e bash -n OK. Otimização ainda sem teste no Actions, sem alteração do master ou da cena, sem merge ou publicação.
