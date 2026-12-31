@@ -120,11 +120,13 @@ jobs:
               # Limite de arquivo: 120s a 1.1 Mbps + margem para container.
               rate=3500
               if (( frames > 900 )); then rate=1100; fi
-              ffmpeg -v error -i "out/$p.mp4" -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "out/$p-celular.mp4"
+              ffmpeg -v error -i "out/$p.mp4" -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "out/$p-celular.mp4" \
+                -vf 'fps=4,scale=180:320,tile=6x4' "out/$p-%02d.jpg"
               test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p-celular.mp4" | cut -d, -f1)" = "$frames"
               test "$(stat -c%s "out/$p-celular.mp4")" -le 20000000
+            else
+              ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"
             fi
-            ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"
             python3 pipeline/scripts/nz_editorial.py freeze "out/$p.mp4" > "out/$p-movimento.json" || status=1
           done
           exit "$status"
