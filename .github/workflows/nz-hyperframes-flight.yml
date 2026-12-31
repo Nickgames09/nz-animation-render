@@ -1,0 +1,51 @@
+name: NZ HyperFrames code-only flight
+on:
+  push:
+    branches: [test/dot-hyperframes-flight-20261231]
+    paths:
+      - 'engines/hyperframes/flight.html'
+      - '.github/workflows/nz-hyperframes-flight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Render NZ SVG + CSS with existing pinned HyperFrames
+        run: |
+          set -euo pipefail
+          command -v ffmpeg && command -v ffprobe
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          export OUT="$GITHUB_WORKSPACE/out"
+          sha256sum engines/hyperframes/flight.html > "$OUT/source.sha256"
+          npx -y hyperframes@0.10.51 --version | tee "$OUT/version.txt"
+          npx -y hyperframes@0.10.51 init /tmp/hf-nz-flight
+          cp engines/hyperframes/flight.html /tmp/hf-nz-flight/index.html
+          start=$(date +%s)
+          (cd /tmp/hf-nz-flight && npx -y hyperframes@0.10.51 render --fps 30 --quality delivery -o "$OUT/master.mp4") 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
+          ffprobe -v error -show_format -show_streams -of json "$OUT/master.mp4" > "$OUT/ffprobe.json"
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/ffprobe.json")); s=[v for v in d["streams"] if v["codec_type"]=="video"]
+          assert len(s)==1 and s[0]["width"]==1080 and s[0]["height"]==1920
+          assert int(s[0]["nb_frames"])==270 and s[0]["r_frame_rate"]=="30/1"
+          assert abs(float(d["format"]["duration"])-9)<0.05
+          print("270 frames, 9s, vertical")
+          PY
+          ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v:0 -an -c:v libx264 -vf "scale=720:1280:out_color_matrix=bt709" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
+          ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
+          rm "$OUT/master.mp4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-hyperframes-flight-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
