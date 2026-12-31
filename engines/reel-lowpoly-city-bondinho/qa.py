@@ -7,6 +7,7 @@ def require(ok,why):
  if not ok:raise ValueError(why)
 def run(*a):return subprocess.check_output(a,text=True)
 require(r["frames"]==540 and r["fps"]==60 and abs(r["duration"]-r["frames"]/r["fps"])<1e-9,"Prepared duration grid mismatch")
+require(q["station_visibility_frames"]==540,"Missing station visibility check")
 require(q["poses"]==540 and q["fps"]==60 and q["unique_seeks"]==8 and q["deterministic"] is True and q["exact_rounds"]==2 and q["warmup_frames"]==16,"Native seek gate")
 require(q["max_cable_error"]<=.006 and q["min_city_clearance"]>=1.8 and q["min_station_clearance"]>=.07 and q["min_camera_corridor"]>=1 and q["arrival_frame"]==462 and q["travel_z"]>=24 and q["elevation_gain"]>=3.6,"Wheel/corridor/arrival gate")
 p=json.loads(run("ffprobe","-v","error","-show_streams","-show_format","-show_frames","-of","json",str(mp)));require(len(p["streams"])==1,"Video only")

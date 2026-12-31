@@ -31,9 +31,10 @@ def build(kit,dest):
  require(story.count("RS.define(")==1 and "R3.make(" not in story and "rocket" not in story.lower(),"Stock scene leaked")
  b={"id":"nz-lowpoly-city-bondinho","title":"Bondinho da praça ao mirante","size":[720,1280],"duration":9,"fps":60,"beats":[]}
  offset=0
- for id,frames,words,key in [("praca",126,["SAINDO","DA","PRAÇA"],2),("subida",270,["SUBINDO","A","CIDADE"],0),("mirante",144,["CHEGOU","AO","MIRANTE"],2)]:
+ for id,frames,words,key in [("praca",126,["SAINDO","DA","PRAÇA"],2),("subida",336,["SUBINDO","A","CIDADE"],0),("mirante",78,["CHEGOU","AO","MIRANTE"],2)]:
+  if id=="mirante":require(round(offset*b["fps"])==462,"Arrival caption must begin at frame 462")
   d=frames/60;line=" ".join(words);marks=[{"word":w,"key":j==key,"start":offset+.42*d*j/len(words),"end":offset+.42*d*(j+1)/len(words)} for j,w in enumerate(words)]
-  b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset+=d
+  b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset=round(offset*b["fps"]+frames)/b["fps"]
  require(abs(offset-9)<1e-9,"Timeline duration")
  require(dest.resolve().parent==kit.resolve(),"Destination outside kit")
  dest.mkdir(exist_ok=False);shutil.copyfile(kit/"LICENSE",dest/"LICENSE")
