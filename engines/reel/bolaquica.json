@@ -1,0 +1,83 @@
+{
+  "titulo": "A bola que quica cada vez menos",
+  "tema": "Ilustração original de caderno: bola quica sobre piso fixo com arcos parabólicos e redução de altura; deforma no contato e termina rolando. Constantes em unidades gráficas, não medição real.",
+  "estilo": "reel-skills-boil-line",
+  "direcao": "bolaquica",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "cair",
+      "acao": "queda_acelerada_ate_contato",
+      "texto": "A bola cai",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "primeiro",
+      "acao": "quicar_arco_maior",
+      "texto": "Ela quica alto",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "segundo",
+      "acao": "quicar_altura_menor",
+      "texto": "Menos energia mecânica",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "terceiro",
+      "acao": "quicar_arcos_reduzidos",
+      "texto": "Cada salto fica menor",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "ultimo",
+      "acao": "ultimos_quiques_menores",
+      "texto": "Até quase não subir",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "rolar",
+      "acao": "rolar_ancorada_apos_ultimo_contato",
+      "texto": "E termina rolando",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "caderno-piso-fixo",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}

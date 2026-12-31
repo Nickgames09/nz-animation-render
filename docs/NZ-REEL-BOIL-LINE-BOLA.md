@@ -1,0 +1,3 @@
+# Prova Boil Line: bola quicando
+
+Template MIT Reel Boil Line pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079. ink/fill/shape/circ e técnica de contorno ×8/s, separados das 60 poses físicas reais. Câmera/piso fixos, gravidade gráfica constante, 5 arcos com alturas decrescentes e 6 contatos, squash sem penetração e rotação ligada ao deslocamento. 576 estados, 83 de rolagem, deslocamento mínimo 0.3834px por frame, ápices 139.15, 78.27, 44.03, 24.77, 13.93 unidades do desenho; não medição física real. Prévia Canvas local 576 frames sem flags strict tanto com boil quanto neutralizado B=0; confirma movimento independente da textura. QA Chromium/arte pendente. Prova muda, sem mídia/demo, publicação, merge, agenda.
