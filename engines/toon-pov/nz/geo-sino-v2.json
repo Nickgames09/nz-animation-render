@@ -1,0 +1,558 @@
+{
+  "titulo": "O sino tocou antes",
+  "tema": "Um sino preso nas nuvens toca antes da hora e o eco engana Nick por três lugares até Mira achar a origem com a luneta",
+  "motor": "toon-pov",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "eco_nuvens",
+      "frames": 75,
+      "acao": "ouvir_eco",
+      "fundo": "nuvens",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "left"
+      },
+      "texto": "Ouviu esse sino?",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "hips",
+          "expr": "surprised",
+          "turn": 0.3,
+          "x": 34,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                -0.7,
+                -0.8
+              ]
+            ],
+            [
+              0.7,
+              "cabeca",
+              {
+                "tilt": -6
+              }
+            ],
+            [
+              1.3,
+              "pose",
+              "crossed",
+              0.4
+            ],
+            [
+              1.9,
+              "rosto",
+              "worried"
+            ]
+          ]
+        },
+        {
+          "id": "nick",
+          "pose": "down",
+          "expr": "worried",
+          "turn": -0.2,
+          "x": -34,
+          "atuacao": [
+            [
+              0.2,
+              "virar",
+              -0.45,
+              0.4
+            ],
+            [
+              0.9,
+              "olhar",
+              [
+                0.8,
+                -0.9
+              ]
+            ],
+            [
+              1.5,
+              "pose",
+              "shrug",
+              0.45
+            ],
+            [
+              2,
+              "rosto",
+              "surprised"
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.7
+        ],
+        [
+          0.85,
+          1.35
+        ]
+      ]
+    },
+    {
+      "id": "olho_nick",
+      "frames": 54,
+      "acao": "localizar_som",
+      "fundo": "olho",
+      "look": "lamp",
+      "camera": {
+        "plano": "xcu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Veio das nuvens!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "fist",
+          "expr": "shock",
+          "turn": 0.1,
+          "atuacao": [
+            [
+              0.05,
+              "olhar",
+              [
+                -0.9,
+                -0.6
+              ]
+            ],
+            [
+              0.45,
+              "rosto",
+              "surprised",
+              0.2
+            ],
+            [
+              0.8,
+              "olhar",
+              [
+                0.9,
+                -0.6
+              ]
+            ],
+            [
+              1.15,
+              "pose",
+              "hands-up",
+              0.35
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corrida_baia",
+      "frames": 90,
+      "acao": "seguir_eco_errado",
+      "fundo": "baia",
+      "look": "dusk",
+      "camera": {
+        "plano": "ms",
+        "move": "right",
+        "seguir": true
+      },
+      "texto": "O eco fugiu!",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "run",
+          "expr": "angry",
+          "turn": 0.5,
+          "x": -58,
+          "atuacao": [
+            [
+              0,
+              "correr",
+              58,
+              1.7
+            ],
+            [
+              1.75,
+              "olhar",
+              [
+                -0.8,
+                0.6
+              ]
+            ],
+            [
+              2.05,
+              "rosto",
+              "shock",
+              0.18
+            ],
+            [
+              2.35,
+              "pose",
+              "down",
+              0.4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luneta_galeria",
+      "frames": 75,
+      "acao": "mirar_origem",
+      "fundo": "galeria",
+      "look": "lamp",
+      "camera": {
+        "plano": "cu",
+        "move": "left",
+        "detalhe": true
+      },
+      "texto": "Eco errado, Nick.",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "hold-one",
+          "expr": "smug",
+          "turn": -0.35,
+          "opcoes": {
+            "dx": -30,
+            "y": 20
+          },
+          "objeto": "luneta",
+          "atuacao": [
+            [
+              0.1,
+              "pose",
+              "hold-one",
+              0.5,
+              {
+                "dx": -28,
+                "y": -8
+              }
+            ],
+            [
+              0.75,
+              "olhar",
+              [
+                -0.85,
+                -0.75
+              ]
+            ],
+            [
+              1.25,
+              "rosto",
+              "grin"
+            ],
+            [
+              1.7,
+              "virar",
+              -0.1,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.2,
+          0.75
+        ],
+        [
+          0.95,
+          1.55
+        ]
+      ]
+    },
+    {
+      "id": "selo_responde",
+      "frames": 66,
+      "acao": "selo_vibra",
+      "fundo": "selo",
+      "look": "night",
+      "camera": {
+        "plano": "fs",
+        "move": "out",
+        "caixa": [
+          -110,
+          -180,
+          110,
+          -20
+        ]
+      },
+      "texto": "O selo ouviu também",
+      "destaque": 1,
+      "atores": [],
+      "efeito": "faísca",
+      "tremor": 0.7
+    },
+    {
+      "id": "ordem_torre",
+      "frames": 69,
+      "acao": "impedir_atalho",
+      "fundo": "torre",
+      "look": "night",
+      "camera": {
+        "plano": "mcu",
+        "move": "left"
+      },
+      "texto": "Não gira nada!",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "chest",
+          "expr": "angry",
+          "turn": 0.25,
+          "atuacao": [
+            [
+              0.08,
+              "pose",
+              "fist",
+              0.3
+            ],
+            [
+              0.55,
+              "olhar",
+              [
+                0.75,
+                0.5
+              ]
+            ],
+            [
+              1,
+              "rosto",
+              "tired"
+            ],
+            [
+              1.45,
+              "pose",
+              "crossed",
+              0.4
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.12,
+          0.62
+        ],
+        [
+          0.8,
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "volta_telhados",
+      "frames": 84,
+      "acao": "voltar_ao_ponto",
+      "fundo": "telhados",
+      "look": "dusk",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "Volta. Escuta de novo.",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "run",
+          "expr": "tired",
+          "turn": -0.5,
+          "x": 44,
+          "atuacao": [
+            [
+              0,
+              "correr",
+              -52,
+              1.5
+            ],
+            [
+              1.6,
+              "pose",
+              "down",
+              0.4
+            ],
+            [
+              2,
+              "olhar",
+              [
+                0,
+                -0.95
+              ]
+            ],
+            [
+              2.35,
+              "rosto",
+              "surprised"
+            ]
+          ]
+        },
+        {
+          "id": "mira",
+          "pose": "hips",
+          "expr": "smirk",
+          "turn": 0.2,
+          "x": -38,
+          "atuacao": [
+            [
+              0.3,
+              "virar",
+              0.4,
+              0.35
+            ],
+            [
+              0.95,
+              "pose",
+              "crossed",
+              0.4
+            ],
+            [
+              1.6,
+              "olhar",
+              [
+                0.7,
+                -0.85
+              ]
+            ],
+            [
+              2.2,
+              "rosto",
+              "grin"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sino_na_hora",
+      "frames": 81,
+      "acao": "sino_certo",
+      "fundo": "nuvens",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "in"
+      },
+      "texto": "Agora sim. Nível um!",
+      "destaque": 3,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hands-up",
+          "expr": "grin",
+          "turn": 0.05,
+          "atuacao": [
+            [
+              0.1,
+              "rosto",
+              "surprised",
+              0.2
+            ],
+            [
+              0.45,
+              "pose",
+              "fist",
+              0.35
+            ],
+            [
+              0.95,
+              "olhar",
+              [
+                0,
+                -0.9
+              ]
+            ],
+            [
+              1.4,
+              "pose",
+              "hands-up",
+              0.5
+            ],
+            [
+              2,
+              "rosto",
+              "grin"
+            ]
+          ]
+        }
+      ],
+      "nivel": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "fecho_galeria",
+      "frames": 72,
+      "acao": "confirmar_hora",
+      "fundo": "galeria",
+      "look": "morning",
+      "camera": {
+        "plano": "cu",
+        "move": "right",
+        "detalhe": true
+      },
+      "texto": "Na hora certa.",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "smirk",
+          "turn": -0.15,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.6,
+                0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "grin"
+            ],
+            [
+              1.05,
+              "cabeca",
+              {
+                "tilt": 4
+              }
+            ],
+            [
+              1.5,
+              "pose",
+              "hips",
+              0.4
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.7
+        ],
+        [
+          0.85,
+          1.4
+        ]
+      ]
+    }
+  ]
+}
