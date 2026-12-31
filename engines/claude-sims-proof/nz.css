@@ -1,0 +1,17 @@
+
+/* Original NZ life-sim HUD, no game logos or iconic marker. */
+#root{font-family:Arial,sans-serif}
+.nz-task{left:75px;top:268px;width:930px;height:166px;padding:15px 30px;border-radius:26px;background:linear-gradient(180deg,#335e68,#1d414e 48%,#183339 51%,#255660);border:4px solid #b9d3c7;box-shadow:0 0 0 4px #18333b,0 8px 20px #152b35b0}
+.nz-task:before{display:none}
+.nz-label{font-size:26px;font-weight:700;color:#eccb86;letter-spacing:2px}
+.nz-title{display:block;font-size:54px;line-height:1.13;color:#f8f5e8;text-shadow:0 3px #19333a}
+.nz-progress{position:absolute;left:30px;right:240px;bottom:19px;height:19px;border-radius:11px;background:#122e38;border:2px solid #adc5b6;overflow:hidden}
+.nz-progress i{display:block;height:100%;background:linear-gradient(180deg,#e4e886,#5ab56f);border-radius:8px}
+.nz-count{position:absolute;right:28px;bottom:15px;color:#ffe49a;font-size:29px;line-height:1.0}
+.needs{left:75px;top:1381px;width:930px;height:143px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px 25px;padding:15px 26px;border-radius:26px;background:linear-gradient(180deg,#34616b,#1b424d 48%,#193941 52%,#275765);border:4px solid #b9d3c7;box-shadow:0 0 0 4px #18333b,0 8px 20px #152b35b0}
+.needs:before{display:none}
+.need{height:45px}
+.need b{font:700 31px/1 Arial,sans-serif;width:140px;letter-spacing:0}
+.track{height:26px;border-width:2px}
+.fill:after{height:5px;top:2px}
+.nz-xp{position:absolute;padding:10px 17px;border:3px solid #d9eab3;border-radius:26px;background:#2a604c;color:#fff6af;font:900 46px/1 Arial,sans-serif;box-shadow:0 3px 0 #214438,0 5px 16px #172e39a0;white-space:nowrap}

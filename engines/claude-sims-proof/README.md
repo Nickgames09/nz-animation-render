@@ -1,0 +1,7 @@
+# NZ · Sims native (prova de simulação de rotina)
+
+Usa o STYLE KIT oficial de `skills/sims/template.html` e o validador `skills/sims/build.py` do repositório artemnovitckii/claude-animation-skills, commit e225238a715e5533c0c8f1579eb159a2b849760a, licença MIT. Origem mantida por SHA-256 no prepare.py; os arquivos pinados são obtidos apenas no runner e conferidos antes do uso. O setup.sh e a rotina HyperFrames/npx do builder não são chamados. Runtime Three.js/Playwright com o lock idêntico ao low-poly já auditado, Chrome existente no runner, FFmpeg existente ou etapa condicional já aprovada para runner descartável.
+
+Cena original NZ: personagem aproxima-se da bancada, percebe uma muda esquecida, pega um regador, rega a terra e a planta ganha folhas enquanto sobe o progresso. Regador, gotas, vaso, HUD e enredo originais; sem logo, personagem, nome, plumbob, voz, trilha ou arte de jogo. A adaptação Scene usa o rig, câmera, materiais pintados, piso, paredes recortadas, móveis e needPanel nativos. Fonte local Arial evita downloads de fonte. Mudo, 9s/270 quadros, três partes nativas de 90 quadros e join sem recodificar. Sem I2V, site, instalação no computador, conta paga, merge, postagem ou agendamento.
+
+QA: determinismo do seek, três amostras geométricas e hashes por parte, 270 quadros decodificados, Full HD 30fps e proxy BT.709, inspeção de folha e movimento. Os pontos de mão, alvo, apoio e câmera são registrados em sample-qa; não homologam arte. Geo e Nicolas devem revisar antes do episódio longo.

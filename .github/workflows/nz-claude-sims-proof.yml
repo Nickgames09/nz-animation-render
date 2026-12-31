@@ -1,0 +1,133 @@
+name: NZ · Sims native routine proof
+on:
+  push:
+    branches: [test/dot-claude-sims-20261231]
+    paths: ['engines/claude-sims-proof/**','.github/workflows/nz-claude-sims-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0,1,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engines/claude-sims-proof
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare existing runner and pinned package lock
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          (cd ../claude-lowpoly-proof && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Retrieve only audited native template, builder, helper and license
+        run: |
+          set -euo pipefail
+          BASE=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          mkdir -p upstream/skills/sims upstream/kit out
+          for f in skills/sims/template.html skills/sims/build.py kit/anim.py LICENSE; do
+            curl -fsSL "$BASE/$f" -o "upstream/$f"
+          done
+          python3 prepare.py
+          node --check render.mjs
+          node --check scene.mjs
+          sha256sum scene.mjs spec.json prepare.py nz.css > out/source.sha256
+          cp upstream/LICENSE out/LICENSE.txt
+      - name: Render native segment in existing Chrome (muted)
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome)" node render.mjs "$PART" 2>&1 | tee out/render.log
+          test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 90
+          START=$((PART*90))
+          ffmpeg -v error -y -framerate 30 -start_number "$START" -i out/frames/f%04d.jpg -frames:v 90 -an -vf "scale=1080:1920:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset fast -crf 19 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/part.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/part.mp4)" = 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sims-part-${{ matrix.part }}
+          path: |
+            engines/claude-sims-proof/out/part.mp4
+            engines/claude-sims-proof/out/*.json
+            engines/claude-sims-proof/out/*.log
+            engines/claude-sims-proof/out/source.sha256
+            engines/claude-sims-proof/out/LICENSE.txt
+          retention-days: 3
+          if-no-files-found: warn
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sims-part-*
+          path: parts
+          merge-multiple: false
+      - name: Prepare existing FFmpeg
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Validate 270 frames, join, phone proof and QA
+        run: |
+          set -euo pipefail
+          mkdir out
+          for i in 0 1 2; do
+            ffprobe -v error -show_streams -of json "parts/sims-part-$i/part.mp4" > "out/probe-part-$i.json"
+            printf "file '%s'\n" "$PWD/parts/sims-part-$i/part.mp4" >> out/list.txt
+            cp "parts/sims-part-$i/sample-qa.json" "out/qa-part-$i.json"
+            cp "parts/sims-part-$i/determinism.json" "out/determinism-part-$i.json"
+            cp "parts/sims-part-$i/frames.json" "out/frames-part-$i.json"
+          done
+          cp parts/sims-part-0/LICENSE.txt out/LICENSE.txt
+          cp parts/sims-part-0/source.sha256 out/source.sha256
+          python3 - <<'PY'
+          import json
+          for i in range(3):
+            s=json.load(open(f'out/probe-part-{i}.json'))['streams']
+            assert len(s)==1 and s[0]['codec_type']=='video'
+            v=s[0]
+            assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(1080,1920,'30/1',90)
+            assert all(v[k]=='bt709' for k in ('color_space','color_transfer','color_primaries'))
+            d=json.load(open(f'out/frames-part-{i}.json'))
+            assert (d['start'],d['end'],d['frames'])==(90*i,90*(i+1),90)
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i out/list.txt -c:v copy -an -movflags +faststart out/master.mp4
+          ffprobe -v error -show_streams -show_format -of json out/master.mp4 > out/master.json
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/master.mp4)" = 270
+          ffmpeg -v error -y -i out/master.mp4 -vf "scale=720:1280:flags=lanczos:out_color_matrix=bt709" -an -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 out/sheet.jpg
+          ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+          rm out/list.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-claude-sims-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn

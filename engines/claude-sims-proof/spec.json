@@ -1,0 +1,15 @@
+{
+  "lines": [
+    "Horta concluída",
+    "25 XP"
+  ],
+  "needs": [
+    "Foco",
+    "Energia",
+    "Horta",
+    "Humor"
+  ],
+  "wallpaper": "teal",
+  "shirt": "#426b73",
+  "hold": 4.6
+}
