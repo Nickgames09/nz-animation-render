@@ -1,0 +1,6 @@
+82850656 bruto/nz-2026-12-31-12h30-lobo-hiena.mp4
+290907 bruto/contact-sheet.jpg
+1794 bruto/render.log
+831 bruto/render-smoke.log
+188 bruto/ffprobe.log
+40 bruto/score.log
