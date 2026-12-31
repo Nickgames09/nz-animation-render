@@ -71,6 +71,7 @@ jobs:
           node "$NZ/test-rpg-ui.mjs"
           python3 "$NZ/test-rpg-locais.py"
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
+          if [[ "$PECA" == geo-alavanca-prova ]]; then node "$NZ/test-lever.mjs"; fi
           targets=("$PECA")
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
           for p in "${targets[@]}"; do
@@ -126,6 +127,15 @@ jobs:
               test "$(stat -c%s "out/$p-celular.mp4")" -le 20000000
             else
               ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"
+            fi
+            if [[ "$p" == geo-alavanca-prova ]]; then
+              if python3 -c 'from PIL import Image, ImageDraw'; then
+                python3 pipeline/scripts/nz_cut_review.py --video "out/$p.mp4" \
+                  --plan "$NZ/$p.json" --out "out/$p-cortes" --fps 30 || status=1
+              else
+                echo "::warning::Pillow ausente. Gerar a folha de cortes localmente antes de avaliar a cena."
+                echo 'Revisão de cortes pendente: Pillow ausente.' > "out/$p-cortes-pendente.txt"
+              fi
             fi
             python3 pipeline/scripts/nz_editorial.py freeze "out/$p.mp4" > "out/$p-movimento.json" || status=1
           done
