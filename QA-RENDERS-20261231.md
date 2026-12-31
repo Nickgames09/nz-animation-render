@@ -99,3 +99,5 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Stick Figure: motor Canvas2D original recuperado, prova local V2 de 540 quadros distintos/9 s, 60 FPS, BT.709; IK de mão, pés ancorados, 1.620 verificações de pares de blocos sem penetração; gate freeze/black passou inclusive sem grain. Actions e revisão artística pendentes.
 
 - Bauhaus Beat V2: promovido a prova nativa Actions [53048307783](https://github.com/Nickgames09/nz-animation-render/actions/runs/53048307783). 576 quadros nativos/9,6 s 60 FPS, 576 decodificados distintos, PTS regulares, BT.709, CRC/hash e gate freeze/black conferidos; mesma técnica já contada. Revisão artística pendente.
+
+- Liquid Motion: prova nativa WebGL [53048261060](https://github.com/Nickgames09/nz-animation-render/actions/runs/53048261060), 540 quadros nativos e distintos/9 s, 60 FPS, BT.709; câmera fixa, componentes 5→1→5, estimativa volumétrica SDF erro 1,886%, sem freeze/black, fonte e artefato conferidos. Revisão artística pendente.
