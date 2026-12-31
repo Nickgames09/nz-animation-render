@@ -42,6 +42,7 @@ jobs:
           mkdir -p out
           python3 scripts/test_nz_geo_request.py
           python3 scripts/test_nz_geo_mail.py
+          python3 -B scripts/test_nz_geo_submit.py
           paths=$(git diff --name-only HEAD^ HEAD -- geo/queue/request.json geo/queue/check.json)
           if [[ "$paths" == geo/queue/check.json ]]; then
             echo "CHECK_ONLY=1" >> "$GITHUB_ENV"
@@ -92,13 +93,12 @@ jobs:
       - name: Conferir e exportar, uma peça por vez
         run: |
           set -euo pipefail
-          status=0
           for f in provas/*; do
             p=$(basename "$f")
-            node kit/bin/toon-pov.mjs check "$f" 2>&1 | tee "out/$p-check.log" || status=1
+            bash scripts/nz-toon-pov-qa.sh "out/$p-check.log" node kit/bin/toon-pov.mjs check "$f"
             if grep -Fq '[page warning] toon-pov: no ' "out/$p-check.log"; then
               echo "Expressão ou pose não reconhecida em $p" >&2
-              status=1
+              exit 1
             fi
             if [[ "${CHECK_ONLY:-0}" == 1 ]]; then
               cp "$NZ/$p.json" "out/$p-peca.json"
@@ -125,11 +125,10 @@ jobs:
               test "$(stat -c%s "out/$p-celular.mp4")" -le 20000000
             fi
             ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"
-            python3 pipeline/scripts/nz_editorial.py freeze "out/$p.mp4" > "out/$p-movimento.json" || status=1
+            python3 pipeline/scripts/nz_editorial.py freeze "out/$p.mp4" > "out/$p-movimento.json"
           done
-          exit "$status"
       - uses: actions/upload-artifact@v4
-        if: always() && env.CHECK_ONLY != '1'
+        if: success() && env.CHECK_ONLY != '1'
         with:
           name: nz-direcao-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -138,7 +137,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: nz-geo-revisao-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -147,3 +146,13 @@ jobs:
             out/*-celular.mp4
           retention-days: 7
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: nz-geo-diagnostico-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/*.log
+            out/*.json
+            out/*.jpg
+          retention-days: 7
+          if-no-files-found: warn

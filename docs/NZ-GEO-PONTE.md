@@ -4,8 +4,8 @@
 A Geo usa o conector GitHub ou navegador autorizado na Muse; se necessário Nicolas autoriza uma vez pela interface segura da Muse. Não enviar senha, token nem gravações no chat/GitHub. Somente o repositório `Nickgames09/nz-animation-render` e a branch `integration/nz-geo-bridge`. A conexão exige permissão de escrita da conta na branch e leitura dos Actions; não concedemos credenciais pela ponte. Um token de repositório não limita sozinho a escrita por branch: mantenha a main protegida e restrinja o conector às operações abaixo; não alterar regras da conta automaticamente.
 
 1. Leia [contrato de direção](NZ-DIRECAO-2D.md), `engines/toon-pov/nz/` e histórico. Crie um JSON de direção original (sem áudio, segredos, executáveis), com `tipo: "episodio"` para 60–120s, ou `tipo: "prova"` para até 30s. Use 30 fps.
-2. Salve `engines/toon-pov/nz/<slug>.json` na branch de testes. O endpoint GitHub Contents API aceita GET e PUT com ref/branch, conteúdo Base64 e SHA anterior (se atualizar). Não usar a branch padrão.
-3. Atualize `geo/queue/request.json` após existir a peça:
+2. Valide o envelope conforme [operação quase autônoma](NZ-GEO-AUTONOMIA.md#1a-operação-em-um-comando-com-recibo-candidata). Use o comando de envio quando tiver checkout limpo e gh autorizado; ou use o conector GitHub com tree/commit atômico e ref sem force. Não usar a branch padrão.
+3. Envie em **um único commit** `engines/toon-pov/nz/<slug>.json` e `geo/queue/request.json`:
    `{"schema":1,"id":"geo-episodio-001","motor":"toon-pov","peca":"<slug>","modo":"episodio"}`.
    Troque o ID a cada pedido, aguarde o render anterior. Apenas push nesse arquivo, nessa branch, dispara o Actions.
 4. Abra a execução correspondente ao commit e baixe os artifacts de master e revisão. O recibo contém SHA-256 exato da peça, quadros e estado de áudio. O master corrigido é Full HD BT.709; o proxy 720p cabe no limite de envio, sem voz. QA artístico continua pendente.
