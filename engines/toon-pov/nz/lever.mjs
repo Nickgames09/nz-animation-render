@@ -18,7 +18,7 @@ export function leverPose(A,F,target){
   return {w:9,x:(target.x-ox)*mirror/(s*hs)-12*Math.sin(F.phi),y:((target.y-oy)/s-F.B.shJ)/hs,ha:180,bend:0,hand:'grip'};
 }
 export function leverCamera(phase,t,dur){
- const keys={aproximar:[{x:-75,y:-83,h:245,rot:-.4},{x:-9,y:-85,h:225,rot:0}],hesitar:[{x:-9,y:-90,h:220,rot:0},{x:-2,y:-87,h:206,rot:.4}],puxar:[{x:-4,y:-88,h:201,rot:.4},{x:-9,y:-86,h:198,rot:-.4}],abrir:[{x:18,y:-102,h:226,rot:0},{x:37,y:-106,h:317,rot:.4}]}[phase];
+ const keys={aproximar:[{x:-75,y:-83,h:245,rot:-.4},{x:-9,y:-85,h:225,rot:0}],hesitar:[{x:-9,y:-90,h:220,rot:0},{x:-2,y:-87,h:206,rot:.4}],puxar:[{x:-4,y:-88,h:201,rot:.4},{x:-9,y:-86,h:198,rot:-.4}],abrir:[{x:5,y:-102,h:255,rot:0},{x:8,y:-106,h:340,rot:.4}]}[phase];
  if(!keys)throw Error('Fase da alavanca desconhecida');
  const k=ease(clamp(t/dur));return Object.fromEntries(Object.keys(keys[0]).map(key=>[key,keys[0][key]+(keys[1][key]-keys[0][key])*k]));
 }

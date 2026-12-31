@@ -1,1 +1,7 @@
-{"schema":1,"id":"geo-alavanca-prova-20261231","motor":"toon-pov","peca":"geo-alavanca-prova","modo":"prova"}
+{
+  "schema": 1,
+  "id": "geo-alavanca-prova-v2-20261231",
+  "motor": "toon-pov",
+  "peca": "geo-alavanca-prova",
+  "modo": "prova"
+}
