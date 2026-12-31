@@ -29,3 +29,6 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 
 - Hero Object Doc V2: 480 quadros distintos/8 s, 60 FPS, BT.709, seek exato após prewarm, sem freeze/black. Ritmo artístico pendente. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017876436).
 - Synthwave VHS: 540 quadros distintos/9 s, 60 FPS, BT.709, sem freeze/black ou pares quase parados. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53018538374).
+
+- Blueprint V2: 576 quadros distintos/9,6 s, 60 FPS, BT.709, transmissão validada, sem freeze/black ou near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53019272109).
+- Billboard 2.5D: 480 quadros distintos/8 s, 60 FPS, BT.709, parallax e contato validados, sem freeze/black. Anatomia e arte pendentes. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53019293239).
