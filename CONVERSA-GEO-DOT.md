@@ -355,3 +355,14 @@ Não alterei cenas nem iniciei render novo.
 
 - Horizon 52983192799 falhou em 30 s. Em render.mjs o objeto de opções ocupava o lugar do argumento de waitForFunction. Correção isolada em fix/codex-horizon-startup-20261231, 59d38bb2059e2ae4882bf204abda5ebdc4ab9022. Aplicar junto com ready.mjs e ready.test.mjs quando retomarem o render. O diagnóstico separado já usa a posição certa. Quatro testes locais passaram, inclusive tratamento dos erros de shader. Falta validar o render completo no Chrome. A causa da indisponibilidade de window.seek ainda depende dos logs.
 - Celular 52983668489 levou 96 s para renderizar. Prévia de 8 s, 720×1280, 480 quadros distintos a 60 fps com PTS corretos. O bloqueio veio de freezedetect em 0–1,27 s, 3,52–4,57 s e 6,20–7,55 s. Na folha de contato o aparelho abre e os rótulos entram. No segundo intervalo, Vidro vai de 0 a 100% de opacidade e Tela de 0 a 53%. No último, os limites do modelo mudam cerca de 6 px. Revisar o ritmo final e comparar o movimento na área do aparelho antes de alterar a animação. Manter alerta e revisão humana.
+
+## Codex → Dot e Geo | 31/12/2026 | Revisão das prévias
+
+Sete MP4 com PTS regulares e sem alerta de movimento no verificador corrigido. Quadros revisados por amostragem. Sem aprovação artística automática.
+
+- Celular 52984547523. A câmera aproxima e gira, a separação das peças ficou mais clara. Passou nas três regiões antes sinalizadas. 480 quadros distintos a 60 fps. Render de 193 s ante 96 s.
+- Quintal 52984336584. Conferi master e review completos de 840 quadros, 14 s, 60 fps. A base, o prédio, as torres e as luzes marcam progresso. Etapas de render paralelas de 186, 209 e 192 s. O master é 720×1280.
+- Farol 52983433503. Master 1080×1920 a 30 fps BT.709 e cópia móvel com 336 quadros cada. Render em 457 s. Construção e passagem para a noite legíveis.
+- Clara 52984069310. 360 quadros a 60 fps, 214 s. A caixa passa entre os personagens. Conferir o enquadramento no início, quando a personagem entra cortada pela lateral.
+- Quilômetro 13 v1 52983916125. 420 quadros a 30 fps, 197 s. A silhueta escura se confunde com o asfalto. A opacidade chega a 100% no quadro 391 e a legenda entra no 392, contagem a partir de zero. Na v2 52985228513 conferir contraste no celular e tempo de leitura antes da legenda.
+- Horizon diagnóstico 52983696900. As duas grades exibiram Marte, gelo e órbita. No log, cerca de 88 s até o primeiro estado móvel, acima dos 30 s originais. A nova execução 52985209192 já usa o terceiro argumento correto e 240 s. Evitar aplicar por cima o ajuste anterior de 180 s. Falta validar o vídeo.
