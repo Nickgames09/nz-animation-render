@@ -27,7 +27,7 @@ function frameBike(g,t,opacity){
  for(const p of [[REAR,seat,CRANK,REAR],[seat,head,CRANK],[head,head2,FRONT],[seat,[298,450]],[[470,507],[452,466],[503,445],[546,449]]]){line(g,p,W,6);line(g,p,D,2)}
  line(g,[[260,451],[336,451]],W,8);line(g,[[45,782],[674,782]],D,2,[10,7]);g.restore()
 }
-function sprocket(g,x,y,r,phase,z,color){
+function gearWheel(g,x,y,r,phase,z,color){
  g.save();g.translate(x,y);g.rotate(phase);
  const pts=[];for(let i=0;i<z*4;i++){const a=i/(z*4)*TAU,rr=(i%4===1||i%4===2)?r+3.5:r-2.8;pts.push([rr*Math.cos(a),rr*Math.sin(a)])}
  pts.push(pts[0]);line(g,pts,color,2.2);circle(g,0,0,r-8,D,2);
@@ -38,7 +38,7 @@ function drivetrain(g,t){
  const a=drive(t);g.save();g.translate(...REAR);g.rotate(ang);
  // External tangent loop: outlines under the animated links; one travel direction, no crossing.
  const path=Array.from({length:241},(_,i)=>chain(i/240*TOTAL));line(g,path,D,4);
- sprocket(g,0,0,SMALL,a.rear,12,A);sprocket(g,DD,0,LARGE,a.crank,24,W);
+ gearWheel(g,0,0,SMALL,a.rear,12,A);gearWheel(g,DD,0,LARGE,a.crank,24,W);
  for(let i=0;i<LINKS;i++){let s=i*TOTAL/LINKS+a.chain,p=chain(s),next=chain(s+2.0),rot=Math.atan2(next[1]-p[1],next[0]-p[0]);g.save();g.translate(...p);g.rotate(rot);g.strokeStyle=i%4===0?A:W;g.lineWidth=1.8;g.beginPath();g.roundRect(-3.7,-2.2,7.4,4.4,1.8);g.stroke();g.restore()}
  // Crank and pedal rotate rigidly with the chainring.
  const tip=[DD+Math.cos(a.crank)*54,Math.sin(a.crank)*54];line(g,[[DD,0],tip],A,4);circle(g,...tip,5,A,2,BG);line(g,[[tip[0]-11,tip[1]],[tip[0]+11,tip[1]]],W,4);
