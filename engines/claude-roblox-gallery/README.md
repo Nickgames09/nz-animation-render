@@ -1,29 +1,24 @@
-# NZ • Roblox nativo, candidato Galeria 60fps (privado)
-**Código e preflight apenas. Sem MP4 novo, sem aprovação artística, sem publicação, sem Git/Actions.**
-## Auditoria read-only
-- Catálogo: Animation Skills `roblox`, diferente de Reel `reel-skills-roblox-blocky`.
-- Upstream pin `artemnovitckii/claude-animation-skills@e225238a715e5533c0c8f1579eb159a2b849760a`, `skills/roblox/template.html` Git blob `b2cc58b0ddff32bf39087e473e6dd9e41be960e4` (MIT). Mantém STYLE KIT / makeKid / pose / shapes / face / stage. Nenhum asset do jogo.
-- Base técnica: `test/dot-native-roblox-cafe-20261231` head a6fc18d0f2062c348a81902e8578fbea2b573735, run 52981455082 Success, artifact 18336472629, MP4 SHA 0d7359f94c271c7448bb82e0fd03516ce895bcfcf34368aecfae1019fb410943. Recebi ZIP/CRC e analisei oito quadros reais: mesa e pernas fixas, ombros exteriores/corpos cortados em várias fases, composição frontal quase invariável, copos se apinham visualmente e marcas pequenas. QA existente só verificava cabeça projetada e solo vertical (não ancoragem horizontal), portanto sucesso técnico não resolvia o comentário do Nicolas. Feedback anterior: “Pq sempre num jogo?! Tem várias histórias de Roblox aí na Net! Mas tirando isso tá legal! Mas ele tá tá muito rápido kkk”. Não confundir com homologação.
-- Branch nativa obby testa jogo/plataforma e não satisfaz narrativa cotidiana: `test/dot-native-roblox-20261231` HEAD 34025444f9f58d4d21064dab2ba280cd1dce7802.
-- Branches `test/dot-native-roblox-encomenda*` apesar do nome são Reel (`engines/reel-roblox-encomenda-v3`), V3 51cbadb0c1be306db459789cc2f4c2853910c4e7/run 53048880846. Não refiz essa prova nem usei roteiro privado do elevador Geo.
-## Candidato genérico original
-15s por código, galeria de bairro. A pintura (sol, flor e gramado) está invertida, dois amigos percebem, um chega andando e a corrige no pivô; final de alívio. Sem HUD/gameplay, sem logos, sem áudio. 900 estados a 60 poses/s de origem; clock `f/60` puro, **não interpolação** nem duplicação intencional. Nenhum corte brusco. Seis passos em 4,56s e final de ~3s. Pé apoiado tem coordenada mundial constante; swing tem clearance. Comprimentos nativos da perna 1 + sqrt(.95² + .05²) e apoio estimado pela sola inclinada; braço mantém .68/.38 da rig. Pose native still/mix, custom walking solve. Pega real do pivô projetada, rotação só depois de alcançar contato. Câmera deixa corpos completos no quadro com teste conservador de AABB; atual QA de WebGL testa Box3 inteira e não só cabeça.
-## Preflight que foi realmente executado (sem instalação)
-- 900 poses analíticas, seis intervalos de apoio fixo, lift dos dois pés, inversão FK/IK, busca determinística, grip antes de giro e payoff; câmera conservadora AABB max NDC x 0.879574 / y 0.372774. 
-- JS combinado com os helpers/STYLE KIT reais do template pinado passou syntax; scene/render syntax e QA Python passaram.
-- Chromium local é wrapper sem binário de navegador real, Three não está disponível; **não** fiz WebGL neste ambiente e não instalei dependências. Não alegar contatos, pixels, colisões, PTS reais, freeze real, nem aprovação visual. Se QA real falhar, corrigir causa, não relaxar gate artificialmente.
-## Como usar após autorização separada
-Este ZIP é apenas patch. Em pasta nova isolada, reusar `package.json`, `package-lock.json` e LICENSE de `engines/claude-roblox-cafe` no commit base exato, template upstream pinado verificado por `prepare.mjs`. O script prepare é o mesmo auditado do café, só cena original + novo timeline entram. NÃO rodar setup.sh, instalar Chrome ou acionar Actions sem aprovação coordenada. Use apenas runtime já disponível e bootstrap FFmpeg gratuito do runner se autorizado. Nenhuma busca de assets.
-```
+# NZ Roblox native Gallery V2 — candidate private, not rendered
+Preserves V1 rejected and its artifact. Same original generic story, same native Animation Skills /roblox STYLE KIT, exact upstream pin `e225238a715e5533c0c8f1579eb159a2b849760a`, template Git blob `b2cc58b0ddff32bf39087e473e6dd9e41be960e4` MIT. No external game assets, private Geo scripts, HUD, audio, new dependencies, main or publication. 15 seconds / 60 native fps / 900 independently evaluated f/60 states. Camera remains fixed from start to end; no effects/camera motion masking freeze.
+## V1 concrete rejection
+Branch test/dot-native-roblox-gallery-60fps-20261231 commit 75c5e148cc1dee5afd60ea799833a2a531656157, run 53051589585, artifact 18366666100. ZIP SHA256 26e16f2e83605c6de54e0255ef0a1bf8c5eb91a504badd1a94f01cc7baf824f0; MP4 SHA256 1e65a4149a7ee20144da81271692e99f43cb7d89c3ffd971a98d214d05437877. Actual 900/900 distinct source AND decoded frames, 60 CFR, 15s, BT709, silent, PTS error ~3.33e-7, 11/11 seek determinism. Actual support y and XZ anchors near numerical epsilon; grip 0.0054. Yet render had empty sky at top/bottom, distant characters, artificial crouched resting knee (~103.96 degrees analytically), and six strict freezes (0–.65, 7.7–8.333, 10.283–10.867, 10.867–11.433, 12.667–13.283, 13.283–13.817). CI failure syntactic detector d=.15; independent equivalent d=0.15 etc strict thresholds confirmed real freezes. No black. Rejection stands.
+## V2 concrete direction
+- Existing native knee bones/meshes and lengths are unchanged. Counter-rotate the two original shoe/sole meshes around the original sole center, maintaining shoe/sole geometry and ankle contact; no additional bone and no new rig. Flat sole permits normal resting extension and modest support knees instead of crouching. Analytic 900 states: knee 0° rest, 22.996° max support, 45.956° max swing, FK error 7.22e-16; six stance anchors; max pelvis per-frame step .01551 and hip jump .004985. Actual WebGL gates include knee angles, full geometry boxes, sole height, XZ, grip and actual pivot only while held.
+- Shorter, diagonally forward six-step approach; wall/room and floor extend beyond visible frame, gallery decor remains background. Fixed close observation z16.9 vs V1 z22.5→18.9; conservative AABB |NDC x| .9170, |y| .40275 inside unchanged actual .92/.90 gate. No camera movement to satisfy freeze.
+- Real gestures: early head turn and progression, reach starts 6.85s and full grip before rotation begins7.68s, torso/head/free hand changes during rotation, release and recovery through11.16s, alternate nods/arms through14.95s. 
+- Approximate kinematic landmark projection (not rendered pixels) in the six V1 freeze windows: max displacement 23.04,40.65,51.14,49.74,36.72,32.93px; summed displacements 84.81,123.77,221.43,193.86,160.18,125.04px. V1 max proxy 2.49,46.32,74.23,3.03,1.55,1.63. V1 hand-only movements in windows 2/3 showed actual freeze despite projection, hence V2 moves multiple limbs and body and makes characters larger; this is NOT assurance of actual freeze pass. Full timeline additional sampled half-second windows show worst max 8.03px with sum32.42px, walking motion; visual review still required.
+## Preflight actually completed
+Node 900-state tests and projected landmark proxy; JS assembled with exact native template syntax, render script syntax, Python QA syntax passed locally. Gate detector explicit syntax equivalent `blackdetect=d=0.15:pix_th=0.10,freezedetect=n=-50dB:d=0.5`; no weakening. No actual V2 WebGL render, no Git push, no new installation. Candidate private only. 
+## Authorized route, after explicit root review
+Reuse the same audited workflow/package-lock from Gallery V1/café; no new packages or setup.sh. FFmpeg conditional only in free runner if explicitly authorized. 
+```sh
 node timeline.test.mjs
+node motion-proxy.test.mjs
 node --check scene.mjs
 node --check render.mjs
-node prepare.mjs # upstream-template.html pinado já presente
-CHROME=/path/to/existing/chrome node render.mjs out
+node prepare.mjs
+CHROME=/existing/chrome node render.mjs out
 ffmpeg -framerate 60 -i out/frames/f%04d.jpg -vf 'scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p' -an -c:v libx264 -crf 22 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/galeria.mp4
 python3 qa.py out/galeria.mp4
 ```
-Render deve produzir 900 imagens diferentes em 60fps, 15s, BT.709, mudo, PTS e decode íntegros; todas as solas e âncoras, pega e caixas reais verificadas. Só depois revisão visual em celular pela Geo/Nicolas antes de qualquer ledger aprovado. Não é vídeo para grade.
-
-## Execução isolada autorizada
-Solicitada uma única prova 60fps. Gate final confirmado: froze -50dB por 0,5s, preto 0,15s; PTS/CFR e imagens únicas de origem e decodificadas. A validação técnica não homologa a arte. Restauração exclusiva do package-lock nativo já auditado e FFmpeg condicional apenas no runner gratuito; sem setup de navegador/programa adicional.
+Require actual 900 distinct source and decoded frames, CFR/PTS/BT709/silent, strict freeze/black, full body/feet/contact/pivot/knee gate and visual review. Any failure remains blocked; no third run or gate relaxation.

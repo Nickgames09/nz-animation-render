@@ -11,7 +11,7 @@ assert len(pts)==900 and max(abs(t-j/60) for j,t in enumerate(pts))<1e-5
 assert abs(float(info["format"]["duration"])-15)<.002
 md5=[l.split(",")[-1].strip() for l in subprocess.check_output(["ffmpeg","-v","error","-i",str(p),"-f","framemd5","-"],text=True).splitlines() if not l.startswith("#")]
 assert len(md5)==900 and len(set(md5))==900
-log=subprocess.run(["ffmpeg","-hide_banner","-nostats","-i",str(p),"-vf","blackdetect=d=.15:pix_th=.10,freezedetect=n=-50dB:d=.5","-an","-f","null","-"],capture_output=True,text=True,check=True).stderr
+log=subprocess.run(["ffmpeg","-hide_banner","-nostats","-i",str(p),"-vf","blackdetect=d=0.15:pix_th=0.10,freezedetect=n=-50dB:d=0.5","-an","-f","null","-"],capture_output=True,text=True,check=True).stderr
 (p.parent/"quality.log").write_text(log)
 assert "freeze_start:" not in log and "black_start:" not in log
 (p.parent/"receipt.json").write_text(json.dumps({"template_git_blob":"b2cc58b0ddff32bf39087e473e6dd9e41be960e4","sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"frames":900,"fps":60,"duration":15,"unique":900,"max_pts_error":max(abs(t-j/60) for j,t in enumerate(pts)),"color":"BT.709","audio":False,"publication":False,"art_approved":False},indent=2)+"\n")

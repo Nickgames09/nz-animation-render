@@ -10,28 +10,28 @@
   "beats": [
     {
       "from": 0,
-      "to": 0.75,
-      "action": "estabelecer galeria e quadro invertido, amiga observa"
+      "to": 0.08,
+      "action": "antecipação e olhar"
     },
     {
-      "from": 0.75,
+      "from": 0.08,
       "to": 5.31,
-      "action": "amigo caminha seis apoios alternados devagar; camera acompanha e aproxima"
+      "action": "seis passos naturais em direção à galeria; apoios fixos; câmera fixa"
     },
     {
       "from": 5.31,
-      "to": 7.35,
-      "action": "amiga detecta quadro invertido, inclina cabeça e aponta; amigo segue olhar"
+      "to": 6.85,
+      "action": "amiga percebe o quadro de cabeça para baixo e aponta"
     },
     {
-      "from": 7.35,
-      "to": 10.92,
-      "action": "amigo estende mão, segura pivô; quadro gira 180 graus só após contato, solta"
+      "from": 6.85,
+      "to": 11.16,
+      "action": "amigo reaches pivô e gira quadro de 7.68 a 10.35 após contato firme; recuperação e solta"
     },
     {
-      "from": 10.92,
+      "from": 11.16,
       "to": 15,
-      "action": "ambos conferem a pintura, riem discretamente e final respira"
+      "action": "olhares, alívio e acenos leves alternados, sem congelar"
     }
   ],
   "hud": false,

@@ -25,7 +25,7 @@ try{
  const all=[], hashes=new Set();
  for(let f=0;f<FRAME_COUNT;f++){
   const m=await seek(f/FPS),support=m.support==='both'?[0,1]:[m.support==='L'?0:1];
-  if(support.some(j=>Math.abs(m.feet[j])>.022)||m.feet.some(y=>y<-.022)||m.footError.some(x=>x>.026)||m.friendFeet.some(y=>Math.abs(y)>.025)||m.grip>.065||
+  if((m.support==='both'?m.knees.some(v=>Math.abs(v)>3):support.some(j=>m.knees[j]>30)||m.knees.some(v=>v>65))||(m.pictureAngle>1e-8&&m.pictureAngle<Math.PI-1e-8&&m.gripWeight<.995)||support.some(j=>Math.abs(m.feet[j])>.022)||m.feet.some(y=>y<-.022)||m.footError.some(x=>x>.026)||m.friendFeet.some(y=>Math.abs(y)>.025)||m.grip>.065||
       m.boxes.some(([x0,y0,x1,y1])=>x0<-.92||x1>.92||y0<-.90||y1>.90))throw Error('Actual native contact/full-box QA failed at '+f+' '+JSON.stringify(m));
   const img=await page.screenshot({path:path.join(folder,'frames','f'+String(f).padStart(4,'0')+'.jpg'),type:'jpeg',quality:94,timeout:120000});
   const h=hash(img);if(hashes.has(h))throw Error('Duplicate source frame '+f);hashes.add(h);all.push(m);
