@@ -64,7 +64,7 @@ jobs:
           assert abs(4.4+float(s['hold'] )-12)<1e-9
           print("Original build.py spec check: 12 seconds, original NZ suspense")
           PY
-          node --test timeline.test.mjs
+          node --test timeline.test.mjs framing.test.mjs
           node --check scene.mjs
           node --check render.mjs
           node prepare.mjs

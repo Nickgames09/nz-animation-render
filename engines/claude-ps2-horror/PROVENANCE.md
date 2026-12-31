@@ -1,2 +1,4 @@
 # Quilômetro 13 — revisão V2 solicitada
 Mantém o código nativo PS2, o carro/rig, material molhado, Stage, câmera e iluminação do modelo aprovado e a mesma narrativa (revisão, não novo episódio). Corte das passagens antes de 3,1s e 6,2s, gancho visual na primeira imagem, reação do motorista, pausa final antes do vulto. Cenário enriquecido com rochas, folhagem, postes e fios, guia de estrada e posto com fachada/janelas/soleiras. Luz reduz em rampa, nunca estrobo. Nenhuma obra de referência reproduzida, áudio, I2V, novo motor, instalação local, merge ou publicação. Render nativo 12s, 360 quadros 30fps em 720x1280.
+
+Correção do primeiro run: a câmera final excedeu |x|=.94 no quadro 350; a câmera recuou para 8,3m e x final 1,8m. Conservador preflight 360 quadros: |x| max .879835, |y| max .719480, FOV max 79,8°. Gates originais inalterados. Um único rerender corretivo autorizado; nenhum render anterior entregue.

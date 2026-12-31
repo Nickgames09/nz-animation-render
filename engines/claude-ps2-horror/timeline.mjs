@@ -13,7 +13,7 @@ export function stateAt(t){
  }else{
   let u=clip((t-CUT2)/(STOP-CUT2)),v=1.4*u+.2*u*u-.6*u*u*u;
   z=t>=STOP?-4.8:L(Z0,-4.8,v);speed=t>=STOP?0:(-4.8-Z0)*(1.4+.4*u-1.8*u*u)/(STOP-CUT2);acc=t>=STOP?0:(-4.8-Z0)*(.4-3.6*u)/(STOP-CUT2)**2;dist=2*D+z-Z0;
-  const push=ease(STOP,DURATION,t);cam={x:L(1.9,2.6,push),y:L(3.1,3.25,push),z:z-L(8.3,7.5,push),lookX:0,lookY:L(2.1,2.40,push),lookZ:z+L(1.6,3.2,push),fov:61};
+  const push=ease(STOP,DURATION,t);cam={x:L(1.9,1.8,push),y:L(3.1,3.25,push),z:z-L(8.3,8.3,push),lookX:0,lookY:L(2.1,2.40,push),lookZ:z+L(1.6,3.2,push),fov:61};
  }
  let lamp=pass===0?1:pass===1?.75-.12*ease(.8,2.5,local):1;
  if(pass===2&&t>=STOP&&t<LIGHT_OFF)lamp=1-.84*ease(STOP,LIGHT_OFF,t);
