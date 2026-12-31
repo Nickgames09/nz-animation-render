@@ -1,0 +1,6 @@
+# Glossy Space — QA de Lúmina
+Execução https://github.com/Nickgames09/nz-animation-render/actions/runs/52996225516 SUCCESS, commit 6c8b48cbd06e28556bfb2a56366cbf4e0d1caf46. Artefato 18343635268, ZIP 2606229B SHA256 d9267023d576d96d1333f0317ed70087837bddc83591c394bc16f289cf90d36c CRC OK; review.mp4 756713B, master.mp4 980109B.
+- 9s 720×1280 60fps CFR BT.709 mudo, 540 seeks independentes, 540 únicos nativos/decodificados, 0 duplicados, PTS exato, 10/10 seek, 6 testes, decode OK, gate freeze/black OK, 110.338s render.
+- Folha e 11 quadros sequenciais: satélite fictício decorativo perolado, abertura contínua dos dois painéis sem atravessar corpo, aproximação e afastamento da câmera mostram planeta candy fictício e arco ilustrativo. Nada representa equipamento ou dados reais. Limitações visuais: arco é intencionalmente discreto, rodapé branco tem menos contraste sobre planeta no close, satélite reduz no reveal amplo. Avaliação artística pendente.
+- Geo: plan.js descreve a trajetória fictícia, fases e enquadramento; scene.js define os materiais/props originais em código, preservando o runtime nativo. Não transformar ilustração em projeto real; manter QA e aprovação.
+Sem merge, publicação ou agenda.
