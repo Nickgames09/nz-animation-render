@@ -6,6 +6,8 @@
  const cupTime=cupBeat.words[0].start;
  const cupFrame=Math.round(cupTime*m.fps);
  if(!Number.isFinite(cupTime)||Math.abs(cupTime*m.fps-cupFrame)>1e-8)throw Error("off-grid caption");
+ const cut=globalThis.STORY.beats.slice(0,2).reduce((s,b)=>s+b.seconds,0);
+ if(!(411/60<cut&&cut<412/60))throw Error("caption boundary rounds into the next pose");
  let minFit=Infinity,minGhost=Infinity,firstDone=null,fall=0,prev=Infinity,bb=[Infinity,Infinity,-Infinity,-Infinity],minWidth=Infinity;
  for(let i=0;i<540;i++){
   const q=NZ_REPLAY.qa(i/60);if(q.z>prev+1e-9)throw Error("reversed");

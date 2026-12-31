@@ -34,6 +34,12 @@ def build(kit,dest):
  for id,frames,words,key in [("rolando",126,["A","BOLA","ROLA"],1),("trilha",286,["VEJA","O","CAMINHO"],2),("copo",128,["CAIU","NO","COPO"],0)]:
   d=frames/60;line=" ".join(words);marks=[{"word":w,"key":j==key,"start":offset+.42*d*j/len(words),"end":offset+.42*d*(j+1)/len(words)} for j,w in enumerate(words)]
   b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset=round(offset*b["fps"]+frames)/b["fps"]
+ # Keep the beat cut between samples. 2.1 + 286/60 exceeds 412/60 by one ULP.
+ # The word onset remains exactly 412/60. Total duration is unchanged.
+ b["beats"][1]["seconds"]-=.0001
+ b["beats"][2]["seconds"]+=.0001
+ cut=sum(t["seconds"] for t in b["beats"][:2])
+ require(411/60 < cut < 412/60 and abs(sum(t["seconds"] for t in b["beats"])-9)<1e-9,"Beat boundary")
  require(b["beats"][-1]["words"][0]["start"]==412/b["fps"],"Cup caption out of sync")
  require(abs(offset-9)<1e-9,"Timeline duration")
  require(dest.resolve().parent==kit.resolve(),"Destination outside kit")
