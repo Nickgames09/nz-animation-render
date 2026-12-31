@@ -29,21 +29,21 @@ function init(){
  const bird=symmetric([[0,-1.8],[.38,-1.69],[.56,-1.20],[.88,-.97],[1.55,-1.13],[2.58,-1.54],[3.24,-1.23],[2.88,-.50],[2.13,.05],[1.40,.46],[.75,.60],[.50,1.11],[.74,1.62],[0,1.27]]);
  shapes.push(centered(res(rawCircle)),centered(res(round(droplet,2))),centered(res(round(leaf,2))),centered(res(round(bird,1))));
 }
-const times=[[.62,2.32],[2.82,4.32],[4.78,6.45]],colors=['#8bebf7','#51b5f1','#9ee9ae','#ffe0a0'],bg=[['#162d55','#245b7a'],['#12365d','#1d7490'],['#134a45','#247968'],['#342b60','#7b528d']];
+const times=[[.46,2.12],[2.17,4.40],[4.46,6.50]],colors=['#8bebf7','#51b5f1','#9ee9ae','#ffe0a0'],bg=[['#162d55','#245b7a'],['#12365d','#1d7490'],['#134a45','#247968'],['#342b60','#7b528d']];
 function stage(t){
- for(let i=0;i<3;i++)if(t<times[i][1])return {a:i,b:i+1,q:seg(t,times[i][0],times[i][1],'io3')};
+ for(let i=0;i<3;i++)if(t<times[i][1])return {a:i,b:i+1,q:((u)=>.32*u+.68*u*u*(3-2*u))(clamp((t-times[i][0])/(times[i][1]-times[i][0])))};
  return{a:3,b:3,q:0}
 }
 function tune(t){
  const v=stage(t),p=centered(mixS(shapes[v.a],shapes[v.b],v.q));
  const fly=seg(t,6.1,9.6,'io3'),rise=seg(t,0,.9,'io3');
- const dro=seg(t,.65,2.35,'io3'),lf=seg(t,2.82,4.32,'io3'),wing=seg(t,4.78,6.45,'io3');
+ const dro=seg(t,.62,2.70,'io3'),lf=seg(t,2.17,4.40,'io3'),wing=seg(t,4.46,6.50,'io3');
  const flap=seg(t,6.28,6.8,'io3')*Math.sin((t-6.28)*Math.PI*2*.96);
  const shaped=centered(p.map(([x,y])=>[x, y-.30*flap*Math.max(0,Math.abs(x)-.65)**1.35]));
  // Center path is intentional: a drop falls, leaf turns, bird lifts and departs.
- const px=260+13*t+40*Math.sin(t*.85)-28*Math.sin(lf*Math.PI)+65*fly;
- const py=lerp(500,518,rise)+108*dro-80*lf-68*wing-130*fly +8*flap;
- const rot=-.22+.085*t+.46*lf*(1-wing)-.65*fly;
+ const px=260+13*t+40*Math.sin(t*.85)-28*Math.sin(lf*Math.PI)+65*fly + 86*seg(t,1.53,3.63,'io3') - 72*seg(t,3.78,5.48,'io3');
+ const py=lerp(500,518,rise)+128*dro-100*lf-68*wing-130*fly +8*flap;
+ const rot=-.22+.085*t+.67*lf*(1-wing)-.65*fly;
  const scale=lerp(70,80,rise)*(1+.055*Math.sin(dro*Math.PI))*(1-.29*fly);
  const q=shaped.map(([x,y])=>[scale*(x*Math.cos(rot)-y*Math.sin(rot)),scale*(x*Math.sin(rot)+y*Math.cos(rot))]);
  const x=clamp(px,52-Math.min(...q.map(v=>v[0])),668-Math.max(...q.map(v=>v[0]))),y=clamp(py,200-Math.min(...q.map(v=>v[1])),885-Math.max(...q.map(v=>v[1])));
