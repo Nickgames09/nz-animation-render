@@ -1,0 +1,38 @@
+{
+ "lead": 0.15,
+ "tail": 0.9,
+ "lines": [
+  {
+   "id": "pisca",
+   "text": "Esperei o ano todo pra ver esse pisca-pisca vivo!"
+  },
+  {
+   "id": "quimica",
+   "text": "Dentro dele, luciferina encontra oxigênio e acende."
+  },
+  {
+   "id": "fria",
+   "text": "É luz fria: quase nada vira calor."
+  },
+  {
+   "id": "codigo",
+   "text": "Cada espécie tem seu código de piscadas."
+  },
+  {
+   "id": "seissete",
+   "text": "Seis... sete... ele conta e espera a resposta."
+  },
+  {
+   "id": "femea",
+   "text": "Lá do chão, a fêmea responde no tempo certo."
+  },
+  {
+   "id": "cidade",
+   "text": "Mas a luz da cidade apaga essa conversa."
+  },
+  {
+   "id": "voto",
+   "text": "Três, dois, um: comenta PISCA ou APAGA!"
+  }
+ ]
+}
