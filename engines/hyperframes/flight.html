@@ -222,6 +222,60 @@ background:radial-gradient(75% 62% at 50% 45%,transparent 58%,rgba(30,12,0,.45))
 .scene.s3 .goal{position:absolute;left:415px;top:1030px;width:250px;z-index:2;height:250px;filter:drop-shadow(0 16px 12px #2551357a);transform-origin:center}
 .goal .flower{--x:24px;--s:1.35;--d:.1s;--c:#ffde54}
 .a1 .goal{opacity:.35}.a2 .goal{opacity:.65}.a3 .goal{opacity:1}
+
+/* NZ flight v4: separate world positions, banked crossings, meaningful change in facing,
+   lens/perspective changes are represented by scale and layer parallax; SVG anatomy is unchanged. */
+.scene.s3 .beepos{left:0;top:0;transform-origin:50% 50%;animation-timing-function:cubic-bezier(.37,0,.54,1);will-change:transform}
+.scene.s3 .lead{left:0;top:0}.scene.s3 .guide{left:0;top:0}
+.scene.s3.a1 .guide .facing,.scene.s3.a3 .guide .facing{transform:scaleX(1)}
+.scene.s3.a2 .guide .facing{animation:guide-turn 3s steps(1,end) var(--start) both}
+@keyframes guide-turn{0%,48%{transform:scaleX(-1)}49%,100%{transform:scaleX(1)}}
+.scene.s3.a1 .lead{width:360px;animation-name:v4-lead-1}.scene.s3.a1 .guide{width:340px;animation-name:v4-guide-1}
+@keyframes v4-lead-1{0%{transform:translate(40px,565px) rotate(-9deg) scale(0.88)}24%{transform:translate(125px,755px) rotate(16deg) scale(0.94)}42%{transform:translate(180px,780px) rotate(9deg) scale(0.92)}67%{transform:translate(235px,555px) rotate(-15deg) scale(0.95)}100%{transform:translate(375px,720px) rotate(9deg) scale(0.94)}}
+@keyframes v4-guide-1{0%{transform:translate(390px,360px) rotate(-4deg) scale(0.75)}24%{transform:translate(470px,350px) rotate(13deg) scale(0.79)}42%{transform:translate(550px,410px) rotate(15deg) scale(0.85)}67%{transform:translate(660px,355px) rotate(-14deg) scale(0.8)}100%{transform:translate(682px,367px) rotate(4deg) scale(0.82)}}
+.scene.s3.a2 .lead{width:400px;animation-name:v4-lead-2}.scene.s3.a2 .guide{width:350px;animation-name:v4-guide-2}
+@keyframes v4-lead-2{0%{transform:translate(360px,735px) rotate(6deg) scale(0.98)}18%{transform:translate(266px,695px) rotate(-21deg) scale(1.02)}42%{transform:translate(75px,785px) rotate(23deg) scale(0.98)}64%{transform:translate(119px,835px) rotate(12deg) scale(1.04)}80%{transform:translate(172px,719px) rotate(-14deg) scale(0.99)}100%{transform:translate(246px,664px) rotate(-3deg) scale(1)}}
+@keyframes v4-guide-2{0%{transform:translate(640px,335px) rotate(3deg) scale(0.85)}18%{transform:translate(575px,264px) rotate(-15deg) scale(0.9)}42%{transform:translate(423px,365px) rotate(16deg) scale(0.88)}64%{transform:translate(469px,302px) rotate(-12deg) scale(0.9)}80%{transform:translate(574px,295px) rotate(11deg) scale(0.89)}100%{transform:translate(650px,305px) rotate(3deg) scale(0.87)}}
+.scene.s3.a3 .lead{width:360px;animation-name:v4-lead-3}.scene.s3.a3 .guide{width:340px;animation-name:v4-guide-3}
+@keyframes v4-lead-3{0%{transform:translate(67px,700px) rotate(-9deg) scale(0.9)}23%{transform:translate(145px,630px) rotate(-12deg) scale(0.94)}48%{transform:translate(230px,645px) rotate(17deg) scale(0.95)}72%{transform:translate(270px,735px) rotate(10deg) scale(0.97)}100%{transform:translate(294px,812px) rotate(6deg) scale(0.92)}}
+@keyframes v4-guide-3{0%{transform:translate(400px,290px) rotate(-3deg) scale(0.78)}23%{transform:translate(545px,335px) rotate(12deg) scale(0.8)}48%{transform:translate(665px,480px) rotate(17deg) scale(0.84)}72%{transform:translate(675px,587px) rotate(7deg) scale(0.83)}100%{transform:translate(690px,626px) rotate(6deg) scale(0.82)}}
+
+.scene.s3 .meadow{inset:0 -260px;--dx:-110px;background:
+ radial-gradient(ellipse 44% 15% at 16% 47%,#8bbd8f 99%,transparent),
+ radial-gradient(ellipse 49% 18% at 75% 52%,#649c86 99%,transparent),
+ radial-gradient(ellipse 80% 23% at 45% 63%,#598868 99%,transparent)}
+.scene.s3 .hill{bottom:-180px;height:1140px;left:-300px;right:-300px;border-radius:48% 52% 0 0;
+ background:radial-gradient(ellipse 30% 40% at 34% 8%,#c8dc64b8,transparent),
+ linear-gradient(158deg,#9ebd56,#75a448 26%,#367747 66%,#164631)}
+.scene.s3 .hill:before{content:"";position:absolute;inset:80px 0 80px;
+ background:radial-gradient(ellipse 8px 19px at 14% 50%,#dff18d70 45%,transparent 62%),
+ radial-gradient(ellipse 4px 14px at 67% 60%,#2f653d99 45%,transparent 62%),
+ radial-gradient(circle 7px at 38% 29%,#fff5a34f 50%,transparent 66%);
+ background-size:148px 118px,97px 145px,180px 133px;opacity:.62}
+.scene.s3 .clouds{--dx:-85px;filter:blur(1px);opacity:.72}
+.scene.s3 .flowers{left:-255px;right:-260px}
+.scene.s3 .flowers.back{--dx:-260px;top:990px;opacity:.88;filter:saturate(.66) blur(.8px)}
+.scene.s3 .flowers.front{--dx:-410px;top:1300px;filter:drop-shadow(0 16px 15px #214d3c66)}
+.scene.s3.a2 .flowers.back{--dx:180px}
+.scene.s3.a2 .flowers.front{--dx:300px}
+.scene.s3.a2 .flower{animation-name:wind-sway;animation-duration:.85s;animation-timing-function:ease-in-out}
+@keyframes wind-sway{0%{rotate:8deg}40%{rotate:-14deg}100%{rotate:-4deg}}
+.scene.s3.a2 .aero{border-top:12px solid #e8f6e7c7;animation-name:gust-v4;top:540px}
+.scene.s3.a2 .aero.second{top:745px;border-top-width:9px;--offset:-.45s}
+@keyframes gust-v4{0%{transform:translateX(380px) rotate(-4deg);opacity:0}20%{opacity:.82}75%{opacity:.7}100%{transform:translateX(-560px) rotate(5deg);opacity:0}}
+.scene.s3.a2 .meadow{--dx:65px;filter:saturate(.74)}
+.scene.s3.a2 .sun{opacity:.63;box-shadow:0 0 110px 50px #e6f7ff4f}
+.scene.s3.a3 .flowers.back{--dx:-125px}
+.scene.s3.a3 .flowers.front{--dx:-230px}
+.scene.s3.a3 .goal{opacity:1;z-index:2;filter:drop-shadow(0 18px 12px #2551357a)}
+.scene.s3.a3 .goal.one{left:369px;top:1000px}
+.scene.s3.a3 .goal.two{left:751px;top:855px}
+.scene.s3.a3 .goal.one .flower{--s:1.42;--c:#ffd759}
+.scene.s3.a3 .goal.two .flower{--s:1.10;--c:#ffcf76}
+.scene.s3.a3 .goal .flower{animation-duration:3.4s;animation-timing-function:ease-in-out}
+.scene.s3.a1 .goal{left:255px;top:1000px;opacity:.88}
+.scene.s3 .vig{background:radial-gradient(92% 72% at 50% 45%,transparent 59%,rgba(15,44,46,.30))}
+
 </style></head><body><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
   <radialGradient id="bee-gold" cx="35%" cy="24%" r="76%">
     <stop stop-color="#ffec77"/><stop offset=".64" stop-color="#ffb415"/><stop offset="1" stop-color="#d76508"/>
@@ -322,7 +376,7 @@ background:radial-gradient(75% 62% at 50% 45%,transparent 58%,rgba(30,12,0,.45))
 <span class="flower" style="--x:15%;--d:0.37s;--c:#ab47bc;--s:1.15"><b></b></span>
 <span class="flower" style="--x:28%;--d:0.74s;--c:#ff7043;--s:1.5"><b></b></span>
 <span class="flower" style="--x:41%;--d:1.1099999999999999s;--c:#ec407a;--s:0.8"><b></b></span>
-<span class="flower" style="--x:54%;--d:1.48s;--c:#ab47bc;--s:1.15"><b></b></span></div><div class="badge">ROTA SEGURA</div><div class="goal"><span class="flower"><b></b></span></div><div class="beepos lead"><div class="facing"><svg class="bee" viewBox="0 0 360 300" aria-hidden="true">
+<span class="flower" style="--x:54%;--d:1.48s;--c:#ab47bc;--s:1.15"><b></b></span></div><div class="badge">ROTA SEGURA</div><div class="goal one"><span class="flower"><b></b></span></div><div class="goal two"><span class="flower"><b></b></span></div><div class="beepos lead"><div class="facing"><svg class="bee" viewBox="0 0 360 300" aria-hidden="true">
 <ellipse class="wing wl" cx="150" cy="62" rx="92" ry="36" fill="#dff4ff" opacity=".65"/>
 <ellipse class="wing wr" cx="205" cy="52" rx="92" ry="36" fill="#dff4ff" opacity=".5"/>
 <path class="legs" d="M120 218 q-16 44 -34 62 M168 230 q-6 46 -20 66 M216 222 q8 44 -2 68" stroke="#3a2410" stroke-width="11" fill="none" stroke-linecap="round"/>
