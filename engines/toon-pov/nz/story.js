@@ -1,5 +1,6 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
+import {drawRpgUI} from './rpg-ui.mjs';
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -81,14 +82,15 @@ for(const p of plan.planos){
     if(p.tremor)S.cam.shake(p.tremor);
     effect(S,p);S.captions({hide:true});
     S.layer(3,(c,t)=>{
-      if(p.nivel){
+      if(p.rpg_ui)drawRpgUI(c,t,S.dur,p.rpg_ui,W,H,props);
+      if(p.nivel && !p.rpg_ui){
         const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));
         const y=H*.084+14*bounce(t,1,1,2.7);
         c.save();c.fillStyle='#18152ddd';c.strokeStyle='#ffda47';c.lineWidth=6;
         c.beginPath();c.roundRect(W*.25,y-58,W*.44,116,33);c.fill();c.stroke();c.restore();
         textLine(c,['NÍVEL',String(n)],y,84,1,W*.47);
       }
-      if(p.hud && !p.escolha){
+      if(p.hud && !p.escolha && !p.rpg_ui){
         const y=H*(p.nivel ? .16 : .088);
         c.save();c.fillStyle='#18152ddd';c.beginPath();c.roundRect(W*.12,y-47,W*.70,94,24);c.fill();c.restore();
         textLine(c,p.hud,y,64,p.hud.length-1);

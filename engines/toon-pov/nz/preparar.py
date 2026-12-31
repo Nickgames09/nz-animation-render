@@ -1,6 +1,7 @@
 """Compila a direção da Geo para o contrato piece/voice/story do Toon-POV NZ."""
 import argparse
 import json
+import math
 import runpy
 import re
 import shutil
@@ -20,6 +21,66 @@ def require(ok, msg):
         raise ValueError(msg)
 
 
+
+RPG_CLASSES = ('guerreiro','mago','arqueiro','ladino','curandeiro','paladino','oculta')
+RPG_ITEMS = ('chave','chave_roxa','pocao','mapa','simbolo','luneta','moeda')
+RPG_FIELDS = {
+    'ficha': ({'classes','selecionar'}, {'bloqueadas'}),
+    'xp': ({'nivel','atual','ganho','meta'}, set()),
+    'item': ({'item'}, {'quantidade'}),
+    'inventario': ({'slots'}, {'selecionar'}),
+    'custo': ({'item','recurso','valor'}, set()),
+    'missao': ({'evento','titulo'}, {'atual','meta'}),
+}
+
+
+def validate_rpg_ui(ui, dur, tag):
+    def ok(condition): require(condition, tag+' RPG UI inválida')
+    def integer(v, lo, hi): return type(v) is int and lo <= v <= hi
+    def number(v): return type(v) in (int,float) and math.isfinite(v)
+    def item(v): return isinstance(v,str) and v in RPG_ITEMS
+    def classes(v): return isinstance(v,list) and all(isinstance(x,str) and x in RPG_CLASSES for x in v)
+    ok(isinstance(ui,dict) and isinstance(ui.get('tipo'),str) and ui['tipo'] in RPG_FIELDS)
+    kind=ui['tipo']
+    required,optional=RPG_FIELDS[kind]
+    ok(required<=set(ui) and set(ui)<={'tipo','entrada','saida'}|required|optional)
+    start,end=ui.get('entrada',0),ui.get('saida',dur)
+    ok(number(start) and number(end) and 0<=start<end<=dur+1e-6 and end-start>=1.4)
+    if kind=='ficha':
+        cs,locked=ui['classes'],ui.get('bloqueadas',[])
+        ok(classes(cs) and 2<=len(cs)<=4 and len(set(cs))==len(cs))
+        ok(classes(locked) and set(locked)<=set(cs) and len(set(locked))==len(locked))
+        ok('oculta' not in cs or 'oculta' in locked)
+        ok(isinstance(ui['selecionar'],str) and ui['selecionar'] in cs)
+        # Tempo mínimo por cartão, para seleção legível.
+        ok(end-start>=max(2.4,.65*len(cs)))
+    elif kind=='xp':
+        level,current,gain,target=(ui[x] for x in ('nivel','atual','ganho','meta'))
+        ok(integer(level,0,999) and integer(target,1,9999)
+           and integer(current,0,target-1) and integer(gain,1,target)
+           and (level<999 or current+gain<target))
+    elif kind=='item':
+        ok(item(ui['item']) and integer(ui.get('quantidade',1),1,99))
+    elif kind=='inventario':
+        slots=ui['slots']
+        ok(isinstance(slots,list) and 1<=len(slots)<=4)
+        for slot in slots:
+            ok(slot is None or (isinstance(slot,dict) and 'item' in slot and set(slot)<={'item','quantidade'}
+               and item(slot['item']) and integer(slot.get('quantidade',1),1,99)))
+        if 'selecionar' in ui:
+            sel=ui['selecionar']
+            ok(integer(sel,0,len(slots)-1) and slots[sel] is not None)
+    elif kind=='missao':
+        ok(ui['evento'] in ('nova','etapa','area','concluida') and isinstance(ui['titulo'],str)
+           and re.fullmatch(r'[A-Za-zÀ-ÿ0-9 !?.,’\-]{1,32}',ui['titulo']) and ui['titulo'].strip()==ui['titulo'] and bool(ui['titulo'].strip()))
+        ok(('atual' in ui)==('meta' in ui))
+        if 'meta' in ui:
+            ok(integer(ui['meta'],1,99) and integer(ui['atual'],0,ui['meta']))
+    else: # custo
+        ok(item(ui['item']) and isinstance(ui['recurso'],str) and ui['recurso'] in ('nivel','xp','moeda')
+           and integer(ui['valor'],1,9999))
+
+
 def validate(plan):
     require(plan['tipo'] in ('prova','episodio') and plan['motor'] == 'toon-pov', 'Adaptador Toon-POV de prova ou episódio em revisão')
     shots = plan['planos']
@@ -33,7 +94,7 @@ def validate(plan):
         ids.add(tag)
         require(type(p['frames']) is int and p['frames'] > 0, tag+' duração')
         dur = p['frames']/FPS
-        require(p['acao'].strip() and p['fundo'] in ('telhados','torre','baia','olho','nuvens','galeria','selo','ponte'), tag+' cenário ou ação')
+        require(p['acao'].strip() and p['fundo'] in ('telhados','torre','baia','olho','nuvens','galeria','selo','ponte','mercado','bosque','portal'), tag+' cenário ou ação')
         words = p['texto'].split()
         require(2 <= len(words) <= 5 and 0 <= p['destaque'] < len(words), tag+' legenda')
         require(p['camera']['plano'] in ('fs','ms','cu','mcu','ws','xcu') and
@@ -43,6 +104,9 @@ def validate(plan):
         if 'hud' in p:
             hud=p['hud']
             require(isinstance(hud,list) and 1 <= len(hud) <= 3 and all(isinstance(w,str) and 0 < len(w) <= 10 for w in hud),tag+' HUD')
+        if 'rpg_ui' in p:
+            require('escolha' not in p, tag+' RPG UI não concorre com voto final')
+            validate_rpg_ui(p['rpg_ui'],dur,tag)
         if 'queda' in p:
             require(type(p['queda']) in (int,float) and 0 < p['queda'] <= 180 and len(p['atores'])==1,tag+' queda')
         if 'objeto_cena' in p:
@@ -107,7 +171,7 @@ def prepare(plan, dest, previous=()):
         words = [dict(w=w,t0=times[i],t1=times[i+1]) for i,w in enumerate(tokens)]
         lines.append(dict(id=p['id'],text=p['texto'],t0=start,t1=end,words=words))
     dest.mkdir(parents=True,exist_ok=False)
-    for f in ('story.js','arte.js','elenco.json','direction.mjs'):
+    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs'):
         shutil.copyfile(HERE/f,dest/f)
     shutil.copyfile(ROOT/'engines/shared/nz-motion.mjs',dest/'nz-motion.mjs')
     piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)

@@ -10,12 +10,8 @@ A Geo usa o conector GitHub ou navegador autorizado na Muse; se necessário Nico
    Troque o ID a cada pedido, aguarde o render anterior. Apenas push nesse arquivo, nessa branch, dispara o Actions.
 4. Abra a execução correspondente ao commit e baixe os artifacts de master e revisão. O recibo contém SHA-256 exato da peça, quadros e estado de áudio. O master corrigido é Full HD BT.709; o proxy 720p cabe no limite de envio, sem voz. QA artístico continua pendente.
 5. Para dublagem original por CPU, atualize `geo/voice/request.json`: copiar schema do pedido atual, descrever personagens fictícios, falas e tempos em quadros. O workflow separado usa Chatterbox PT-BR oficial + Qwen3 VoiceDesign; não recebe referência humana. Áudios sintéticos em artefatos temporários de 3 dias, nunca commitados. **Artefatos do repo público podem ser acessíveis a usuários GitHub: não envie voz privada da Geo nem dados pessoais.** Os modelos oficiais ficam em cache; tempo de síntese/RTF por fala é medido. A descrição funciona como design de voz no Qwen; Chatterbox oferece voz base e modulação expressiva, não dois timbres garantidos. Fazer QA auditivo de identidade, sotaque e duração.
-6. Após Nicolas escolher as vozes, baixar a pasta de WAVs, música própria/licenciada e efeitos sincronizados. Fora do checkout, executar:
-   `python3 pipeline/scripts/nz_geo_voice.py preparar direcao.json /pasta-privada/falas /pasta-privada/sync`.
-   Regravar **somente** `direcao-sync.json` no mesmo caminho da peça (conteúdo exato, com autorização de Nicolas); atualizar o pedido para renderizar marcas de boca reais. Pista seca, recibo privado, gravações e fontes de áudio nunca entram no Git. Marcas de energia não equivalem a visemas fonéticos.
-7. Com master mudo BT.709 e recibo do Actions correspondentes à direção sincronizada, finalizar localmente:
-   `python3 pipeline/scripts/nz_geo_voice.py finalizar /pasta-privada/sync master.mp4 geo-receipt.json musica.wav efeitos.wav /pasta-privada/entrega`.
-   Música atenuada 18 dB abaixo da voz, efeitos 10 dB abaixo, ducking e -14 LUFS com pico ≤-1 dBTP medidos; bloqueia discrepância de hash, áudio e QA. Nada de música sem direitos.
+6. A voz oficial, direção sincronizada, legenda alinhada e recibos privados ficam integralmente fora do GitHub público. Use os arquivos de áudio aprovados em pasta privada, local ou Library autorizada; não regrave a direção sincronizada no repositório.
+7. Siga [operação quase autônoma](NZ-GEO-AUTONOMIA.md): o comando local nz_geo_private.py prepara as marcas de boca, checa e renderiza o mesmo motor fixado, converte a imagem a BT.709 e finaliza mix/QA. Recebe narração única já alinhada ou falas separadas, trilha e efeitos autorizados. Envia o proxy somente pelo canal privado autorizado. Nenhum workflow público recebe a voz privada. O modo de e-mail admite apenas envelope declarativo explicitamente destinado à revisão pública. Não confundir intermediação automática com escrita GitHub independente da Geo.
 
 ## Regras
 Somente runner CPU padrão do repositório público; nenhuma API de inferência paga. QA de originalidade compara todas as peças declarativas existentes e referências, sem substituir revisão criativa. Revisão técnica não autoriza publicar, agendar ou mesclar. Novos motores entram somente após prova visual aprovada individualmente: Roundfolk (rota existente), corpo-por-dentro, cartoon-3d e demais catálogo ainda não homologados nesta ponte.
@@ -24,6 +20,9 @@ Somente runner CPU padrão do repositório público; nenhuma API de inferência 
 - [Actions 52867986517](https://github.com/Nickgames09/nz-animation-render/actions/runs/52867986517): torre 12s, 360 frames, 66s, prova de transporte.
 - [Actions 52873510730](https://github.com/Nickgames09/nz-animation-render/actions/runs/52873510730): primeira peça inédita da Geo, sino-v2, 22,2s, 666 frames, 128s de exportação, QA técnico passou. Dot intermediou a escrita. Original sem voz e matriz bt470bg.
 - Ep. 1: A classe que ninguém vê, 79s/2370 quadros/18 planos, 17 falas. Direção local validada, ajustes visuais sem alterar história e falas. Execução, escolha de vozes, mix e QA artístico ainda pendentes.
+
+## Interface RPG no motor
+A Geo pode declarar ficha, XP, item, inventário, custo e missão diretamente usando [o contrato RPG UI](NZ-RPG-UI.md). O mesmo motor desenha a interface, preserva as legendas e não concorre com o voto final.
 
 ## Validação sem exportar novamente
 Para corrigir um defeito de enquadramento/pegada antes de gastar tempo re-renderizando, envie o mesmo schema de pedido a geo/queue/check.json, com ID novo. Não altere request.json no mesmo commit. O Actions prepara o motor e roda check nativo, entrega o log e o recibo, sem MP4 novo. Só reexportar quando os testes e as vozes escolhidas estiverem prontos.

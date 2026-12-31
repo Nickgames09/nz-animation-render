@@ -1,6 +1,6 @@
 """Converter o bruto SDR do Toon-POV de canvas sRGB para vídeo BT.709.
 O pin do motor usa JPEG/PNG de canvas sRGB; seu H.264 intermediário identifica
-matriz 470bg/TV, sem primárias ou curva. Não aplicar a material arbitrário.
+matriz 470bg/TV ou PC (JPEG/full), sem primárias ou curva. Não aplicar a material arbitrário.
 """
 import argparse
 import json
@@ -18,11 +18,11 @@ def probe(path):
 
 def convert(source, dest):
     v=probe(source)
-    if (v.get('color_space'),v.get('color_range'))!=('bt470bg','tv') or any(
+    if v.get('color_space')!='bt470bg' or v.get('color_range') not in ('tv','pc') or any(
             v.get(k) not in (None,'unknown','unspecified') for k in ('color_primaries','color_transfer')):
         raise ValueError('Bruto fora da origem SDR canvas esperada; não adivinhar metadados')
     subprocess.run(['ffmpeg','-v','error','-nostdin','-xerror','-n','-i',str(source),'-map','0:v:0',
-        '-an','-vf',FILTER,'-c:v','libx264','-preset','fast','-threads','4','-crf','16','-g','60',
+        '-an','-vf',FILTER.replace('rangein=limited','rangein=full') if v['color_range']=='pc' else FILTER,'-c:v','libx264','-preset','fast','-threads','4','-crf','16','-g','60',
         '-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
         '-movflags','+faststart',str(dest)],check=True)
     a=probe(dest)

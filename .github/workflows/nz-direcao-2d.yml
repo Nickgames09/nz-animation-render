@@ -15,6 +15,9 @@ on:
         type: string
 permissions:
   contents: read
+concurrency:
+  group: nz-geo-toon-pov-review-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   prova:
     if: github.repository == 'Nickgames09/nz-animation-render' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/integration/nz-geo-bridge')
@@ -38,6 +41,7 @@ jobs:
           set -euo pipefail
           mkdir -p out
           python3 scripts/test_nz_geo_request.py
+          python3 scripts/test_nz_geo_mail.py
           paths=$(git diff --name-only HEAD^ HEAD -- geo/queue/request.json geo/queue/check.json)
           if [[ "$paths" == geo/queue/check.json ]]; then
             echo "CHECK_ONLY=1" >> "$GITHUB_ENV"
@@ -60,8 +64,12 @@ jobs:
             sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
           command -v ffprobe
+          python3 pipeline/scripts/test_nz_geo_private.py
           python3 scripts/test_nz_geo_color.py
           node "$NZ/test-direction.mjs"
+          python3 "$NZ/test-rpg-ui.py"
+          node "$NZ/test-rpg-ui.mjs"
+          python3 "$NZ/test-rpg-locais.py"
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           targets=("$PECA")
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
@@ -75,6 +83,7 @@ jobs:
           git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
           git -C kit checkout -q --detach FETCH_HEAD
           test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          python3 "$NZ/test-figurino.py" kit
           python3 "$NZ/figurino.py" kit
           cd kit
           node --check engine/kit/char.js
@@ -95,15 +104,15 @@ jobs:
               cp "$NZ/$p.json" "out/$p-peca.json"
               continue
             fi
-            node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
+            node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 --no-audio 2>&1 | tee "out/$p-render.log"
             frames=$(python3 -c 'import json,sys;print(sum(p["frames"] for p in json.load(open(sys.argv[1]))["planos"]))' "$f/roteiro.json")
-            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4" | cut -d, -f1)" = "$frames"
             if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
               # Canvas SDR sRGB -> YUV BT.709; converter matriz e curva, não só etiquetas.
               ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-fonte-info.json"
               python3 scripts/nz_geo_color.py "out/$p.mp4" "out/$p-bt709.mp4"
               mv "out/$p-bt709.mp4" "out/$p.mp4"
-              test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
+              test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4" | cut -d, -f1)" = "$frames"
             fi
             ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-info.json"
             if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
@@ -112,7 +121,7 @@ jobs:
               rate=3500
               if (( frames > 900 )); then rate=1100; fi
               ffmpeg -v error -i "out/$p.mp4" -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "out/$p-celular.mp4"
-              test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p-celular.mp4")" = "$frames"
+              test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p-celular.mp4" | cut -d, -f1)" = "$frames"
               test "$(stat -c%s "out/$p-celular.mp4")" -le 20000000
             fi
             ffmpeg -loglevel error -i "out/$p.mp4" -vf "fps=4,scale=180:320,tile=6x4" "out/$p-%02d.jpg"

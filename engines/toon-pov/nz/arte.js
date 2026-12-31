@@ -140,7 +140,7 @@ function workshop(S,p){
   },{depth:.73});
 }
 function floor(S,p={}){
-  if(p.rpg)return rpgFloor(S,p);
+  if(p.rpg||['mercado','bosque','portal'].includes(p.fundo))return rpgFloor(S,p);
   S.draw(c=>{
     vgrad(c,-440,-8,880,300,['#ac6153','#412438','#19162d']);
     for(let i=-13;i<14;i++)stroke(c,[[i*18,-8],[i*54,225]],'#502335',1.2);
@@ -250,7 +250,7 @@ function syncPulse(t,duration){
 }
 export function stage(S,p,rpg=false){
   p={...p,originalFundo:p.fundo,fundo:storyBackdrop(p,rpg),rpg};
-  const set={galeria:gallery,selo:seal,torre:workshop,telhados:city,baia:sea,nuvens:sea,olho:sea,ponte:bridge}[p.fundo];
+  const set={galeria:gallery,selo:seal,torre:workshop,telhados:city,baia:sea,nuvens:sea,olho:sea,ponte:bridge,mercado:market,bosque:forest,portal:portal}[p.fundo];
   if(!set)throw Error('Cenário desconhecido');
   set(S,p);
   if(p.fundo==='olho')whale(S,p);
@@ -388,7 +388,7 @@ function seal(S,p){
 function rpgFloor(S,p){
   const inside=['galeria','torre'].includes(p.fundo);
   const morning=p.look==='morning';
-  const base=inside?'#747580':morning?'#93908b':'#747b83',shade=inside?'#53586a':morning?'#77727b':'#535c6b',light=inside?'#a39b94':morning?'#c7b7a4':'#b1ada3';
+  const forest=p.fundo==='bosque',base=forest?'#73816a':inside?'#747580':morning?'#93908b':'#747b83',shade=forest?'#4b6358':inside?'#53586a':morning?'#77727b':'#535c6b',light=forest?'#a9a88b':inside?'#a39b94':morning?'#c7b7a4':'#b1ada3';
   S.draw(c=>{
     vgrad(c,-440,-8,880,300,[base,shade,'#293646']);
     // large staggered stone slabs; no high-contrast grid behind the character
@@ -404,4 +404,101 @@ function rpgFloor(S,p){
     }
     stroke(c,[[-380,-7],[380,-7]],light,1.6);
   },{depth:.98})
+}
+
+// Três áreas persistentes do RPG. Reutilizam o painter, paleta, planos,
+// contornos articulados, paralaxe e iluminação do motor NZ.
+function market(S,p){
+  city(S,{...p,rpg:true});
+  S.draw((c,t)=>{
+    for(const side of [-1,1]){
+      const x=side*102;
+      box(c,x-41,-145,82,145,'#576071',6);
+      box(c,x-48,-151,96,12,'#a99a7a',3);
+      for(let i=0;i<6;i++){
+        const left=x-48+i*16;
+        tri(c,[[left,-164],[left+16,-164],[left+14,-132],[left+2,-132]],i%2?'#b6a485':'#856781',.75)
+      }
+      box(c,x-38,-101,76,55,'#73685e',3);
+      box(c,x-42,-101,84,7,'#b5a17d',2);
+      for(let i=0;i<3;i++){
+        const q=x-22+i*22;
+        box(c,q-7,-118,14,17,i%2?'#547e83':'#7f6a77',4,.7);
+        box(c,q-5,-121,10,5,'#9e957e',2,.55)
+      }
+      for(let j=0;j<2;j++){
+        const q=x+side*(j*17-26);
+        box(c,q-9,-41-j*8,18,31,'#9e8064',2);
+        stroke(c,[[q-7,-39-j*8],[q+7,-12-j*8]],'#6a5b58',1.2);
+      }
+      stroke(c,[[x-38,-165],[x-38,-108]],ink,2);
+      disc(c,x-38,-106,4,'#f6c778',.7);glow(c,x-38,-106,20,'#ffc477',.21+.05*idle(t,1.7,1,side));
+    }
+  },{depth:.72})
+}
+function forest(S,p){
+  S.draw((c,t)=>{
+    vgrad(c,-540,-430,1080,610,['#263b4c','#517768','#9da98a','#c7b28d']);
+    for(let i=-8;i<=8;i++){
+      const x=i*55, y=-201+30*Math.sin(i*3);
+      box(c,x-8,y,16,234,'#68877b',4,.3);
+      for(let j=0;j<3;j++)shape(c,ellipse(x+j*9-9,y-4+13*j,46-j*4,33),'#608877',.26)
+    }
+    for(let i=0;i<10;i++)spark(c,i*59%390-195,-330+i*47%190,1.6+idle(t,.5,.7,i),'#e4d5a2')
+  },{depth:.20,blur:1.6});
+  S.draw((c,t)=>{
+    for(let i=-4;i<=4;i++){
+      if(i===0)continue;
+      const x=i*66+((i%2)*14), y=-160+(i%3)*14;
+      box(c,x-14,y,28,192,'#52685f',10,.9);
+      stroke(c,[[x-5,-91],[x-2,-50],[x-7,-16]],'#394f4c',2.1);
+      stroke(c,[[x+6,-54],[x+8,-14]],'#8a8f78',1.5);
+      for(let j=0;j<3;j++)shape(c,ellipse(x+(j-1)*24+idle(t,1.5,.34,i+j),y-28-j*8,43,38-j*5),j%2?'#5d846d':'#456b62',.74)
+      box(c,x-31,-11,62,8,'#586e5c',5,.45);
+      for(let j=0;j<4;j++)tri(c,[[x-34+j*16,-8],[x-29+j*16,-24-j%3*5],[x-24+j*16,-8]],'#7a9272',.36);
+    }
+  },{depth:.58});
+  S.draw((c,t)=>{for(const side of [-1,1]){
+    const x=side*96;shape(c,ellipse(x,-3,34,12),'#4e6a58',.7);
+    for(let j=0;j<3;j++)disc(c,x+j*8-7,-9-j%2*3,3.4,'#d8bc78',.55);
+    glow(c,x,-9,31,'#e6c981',.20)
+  }},{depth:.86})
+}
+function portal(S,p){
+  const event=p.rpg_ui?.tipo==='missao'?p.rpg_ui.evento:null;
+  const opening=event==='area'||event==='concluida';
+  S.draw((c,t)=>{
+    vgrad(c,-540,-440,1080,610,['#253747','#51616e','#777c86']);
+    for(let y=-344;y<0;y+=27){
+      for(let x=-360;x<360;x+=55){
+        const xx=x+((Math.round(y/27)%2)*25);
+        box(c,xx,y,53,25,(Math.round(x/55+y/27)%3)?'#576879':'#667581',3,.46)
+      }
+    }
+    for(const x of [-116,116]){
+      box(c,x-13,-345,26,348,'#3f5265',5,.9);
+      box(c,x-20,-317,40,9,'#8d8f87',3,.6);box(c,x-20,-50,40,9,'#8d8f87',3,.6);
+      box(c,x-5,-154,10,24,'#cdad72',3);
+      glow(c,x,-138,36,'#eac980',.30)
+    }
+  },{depth:.28});
+  S.draw((c,t)=>{
+    const x=57,y=-202,k=opening?follow(t,.15,S.dur*.68,0,1):0;
+    box(c,x-69,y,138,204,'#343f55',47,1.35);
+    box(c,x-58,y+12,116,191,'#8b8b8a',43,1.0);
+    box(c,x-50,y+20,100,183,'#283d52',36,.85);
+    c.save();c.beginPath();c.roundRect(x-48,y+22,96,181,34);c.clip();
+    vgrad(c,x-48,y+22,96,181,['#385971','#638e89','#d2b87a']);
+    glow(c,x,y+101,80,'#78d7be',.40+.28*k);
+    for(let side of [-1,1]){
+      const dx=x+side*24+side*51*k;
+      box(c,dx-25,y+21,50,181,'#526779',3,.8);
+      for(let j=0;j<5;j++)stroke(c,[[dx-22,y+40+j*30],[dx+22,y+40+j*30]],'#374b60',1.3);
+      box(c,dx-side*12-3,y+99,7,12,'#cbb77c',2)
+    }
+    c.restore();
+    for(let j=0;j<7;j++){const theta=pi+j*pi/6;const rx=x+61*Math.cos(theta),ry=y+54+44*Math.sin(theta);
+      spark(c,rx,ry,3.6,j<=6*k?'#83e1c5':'#b0b4ab')
+    }
+  },{depth:.64});
 }
