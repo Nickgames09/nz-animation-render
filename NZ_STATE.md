@@ -18,3 +18,10 @@
 - Roundfolk regressão: as três partes foram renderizadas (60 frames cada; 191,8s/154,9s/227,7s), sem relaunch, escuro ou glitches. Agregador falhou porque não tinha ffprobe. Une localmente os três artifacts sem recodificar, 180 campos 1080x1920/30fps/6s, hash e CRC conferidos, sem alerta freeze. Corrige instalação FFmpeg no agregador e fila de recuperação para reutilizar os artifacts no Actions, sem re-render. Geo revisa o modelo visual antes de homologação.
 - Prova opt-in Geo “A alavanca do portão de pedra”: 4 planos/10s/300 quadros, código nativo Toon-POV, sem I2V, sem voz. Preflight de contrato e originalidade com 8 referências OK; regressão 13 testes de direção, 7 fila, 7 envelope e 4 específicos, suites Node de movimento/UI PASS. Render real e QA artístico ainda pendentes. Main preservada; somente fila de revisão.
 - Actions 52974479839: preflight/boot Chromium OK, layout FAIL no plano final por off-centre; export interrompida por legenda longa. Revisão v2: legenda “Bosque Baixo” e câmera final recentrada, mesmas fases/300 quadros, novo recibo pedido. Sem render aprovado ainda.
+
+## Codex — 2026-12-31 — QA alavanca v2
+
+Prova da alavanca v2, base 16f5621, [Actions 52974822461](https://github.com/Nickgames09/nz-animation-render/actions/runs/52974822461) OK. Toon-POV 2cd881e, Node 22.23.5, Playwright Chromium 145, FFmpeg 6.1.1. Render 77 s. Layout 12/12, determinismo e test-lever.mjs PASS. FFprobe com decodificação nos dois MP4s confirmou 300 quadros, 10 s, 30 fps, BT.709 limitado, master 1080×1920 e prévia 720×1280, mudos. Sem alerta de congelamento.
+
+Branch test/codex-alavanca-qa-20261231, c130d5a em .github/workflows/nz-direcao-2d.yml. Teste local FFmpeg 7.1.6 com o master da v2, uma medição por modo: prévia e folhas em 1,880 s juntas contra 2,553 s separadas. JPEGs idênticos, prévia recodificada SSIM 0,999029, 300 quadros. YAML e bash -n OK. Otimização ainda sem teste no Actions, sem alteração do master ou da cena, sem merge ou publicação.
+Pendente revisão artística de pegada, oclusão e apoio.
