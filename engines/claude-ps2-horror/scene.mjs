@@ -1,9 +1,9 @@
 // Original NZ suspense screenplay on the exact native PS2 Style Kit above.
-// No game HUD, graphics from media, guns, gore or violence. Three passes through the same road.
+// V2: faster hook, layered roadside foliage and readable checkpoint in the same suspense story.
 import {stateAt,CUT1,CUT2,STOP,LIGHT_OFF,SHADOW_ON,FPS,FRAME_COUNT,DURATION} from './timeline.mjs';
-const stage=new Stage($('c'),{w:432,look:{ghost:.16,glow:.29,sat:1.04,exposure:1.24}}),scene=stage.scene,LAMPS=[];
-mood({sky:[.33,.40,.59],ground:[.16,.19,.27],key:[.26,.34,.48],fog:[.075,.105,.18],fogRange:[15,46],fill:[.40,.42,.49],keyDir:[-.32,.70,-.45]});
-const skyGroup=nightSky(scene,{top:[.025,.045,.135],mid:[.075,.105,.225],low:[.15,.19,.25],moon:[-.48,.54,-.57]});
+const stage=new Stage($('c'),{w:432,look:{ghost:.12,glow:.25,sat:1.08,exposure:1.32}}),scene=stage.scene,LAMPS=[];
+mood({sky:[.40,.49,.64],ground:[.22,.26,.29],key:[.39,.47,.58],fog:[.075,.13,.16],fogRange:[20,58],fill:[.50,.49,.48],keyDir:[-.32,.70,-.45]});
+const skyGroup=nightSky(scene,{top:[.032,.065,.145],mid:[.09,.15,.225],low:[.20,.25,.29],moon:[-.48,.54,-.57]});
 // The native sky is retained, but no lit city horizon in this isolated valley.
 if(skyGroup.children[1])skyGroup.children[1].visible=false;
 streetLamp(scene,LAMPS,-4.8,-21,0,{h:5.4,power:.85,range:12});
@@ -42,6 +42,31 @@ for(let s of [-1,1])for(let i=0;i<7;i++){
 }
 hills.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});
 // Small lonely checkpoint, always the same open arch, no collision with the car.
+// New layered roadside: rock cut, ditch, grassy clumps, reflectors, two recognizable utility poles.
+const rocks=new Build(),brush=new Build(),edge=new Build();
+for(let side of [-1,1]){
+ for(let i=0;i<17;i++){
+  const z=-34+i*3.2,x=side*(8.6+1.8*rnd()),h=1.2+2.3*rnd();
+  rocks.at(x,.25,z,0,rnd()).ink(pick(['#64726d','#54665d','#586c70','#68746b'])).ball(2.0+rnd()*2.0,h,1.9+rnd()*1.2,6,4);
+  for(let n=0;n<3;n++){const xx=side*(4.25+rnd()*3.4),zz=z+rnd()*2.2;
+   brush.at(xx,.17,zz).ink(pick(['#526a48','#365544','#72905c','#496751'])).ball(.35+rnd()*.45,.25+rnd()*.39,.42+rnd()*.44,6,4);
+   for(let k=0;k<3;k++)brush.ink('#7b8c5a').beam([xx,.02,zz],[xx+(rnd()-.5)*.28,.18+rnd()*.38,zz+(rnd()-.5)*.2],.045,.035);
+  }
+  edge.ink('#868779').box(.18,.22,2.8,side*3.83,.11,z);
+  if(i%2===0){edge.ink('#b8b7a7').box(.11,.58,.11,side*4.20,.30,z);edge.ink('#af6948').box(.14,.13,.12,side*4.20,.48,z-.02);}
+ }
+}
+rocks.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});brush.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});edge.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});
+const utility=new Build();
+for(let z of [-18,9,33]){
+ utility.ink('#65564b').box(.26,6.4,.26,-6.4,3.2,z).ink('#82786a').box(2.10,.15,.18,-6.40,5.77,z);
+ for(let x of [-7.21,-6.4,-5.59])utility.ink('#aeb1a0').box(.16,.19,.16,x,5.93,z);
+}
+for(let x of [-7.21,-6.4,-5.59])for(let z of [-18,9]){
+ const stop=z===-18?9:33;let last=[x,5.94,z];
+ for(let k=1;k<=8;k++){let q=k/8,next=[x,5.94-.95*Math.sin(q*Math.PI),z+(stop-z)*q];utility.ink('#393c3b').beam(last,next,.033,.033);last=next;}
+}
+utility.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});
 const P=new Build();
 for(let s of [-1,1]){
  P.ink('#585e66').box(.63,4.10,.73,s*3.95,2.05,.22).ink('#88857a').box(.80,.25,.90,s*3.95,3.88,.22);
@@ -53,12 +78,21 @@ P.ink('#444d5b').box(3.07,.26,3.52,5.63,3.04,2.4);
 P.ink('#454e54').box(2.78,.12,3.29,5.63,.22,2.4);
 P.ink('#373d47').box(.14,1.66,1.45,4.13,1.65,2.4);
 P.ink('#312b2b').box(.15,1.66,1.08,4.14,1.64,2.4);
+// Checkpoint canopy, gutters, brickwork relief, closed side service door and lit frontage.
+P.ink('#6f645b').box(3.74,.28,3.97,5.58,3.28,2.4).ink('#404b53').box(3.92,.12,4.05,5.58,3.49,2.4);
+P.ink('#b6a488').box(3.01,.15,.09,5.63,2.67,.70).ink('#4c5859').box(2.88,.18,.12,5.63,.30,.70);
+P.ink('#3c4246').box(1.14,1.89,.10,6.30,1.10,.73).ink('#827b66').box(.13,.13,.06,5.94,1.06,.66);
+P.ink('#594f47').box(.98,1.15,.10,4.77,1.78,.72).ink('#9c8d74').box(1.16,.11,.25,4.77,1.18,.65);
+for(let i=0;i<3;i++)P.ink('#746b62').box(1.2,.13,.30,6.22,.06+i*.10,.55-i*.22);
+for(let k=0;k<5;k++)P.ink('#64655b').box(2.70,.06,.10,5.63,.42+k*.42,.68);
+for(let s of [-1,1]){P.ink('#b6a484').box(.66,.10,.80,s*3.95,1.31,.22);P.ink('#5d6760').box(.67,.10,.81,s*3.95,1.55,.22);}
 P.mesh(BAKED_PLAIN,scene,{lamps:LAMPS});
 // Light is genuinely driven by the scene timeline, not baked into the wet road.
 const lampM=mat({glow:1.8});
 new Build().ink('#fbca8f').box(.72,.12,.30,-2.9,3.92,-.32).mesh(lampM,scene);
 const windowM=mat({glow:1.0});
-new Build().ink('#e3b06a').box(.10,1.0,.9,4.04,2.05,2.4).mesh(windowM,scene);
+new Build().ink('#e3b06a').box(.10,1.0,.9,4.04,2.05,2.4).box(.88,.92,.14,4.77,1.79,.63).mesh(windowM,scene);
+new Build().ink('#534940').box(.045,.97,.18,4.77,1.79,.59).box(.92,.045,.18,4.77,1.79,.59).mesh(BAKED_PLAIN,scene,{lamps:LAMPS});
 const signs=[];
 for(let pass=0;pass<3;pass++){
  let t=tex(512,128,g=>{
@@ -78,13 +112,13 @@ const driver=person({skin:'#b98765',hair:'#302727',style:'cap',cap:'#223744',top
 driver.g.position.set(0,-.92,.28);driver.g.scale.setScalar(.95);
 // A stationary distant, faceless, decorative silhouette. Nobody is harmed.
 const shadowM=mat({unlit:true,alpha:'blend',glow:.95,opacity:0});
-const silhouette=group(scene,.7,0,7.5);
-const body=new Build().ink('#121d28');
+const silhouette=group(scene,-.88,0,6.7);
+const body=new Build().ink('#182329');
 body.loft([Build.ring(.31,.23,.72,7),Build.ring(.33,.22,1.42,7),Build.ring(.18,.18,1.73,7)]);
 for(const s of [-1,1])body.box(.14,.73,.15,s*.125,.39,0).beam([s*.25,1.46,0],[s*.36,.85,.015],.115);
 body.at(0,1.91,0).ball(.20,.24,.19,8,6);body.mesh(shadowM,silhouette,{crease:24});
 const air=new Sprites(180,scene);
-const caption=document.createElement('div');caption.style.cssText="position:absolute;left:90px;right:90px;top:237px;font:500 57px/1.1 'Newsreader',serif;color:#e1e4dc;text-align:center;text-shadow:0 4px 9px #121626;letter-spacing:2px;pointer-events:none;z-index:5";$('root').append(caption);$('hud').style.display='none';
+const caption=document.createElement('div');caption.style.cssText="position:absolute;left:90px;right:90px;top:160px;font:500 52px/1.1 'Newsreader',serif;color:#e1e4dc;text-align:center;text-shadow:0 4px 9px #121626;letter-spacing:2px;pointer-events:none;z-index:5";$('root').append(caption);$('hud').style.display='none';
 const tmp=new V3(),box=new THREE.Box3(),corners=[];
 function projectedBounds(C){
  sedan.g.updateMatrixWorld(true);box.setFromObject(sedan.g);const q=[];
@@ -105,7 +139,7 @@ function pose(t){
  sedan.glassM.uniforms.uUvO.value.set(.018*s.distance,0);sedan.paintM.uniforms.uEnvO.value=.031*s.distance;
  driver.setMood(s.shadow>.12?'shock':s.pass===0?'calm':'focus');
  driver.torso.rotation.set(.13-s.acc*.012,0,.018*Math.sin(t*1.4));
- driver.head.rotation.set(.05*Math.sin(t*1.8)-.095*s.shadow,.09*Math.sin(t*1.44)*(s.pass+1)/3,0);
+ driver.head.rotation.set(.05*Math.sin(t*1.8)-.095*s.shadow,.26*Math.sin(t*2.05)*(s.pass+1)/3+.29*s.shadow,0);
  driver.g.updateMatrixWorld(true);sedan.wheel.updateWorldMatrix(true,false);
  for(const [k,a,pole] of [['L',.48,[1,-1,-.3]],['R',Math.PI-.48,[-1,-1,-.3]]]){
   tmp.set(Math.cos(a)*.18,Math.sin(a)*.18,0).applyMatrix4(sedan.wheel.matrixWorld);driver.torso.worldToLocal(tmp);driver.reach(k,tmp.x,tmp.y,tmp.z,pole);
@@ -116,7 +150,7 @@ function pose(t){
  lampsNear(LAMPS,0,z);
  flashLight(0,0,.31,z+4.2,7.2,.89,.80,.63);flashLight(1,0,.52,z-2.8,4.8,.18+.52*Math.min(1,s.brake),.06,.055);
  flashLight(2,-2.9,3.65,-.32,9.5,1.25*s.lamp,.82*s.lamp,.30*s.lamp);
- flashLight(3,.6,2.9,9.2,8.5,.20+.13*s.shadow,.31+.17*s.shadow,.42+.19*s.shadow);
+ flashLight(3,.6,2.9,9.2,8.5,.24+.20*s.shadow,.34+.23*s.shadow,.42+.28*s.shadow);
  air.begin();lampGlow(LAMPS,air);carGlow(sedan,air,{brake:Math.min(1,s.brake),facing:.38});
  if(s.lamp>.001){air.put(1,-2.9,3.90,-.38,1.18,1,.73,.39,.53*s.lamp,{add:1});air.put(1,4.0,2.03,2.4,.48,1,.73,.42,.40*s.lamp,{add:1});}
  // Drifting low mist is rendered anew at each time. No stock footage.
@@ -124,19 +158,19 @@ function pose(t){
   const u=mod(t*.095+i*.173,1),v=mod(t*.12+i*.286,1);
   air.put(0,(i%2?1:-1)*(3.4-1.6*u),.13+.35*v,-29+i*1.93+.8*u,.40+.68*u,.55,.67,.76,.17*Math.sin(Math.PI*u),{rot:i+.18*t});
  }
- if(s.shadow>.03)air.put(0,.7,1.12,8.4,1.05,.43,.57,.77,s.shadow*.23,{rot:.12*t});
+ if(s.shadow>.03)air.put(0,-.88,1.12,7.4,1.05,.43,.57,.77,s.shadow*.23,{rot:.12*t});
  // Rain flecks are subtle, world-space and deterministic (no full-frame flash).
  for(let i=0;i<28;i++){const a=mod(.61*t+i*.137,1),x=-3.2+6.4*hash(i,4),zz=z-5+13*hash(i,8);air.put(2,x,2.8*(1-a),zz,.034,.60,.7,.84,.10*Math.sin(Math.PI*a),{sy:.16});}
  air.end();setCamera(s);
 }
 function renderAt(t){
- const s=stateAt(t);stage.render(t,pose,{ghost:s.cut?0:.12,back:1/60});
+ const s=stateAt(t);stage.render(t,pose,{ghost:s.cut?0:.09,back:1/60});
  caption.textContent=s.caption;
  caption.style.opacity=s.caption?1:0;
 }
 await document.fonts.ready;
 function metrics(t){
- const s=stateAt(t),C=stage.cam,p=projectedBounds(C),sign=new V3(0,4.27,-.26).project(C),shadow=new V3(.7,1.4,7.5).project(C);
+ const s=stateAt(t),C=stage.cam,p=projectedBounds(C),sign=new V3(0,4.27,-.26).project(C),shadow=new V3(-.88,1.4,6.7).project(C);
  return {t,pass:s.pass,z:s.z,distance:s.distance,carHeight:box.max.y,frame:p,sign:[sign.x,sign.y,sign.z],shadowProjection:[shadow.x,shadow.y,shadow.z],lamp:s.lamp,shadow:s.shadow,caption:s.caption,fov:C.fov};
 }
 window.seek=t=>{renderAt(t);return metrics(t)};window.addEventListener('hf-seek',e=>window.seek(e.detail.time));window.seek(0);

@@ -13,7 +13,7 @@ try{
  await page.waitForFunction(()=>typeof window.seek==='function',{timeout:45000});
  const seek=async t=>{const m=await page.evaluate(t=>window.seek(t),t);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));return m;};
  const hash=x=>createHash('sha256').update(x).digest('hex'),qa=[],all=[];
- for(const t of [.6,3.6,4.65,7.6,11.9,13.75]){await seek(t);const a=await page.screenshot();await seek(0);await seek(t);const b=await page.screenshot();const same=hash(a)===hash(b);qa.push({t,same});if(!same)throw Error('Non-deterministic seek '+t);}
+ for(const t of [.6,2.6,3.35,5.6,9.4,11.75]){await seek(t);const a=await page.screenshot();await seek(0);await seek(t);const b=await page.screenshot();const same=hash(a)===hash(b);qa.push({t,same});if(!same)throw Error('Non-deterministic seek '+t);}
  fs.writeFileSync(path.join(folder,'determinism.json'),JSON.stringify(qa,null,2));
  for(let f=0;f<FRAME_COUNT;f++){
   const m=await seek(f/FPS);if(!m.frame.flat().every(Number.isFinite)||!Number.isFinite(m.carHeight)||m.carHeight>2.6||m.frame.some(p=>Math.abs(p[0])>.94||Math.abs(p[1])>.91))throw Error('Vehicle crop or nonfinite geometry at '+f+' '+JSON.stringify(m));

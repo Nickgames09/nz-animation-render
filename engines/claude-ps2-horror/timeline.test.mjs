@@ -1,13 +1,13 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {stateAt,FPS,DURATION,FRAME_COUNT,CUT1,CUT2,STOP,LIGHT_OFF,SHADOW_ON} from './timeline.mjs';
 test('three recurring road passes, deterministically sought; wheels follow true path',()=>{
- assert.equal(FPS,30);assert.equal(DURATION,14);assert.equal(FRAME_COUNT,420);
+ assert.equal(FPS,30);assert.equal(DURATION,12);assert.equal(FRAME_COUNT,360);
  let prev=stateAt(0),cuts=0;
  for(let i=0;i<FRAME_COUNT;i++){
   const a=stateAt(i/FPS);assert.deepEqual(a,stateAt(i/FPS));
   if(a.pass===prev.pass){assert.ok(a.z>=prev.z-1e-7);assert.ok(Math.abs((a.z-prev.z)-(a.distance-prev.distance))<1e-6);}
   else {cuts++;assert.ok(a.z<prev.z-10);assert.ok(Math.abs(a.distance-prev.distance)<.24);}
-  assert.ok(a.speed>=0&&a.speed<6);prev=a;
+  assert.ok(a.speed>=0&&a.speed<7);prev=a;
  }
  assert.equal(cuts,2);assert.equal(stateAt(CUT1).pass,1);assert.equal(stateAt(CUT2).pass,2);
 });
