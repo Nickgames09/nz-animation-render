@@ -4,7 +4,7 @@ import argparse, csv, runpy
 from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-STATES={"catalogado_pendente","render_em_andamento","prova_tecnica_visual","adaptacao_2_5d_em_revisao","revisao_artistica_reprovada","bloqueado","homologado_modelo"}
+STATES={"catalogado_pendente","render_em_andamento","prova_tecnica_visual","adaptacao_2_5d_em_revisao","adaptacao_em_revisao","revisao_artistica_reprovada","bloqueado","homologado_modelo"}
 def validate(path):
     inventory=runpy.run_path(str(ROOT/"scripts/nz-inventario.py"))
     ids={i for i,g,t,p in inventory["itens"]() if t=="estilo"}
@@ -16,7 +16,7 @@ def validate(path):
     for r in rows:
         if r["status"] not in STATES:raise ValueError(f'{r["id"]}: status inválido')
         if r["publicacao"]!="false":raise ValueError(f'{r["id"]}: registro não autoriza publicação')
-        if r["status"] in {"render_em_andamento","prova_tecnica_visual","adaptacao_2_5d_em_revisao","revisao_artistica_reprovada","homologado_modelo"}:
+        if r["status"] in {"render_em_andamento","prova_tecnica_visual","adaptacao_2_5d_em_revisao","adaptacao_em_revisao","revisao_artistica_reprovada","homologado_modelo"}:
             if not r["workflow_run"].isdigit() or not r["branch"].startswith("test/"):raise ValueError(f'{r["id"]}: evidência de prova ausente')
         if r["status"]=="homologado_modelo":
             if (r["qa_arte"],r["qa_audio"],r["aceite_modelo"])!=("aprovado","aprovado","aprovado_explicito"):

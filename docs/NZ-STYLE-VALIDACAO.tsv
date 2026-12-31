@@ -9,7 +9,7 @@ map-route	animation-skills	catalogado_pendente	-	-	prova individual, licença de
 minecraft	animation-skills	revisao_artistica_reprovada	52977720228	test/dot-voxel-mina-20261231	prova voxel 300f/10s BT709; Nicolas pediu marcha correta e visual voxel convincente	reprovada	pendente	pendente	false
 minimalistic-graphics	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 ps2	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-roblox	animation-skills	render_em_andamento	52977972323	test/dot-obby-cristais-20261231	v1 300f/10s técnica ok, arco cortava rosto; v2 em render	pendente	pendente	pendente	false
+roblox	animation-skills	adaptacao_em_revisao	52977972323	test/dot-obby-cristais-20261231	v2 Obby motor NZ 300f/10s BT709 mudo; não é rig Three.js nativo, Nicolas gostou mas quer movimentos mais naturais; prova template Roblox em preparação	feedback_positivo	pendente	pendente	false
 sims	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 stick-figure	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 vox	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -30,7 +30,7 @@ reel-skills-collage-annotated	paper-and-print	catalogado_pendente	-	-	prova indi
 reel-skills-blueprint	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-boil-line	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-chalkboard	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-cut-paper	paper-and-print	render_em_andamento	52977108738	test/reel-paper-jardim-20261231	v1 270f mudo passou técnica; v2 macro/câmera em teste	pendente	pendente	pendente	false
+reel-skills-cut-paper	paper-and-print	prova_tecnica_visual	52977108738	test/reel-paper-jardim-20261231	v2 270f/9s 30fps BT709 mudo, render 376s; legenda tangencia gota, fundo repetido, Nicolas gostou mas achou cortes secos/rápidos, revisão	feedback_positivo	pendente	pendente	false
 reel-skills-ink-zine	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-paper-relief-map	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-retro-collage	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
