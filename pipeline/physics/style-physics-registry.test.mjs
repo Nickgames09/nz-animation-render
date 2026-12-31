@@ -7,3 +7,17 @@ test('style alone never certifies N/A; empty action declaration stays pending',(
 test('grounded rig needs joints/feet/limits, but gravity only for explicit free flight; manipulation includes grip handover',()=>{const a=resolveStyle(R,'roblox',{...base,space:'3d',actions:['character_grounded','character_manipulates']});for(const k of ['bone_geometry','support_contact','grip_ownership','collision','swept_collision'])assert.equal(check(a,k).status,'unvalidated');assert.equal(check(a,'ballistic').status,'not_applicable');const b=resolveStyle(R,'roblox',{...base,space:'3d',actions:['character_air_action','ballistic_free_flight']});assert.equal(check(b,'ballistic').status,'unvalidated');assert.equal(check(b,'support_contact').status,'not_applicable')});
 test('rolling vehicle requires wheel geometry/contact/slip, no human rig; abstract vs real fluids and particles',()=>{const r=resolveStyle(R,'reel-skills-retro-collage',{...base,actions:['vehicle_roll']});assert.ok(check(r,'wheel_rolling').missing_fields.includes('wheel_radius'));assert.equal(check(r,'bone_geometry').status,'not_applicable');assert.equal(check(r,'ballistic').status,'not_applicable');assert.equal(check(resolveStyle(R,'reel-skills-probability-physics',{...base,actions:['abstract_particles']}),'ballistic').status,'not_applicable');assert.equal(check(resolveStyle(R,'reel-skills-probability-physics',{...base,actions:['ballistic_free_flight']}),'ballistic').status,'unvalidated');assert.equal(check(resolveStyle(R,'reel-skills-liquid-motion',{...base,actions:['stylized_magic']}),'fluid_physical').status,'not_applicable');assert.equal(check(resolveStyle(R,'reel-skills-liquid-motion',{...base,actions:['physical_fluid']}),'fluid_physical').status,'unvalidated')});
 test('construction support, style mismatch, and full field presence never turns into pass',()=>{const a=resolveStyle(R,'minecraft',{...base,space:'3d',actions:['construction_stack'],available:[...ALL_FIELDS(R)]});assert.equal(a.status,'unvalidated');assert.equal(check(a,'construction_support').status,'unvalidated');assert.deepEqual(check(a,'construction_support').missing_fields,[]);assert.equal(a.approval,false);const b=resolveStyle(R,'graph',{...base,actions:['vehicle_roll']});assert.deepEqual(b.unproven_actions,['vehicle_roll']);assert.equal(check(b,'wheel_rolling').status,'unvalidated');for(const patch of [{actions:['unknown']},{available:['unknown']},{native_fps:120},{space:'pixel'},{actions:['data_chart','data_chart']}])assert.throws(()=>resolveStyle(R,'graph',{...base,...patch}));assert.throws(()=>resolveStyle(R,'fake',base))});
+test('all 83 styles retain mandatory checks and their sensor requirements',()=>{
+ for(const id of R.styles.map(s=>s.id)){
+  const x=resolveStyle(R,id,{...base,actions:['static_composition']});
+  for(const name of ['native_clock','scene_space','visibility_layout','video_qc']){
+   assert.equal(check(x,name).status,'unvalidated');
+   assert.ok(check(x,name).missing_fields.length>0);
+  }
+  assert.equal(x.ready_for_measurement,false);
+ }
+ for(const change of [r=>r.baseline_checks.pop(),r=>r.check_fields.visibility_layout.pop(),
+    r=>r.action_profiles.vehicle_roll.splice(3,1),r=>r.styles[0].family=[r.styles[0].family]]){
+  const r=structuredClone(R);change(r);assert.throws(()=>validateRegistry(r));
+ }
+});

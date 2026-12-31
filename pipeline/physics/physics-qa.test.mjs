@@ -17,3 +17,38 @@ test('audit fail-closed: missing required sensor, gap/NaN, and explicit unsuppor
 test('hardening: multi-grip identifiers, sparse contacts fail, unsupported exact penetration depth, gravity requirement and jerk',()=>{assert.throws(()=>gripMetrics(pose([0,0,0]),[{point:[0,0,0],anchorLocal:[0,0,0],active:true},{point:[0,0,0],anchorLocal:[0,0,0],active:true}],{maxError:.025,required:2}));const few=[{frame:0,support:pose([0,0,0]),point:[0,0,0],active:true,phase:'plant'},{frame:1,support:pose([0,0,0]),point:[0,0,0],active:true,phase:'plant'}];assert.equal(plantMetrics(few,{maxDrift:.005,minPlantSamples:10}).status,'unsupported');const stationary=Array.from({length:12},(_,f)=>({frame:f,p:[0,0,0],airborne:false}));assert.equal(kinematicMetrics(stationary,{maxSpeed:3,maxAcceleration:3,gravity:[0,-9.81,0],gravityTolerance:.01,minGravitySamples:3}).status,'unsupported');stationary[8].p=[.001,0,0];assert.equal(kinematicMetrics(stationary,{maxSpeed:10,maxAcceleration:10,gravity:[0,-9.81,0],gravityTolerance:.01,maxJerk:100}).ok,false);const b={min:[-.1,-1,-1],max:[.1,1,1]};assert.equal(auditSequence({collision:[{kind:'swept-sphere-aabb',a0:[-1,0,0],a1:[1,0,0],radius:.005,box:b}]},{fps:60,require:['collision'],collision:{maxPenetration:.015}}).status,'incomplete')});
 test('sampled handover allows proven overlap immediately before transfer, rejects no overlap',()=>{const a={frame:0,objectId:'part',owner:{kind:'support',ids:['tray']},contacts:[{id:'tray',active:true},{id:'left',active:true},{id:'right',active:true}]},b={frame:1,objectId:'part',owner:{kind:'grip',ids:['left','right']},contacts:[{id:'left',active:true},{id:'right',active:true}]};assert.ok(ownershipMetrics([a,b]).ok);a.contacts=a.contacts.filter(c=>c.id==='tray');assert.equal(ownershipMetrics([a,b]).ok,false)});
 test('authoring helpers: fixed gravity, rest-to-rest acceleration/braking, stable two-bone target without stretching',()=>{const g=[0,-9.81,0],a=ballisticState([0,1,0],[1,4,0],g,1);assert.ok(near(a.p[1],.095));assert.ok(near(a.v[1],-5.81));const m=restToRest([0,0,0],[1,0,0],1,.5);assert.ok(near(m.p[0],.5));assert.ok(m.v[0]>0);for(const t of [0,1]){const m=restToRest([0,0,0],[1,0,0],1,t);assert.ok(m.v.every(x=>near(x,0))&&m.a.every(x=>near(x,0)))}const q=twoBoneTarget([0,0,0],[.5,0,0],.4,.4,[0,-1,0]);assert.ok(q.ok&&q.error<1e-8);assert.equal(twoBoneTarget([0,0,0],[.9,0,0],.4,.4,[0,-1,0]).status,'unsupported');assert.equal(twoBoneTarget([0,0,0],[.5,0,0],.4,.4,[1,0,0]).status,'unsupported')});
+
+const visibilityConfig={ndcLimit:.98,minVisibleFraction:1};
+const subject=()=>({camera:[0,0,0],points:[{world:[0,0,4],ndc:[0,-.7,.8]}],blockers:[]});
+test('screen overlays cover critical points even without a world blocker',()=>{
+ const input=subject();
+ input.screenBlockers=[{min:[-.8,-.8],max:[.8,-.6]}];
+ const covered=cameraMetric(input,visibilityConfig);
+ assert.equal(covered.ok,false);
+ assert.equal(covered.screenOccluded,1);
+ input.points[0].ndc[1]=.45;
+ assert.equal(cameraMetric(input,visibilityConfig).ok,true);
+ input.screenBlockers[0].max[0]=-.9;
+ assert.throws(()=>cameraMetric(input,visibilityConfig));
+});
+test('holes in readings and an empty visibility threshold cannot certify a camera',()=>{
+ const point=subject();delete point.points[0].ndc[1];
+ assert.throws(()=>cameraMetric(point,visibilityConfig));
+ assert.throws(()=>cameraMetric(subject(),{...visibilityConfig,minVisibleFraction:0}));
+ assert.throws(()=>cameraMetric({...subject(),blockers:Array(1)},visibilityConfig));
+ const cfg={fps:60,require:['camera'],camera:visibilityConfig};
+ assert.equal(auditSequence({camera:Array(1)},cfg).status,'failed');
+ assert.throws(()=>auditSequence({},{fps:60,require:['toString']}));
+});
+test('every labelled camera frame must be contiguous',()=>{
+ const data={camera:[{...subject(),frame:10},{...subject(),frame:12}]};
+ const cfg={fps:60,require:['camera'],camera:visibilityConfig};
+ assert.equal(auditSequence(data,cfg).status,'failed');
+ data.camera[1].frame=11;
+ assert.equal(auditSequence(data,cfg).status,'measured_pass');
+});
+test('required overlay evidence cannot silently become an empty layer',()=>{
+ const cfg={fps:60,require:['camera'],camera:{...visibilityConfig,requireScreenBlockers:true}};
+ assert.equal(auditSequence({camera:[subject()]},cfg).status,'incomplete');
+ assert.equal(auditSequence({camera:[{...subject(),screenBlockers:[]}]},cfg).status,'measured_pass');
+});
