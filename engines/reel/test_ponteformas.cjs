@@ -6,6 +6,7 @@ vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'));
 const {pose,R,ground,edges,view}=NZ_BAUHAUS_TEST;
 let prev=pose(0),roll=0,bridge=0,flag=0,contacts=0;
 assert.ok(pose(6.4).x-R>=edges[1],'arrival caption before the whole disc crosses');
+assert.ok(pose(7).flag>0 && pose(8).flag>pose(7).flag);
 assert.ok(pose(3.2+1/60).x-3<.002,'abrupt start');
 assert.ok(view && view.pole*60+4<=684,'pole too close to edge');
 for(let i=0;i<576;i++){

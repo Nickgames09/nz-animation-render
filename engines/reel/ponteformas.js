@@ -8,7 +8,7 @@ function pose(t){
  // Leave the stop with zero speed, cross fully before the arrival caption.
  const travel=1-(1-u)**3*(1+3*u);
  const x=2+ph(q,0,1.52)+7*travel;
- const bridgeY=15-3*ph(q,1.52,3.2),flag=ph(q,7.85,9.59);
+ const bridgeY=15-3*ph(q,1.52,3.2),flag=clip((q-6.45)/3.13);
  return {x,y:ground-R,bridgeY,flag,rotation:(x-2)/R};
 }
 function frame(g,k){const p=pose(k.t);field(g);
@@ -23,10 +23,13 @@ tri(g,[[4.4,15.7],[5.4,15.7],[4.4,14.7]],C.y);tri(g,[[6.6,15.7],[7.6,15.7],[7.6,
 const extension=15.7-(p.bridgeY+.7);if(extension>0){sq(g,4.47,p.bridgeY+.7,.52,extension,C.k);sq(g,7.01,p.bridgeY+.7,.52,extension,C.k);sq(g,4.52,p.bridgeY+.7,.26,extension,C.y);sq(g,7.06,p.bridgeY+.7,.26,extension,C.y);}
 sq(g,4,p.bridgeY,4,.7,C.b);rule(g,[4,p.bridgeY,4],8);
 g.save();g.translate(p.x*G,p.y*G);g.rotate(p.rotation);rd(g,0,0,R,C.r);g.fillStyle=C.w;g.beginPath();g.moveTo(0,0);g.arc(0,0,R*G,-Math.PI/3,Math.PI/3);g.closePath();g.fill();g.strokeStyle=C.k;g.lineWidth=4;g.beginPath();g.arc(0,0,R*G,0,Math.PI*2);g.stroke();rd(g,0,0,.19,C.k);g.restore();
+// Arrival sends the yellow marker up the mast while the pennant opens.
+const lift=ph(k.t,6.45,8);
+if(lift>0)rd(g,view.pole-.54,9.2-2.7*lift,.46*lift,C.y);
 rule(g,[view.pole,7,5,1],7);if(p.flag>0.001){tri(g,[[view.pole,7.05],[view.pole-4.25*p.flag,8.3],[view.pole,view.flagBottom]],C.b);tri(g,[[view.pole,7.65],[view.pole-2.1*p.flag,8.3],[view.pole,8.95]],C.y);}
 g.restore();
 sq(g,1,17.1,10,.1,C.k);sq(g,1,17.1,10*clip((p.x-2)/8),.1,C.r);
-for(let i=0;i<3;i++){const xx=4.1+i*1.9;let active=[k.t>=1.52,k.t>=3.2,k.t>=7.85][i];sq(g,xx,17.48,1.4,.48,active?[C.r,C.b,C.y][i]:C.w);}
+for(let i=0;i<3;i++){const xx=4.1+i*1.9;let active=[k.t>=1.52,k.t>=3.2,k.t>=6.45][i];sq(g,xx,17.48,1.4,.48,active?[C.r,C.b,C.y][i]:C.w);}
 }
 RS.cues=()=>[];RS.define({scenes:ids.map(()=>frame),transition:'cut',transDur:0,caption:{y:1116,size:47,weight:900,mode:'line',color:C.k,key:C.r},sound:{}});
 if(globalThis.NZ_BAUHAUS_TEST)globalThis.NZ_BAUHAUS_TEST={pose,R,ground,edges,view};
