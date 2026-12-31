@@ -21,4 +21,20 @@ class MailTest(unittest.TestCase):
    p=Path(d)/'mail.json';p.write_text(json.dumps(example()))
    with self.assertRaises(ValueError):stage_mail(p,Path(d)/'out',ROOT)
    self.assertFalse((Path(d)/'out').exists())
+ def test_corpo_is_bounded_diagnostic_only(self):
+  x={'schema':1,'destino':'github-public-review','pedido':{'schema':1,'id':'corpo-local-teste','motor':'corpo-por-dentro','peca':'corpo-local-teste','modo':'prova'},'peca':{'schema':1,'motor':'corpo-por-dentro','tipo':'prova','perfil':'farpa','janela':[0,120]}}
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'pedido.json';p.write_text(json.dumps(x))
+   rec=stage_mail(p,Path(d)/'out',ROOT)
+   self.assertEqual(rec['fps'],60);self.assertEqual(rec['fila'],'geo/queue/corpo.json')
+   self.assertFalse(rec['originalidade'])
+   x['peca']['janela']=[0,361];p.write_text(json.dumps(x))
+   with self.assertRaises(ValueError):stage_mail(p,Path(d)/'bad',ROOT)
+ def test_roundfolk_relabel_rejected(self):
+  p=json.loads((ROOT/'engines/roundfolk/palco.json').read_text())
+  x={'schema':1,'destino':'github-public-review','pedido':{'schema':1,'id':'round-local-teste','motor':'toonshorts-roundfolk','peca':'round-local-teste','modo':'prova'},'peca':p}
+  self.assertEqual(decode_envelope(json.dumps(x).encode())['pedido']['motor'],'toonshorts-roundfolk')
+  with tempfile.TemporaryDirectory() as d:
+   f=Path(d)/'mail.json';f.write_text(json.dumps(x))
+   with self.assertRaises(ValueError):stage_mail(f,Path(d)/'out',ROOT)
 if __name__=='__main__':unittest.main()
