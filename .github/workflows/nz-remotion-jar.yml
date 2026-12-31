@@ -60,6 +60,8 @@ jobs:
           PY
           ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v -an -vf "scale=720:1280:out_color_matrix=bt709" -c:v libx264 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
           ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
+          ffmpeg -hide_banner -i "$OUT/review.mp4" -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>"$OUT/quality.log"
+          if grep -qE "freeze_start|black_start" "$OUT/quality.log"; then exit 1; fi
           rm "$OUT/master.mp4"
       - uses: actions/upload-artifact@v4
         if: always()

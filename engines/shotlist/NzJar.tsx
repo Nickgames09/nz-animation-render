@@ -21,17 +21,17 @@ const Jar:React.FC<{x:number;y:number;s?:number;fill:number;t:number;lid?:number
 
 const ramp=(f:number,ins:number[],outs:number[],smooth=true)=>interpolate(f,ins,outs,{extrapolateLeft:'clamp',extrapolateRight:'clamp',...(smooth?{easing:Easing.bezier(.22,.61,.36,1)}:{})});
 const Shelf:React.FC<{f:number;shot:number}>=({f,shot})=>{
- const x=shot===0?ramp(f,[0,58,82],[280,660,710]):shot===1?ramp(f,[0,16,32,65],[710,746,718,700]):ramp(f,[0,55],[700,560]);
+ const x=shot===0?ramp(f,[0,58,82],[280,660,710]):shot===1?ramp(f,[0,16,32,65],[710,746,718,700]):ramp(f,[0,76],[700,560],false);
  const angle=shot===0?ramp(f,[0,65,89],[0,-8,13]):shot===1?ramp(f,[0,15,34,61,89],[13,21,-8,3,0]):ramp(f,[0,19,42],[0,-4,0]);
  const lift=shot===0?0:shot===1?ramp(f,[0,18,30,55,68,89],[0,70,220,115,22,0],false):0;
  const lidAngle=shot===1?ramp(f,[0,22,56,89],[0,-18,9,0]):0;
- const zoom=shot===0?ramp(f,[0,89],[1,1.03]):shot===1?ramp(f,[0,89],[1.06,1.16]):ramp(f,[0,89],[1.04,.96]);
+ const zoom=shot===0?ramp(f,[0,89],[1,1.03]):shot===1?ramp(f,[0,89],[.98,1.02],false):ramp(f,[0,89],[1.04,.98],false);
  const txt=shot===0?['O pote foi','LONGE DEMAIS']:shot===1?['A tampa','DECOLOU']:['Por pouco!','SALVO'];
  return <AbsoluteFill style={{background:'#17354a'}}><svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{fontFamily:'system-ui,sans-serif'}}>
   <defs><linearGradient id="wall" x2="0" y2="1"><stop stopColor="#88a8b6"/><stop offset=".8" stopColor="#203e51"/><stop offset="1" stopColor="#122b3b"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stopColor="#d59e61"/><stop offset="1" stopColor="#805336"/></linearGradient></defs>
   <rect width="1080" height="1920" fill="url(#wall)"/>
   <g opacity=".27" transform={`translate(${-f*.18} 0)`}><rect x="70" y="210" rx="40" width="520" height="580" fill="#eef6cf"/><path d="M330 210V790M70 490H590" stroke="#466f7e" strokeWidth="26"/><rect x="720" y="215" width="250" height="600" rx="32" fill="#456377"/></g>
-  <g transform={`translate(540 960) scale(${zoom}) translate(-540 -960)`}>
+  <g transform={`translate(${shot===1?500:540} 960) scale(${zoom}) translate(-540 -960)`}>
     <path d="M0 1250H874L960 1310H0Z" fill="url(#wood)" stroke="#543924" strokeWidth="5"/><path d="M0 1310H960V1410H0Z" fill="#684229"/><path d="M960 1310L874 1250V1350L960 1410Z" fill="#41291e"/>
     {[0,1,2,3].map(i=><path key={i} d={`M${i*250-100} 1265q140 12 210 5`} stroke="#89582f" strokeWidth="6" opacity=".45" fill="none"/>)}
     <ellipse cx={x} cy="1260" rx={190-Math.abs(angle)*2} ry="28" fill="#2d251f" opacity=".42"/>
