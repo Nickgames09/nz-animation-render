@@ -65,10 +65,10 @@ def config(src, temp):
     text.append(f"{question} {call}\nA — {a}   •   B — {b}")
     return "\n\n".join(f"{i+1}\n{stamp(CUTS[i])} --> {stamp(CUTS[i+1])}\n{x}" for i,x in enumerate(text))+"\n"
 
-def compile_scene(temp):
+def compile_scene(temp, proof=False):
     exe=temp/"scene"
     run("g++","-O3","-std=c++17","-ffast-math","-march=native","-DUI","-I",temp,
-        ROOT/"src/film.cpp","-l:libcairo.so.2","-o",exe)
+        *(["-DOBBY_PROOF"] if proof else []),ROOT/"src/film.cpp","-l:libcairo.so.2","-o",exe)
     return exe
 
 def render(exe,temp,jobs):

@@ -1,0 +1,56 @@
+{
+  "nome": "Nick e a Rota dos Cristais",
+  "legendas": [
+    [
+      "Rota dos",
+      "Cristais"
+    ],
+    [
+      "Primeiro",
+      "Salto!"
+    ],
+    [
+      "Pulo",
+      "1 / 3"
+    ],
+    [
+      "Segue",
+      "O ritmo"
+    ],
+    [
+      "Pulo",
+      "2 / 3"
+    ],
+    [
+      "Um último",
+      "Pulo!"
+    ],
+    [
+      "Pulo",
+      "3 / 3"
+    ],
+    [
+      "Checkpoint",
+      "Ativado"
+    ],
+    [
+      "Missão",
+      "+30 XP"
+    ]
+  ],
+  "pergunta": "E agora?",
+  "escolhas": [
+    "Avançar",
+    "Voltar"
+  ],
+  "chamada": "Comenta A ou B!",
+  "cores": {
+    "camisa": "#08AFC7",
+    "jaqueta": "#145D88",
+    "cabelo": "#45202A",
+    "faixa": "#7B53E5",
+    "detalhe": "#FFC34A",
+    "plataformas": "#34EFEB",
+    "legenda": "#FFDC22"
+  }
+}

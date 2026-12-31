@@ -1,5 +1,9 @@
 #include "episode.h"
+#ifdef OBBY_PROOF
+#include "proof_world.h"
+#else
 #include "world.h"
+#endif
 void finish(){
  int s=max(1,W/320);
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){

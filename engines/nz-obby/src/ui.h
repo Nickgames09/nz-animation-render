@@ -67,6 +67,26 @@ void choice(float x,float y,float a,int colr,string key,string desc){
 void ui(){
  C surf=cairo_image_surface_create_for_data((unsigned char*)out.data(),0,W,H,W*4);c=cairo_create(surf);
  cairo_scale(c,W/1080.,H/1920.);cairo_select_font_face(c,"Open Sans Extrabold",0,1);cairo_set_line_join(c,1);cairo_set_line_cap(c,1);
+#ifdef OBBY_PROOF
+ // Reel-style compact HUD in the safe zone, counter follows physical contacts.
+ rect(76,263,928,110,27,0x121e36,.86);
+ rect(90,277,289,82,20,0x243d57,.96);
+ txt("ROTA 03",234,317,42,white,0,260);
+ txt("SALTOS  "+to_string(proof_count())+"/3",663,315,49,white,0,520);
+ for(int i=0;i<3;i++)rect(517+125*i,343,112,7,3,i<proof_count()?0x78ffcc:0x526481);
+ if(t<1.18f) title(0,"ROTA DOS","CRISTAIS",66,1378);
+ else if(t<3.05f) title(1.18f,"PRIMEIRO","SALTO!",67,1378);
+ else if(t<4.1f) title(3.05f,"","1 / 3",76,1378);
+ else if(t<5.35f) title(4.1f,"SEGUE","O RITMO",67,1378);
+ else if(t<6.5f) title(5.35f,"","2 / 3",76,1378);
+ else if(t<7.8f) title(6.5f,"UM ÚLTIMO","PULO!",67,1378);
+ else if(t<8.6f) title(7.8f,"","3 / 3",76,1378);
+ else{
+  rect(89,1370,902,126,27,0x19364a,.93);rect(96,1377,888,112,22,0x245c51,.9);
+  txt("CHECKPOINT",540,1428,58,0x81ffcf,0,810);
+  txt("+30 XP",540,1472,40,white,0,760);
+ }
+#else
  for(int i=0;i<15;i++){
   float f=frac(t*3.1+i*.2424f),r=610+f*491;
   float ang=6.28f*(i+.45f)/15;
@@ -91,5 +111,6 @@ void ui(){
   choice(778,1386,smooth(14.11,14.38,t),0x64f2f5,"B",OPTION_B);
   if(t>=14.43) {place(540,1559,pop(t-14.43f));txt(CALL_TO_ACTION,0,0,70,white,14,810);end();}
  }
+#endif
  cairo_destroy(c);cairo_surface_flush(surf);cairo_surface_destroy(surf);
 }

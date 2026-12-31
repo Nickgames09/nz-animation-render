@@ -31,6 +31,9 @@ void nick(){
  int skin=0xf4a36a,dark=0x241529,hair=COR_CABELO,teal=COR_CAMISA,coat=COR_JAQUETA;
  float ph=t*9.45f,step=sinf(ph),fall=smooth(9.57,9.89,t),shock=smooth(9.7,10.25,t);
  float wait=smooth(11.3,12.82,t),turn=smooth(13.81,14.54,t);
+ #ifdef OBBY_PROOF
+ fall=0;shock=0;wait=0;turn=0;
+#endif
  float yaw=1.57f-.23f*run-.23f*fall-.54f*wait+.94f*turn+.07f*sinf(3*t);
  float bounce=.076f*sq(step)*run+.03f*sinf(5*t)*(1-run)-.12f*expf(-sq((t-9.37f)/.15f));
  V hip={nx,ny+1.078f+bounce,0};
@@ -69,7 +72,12 @@ void nick(){
  }
  for(float s:{-1.f,1.f}){
   float angle=-s*step*run*1.06f+s*1.14f*jump+.19f*(1-run)+.14f;
+  #ifdef OBBY_PROOF
+  float hold=0;float cheer=smooth(8.6f,8.95f,t);
+  angle=mix(angle,1.95f+.25f*sinf(t*8+s),cheer);
+#else
   float hold=(s<0?smooth(7.03,7.38,t):0);
+#endif
   angle=mix(angle,.72f+.18f*sinf(5*t),hold);
   T arm=body.at({s*.737f,.953,0}).Z(s*(.11f+.47f*jump+.15f*shock)).X(-angle);
   box(arm,{0,-.238,0},{.448,.6,.554},teal,.068);
@@ -80,10 +88,12 @@ void nick(){
   T hand=b.at({0,-.5,.02});
   box(hand,{},{.41,.393,.464},skin,.079);
   box(hand,{-s*.181f,-.02,.113},{.139,.215,.255},0xf79657,.04);
+#ifndef OBBY_PROOF
   if(s<0&&t>=7.15){
    T k=T{hand.o}.Y(.45).Z(.12f+.23f*sinf(7*t)).scale(.84f*smooth(7.15,7.39,t));
    key3(k.at({0,.28,.04}));glow(k({0,.64,0}),.43,{40,23,2});
   }
+#endif
  }
  // Neck wrap and two scarf tails.
  for(int i=0;i<2;i++){

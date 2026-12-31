@@ -1,0 +1,43 @@
+name: NZ Obby crystal route proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/dot-obby-cristais-20261231]
+    paths:
+      - 'engines/nz-obby/**'
+      - '.github/workflows/nz-obby-proof.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /engines/nz-obby/src/
+            /engines/nz-obby/render.py
+            /engines/nz-obby/proof_render.py
+            /engines/nz-obby/proof_episode.json
+          sparse-checkout-cone-mode: false
+      - name: Prepare existing NZ runner tools only
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v g++; command -v ffmpeg; command -v ffprobe
+          ldconfig -p | grep -F libcairo.so.2
+      - name: Run actual native Obby path and render
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python3 engines/nz-obby/proof_render.py out 2>&1 | tee out/render.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-obby-cristais-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
