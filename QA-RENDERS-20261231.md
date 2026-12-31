@@ -41,3 +41,6 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 
 - Pixel Science 3D: 540 quadros distintos/9 s, 60 FPS, BT.709, dither nativo, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53022299007).
 - Paper Relief Map V2: 576 quadros distintos/9,6 s, 60 FPS, BT.709, composição e etiquetas corrigidas, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53021891537).
+
+- Low Poly City: 540 quadros distintos/9 s, 60 FPS, BT.709, trajetória/contato validados; oclusão visual pendente. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53022616565).
+- Game Story Shorts: 540 quadros distintos/9 s, 60 FPS, BT.709, coleta e portal validados, zero freeze/black e near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53023041971).
