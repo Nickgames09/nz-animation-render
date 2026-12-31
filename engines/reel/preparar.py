@@ -12,10 +12,13 @@ ROOT=HERE.parents[1]
 
 
 def brief(plan):
+    fps=plan.get('fps',30)
+    if fps!=30 and not (fps==60 and plan.get('estilo')=='reel-skills-probability-physics' and plan.get('direcao')=='quedas'):
+        raise ValueError('FPS de fonte não autorizado')
     t=0
     beats=[]
     for p in plan['planos']:
-        seconds=p['frames']/30
+        seconds=p['frames']/fps
         words=p['texto'].split()
         if (not 2<=len(words)<=5 or not 0<=p['destaque']<len(words)
                 or type(p['frames']) is not int or seconds<=0):
@@ -26,7 +29,7 @@ def brief(plan):
         t+=seconds
     if len(beats)<6 or len({b['id'] for b in beats})!=len(beats) or t>120:
         raise ValueError('Revisar duração ou IDs dos planos')
-    return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=30,beats=beats)
+    return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=fps,beats=beats)
 
 
 def adapt(src, style, direcao=None):
@@ -56,6 +59,12 @@ def adapt(src, style, direcao=None):
             raise ValueError('Direção editorial não autorizada')
         keys=['{ seg, lerp, clamp, hash, rng, text, E, disc }','COL','art','strip','IN','burst']
         entry='gelo.js'
+        prefix=''
+    elif style=='reel-skills-probability-physics':
+        if direcao!='quedas':
+            raise ValueError('Direção de física não autorizada')
+        keys=['label']
+        entry='quedas.js'
         prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
@@ -100,7 +109,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',

@@ -1,0 +1,83 @@
+{
+  "titulo": "Cada queda conta",
+  "tema": "Simulação ilustrativa original de bolinhas descendo um painel de pinos e acumulando em colunas, distribuição observada em uma rodada sem alegação de probabilidade real",
+  "estilo": "reel-skills-probability-physics",
+  "direcao": "quedas",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "pergunta",
+      "acao": "introduzir_painel_de_pinos",
+      "texto": "Cada queda conta",
+      "destaque": 1,
+      "frames": 90,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "pergunta",
+        "move": "still"
+      }
+    },
+    {
+      "id": "queda",
+      "acao": "soltar_bolas_por_gravidade",
+      "texto": "Bolinhas começam a cair",
+      "destaque": 0,
+      "frames": 90,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "queda",
+        "move": "still"
+      }
+    },
+    {
+      "id": "desvio",
+      "acao": "rebater_nos_pinos_com_arcos",
+      "texto": "Os pinos desviam caminhos",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "desvio",
+        "move": "still"
+      }
+    },
+    {
+      "id": "trajetos",
+      "acao": "destacar_trajetorias_translucidas",
+      "texto": "Cada trajetória é diferente",
+      "destaque": 1,
+      "frames": 90,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "trajetos",
+        "move": "still"
+      }
+    },
+    {
+      "id": "acumulo",
+      "acao": "acumular_bolas_em_colunas",
+      "texto": "As colunas vão crescendo",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "acumulo",
+        "move": "still"
+      }
+    },
+    {
+      "id": "distribuicao",
+      "acao": "mostrar_contagem_da_rodada",
+      "texto": "Esta é uma rodada",
+      "destaque": 3,
+      "frames": 120,
+      "fundo": "laboratorio-pinos",
+      "camera": {
+        "plano": "distribuicao",
+        "move": "still"
+      }
+    }
+  ]
+}
