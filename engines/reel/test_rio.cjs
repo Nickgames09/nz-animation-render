@@ -1,9 +1,10 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');globalThis.NZ_RIVER_TEST={};let def;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,u)=>a+(b-a)*u;
 globalThis.RS={story:{beats:['relevo','nascente','afluentes','vale','foz','mapa'].map(id=>({id}))},TAU:Math.PI*2,clamp,lerp,seg:(t,a,b,e='lin')=>{let u=clamp((t-a)/(b-a));return e==='io3'?(u<.5?4*u*u*u:1-(-2*u+2)**3/2):u},text:()=>{},E:{},fbm:()=>0,disc:()=>{},define:d=>def=d};
-vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'));const x=NZ_RIVER_TEST,{height,main,branchL,branchR,place,camera,endL,endR}=x,report={};let shore=0,prev;
+vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'));const x=NZ_RIVER_TEST,{height,main,branchL,branchR,place,camera,endL,endR,labelAt,labelPoint,slots}=x,report={};let shore=0,prev;
 for(const [id,fn] of [['main',main],['branchL',branchL],['branchR',branchR]]){let prev=Infinity,m=Infinity;for(let i=0;i<=1000;i++){const u=i/1000,h=height(...fn(u));assert(h<=prev+1e-8,id+' uphill '+u);if(i)m=Math.min(m,prev-h);prev=h;if(id==='main'&&h>=.12)shore=u}report[id]={start:height(...fn(0)),end:height(...fn(1)),minDrop:m}}
 assert(Math.hypot(...branchL(1).map((v,i)=>v-main(endL)[i]))<1e-7);assert(Math.hypot(...branchR(1).map((v,i)=>v-main(endR)[i]))<1e-7);
-assert(shore>.65&&shore<.85);let maxCam=0,pc=null;
-for(let i=0;i<576;i++){const c=camera(i/60);assert(Object.values(c).every(Number.isFinite));if(pc)maxCam=Math.max(maxCam,Math.hypot(c.x-pc.x,c.y-pc.y));pc=c;assert(c.z>=1&&c.z<=1.26)}
-assert(maxCam<5);console.log(JSON.stringify({frames:576,routeChecks:3003,report,shore,joins:2,maxCam}));
+assert(shore>.65&&shore<.85);let maxCam=0,pc=null,tagSamples=0,tagBounds=[Infinity,-Infinity,Infinity,-Infinity],routeBounds=[Infinity,-Infinity,Infinity,-Infinity];
+for(let i=1;i<slots.length;i++)assert(slots[i-1][2]<slots[i][1]);
+for(let i=0;i<576;i++){const t=i/60,c=camera(t);assert(Object.values(c).every(Number.isFinite));if(pc)maxCam=Math.max(maxCam,Math.hypot(c.x-pc.x,c.y-pc.y));pc=c;assert(c.z>=1&&c.z<=1.20+1e-8);const at=p=>[360+(p[0]-c.x)*c.z,585+(p[1]-c.y)*c.z];for(const point of [place(main(.025)),place(main(shore))]){const p=at(point);assert(p[0]>20&&p[0]<700&&p[1]>190&&p[1]<925);routeBounds=[Math.min(routeBounds[0],p[0]),Math.max(routeBounds[1],p[0]),Math.min(routeBounds[2],p[1]),Math.max(routeBounds[3],p[1])]};const labels=slots.filter(s=>t>=s[1]&&t<s[2]);assert(labels.length<=1);const l=labelAt(t);if(l&&l.alpha>0){tagSamples++;const w=(l.name.length*23+44)*c.z*1.12/2,p=at(l.key==='mouth'?place(main(shore)):labelPoint(l.key));const top=p[1]-84*c.z*1.12;assert(p[0]-w>=8&&p[0]+w<=712&&top>=175&&p[1]<=935);tagBounds=[Math.min(tagBounds[0],p[0]-w),Math.max(tagBounds[1],p[0]+w),Math.min(tagBounds[2],top),Math.max(tagBounds[3],p[1])]}}
+assert(maxCam<5);console.log(JSON.stringify({frames:576,routeChecks:3003,report,shore,joins:2,maxCam,tagSamples,tagBounds,routeBounds,tagOverlap:0}));

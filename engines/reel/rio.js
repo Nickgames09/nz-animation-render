@@ -13,9 +13,10 @@ function branchR(u){const z=main(endR);return[lerp(365,z[0],u)+12*Math.sin(u*Mat
 function place(p){const i=clamp((height(...p)-.12)/.125,0,6);return[p[0]-1.2*i,p[1]-2*i]}
 function camera(t){
  const ease=(a,b)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
- const z=1+.26*ease(1.15,2.7)-.26*ease(7.25,9.45);
- const q=ease(2.1,7.45),focus=main(lerp(.19,.84,q)),a=(z-1)/.26;
- return{x:lerp(360,focus[0]+32,a),y:lerp(620,focus[1]+58,a),z};
+ const z=1+.20*ease(1.15,2.7)-.20*ease(7.25,9.45);
+ const q=ease(2.1,7.45),a=(z-1)/.20;
+ // Frame the whole useful valley between source and coast even during the close.
+ return{x:lerp(360,lerp(310,380,q),a),y:lerp(620,lerp(510,605,q),a),z};
 }
 const crest=height(...main(0)),shoreLevel=.12;
 let shoreU=0,grove=[];
@@ -24,6 +25,12 @@ function initNZ(){
  const route=[...Array.from({length:101},(_,i)=>main(i/100)),...Array.from({length:61},(_,i)=>branchL(i/60)),...Array.from({length:61},(_,i)=>branchR(i/60))];
  for(let i=0;i<180&&grove.length<24;i++){const p=[35+RS.hash(i*5+12)*600,215+RS.hash(i*5+15)*680],h=height(...p);if(h<.19||h>.54||route.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<35)||grove.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<26))continue;grove.push([...p,.65+RS.hash(i*7)*.45])}
 }
+const slots=[['NASCENTE',1.15,3.35,'peak'],['AFLUENTES',3.50,5.42,'join'],['RIO',5.58,7.10,'river'],['FOZ',7.25,9.61,'mouth']];
+function labelAt(t){const slot=slots.find(s=>t>=s[1]&&t<s[2]);if(!slot)return null;const [name,a,b,key]=slot;
+ const alpha=seg(t,a,a+.20)*(key==='mouth'?1:1-seg(t,b-.23,b));
+ const q=seg(t,a,a+.45,'io3');return{name,key,alpha,q};}
+function labelPoint(key){if(key==='peak')return place(main(.025));if(key==='join')return place(main(endR));if(key==='river')return place(main(.64));return place(main(shoreU))}
+
 function inkPath(g,p,q,c,w){
  if(q<=0)return;const n=Math.max(2,Math.ceil(96*q));const points=Array.from({length:n+1},(_,i)=>place(p(i/n*q)));
  g.save();g.lineWidth=w+6;g.strokeStyle='rgba(42,72,83,.35)';g.lineCap=g.lineJoin='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x+2,y+3):g.moveTo(x+2,y+3));g.stroke();
@@ -43,14 +50,14 @@ function title(g,k){
 }
 function section(g,t){
  // Tiny elevation key, explicitly schematic, from low to high.
- const x=48,y=963;g.save();drop(g,.27,7,3,6);g.fillStyle=C.cream;g.fillRect(x,y,230,70);g.shadowColor='transparent';
- C.band.forEach((c,i)=>{g.fillStyle=c;g.fillRect(x+13+i*29,y+14,29,17)});
- text(g,'BAIXO',x+13,y+54,{font:F,size:20,color:C.ink});text(g,'ALTO',x+219,y+54,{font:F,size:20,align:'right',color:C.ink});g.restore()
+ const x=48,y=952;g.save();drop(g,.24,5,3,3);g.fillStyle=C.cream;g.fillRect(x,y,230,55);g.shadowColor='transparent';
+ C.band.forEach((c,i)=>{g.fillStyle=c;g.fillRect(x+13+i*29,y+9,29,13)});
+ text(g,'BAIXO',x+13,y+43,{font:F,size:19,color:C.ink});text(g,'ALTO',x+219,y+43,{font:F,size:19,align:'right',color:C.ink});g.restore()
 }
 function frame(g,k){
  const t=k.t,c=camera(t),rise=3+6*seg(t,0,1.75,'io3'),q=shoreU*seg(t,1.30,7.05),qL=seg(t,2.75,5.40,'io3'),qR=seg(t,3.30,6.28,'io3');
  sea(g,k,c.x*.30,c.y*.18);
- g.save();g.beginPath();g.rect(0,174,720,786);g.clip();g.translate(360,585);g.scale(c.z,c.z);g.translate(-c.x,-c.y);
+ g.save();g.beginPath();g.rect(0,174,720,766);g.clip();g.translate(360,585);g.scale(c.z,c.z);g.translate(-c.x,-c.y);
  // Pin and arrow labels sit on the same paper terrain as the water.
  land(g,0,0,rise);forest(g,t);
  inkPath(g,u=>main(u*endL),clamp(q/endL),'#4b91aa',10);
@@ -61,13 +68,9 @@ function frame(g,k){
  const d=seg(t,7.25,8.5,'io3'),mouth=main(shoreU);
  if(d>0){for(const sign of [-1,1]){const fn=u=>[mouth[0]+sign*43*u,mouth[1]+70*u];inkPath(g,fn,d,'#6fa9bc',8);waterDots(g,fn,d,t,4,2.8)}}
  const phase=seg(t,7.55,9.60,'io3');if(phase>0){const p=main(1);boat(g,p[0]+18+28*phase,p[1]-10+10*phase,.71,.25)}
- const peak=place(main(.025)),join=place(main(endR)),foz=place(main(shoreU));
- if(t>1.1&&t<3.4){g.save();g.globalAlpha=1-seg(t,3.03,3.4);pin(g,'NASCENTE',peak[0],peak[1],seg(t,1.15,1.75));g.restore()}
- if(t>4.30&&t<6.65)pin(g,'AFLUENTES',join[0],join[1],seg(t,4.3,4.85));
- if(t>5.5&&t<7.4){const p=place(main(.64));pin(g,'RIO',p[0],p[1],seg(t,5.55,5.95))}
- if(t>7.15)pin(g,'FOZ',foz[0],foz[1],seg(t,7.15,7.8));
+ const l=labelAt(t);if(l&&l.alpha>0){const p=labelPoint(l.key);g.save();g.globalAlpha=l.alpha;pin(g,l.name,p[0],p[1],l.q);g.restore()}
  g.restore();
  title(g,k);section(g,t);
 }
 RS.cues=()=>[];RS.define({init:initNZ,scenes:ids.map(()=>frame),transition:'cut',transDur:0,caption:{font:F,size:39,weight:700,y:1065,color:C.ink,hi:C.red,box:{fill:C.cream,r:4,px:18,py:9,shadow:'rgba(38,50,48,.35)',dy:5,dx:3,blur:8},maxw:620},sound:{}});
-if(globalThis.NZ_RIVER_TEST)globalThis.NZ_RIVER_TEST={height,main,branchL,branchR,place,camera,endL,endR};
+if(globalThis.NZ_RIVER_TEST)globalThis.NZ_RIVER_TEST={height,main,branchL,branchR,place,camera,endL,endR,labelAt,labelPoint,slots};
