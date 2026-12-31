@@ -1,0 +1,7 @@
+16786780 bruto/nz-soluco-bruto.mp4
+641180 bruto/geral.png
+201222 bruto/contact-sheet.jpg
+72719 bruto/gancho.png
+26298 bruto/soluco.log
+1071 bruto/LICENSE-reel-corpo-por-dentro.txt
+854 bruto/roteiro.md
