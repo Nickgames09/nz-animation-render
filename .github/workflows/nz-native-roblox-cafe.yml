@@ -1,0 +1,95 @@
+name: NZ native Roblox skill — café scene
+on:
+  push:
+    branches: [test/dot-native-roblox-cafe-20261231]
+    paths:
+      - 'engines/claude-roblox-cafe/**'
+      - '.github/workflows/nz-native-roblox-cafe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: engines/claude-roblox-cafe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse installed Chrome and existing ephemeral NZ FFmpeg setup
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe; google-chrome --version
+      - name: Restore audited project lock (no setup or browser installer)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Retain exact native /roblox style kit, replace stock scene
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o upstream-template.html
+          node --test timeline.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+          node prepare.mjs
+          python - <<'PY'
+          import pathlib,re
+          s=pathlib.Path('scene.html').read_text()
+          m=re.search(r'<script type="module">(.*?)</script>',s,re.S)
+          assert m
+          pathlib.Path('assembled-check.mjs').write_text(m[1])
+          PY
+          node --check assembled-check.mjs
+      - name: Render native style in installed Chrome
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+      - name: Verify frames and encode silent mobile review
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'motion.json').read_text())
+          assert len(f)==len(m)==360 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(360)]
+          hashes=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          assert not any(a==b for a,b in zip(hashes,hashes[1:])), 'consecutive identical native frame'
+          assert max(abs(v) for x in m for v in x['feet'])<.015
+          assert max(v for x in m for v in x['grip'])<.065
+          assert min(x['cupDist'] for x in m)>.66
+          assert any(x['wrong'] for x in m) and m[-1]['resolved']
+          (p/'frames.json').write_text(json.dumps({'frames':360,'fps':30,'sha256':hashes,'publication':False,'artistic_QA':'PENDING'},indent=2)+'\n')
+          PY
+          ffmpeg -v error -y -framerate 30 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 24 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-native-roblox-cafe.mp4
+          ffprobe -v error -show_streams -show_format -of json out/nz-native-roblox-cafe.mp4 > out/ffprobe.json
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'30/1','360','bt709')
+          assert abs(float(d['format']['duration'])-12)<.03
+          (p/'receipt.json').write_text(json.dumps({'template_git_blob':'b2cc58b0ddff32bf39087e473e6dd9e41be960e4','sha256':hashlib.sha256((p/'nz-native-roblox-cafe.mp4').read_bytes()).hexdigest(),'duration':12,'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/nz-native-roblox-cafe.mp4 -vf "fps=1,scale=216:384,tile=4x3" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-native-roblox-cafe.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-roblox-cafe
+          path: |
+            engines/claude-roblox-cafe/out/*.mp4
+            engines/claude-roblox-cafe/out/*.jpg
+            engines/claude-roblox-cafe/out/*.json
+            engines/claude-roblox-cafe/out/*.log
+          retention-days: 7
+          if-no-files-found: warn
