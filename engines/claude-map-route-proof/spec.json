@@ -1,0 +1,16 @@
+{
+  "destination": "Biblioteca do Vale",
+  "minutes": 9,
+  "distance": 2.8,
+  "unit": "km",
+  "places": [
+    "Vila da Luz",
+    "Bosque Âmbar",
+    "Feira das Nuvens",
+    "Parque do Ipê",
+    "Rio Sereno"
+  ],
+  "accent": "#0b8c89",
+  "seed": 53129,
+  "hold": 5
+}
