@@ -1,8 +1,8 @@
-// NZ motion-design proof V3. Keep original Jar SVG, palette and three shots.
+// NZ motion-design proof V4. Keep original Jar SVG, palette and three shots.
 // The pose is now driven by a single deterministic trajectory, shared by all shots.
 import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
-import {motion,SCALE,BASE,BODY_Y,ballRadius,RELEASE,LAND,STOP_X} from './JarMotion';
+import {motion,SCALE,BASE,BODY_Y,LID_HALF,ballRadius,RELEASE,LAND,STOP_X} from './JarMotion';
 
 const lerp=(a:number,b:number,p:number)=>a+(b-a)*p;
 const rnd=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -34,18 +34,21 @@ const Lid:React.FC<{x:number;y:number;a:number}>=({x,y,a})=><g transform={`trans
  <path d="M-222 33H222" stroke="#512c13" strokeWidth="9" strokeLinecap="round" opacity=".59"/>
  {[...Array(13)].map((_,i)=><path key={i} d={`M${-192+i*32} -9V25`} stroke="#a3652b" strokeWidth="4" opacity=".55"/>)}
  </g>;
-const Ball:React.FC<{x:number;angle:number}>=({x,angle})=><g transform={`translate(${x} ${BASE-ballRadius})`}>
+const Ball:React.FC<{x:number;angle:number;compression:number}>=({x,angle,compression})=>{
+ const sx=1-compression/ballRadius,sy=1+compression/ballRadius*.30;
+ return <g transform={`translate(${x} ${BASE-ballRadius*sy}) scale(${sx} ${sy})`}>
  <circle r={ballRadius} fill="url(#ballGrad)" stroke="#692b20" strokeWidth="5"/>
  <g transform={`rotate(${angle})`} clipPath="url(#ballClip)">
   <path d="M-66 -28Q0 -7 66 -28M-66 28Q0 7 66 28M0 -60V60" stroke="#f5b27d" strokeWidth="6" fill="none" opacity=".74"/>
  </g>
  <ellipse cx="-18" cy="-23" rx="18" ry="11" fill="#fff2c8" opacity=".52" transform="rotate(-32)"/>
  </g>;
+};
 const Shelf:React.FC<{f:number;shot:number}>=({f,shot})=>{
  const g=shot*90+f, m=motion(g);
  const txt=shot===0?['Uma bola','BATEU NO POTE']:shot===1?['A tampa','DECOLOU']:['O calço segurou','POTE SALVO'];
- const lift=Math.max(0, BASE-m.lidY-54*SCALE), lidGround=g>=LAND;
- const shadowX=m.angle>=0?m.jarX+Math.abs(m.angle)*2:m.jarX-Math.abs(m.angle)*2;
+ const lift=m.lidLift, lidGround=g>=LAND;
+ const shadowX=m.shadowX+Math.min(m.jarLift*.18,12), contactOpacity=.44*Math.exp(-Math.max(0,BASE-m.contactY)/28);
  const lightT=(m.focusX-540)*.18;
  return <AbsoluteFill style={{background:'#17354a'}}><svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{fontFamily:'system-ui,sans-serif'}}>
  <defs>
@@ -79,9 +82,10 @@ const Shelf:React.FC<{f:number;shot:number}>=({f,shot})=>{
   <path d="M1065 1310L978 1232V1330L1065 1410Z" fill="#41291e"/>
   <path d="M-200 1305H1040" stroke="#f1c18a" strokeOpacity=".47" strokeWidth="5"/>
   {[0,1,2,3,4].map(i=><path key={i} d={`M${i*250-120} 1275q140 12 210 5`} stroke="#89582f" strokeWidth="6" opacity=".38" fill="none"/>)}
-  <ellipse cx={shadowX} cy="1254" rx={180-Math.abs(m.angle)*2} ry="20" fill="#39241c" opacity=".44" filter="url(#softShadow)"/>
-  <ellipse cx={m.pivot.x} cy="1251" rx={Math.abs(m.angle)>5?48:120} ry="9" fill="#302017" opacity={.24+Math.min(.21,Math.abs(m.angle)/80)}/>
-  {g>=RELEASE&&<ellipse cx={m.lidX} cy="1255" rx={170+Math.min(56,lift*.09)} ry={lidGround?14:23} fill="#412c23" opacity={Math.max(.08,.35-lift/1800)} filter="url(#softShadow)"/>}
+  <ellipse cx={shadowX} cy="1254" rx={179+Math.min(28,m.jarLift*.30)} ry={17+Math.min(12,m.jarLift*.15)} fill="#39241c" opacity={.40*Math.exp(-m.jarLift/160)} filter="url(#softShadow)"/>
+  <ellipse cx={m.contactX} cy="1251" rx={Math.abs(m.angle)>4?34:76} ry="7" fill="#302017" opacity={contactOpacity}/>
+  {g>=RELEASE&&<><ellipse cx={m.lidX+Math.min(lift*.09,44)} cy="1255" rx={170+Math.min(64,lift*.13)} ry={15+Math.min(lift*.026,14)} fill="#412c23" opacity={.35*Math.exp(-lift/530)} filter="url(#softShadow)"/>
+   {lidGround&&<ellipse cx={m.lidX} cy="1252" rx={LID_HALF*.7} ry="7" fill="#382217" opacity={.35*Math.exp(-lift/9)}/>}</>}
   <ellipse cx={STOP_X+25} cy="1255" rx="50" ry="16" fill="#3e271b" opacity=".44" filter="url(#softShadow)"/>
   <g transform={`translate(${STOP_X} ${BASE})`}>
    <path d="M0 -78L15 -94H62L46 -78Z" fill="#e5bf81" stroke="#805535" strokeWidth="3"/>
@@ -89,7 +93,7 @@ const Shelf:React.FC<{f:number;shot:number}>=({f,shot})=>{
    <path d="M46 -78L62 -94V-12L46 0Z" fill="#916033" stroke="#593e28" strokeWidth="3"/>
    <path d="M12 -63V-11M24 -60V-9M35 -67V-11" stroke="#e4bd7c" strokeWidth="4" opacity=".76"/>
   </g>
-  {m.ballX+ballRadius>0&&<><ellipse cx={m.ballX} cy="1254" rx="55" ry="11" fill="#39241c" opacity=".4" filter="url(#softShadow)"/><Ball x={m.ballX} angle={m.ballAngle}/></>}
+  {m.ballX+ballRadius>0&&<><ellipse cx={m.ballX} cy="1254" rx={55-m.ballCompression} ry="11" fill="#39241c" opacity=".4" filter="url(#softShadow)"/><Ball x={m.ballX} angle={m.ballAngle} compression={m.ballCompression}/></>}
   <g transform={`rotate(${m.angle} ${m.pivot.x} ${m.pivot.y})`}><Jar x={m.jarX} y={BODY_Y} s={SCALE} t={g/30} fill={.56} slosh={m.slosh}/></g>
   <Lid x={m.lidX} y={m.lidY} a={m.lidAngle}/>
  </g>
