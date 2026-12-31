@@ -1,7 +1,7 @@
 name: NZ • Direção de recorte no kit Reel
 on:
   push:
-    branches: [test/reel-paper-jardim-20261231]
+    branches: [test/dot-reel-paper-cadence-20261231]
     paths: ['engines/reel/**', '.github/workflows/nz-reel-papel.yml']
   workflow_dispatch:
     inputs:

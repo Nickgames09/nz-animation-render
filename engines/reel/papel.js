@@ -279,7 +279,7 @@ const shots={
 };
 const gardenMode=RS.story.beats.every(b=>Object.hasOwn(gardenShots,b.id));
 RS.define({
-  step:gardenMode?15:12,scenes:RS.story.beats.map(b=>{
+  step:gardenMode?30:12,scenes:RS.story.beats.map(b=>{
     if(!Object.hasOwn(shots,b.id))throw Error('Cena sem direção artística');
     return (g,k)=>{if(Object.hasOwn(gardenShots,b.id))gardenFrame(g,k,b);else {sky(g,k,b.fundo);shots[b.id](g,k)}}
   }),

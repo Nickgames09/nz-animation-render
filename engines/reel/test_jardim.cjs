@@ -11,6 +11,7 @@ function check(plan) {
   sandbox.RS={story:{beats:plan.planos},seg:(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),define:d=>sandbox.dir=d,grain:()=>{},cache:(name,draw,w,h)=>{if(!cache.has(name)){draw(g,w,h);cache.set(name,{width:w,height:h})}return cache.get(name)},TRANS:{fade:()=>transitions.push('fade'),page:()=>transitions.push('page'),tear:()=>transitions.push('tear')}};
   vm.runInNewContext(source,sandbox);
   assert.equal(sandbox.dir.scenes.length,plan.planos.length);
+  if(plan.titulo!=='O jardim da semente')assert.equal(sandbox.dir.step,12);
   if(plan.titulo==='O jardim da semente'){
     assert.equal(typeof sandbox.gardenCamera,'function');
     const levels=new Set();
@@ -22,7 +23,12 @@ function check(plan) {
       levels.add(Math.round(s*10));
     }
     assert(levels.size>=10);
-    assert.equal(sandbox.dir.step,15);
+    assert.equal(sandbox.dir.step,30);
+    // O renderAt original arredonda o relógio por step. Em 30 fps cada
+    // instante precisa chegar distinto à câmera e ao movimento.
+    const poses=Array.from({length:399},(_,n)=>Math.floor(n/30*sandbox.dir.step+1e-6)/sandbox.dir.step);
+    assert.equal(new Set(poses).size,399);
+    assert(poses.every((t,n)=>Math.abs(t-n/30)<1e-9));
     assert(sandbox.dir.transDur>=.48);
     assert.equal(typeof sandbox.dir.transition,'function');
     assert(sandbox.dir.caption.y>=1020);
@@ -52,4 +58,4 @@ assert(next.planos.every(p=>p.frames>=60&&p.frames<=75));
 assert.equal(new Set(next.planos.map(p=>p.id)).size,6);
 assert(!next.planos.some(p=>previous.planos.some(a=>a.id===p.id||a.acao===p.acao)));
 check(previous);check(next);
-console.log('12 planos, 108 amostras de geometria finita e câmera sem bordas; 399 quadros previstos, duração das cenas, transições e câmera encadeada');
+console.log('12 planos, 108 amostras de geometria finita e câmera sem bordas; 399 instantes de pose distintos em 30fps, duração, transições e câmera encadeada');
