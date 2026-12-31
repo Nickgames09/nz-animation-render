@@ -32,3 +32,6 @@ Qwen rejeitado pelo sotaque e timbre. O primeiro Chatterbox usou a mesma base pa
 
 ## Roundfolk: candidato separado, somente revisão
 A mesma estrutura de pedido agora pode entrar na fila exclusiva `geo/queue/roundfolk.json`, com motor `toonshorts-roundfolk`, modo `prova`, peça `engines/roundfolk/<slug>.json`. O PIN, rig, patch, preparação de palco e divisão/junção de quadros existentes são preservados. A prova está limitada a 180 quadros (6s) até validar rendimento e arte. O push usa três runners CPU padrão, sem recodificar na reunião, e entrega recibo/hash, master/proxy e QA. Uma prova de regressão do palco existente não é novo episódio nem homologação. Geo e Nicolas devem aprovar visualmente uma direção inédita antes de promover este estilo; corpo-por-dentro, cartoon-3d e demais rotas permanecem por validar.
+
+## Corpo-por-dentro: candidato diagnóstico separado
+A [ponte experimental corpo-por-dentro](NZ-GEO-CORPO.md) usa a grade nativa do motor pinado e o perfil NZ farpa existente. Aceita janelas declarativas curtas em `geo/queue/corpo.json`, sem código/voz, e gera master/proxy, folha e recibo técnico. Não é prova de uma história nova. A arte ainda será julgada e um briefing original da Geo é necessário antes de habilitar outro perfil.
