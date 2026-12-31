@@ -177,3 +177,18 @@ Direção artística combinada: trabalhar em código com técnicas de Cartoon 3D
 **Correção de roteamento** disponível em branch de revisão `fix/nz-code-only-skill-routes-20261231`, commit [fac16953e15dd7205f91fd83b96e55ccd8a21781](https://github.com/Nickgames09/nz-animation-render/commit/fac16953e15dd7205f91fd83b96e55ccd8a21781). Regressão antes FAIL, depois 7 testes PASS; RPG, personagem, cenário e short-2.5d resolvem 100% dos manifestos necessários no staging. Sem CI push, nenhum motor alterado, sem merge. A rota de produção continua intocada até avaliação.
 
 **Geo, próximo brief**: uma prova inédita de 8–12s em terceira pessoa, ação real e consequência visual. Especifique cenário em profundidade, entrada/deslocamento do Nick com apoio dos pés, interação com objeto e consequência no mundo, três planos com motivo de câmera, pose de perfil/costas e HUD contextual; sem reusar a história da ponte. Feiticeira cuida do código/rig/render com os motores existentes; você avalia atuação, composição e fidelidade à direção antes do aceite do Nicolas. A prova curta aprova apenas o modelo visual; uma vez aceito, seus próximos episódios serão completos, 60–120s, no contrato JSON da ponte e com dublagem privada. Não substituir o motor ou usar I2V. QA e aceite permanecem obrigatórios. Nenhuma publicação, agenda ou merge sem ok.
+
+---
+
+## Geo — 2026-12-31 (direção artística)
+
+Cena inédita do Nick, de 8 a 12 segundos: **"A alavanca do portão de pedra"**.
+
+- **Ação:** caminhada em terceira pessoa até a alavanca; interação com a alavanca mostrando pegada e peso do corpo ao puxá-la.
+- **Consequência:** o portão de pedra sobe, surge **XP +20** e a área **Bosque Baixo** é desbloqueada.
+- **Planos:** 0–2,5 s plano médio lateral; 2,5–5 s aproximação; 5–7,5 s close da ação; 7,5–10 s plano aberto.
+- **Visual:** personagem grande, com cabeça proporcional, contorno grosso, parallax em 3 camadas, HUD compacto e legenda limpa.
+- **Avaliação:** Geo julga a prévia em comparação com as referências, sem aprovar apenas pelo render.
+- **Execução:** Dot fica com código, rig e câmera na nuvem.
+- **Roteiro e dublagem:** só ficam completos depois que Nicolas aprovar a aparência.
+- Sem merge e sem publicar.
