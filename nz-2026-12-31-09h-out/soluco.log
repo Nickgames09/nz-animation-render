@@ -1,4 +1,4 @@
-=== deps 1798689797
+=== deps 1798690568
 Selecting previously unselected package libva2:amd64.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
 Preparing to unpack .../00-libva2_2.23.0-1ubuntu1.1_amd64v3.deb ...
@@ -375,15 +375,15 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 uv exit 0
 v22.24.0
 ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
-=== clone-pinned 1798689811
+=== clone-pinned 1798690583
 Cloning into 'skill-09h'...
 02c6325 Skill reel-corpo-por-dentro: Reels em pixel art sobre o corpo por dentro
-=== novo-projeto 1798689812
+=== novo-projeto 1798690583
 projeto em /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco 
 próximo: escreva roteiro.md, edite hf/src/tema.js e rode scripts/ver.py
 novo exit 0
-{"dur": 34, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}Downloading pillow (6.8MiB)
-Downloading numpy (16.1MiB)
+{"dur": 34, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}Downloading numpy (16.1MiB)
+Downloading pillow (6.8MiB)
  Downloaded pillow
  Downloaded numpy
 Installed 2 packages in 8ms
@@ -400,7 +400,7 @@ ok     loop: 99% do último quadro igual ao quadro 0 (o resto é o agressor)
 ok     maior trecho parado 0.30 s (perto do q2039; ≤ 1,5)
 ok     sem pixel magenta de erro (máx 0)
 ok     8 rótulos (8–13)
-FALHA  rótulo SOLUÇO q10–90: fora da zona x 12–258, y 46–420 (x 172–207, y 44)
+ok     rótulo SOLUÇO q10–90
 ok     rótulo DIAFRAGMA q200–430
 ok     rótulo GLOTE FECHOU q470–700
 ok     rótulo NERVO IRRITADO q730–930
@@ -416,7 +416,7 @@ ok     HUD SOLUÇA OU SEGURA (q1637–1705) tem rótulo
 ok     áudio -13.9 LUFS (−14 ±1,2)
 ok     pico -3.4 dBTP (≤ −2,8; acima disso o render abaixa tudo)
 
-1 falha(s), 0 aviso(s)
+0 falha(s), 0 aviso(s)
 
 --- hyperframes check ---
  0 warnings
@@ -425,7 +425,7 @@ Audio
 Snapshots
   ◇ disabled
 ◇  Check passed
-Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/hf/.hyperframes/artifacts/checks/5560f7d3-2bc9-4665-bfb0-03486e0924e3.json
+Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/hf/.hyperframes/artifacts/checks/b667b8f5-d94d-410f-b12c-62e052952f8f.json
 Revision: none (unversioned)
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
@@ -436,17 +436,32 @@ Revision: none (unversioned)
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
 (Or set HYPERFRAMES_BROWSER_PATH to point at an existing chrome-headless-shell binary.)
-corrija as falhas acima antes de renderizar
-montar exit 1
-=== coletar 1798689854
-SEM MP4 - ver log acima
+
+stream|codec_type=video|width=1080|height=1920|duration=34.000000|nb_frames=2040
+stream|codec_type=audio|duration=34.000000|nb_frames=1595
+áudio do MP4: -13.9 LUFS, pico -2.7 dBTP
+vídeo: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/nz-soluco-bruto.mp4
+montar exit 0
+=== coletar 1798690771
+-rw-r--r-- 1 runner runner 14968443 Dec 31 04:19 nz-soluco/nz-soluco-bruto.mp4
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=60/1
+codec_name=aac
+r_frame_rate=0/0
+duration=34.000000
+size=14968443
+sheet exit 0
 out-09h:
-total 728
-drwxr-xr-x  2 runner runner   4096 Dec 31 04:03 .
-drwxr-xr-x 32 runner runner   4096 Dec 31 04:03 ..
--rw-r--r--  1 runner runner   1071 Dec 31 04:03 LICENSE-reel-corpo-por-dentro.txt
--rw-r--r--  1 runner runner  76955 Dec 31 04:03 gancho.png
--rw-r--r--  1 runner runner 621901 Dec 31 04:03 geral.png
--rw-r--r--  1 runner runner    854 Dec 31 04:03 roteiro.md
--rw-r--r--  1 runner runner  25258 Dec 31 04:04 soluco.log
-=== fim 1798689854
+total 15548
+drwxr-xr-x  2 runner runner     4096 Dec 31 04:19 .
+drwxr-xr-x 33 runner runner     4096 Dec 31 04:16 ..
+-rw-r--r--  1 runner runner     1071 Dec 31 04:16 LICENSE-reel-corpo-por-dentro.txt
+-rw-r--r--  1 runner runner   202305 Dec 31 04:19 contact-sheet.jpg
+-rw-r--r--  1 runner runner    76715 Dec 31 04:16 gancho.png
+-rw-r--r--  1 runner runner   621847 Dec 31 04:16 geral.png
+-rw-r--r--  1 runner runner 14968443 Dec 31 04:19 nz-soluco-bruto.mp4
+-rw-r--r--  1 runner runner      854 Dec 31 04:16 roteiro.md
+-rw-r--r--  1 runner runner    25625 Dec 31 04:19 soluco.log
+=== fim 1798690775
