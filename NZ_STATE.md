@@ -54,3 +54,5 @@
 - Gelo/editorial run 52990539090 Success: 55s render, 270f/9s 720p/30fps BT.709 mudo, prévia 3,20MB, PTS/270 hashes e decode íntegros, 0/269 near-still, sem freeze/preto. 33 peças, ciência e 8 bases sem alerta; folha 18 quadros legíveis, sobreposição breve da entrada do tanque. QA artístico pendente. Sem rerun/merge/publicação.
 
 - Próxima técnica probability-physics Quedas: 570f/9,5s/60fps fonte, QA local 20 bolas conservadas sem colisão; draft sem gatilho e execução aguardando autorização. Arte pendente. Ver docs/NZ-REEL-PROBABILITY-QUEDAS.md.
+
+- Quedas probability physics: run 52992777147 Success, 570f/60fps, 9,5s, 45s render, 0,466MB, 20 bolas no final confirmadas via pixels; global near-still alto por fundo fixo, mas máscara das bolas movimenta 429/429 pares durante queda, 5 duplicados só últimos 0,17s. Revisão artística pendente; ver docs.
