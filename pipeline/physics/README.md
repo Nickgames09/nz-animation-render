@@ -1,9 +1,14 @@
 # NZ física e movimento — módulo matemático reutilizável, code-only
 **Status:** experimental; valida estados analíticos a 60FPS, não um motor novo, não aprovação artística. Sem dependências, sem áudio, sem workflow. Interpretação de física não equivale a simulação de rigid bodies nem transforma automaticamente todos os estilos. Não substituir motores/arte.
+### Dois módulos complementares
+- `physics-qa.mjs` (3D/rig): quaternion, apoio em espaço local/móvel, grips/ownership, COM, cadeia de ossos/IK, proxies capsule/sphere e swept linear, trajetória/gravidade e câmera. 60fps nativo requerido.
+- `flat/physics_gate.py` (2D/2.5D, motion graphics, voxel/root): stdlib Python, frames real 30 ou 60fps declarados, distinção root/pose/câmera, apoio em plano fixo, velocidade/aceleração/frenagem, squash opt-in, caixas e sobreposição world/screen. Veja `flat/CONTRACT.md`, adapters de estado root-only e testes; não é solver de apoio móvel/COM/rig 3D.
+- **Nenhum status é aprovação geral.** Perfil declara sensores necessários e N/A; faltas de evidência aplicável ficam pendentes/bloqueadas, sem forçar física literal em texto ou montagem gráfica. Não misturar trajetórias de mundo e câmera/projeção.
 ### Arquivos / execução
 - physics-qa.mjs: sensores e helpers matemáticos sem dependência.
 - fixture-adapter.mjs: demonstra a integração no estado real do fixture público PS1 já existente (não reconstrói o renderer).
 - node --test pipeline/physics/physics-qa.test.mjs pipeline/physics/fixture-adapter.test.mjs. Requer Node já existente; teste unitário não executa browser/Actions.
+- Suite flat: (cd pipeline/physics/flat && python3 -B -m unittest -q test_physics_gate test_adapters && node --test trace_isometric.test.cjs). Requer Python/Node já instalados, não baixa nada.
 - Relatório do adapter só mede sensores disponíveis. Não inventar COM/visibilidade/colisão de malha ausente; resultado geral incomplete.
 ### Contrato por segmento/plano
 - amostrar **60 estados temporais nativos distintos** por segundo no mesmo runtime de render (frame inteiro global, consecutivo, t = frame/60). Não duplicar frames nem interpolar MP4. Se motor só aceita 30fps, declarar 60 unsupported até provar sampler nativo; preservar relógio editorial original. Cortes são divisões de track, sem comparar transform de um corte a outro como velocidade física.
@@ -36,3 +41,10 @@
 | Voxel | block/grid AABB estático, volumes de ator, anchors mundo antes da projeção, swept esfera vs caixa, trajetórias com pés/gravidade | **pendente**; converter unidade/bloco, medir paredes e plataforma móvel; sem inferir colisão da bbox em pixels |
 | Paper/Flat/corpo-por-dentro | 2D suporte/pontos de contato apenas quando aplicável; proporção, forças calibradas conforme estilo; sem impor COM humano onde sem corpo | **pendente**, sensor de estilo próprio e gate de continuidade 2D. Não usar física universal arbitrária |
 Integrações com renderer real isoladas uma por vez, antes de qualquer publicação. Preserve estética e tempo narrativo. QA visual humano, peso, arcos, antecipação, overlap, impacto e coerência da história permanecem obrigatórios. Sem merge/main/novos workflows.
+
+### Adoção gradual, uma família por vez (sem render/Actions nesta branch)
+1. **Mapeamento:** direção marca as ações que realmente precisam física (contato, gravidade, impacto, repouso dinâmico, colisão, balanço) e as metáforas/efeitos/N/A. Inventário de motores e estilos já existentes; calibrar unidade/scale e FPS por renderer (não forçar 60 onde só 30 está provado).
+2. **Contrato por família:** começar com flat/isométrico/voxel e root-only (trajetória, velocidades/frenagem, separação de layer/tela); depois puppet/chibi/toon/roundfolk/paper (anchors de recortes, contato/pose local, squash escolhido). Para PS1/Roblox/RPG/PS2 seguir rig/apoio/COM/ownership/swept 3D; actor/camera de UI de motion graphics conforme as ações reais. Use adaptador existente, sem reescrever motor ou alterar arte.
+3. **Instrumentação e regressão:** engine exporta trace real após transforms e before capture, preflight completo por frame e tests negativos (hover/slide, salto de pose/teleport, tunneling, object handover, camera-mask). Checks aplicáveis ausentes = incomplete; N/A explícito somente com motivo de estilo, sem substituir check requerido.
+4. **Uma prova real isolada por família** só quando houver autorização/capacidade: revisar frame sheet, contato pé/mão, peso/antecipação/overlap/impacto, movimento câmera natural, PTS/black/freeze/duplicates, sem áudio/publicação automática. Corrigir defeito observado, não relaxar gate. Não extrapolar root-only de veículos para contatos de rodas, nem timeline para pixels.
+5. **Recebimentos/gateway:** depois de prova revisada, adapter versionado com capability por família/plan, receipts de sensores/limites/evidência/hash, N/A justificadas, QA artístico pendente. Só promover e ampliar outros estilos com autorização do proprietário. Não prometer melhoria de todos os estilos apenas por biblioteca code-only.
