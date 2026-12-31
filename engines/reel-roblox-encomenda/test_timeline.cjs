@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict'),{state}=require('./timeline.cjs');let prev=null,planted=0,handoff=0;
+for(let f=0;f<540;f++){const q=state(f/60);assert(q.a.x<q.b.x-2.5+1e-8);for(let j=0;j<2;j++){let p=q.a.feet[j];assert(p.y>=.12-1e-8);if(prev&&!p.swing&&!prev.a.feet[j].swing){assert(Math.hypot(p.x-prev.a.feet[j].x,p.z-prev.a.feet[j].z)<1e-9);planted++;}}if(q.a.grip&&q.b.grip)handoff++;assert(q.a.feet.some(p=>!p.swing));prev=q;}
+assert(planted>800&&handoff>25);assert(state(0).a.x===-3.6&&state(539/60).a.x===-1.3&&state(539/60).b.grip&&!state(539/60).a.grip);console.log('540 contact states, planted pairs='+planted+', dual grip='+handoff);
