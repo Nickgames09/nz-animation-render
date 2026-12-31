@@ -1,5 +1,8 @@
 name: NZ prova de Nick e Mira no roundfolk
 on:
+  push:
+    branches: ['test/dot-roundfolk-v3-visual-20261231']
+    paths: ['.github/workflows/nz-roundfolk-dupla.yml']
   workflow_dispatch:
     inputs:
       partes:
@@ -15,7 +18,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        parte: ${{ fromJSON(inputs.partes == '3' && '[0,1,2]' || '[0]') }}
+        parte: ${{ fromJSON((inputs.partes || '3') == '3' && '[0,1,2]' || '[0]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -23,7 +26,7 @@ jobs:
     env:
       # Caminho desta pasta dentro do repo nz-animation-render.
       TOONSHORTS_DIR: nz-teste-skills/toonshorts
-      PARTS: ${{ inputs.partes }}
+      PARTS: ${{ inputs.partes || '3' }}
       SEGMENT: ${{ matrix.parte }}
       # Commit pinned do toonshorts-skill (MIT) — não trocar sem revisar o diff.
       TOONSHORTS_SHA: 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886
@@ -47,10 +50,7 @@ jobs:
 
       - name: Conferir FFmpeg
         run: |
-          if ! command -v ffmpeg || ! command -v ffprobe; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          fi
+          command -v ffmpeg && command -v ffprobe
           ffmpeg -version | head -1
       - name: Conferir o Chrome do runner
         run: |
@@ -128,18 +128,25 @@ jobs:
           merge-multiple: false
       - name: Validar e juntar sem recodificar imagem
         env:
-          PARTS: ${{ inputs.partes }}
+          PARTS: ${{ inputs.partes || '3' }}
         run: |
           set -euo pipefail
           mkdir -p out
           python3 nz-teste-skills/toonshorts/test_render_shards.py
           python3 nz-teste-skills/toonshorts/render_shards.py join --frames 180 --parts "$PARTS" --root parts --output out/NZ-dupla-muda.mp4
           ffmpeg -v error -i out/NZ-dupla-muda.mp4 -vf 'fps=4,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+          ffmpeg -v error -i out/NZ-dupla-muda.mp4 -an -vf 'scale=720:1280:flags=lanczos' -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart out/NZ-dupla-celular.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,nb_frames,color_space,color_transfer,color_primaries:format=duration,size -of json out/NZ-dupla-muda.mp4 > out/media.json
+          ffmpeg -hide_banner -i out/NZ-dupla-muda.mp4 -vf 'blackdetect=d=0.5:pix_th=0.05,freezedetect=n=-55dB:d=0.5' -an -f null - > out/qa-full.log 2>&1
+          grep -E 'black_start|freeze_start|freeze_end' out/qa-full.log > out/qa.log || test "$?" = 1
       - uses: actions/upload-artifact@v4
         with:
           name: nz-dupla-revisao-v3-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 3
           path: |
             out/NZ-dupla-muda.mp4
+            out/NZ-dupla-celular.mp4
+            out/media.json
+            out/qa.log
             out/folha.jpg
             parts/part-*/render.log

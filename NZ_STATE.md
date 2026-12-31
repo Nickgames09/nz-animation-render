@@ -1,6 +1,6 @@
 # NZ_STATE — estado compacto (2026-12-30)
 
-- Branch atual: fix/dot-roundfolk-contact-motion, sobre feat/nz-roundfolk-dupla (#14). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
+- Branch atual: test/dot-roundfolk-v3-visual-20261231, sobre fix/dot-roundfolk-contact-motion (59b8c98). Main preservada; na consulta estava 4 commits à frente do ancestral comum.
 - Referência operacional: brief Geo de 30/12. Motores originais, identidade NZ, todos os 115 itens a mapear, sem clone de estilos, sem gasto, QA bloqueante. Nick RPG em recorte 2D, >=60 s, não voxel. Geo produz; Codex infraestrutura.
 - Economia: AGENTS.md e scripts/nz-compact.sh mantidos. Histórico: compacto 230015 -> 5077 bytes em teste sintético (não mede créditos/tokens); não repetir.
 - Base operacional: nz-motion.mjs e testes, nz-skills.py e testes, nz_acabamento.py, loudness.py e docs/NZ-INTEGRACAO-GEO.md; ainda sem integração/QA de cada motor.
@@ -17,3 +17,5 @@
 - Prova Roundfolk 02 run 52810139866 concluída: 180 quadros 1080×1920/30fps, 6s sem áudio, 648,1s de render (ante 527,7s na 01), hash artifact conferido. Detector black/freeze sem alerta; QA REVISAR por áudio. Arte mais diferenciada, relíquia sobre rosto e cenário simples ainda pendentes. Proxy 720×1280 para Nicolas. Workflow manual restaurado, sem merge/publicação.
 
 - Proposta Dot 03: contorno limitado a Nick/Mira/relíquia; passada ligada à distância integrada e atenuada até repouso; relíquia com empunhadura central e gema abaixo da mão. Workflow manual aceita 1 ou 3 partes de quadros contíguos e junta sem recodificar. Testes locais de contrato, sintaxe e concatenação sintética; render artístico e ganho de tempo reais pendentes. Nenhum merge, publicação ou homologação.
+
+- Ensaio visual Roundfolk 03: branch de teste isolada dispara workflow existente uma vez por push no YAML desta branch, 3 segmentos contíguos, montagem sem recodificar, proxy de celular e medições ffprobe/freeze/black. Sem mudança na animação existente, sem som, sem merge. Render e inspeção ainda pendentes.
