@@ -1,0 +1,4 @@
+# Reprodução técnica privada — /minecraft original
+Upstream: artemnovitckii/claude-animation-skills (MIT), commit e225238a715e5533c0c8f1579eb159a2b849760a, skills/minecraft/template.html.
+Template original **byte a byte** (SHA-256 verificado na preparação). Defaults originais da build.py: ["block by block","home."], 4.000s, 30fps, 1080×1920. Nenhuma alteração no objeto, câmera, cenário, textura, cor ou cronograma. A única mudança operacional é alimentar hf-seek a 30fps pelo Chrome/Playwright instalado no runner (em vez de chamar setup.sh/HyperFrames); Three.js 0.169.0 já pinado no teste NZ Lowpoly. Fonte Pixelify Sans do mesmo kit (OFL, licença incluída). Nenhum áudio ou asset de Minecraft.
+Referência técnica privada solicitada pelo Nicolas, NÃO utilizar esse cottage/roteiro de demonstração em produção ou publicar.
