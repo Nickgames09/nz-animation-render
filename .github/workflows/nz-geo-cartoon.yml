@@ -28,8 +28,7 @@ jobs:
       - name: Contrato fechado da avaliação
         run: |
           set -euo pipefail
-          mkdir -p out
-          exec > >(tee out/preflight.log) 2>&1
+          exec > >(tee preflight-cartoon.log) 2>&1
           python3 engines/cartoon/test_cartoon.py
           python3 engines/cartoon/test_render.py
           PYTHONPATH=engines/cartoon python3 -c 'from preparar import read_inputs; read_inputs("geo/queue/cartoon.json")'
@@ -66,4 +65,5 @@ jobs:
           path: |
             out/
             render-cartoon.log
+            preflight-cartoon.log
           if-no-files-found: warn
