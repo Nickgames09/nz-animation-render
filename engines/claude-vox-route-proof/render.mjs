@@ -14,8 +14,8 @@ try{
  const qa=[];
  for(const t of [.1,1.3,1.8,2.3,3.5,4.8,6.2,7.95]){await seek(t);const a=await page.screenshot({timeout:120000});await seek(.2);await seek(t);const b=await page.screenshot({timeout:120000});let same=hash(a)===hash(b);qa.push({t,same});if(!same)throw Error('Non-deterministic seek '+t);fs.writeFileSync(path.join(folder,'still-'+t+'.png'),a)}
  fs.writeFileSync(path.join(folder,'determinism.json'),JSON.stringify(qa,null,2));
- const m=[],hs=[];
- for(let f=0;f<FRAMES;f++){const s=await seek(f/FPS);if(!s||s.frame!==f||Math.abs(s.t-f/FPS)>1e-7)throw Error('Wrong native seek '+f);m.push(s);const a=await page.screenshot({path:path.join(folder,'frames','f'+String(f).padStart(4,'0')+'.png'),timeout:120000});hs.push(hash(a));if(f%120===0)console.log(f+'/'+FRAMES)}
- fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(m,null,2));fs.writeFileSync(path.join(folder,'frames.json'),JSON.stringify({nativeFrames:hs.length,nativeUnique:new Set(hs).size,sha256:hs},null,2));
+ const m=[],hs=[],frame_ms=[];
+ for(let f=0;f<FRAMES;f++){const start=Date.now();const s=await seek(f/FPS);if(!s||s.frame!==f||Math.abs(s.t-f/FPS)>1e-7)throw Error('Wrong native seek '+f);m.push(s);const a=await page.screenshot({path:path.join(folder,'frames','f'+String(f).padStart(4,'0')+'.png'),timeout:120000});hs.push(hash(a));frame_ms.push(Date.now()-start);if(f%120===0)console.log(f+'/'+FRAMES)}
+ const sorted=frame_ms.slice().sort((a,b)=>a-b);fs.writeFileSync(path.join(folder,'frame-timing.json'),JSON.stringify({native_frames:FRAMES,mean_ms:frame_ms.reduce((a,b)=>a+b,0)/FRAMES,p50_ms:sorted[Math.floor(FRAMES*.5)],p95_ms:sorted[Math.floor(FRAMES*.95)],min_ms:sorted[0],max_ms:sorted.at(-1)},null,2));fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(m,null,2));fs.writeFileSync(path.join(folder,'frames.json'),JSON.stringify({nativeFrames:hs.length,nativeUnique:new Set(hs).size,sha256:hs},null,2));
  if(errors.length)throw Error(errors.join('\n'));
 }finally{await browser.close()}

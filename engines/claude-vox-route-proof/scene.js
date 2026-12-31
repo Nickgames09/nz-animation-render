@@ -1,8 +1,8 @@
 // Reconstructed original fictional desk route candidate; not executed post-recovery.
 const NZ=NZVOX;
 lamp(scene,{dir:[-.95,1.35,1.15],color:0xfff1de,intensity:2.8,size:.18,map:2048,span:7});
-lamp(scene,{dir:[.3,1.4,.45],color:0xdfecf0,intensity:.85,size:.80,map:2048,span:7});
-scene.add(new THREE.HemisphereLight(0xfff6ea,0xa89c83,.65),desk('#c5b8a5'));
+// One native shadow key; soft ambient illumination retains paper shading at lower CPU cost.
+scene.add(new THREE.HemisphereLight(0xfff6ea,0xa89c83,1.02),desk('#c5b8a5'));
 const boardCV=canvas(1020,1400,(g,w,h)=>{
  g.fillStyle='#e8e6df';g.fillRect(0,0,w,h);const p=(x,z)=>[(x/NZ.BOARD.width+.5)*w,(z/NZ.BOARD.height+.5)*h];
  g.strokeStyle='rgba(88,114,111,.16)';g.lineWidth=1.2;
