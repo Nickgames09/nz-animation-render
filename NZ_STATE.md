@@ -56,3 +56,5 @@
 - Próxima técnica probability-physics Quedas: 570f/9,5s/60fps fonte, QA local 20 bolas conservadas sem colisão; draft sem gatilho e execução aguardando autorização. Arte pendente. Ver docs/NZ-REEL-PROBABILITY-QUEDAS.md.
 
 - Quedas probability physics: run 52992777147 Success, 570f/60fps, 9,5s, 45s render, 0,466MB, 20 bolas no final confirmadas via pixels; global near-still alto por fundo fixo, mas máscara das bolas movimenta 429/429 pares durante queda, 5 duplicados só últimos 0,17s. Revisão artística pendente; ver docs.
+
+- Quedas V2 substitui V1 bloqueada: run 52993609497, strict gate zero freeze/black, 570/570 únicos, 60fps, near-still 269→31/569, 56s, proxy 1,38MB, mesma contagem 20. Arte pendente. Ver docs/NZ-REEL-PROBABILITY-QUEDAS-V2.md.
