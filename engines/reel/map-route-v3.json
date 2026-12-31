@@ -1,0 +1,83 @@
+{
+  "titulo": "Da biblioteca ao jardim",
+  "tema": "Mapa esquemático totalmente fictício de bairro: veículo civil segue uma rota entre biblioteca e jardim, com retas, curvas tangenciais, aceleração e frenagem. ETA é tempo de animação, não viagem real.",
+  "estilo": "reel-skills-map-route",
+  "direcao": "bairroficcional",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "partida",
+      "acao": "veiculo_comeca_trajeto",
+      "texto": "Saída da biblioteca",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "acelerar",
+      "acao": "veiculo_acelera_em_reta",
+      "texto": "O caminho continua",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "curvaum",
+      "acao": "veiculo_faz_primeira_curva",
+      "texto": "Curva sem cortar quadras",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "prosseguir",
+      "acao": "veiculo_cruza_rua_horizontal",
+      "texto": "Segue pela avenida",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "curvadois",
+      "acao": "veiculo_faz_segunda_curva",
+      "texto": "Vira rumo ao jardim",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "chegada",
+      "acao": "veiculo_freia_destino",
+      "texto": "Chegou ao jardim",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "bairro-ficticio-noturno",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}
