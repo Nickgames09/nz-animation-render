@@ -51,6 +51,12 @@ def adapt(src, style, direcao=None):
         keys=['{ seg, lerp, clamp, hash, fbm }','px','ball','hills']
         entry='lanterna.js'
         prefix=''
+    elif style=='reel-skills-vox-editorial':
+        if direcao!='gelo':
+            raise ValueError('Direção editorial não autorizada')
+        keys=['{ seg, lerp, clamp, hash, rng, text, E, disc }','COL','art','strip','IN','burst']
+        entry='gelo.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -64,6 +70,18 @@ def adapt(src, style, direcao=None):
         if not line.endswith(';'):
             raise ValueError('Conferir API de '+key)
         keep.append(line)
+    if style=='reel-skills-vox-editorial':
+        # Extrair apenas a função de montagem e seus keyframes; o corpo do demo
+        # não é importado. Evitar NaN no shake quando o roteiro não tem telemetria.
+        start='  const board = '
+        end='  const burst = '
+        if src.count(start)!=1 or src.count(end)!=1 or src.index(start)>=src.index(end):
+            raise ValueError('Conferir API de board editorial')
+        board=src[src.index(start):src.index(end)].rstrip()
+        original='let sh = k.shakeAmt * 0.7;'
+        if not board.endswith('}; };') or board.count(original)!=1:
+            raise ValueError('Conferir montagem editorial')
+        keep.append(board.replace(original,'let sh = (Number.isFinite(k.shakeAmt) ? k.shakeAmt : 0) * 0.7;'))
     code='(() => {\n'+prefix+'\n'.join(keep)+'\n'+(HERE/entry).read_text()+'\n})();\n'
     if 'rocket' in code.lower() or 'telemetry' in code or code.count('RS.define(')!=1:
         raise ValueError('Verificar isolamento do exemplo')
@@ -82,7 +100,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id']=='reel-skills-pixel-16bit':
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',
@@ -93,7 +111,7 @@ def prepare(kit,plan):
         for rel,expected in allowed.items():
             real=subprocess.check_output(['git','hash-object',str(kit/rel)],text=True).strip()
             if real!=expected:
-                raise ValueError('Runtime/licença pixel divergente: '+rel)
+                raise ValueError('Runtime/licença do template divergente: '+rel)
     package=brief(plan)
     adapter=adapt(src.read_text(),row['id'],plan.get('direcao'))
     dest=kit/'nz'

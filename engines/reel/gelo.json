@@ -1,0 +1,82 @@
+{
+  "titulo": "Por que o gelo flutua?",
+  "tema": "Explicação visual da flutuação do gelo comum em água líquida: mesma massa de água, estrutura sólida mais aberta, maior volume, densidade menor",
+  "estilo": "reel-skills-vox-editorial",
+  "direcao": "gelo",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "pergunta",
+      "acao": "mostrar_gelo_flutuante_em_copo",
+      "texto": "Por que o gelo flutua?",
+      "destaque": 4,
+      "fundo": "azul-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "pergunta",
+        "move": "in"
+      }
+    },
+    {
+      "id": "massa",
+      "acao": "comparar_mesma_massa_de_moleculas",
+      "texto": "Mesma massa de água",
+      "destaque": 1,
+      "fundo": "laranja-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "comparativo",
+        "move": "slap"
+      }
+    },
+    {
+      "id": "rede",
+      "acao": "mostrar_rede_cristalina_aberta",
+      "texto": "Rede cristalina mais aberta",
+      "destaque": 3,
+      "fundo": "amarelo-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "rede",
+        "move": "in"
+      }
+    },
+    {
+      "id": "volume",
+      "acao": "comparar_volume_maior_no_solido",
+      "texto": "A água ocupa mais volume",
+      "destaque": 4,
+      "fundo": "verde-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "volume",
+        "move": "out"
+      }
+    },
+    {
+      "id": "densidade",
+      "acao": "relacionar_massa_volume_e_densidade",
+      "texto": "Logo, menor densidade",
+      "destaque": 2,
+      "fundo": "vermelho-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "formula",
+        "move": "slap"
+      }
+    },
+    {
+      "id": "flutua",
+      "acao": "revelar_cubo_parcialmente_submerso",
+      "texto": "Por isso o gelo flutua",
+      "destaque": 4,
+      "fundo": "marinho-editorial",
+      "frames": 45,
+      "camera": {
+        "plano": "revelacao",
+        "move": "out"
+      }
+    }
+  ]
+}

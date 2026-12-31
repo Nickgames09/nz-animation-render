@@ -48,3 +48,5 @@
 - Lanterna do bosque pixel16bit, branch test/dot-reel-pixel16-lanterna-20261231: 6 planos/330f/11s, 144×256 grade e 16 cores, 30 instantes/reais, personagem/passo, 476 contatos de pé e 106 encaixes da lanterna na mão verificados localmente. Seis blobs allowlist/MIT verificados. Workflow rascunho fora de .github/workflows sem on; aguardando aval para render único. Farol/Estação/Papel preservados; sem publicação/merge.
 
 - Lanterna pixel16bit run 52989128465 Success após aval: 28s render, 330f/11s/720p/30 CFR BT.709 mudo, grade 144×256 5x. MP4 2,61MB, PTS/hashes/decode íntegros, 35/329 near-still (10,64%, maior corrida 5), sem freeze/preto. 22+3 quadros revisados, personagem e lanterna legíveis; fundo homogêneo/brilho discreto, QA artístico pendente. Sem rerun/merge/publicação.
+
+- Gelo/editorial, branch test/dot-reel-editorial-gelo-20261231: 270f/9s, 33 recortes, ciência mesma massa/estrutura cristalina aberta/maior volume/menor densidade/ice submerso; testes nominais PASS e bounds no init. Seis blobs exatos MIT, sem mídia. Workflow rascunho fora da pasta ativa; ativar único run conforme fila autorizada. Sem publicação/merge/áudio.
