@@ -42,6 +42,21 @@ class Gate(unittest.TestCase):
             self.assertEqual(n,60)
             self.assertEqual(u,list(range(30,60)))
             self.assertEqual(p[-1],[30,59])
+    def test_pares(self):
+        for pattern in ([0,2],[2,.03]):
+            self.assertEqual(qa.pares_suspeitos((pattern*60)[:-1]),[[0,119]])
+        for pattern in ([0,0],[1,2],[.1,.2]):
+            self.assertEqual(qa.pares_suspeitos(pattern*60),[])
+    def test_60fps_duplicado_real(self):
+        with tempfile.TemporaryDirectory() as t:
+            for source in (30,60):
+                path=Path(t)/f"{source}.mkv"
+                subprocess.run(["ffmpeg","-v","error","-nostdin","-f","lavfi","-i",
+                    f"testsrc2=size=90x160:rate={source}:duration=2","-vf","fps=60","-c:v","ffv1",str(path)],check=True)
+                d=[]
+                n,_,_=qa.examinar_quadros(path,60,deltas=d)
+                self.assertEqual(n,120)
+                self.assertEqual(bool(qa.pares_suspeitos(d)),source == 30)
     def test_ranges(self):
         self.assertEqual(qa.ranges([0,1,3,6,7,8]),[[0,1],[3,3],[6,8]])
     def test_argumentos(self):

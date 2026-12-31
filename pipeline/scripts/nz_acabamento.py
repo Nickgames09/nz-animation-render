@@ -282,7 +282,7 @@ def gerar_proxy(video,perfil,pasta,v,n,formato):
     return validar_proxy(path,v,n,formato)
 
 
-def examinar_quadros(video, fps, x=90, y=160):
+def examinar_quadros(video, fps, x=90, y=160, *, deltas=None):
     """Inspeciona miniaturas de todos os quadros, inclusive o último trecho da prova."""
     # Duas miniaturas em memória. Um quadro uniforme exige inspeção, não diagnóstico automático.
     uniformes=[]; paradas=[]; anterior=None; n=hold=0
@@ -297,7 +297,10 @@ def examinar_quadros(video, fps, x=90, y=160):
             frame=np.frombuffer(chunk,dtype=np.uint8).astype(np.int16)
             if frame.std()<2:
                 uniformes.append(n)
-            if anterior is not None and np.mean(np.abs(anterior-frame))<.12:
+            delta = float(np.mean(np.abs(anterior-frame))) if anterior is not None else None
+            if delta is not None and deltas is not None:
+                deltas.append(delta)
+            if delta is not None and delta < .12:
                 hold+=1
             else:
                 if hold>=fps*.75:

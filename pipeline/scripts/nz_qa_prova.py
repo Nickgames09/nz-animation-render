@@ -21,6 +21,23 @@ def ranges(indices):
     return result
 
 
+def pares_suspeitos(deltas):
+    """Janelas de 1 s a 60 fps com quase toda a variação em uma só paridade."""
+    hits = []
+    for start in range(0, len(deltas)-58, 30):
+        part = deltas[start:start+59]
+        # Aceitar um corte ou pequeno ruído de compressão. Ignorar trechos imóveis.
+        for parity in (0, 1):
+            quiet, moving = part[parity::2], part[1-parity::2]
+            if sum(d < .12 for d in quiet) >= len(quiet)-2 and sum(d >= .36 for d in moving) >= len(moving)-2:
+                if hits and hits[-1][1] >= start:
+                    hits[-1][1] = start+59
+                else:
+                    hits.append([start,start+59])
+                break
+    return hits
+
+
 def revisar_prova(video, frames, width, fps=30):
     if type(frames) is not int or not 1 <= frames <= 36000:
         raise ValueError("Informe o total de quadros previsto pelo roteiro")
@@ -46,13 +63,16 @@ def revisar_prova(video, frames, width, fps=30):
     check(math.isfinite(duration) and abs(duration - frames/fps) <= 1/fps, "duração")
     timing = cadencia(video, fps)
     check(timing["cfr"], "PTS/CFR")
-    n, uniform, pauses = examinar_quadros(video, fps)
+    deltas = [] if fps == 60 else None
+    n, uniform, pauses = examinar_quadros(video, fps, deltas=deltas)
+    pairs = pares_suspeitos(deltas) if fps == 60 else []
+    check(not pairs, "60 fps com movimento alternado: conferir duplicação de quadros")
     check(n == frames, "total de quadros decodificados")
     check(not uniform, "quadros uniformes")
     check(not pauses, "pausa a revisar (>=750 ms)")
     with video.open("rb") as handle:
         digest = hashlib.file_digest(handle, "sha256").hexdigest()
-    return {"schema":1, "arquivo":video.name, "sha256":digest,
+    return {"schema":2, "pares_suspeitos_60fps":pairs, "arquivo":video.name, "sha256":digest,
             "prova_tecnica":"REVISAR" if failures else "SEM_ALERTA_DETECTADO",
             "arte":"PENDENTE", "publicacao":False, "quadros_previstos":frames,
             "quadros_decodificados":n, "fps":str(v.get("avg_frame_rate")),
