@@ -1,0 +1,83 @@
+{
+  "titulo": "Como nasce uma plantinha?",
+  "tema": "Esquema didático simplificado e original de teste em quadro de giz: semente absorve água, raiz se desenvolve, broto cresce em direção à luz",
+  "estilo": "reel-skills-chalkboard",
+  "direcao": "plantinha",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "pergunta",
+      "acao": "escrever_pergunta_e_titulo",
+      "texto": "Como nasce uma plantinha?",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "pergunta",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "semente",
+      "acao": "desenhar_semente_e_gotas",
+      "texto": "A semente absorve água",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "semente",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "agua",
+      "acao": "ligar_gota_ao_solo",
+      "texto": "A água ajuda germinar",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "agua",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "raiz",
+      "acao": "desenhar_raiz_e_ramificacoes",
+      "texto": "A raiz absorve minerais",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "raiz",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "broto",
+      "acao": "desenhar_broto_com_folhas",
+      "texto": "O broto procura luz",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "broto",
+        "move": "in-out"
+      }
+    },
+    {
+      "id": "esquema",
+      "acao": "completar_esquema_simplificado",
+      "texto": "Esquema simplificado da germinação",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "quadro-giz-verde",
+      "camera": {
+        "plano": "esquema",
+        "move": "in-out"
+      }
+    }
+  ]
+}

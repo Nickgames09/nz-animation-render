@@ -1,0 +1,82 @@
+# RASCUNHO SEM GATILHO. Não mover a .github/workflows nem disparar até aval do Nicolas/Feiticeira.
+# Após autorização, adicionar on: push restrito à branch test/dot-reel-chalkboard-plantinha-20261231.
+name: NZ • Plantinha • chalkboard 60fps
+permissions:
+  contents: read
+jobs:
+  prova:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PECA: plantinha
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar apenas código pinado e testar
+        run: |
+          set -euo pipefail
+          mkdir out
+          exec > >(tee out/preparar.log) 2>&1
+          python3 engines/reel/test_papel.py
+          python3 engines/reel/test_farol.py
+          python3 engines/reel/test_estacao.py
+          python3 engines/reel/test_lanterna.py
+          node engines/reel/test_lanterna.cjs
+          python3 engines/reel/test_gelo.py
+          python3 pipeline/scripts/nz_originalidade.py engines/reel/plantinha.json engines/reel/correio.json engines/reel/jardim.json engines/reel/farol.json engines/reel/estacao.json engines/reel/lanterna.json engines/reel/gelo.json engines/reel/quedas.json engines/reel/bondinho.json engines/reel/metamorfose.json engines/reel/jardineiro.json engines/reel/umtraco.json
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/paper-and-print/chalkboard/SKILL.md /styles/paper-and-print/chalkboard/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          # Somente os 11 arquivos de código/texto do allowlist. Nenhuma mídia do pack.
+          test "$(find kit -path kit/.git -prune -o -type f -print | wc -l)" -eq 11
+          if find kit -path kit/.git -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.mp4' -o -iname '*.wav' -o -iname '*.mp3' \) -print | grep -q .; then exit 2; fi
+          python3 engines/reel/preparar.py kit engines/reel/plantinha.json
+          node --check kit/nz/story.js
+          node engines/reel/test_plantinha.cjs kit/nz/story.js
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+      - name: Render 540 seeks 60fps reais, Canvas nativo
+        run: |
+          set -euo pipefail
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out out/plantinha-celular.mp4 2>&1 | tee out/render.log
+          if [[ $(stat -c%s out/plantinha-celular.mp4) -gt 5000000 ]]; then
+            ffmpeg -v error -i out/plantinha-celular.mp4 -c:v libx264 -crf 21 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart -an out/revisao-temp.mp4
+            mv out/revisao-temp.mp4 out/plantinha-celular.mp4
+          fi
+          ffmpeg -hide_banner -i out/plantinha-celular.mp4 -vf 'scale=180:320,freezedetect=n=-50dB:d=0.65,blackdetect=d=0.15:pic_th=0.98' -f null - 2>out/gate.log
+          ffprobe -v error -show_streams -of json out/plantinha-celular.mp4 >out/info.json
+          ffmpeg -v error -i out/plantinha-celular.mp4 -vf 'fps=2,scale=180:320,tile=6x4' -frames:v 1 out/folha.jpg
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          p=Path("engines/reel/plantinha.json")
+          frames=sum(s["frames"] for s in json.loads(p.read_text())["planos"])
+          v=Path("out/plantinha-celular.mp4")
+          streams=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(v)],text=True))["streams"]
+          assert len(streams)==1 and streams[0]["codec_type"]=="video"
+          s=streams[0]
+          assert (s["width"],s["height"])==(720,1280) and s["r_frame_rate"]=="60/1" and frames==540 and int(s["nb_frames"])==frames
+          assert all(s.get(k)=="bt709" for k in ("color_space","color_primaries","color_transfer"))
+          assert v.stat().st_size <= 5000000
+          proof={"peca":p.stem,"frames":frames,"fps":60,"source_seeks":540,"canvas":[720,1280],"sha256_peca":hashlib.sha256(p.read_bytes()).hexdigest(),"preview":True,"master":False,"publicacao":False,"arte_aprovada":False,"audio":"mudo","bytes":v.stat().st_size}
+          Path("out/recibo.json").write_text(json.dumps(proof,indent=2)+"\n")
+          PY
+          if grep -E 'freeze_start|black_start' out/gate.log; then echo 'QA: bloqueado por freeze/black'; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-reel-chalkboard-plantinha-${{ github.run_id }}
+          path: out/
+          retention-days: 1

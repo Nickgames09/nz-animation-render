@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');globalThis.NZ_CHALK_TEST={};let def;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,u)=>a+(b-a)*u;
+globalThis.RS={story:{beats:['pergunta','semente','agua','raiz','broto','esquema'].map(id=>({id}))},clamp,lerp,seg:(t,a,b)=>clamp((t-a)/(b-a)),hash:()=>0,text:()=>{},E:{},rng:()=>()=>.5,mk:()=>({getContext:()=>({})}),define:d=>def=d};
+vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'));def.init();const {camera}=NZ_CHALK_TEST;let minZ=Infinity,maxZ=0,maxStep=0,prev=null,bounds=[Infinity,-Infinity,Infinity,-Infinity];
+for(let i=0;i<540;i++){const c=camera(i/60);assert(Object.values(c).every(Number.isFinite));minZ=Math.min(minZ,c.z);maxZ=Math.max(maxZ,c.z);if(prev)maxStep=Math.max(maxStep,Math.hypot(c.x-prev.x,c.y-prev.y));for(const [x,y] of [[58,115],[654,209],[60,476],[660,790],...(i>=489?[[360,1214]]:[])]){let sx=c.x+x*c.z,sy=c.y+y*c.z;assert(sx>=0&&sx<=720&&sy>=0&&sy<=1280);bounds=[Math.min(bounds[0],sx),Math.max(bounds[1],sx),Math.min(bounds[2],sy),Math.max(bounds[3],sy)]}prev=c;}
+assert.equal(def.scenes.length,6);assert(maxStep<2&&maxZ<1.13);console.log(JSON.stringify({frames:540,minZ,maxZ,maxStep,bounds,camera:'same V2 transform',caption:'board only'}));
