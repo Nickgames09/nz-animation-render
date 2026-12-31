@@ -1,0 +1,13 @@
+{
+  "title": "A casa é azul",
+  "worlds": [
+    "mars",
+    "ice",
+    "orbit"
+  ],
+  "grain": 0.55,
+  "lastCut": 150,
+  "duration": 7.8,
+  "startX": 168,
+  "speed": 143
+}

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';const s=JSON.parse(fs.readFileSync('spec.json'));
+test('three worlds, full 7.8 seconds, unique original sequence, one last title and visible path',()=>{assert.deepEqual(s.worlds,['mars','ice','orbit']);assert.equal(s.duration,7.8);assert.equal(s.lastCut,150);assert.equal(s.title,'A casa é azul');assert(s.startX+s.speed*(s.lastCut/30+.55)>900);assert(s.startX+s.speed*s.duration>1080)});
