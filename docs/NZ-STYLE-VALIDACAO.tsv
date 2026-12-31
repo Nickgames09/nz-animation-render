@@ -22,7 +22,7 @@ reel-skills-kinetic-black	data-and-charts	catalogado_pendente	-	-	prova individu
 reel-skills-line-graph	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-map-route	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-math-manim	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-probability-physics	data-and-charts	bloqueado	52992777147	test/dot-reel-probability-quedas-20261231	570f/9,5s 60fps, 20 bolas preservadas, PTS e ciência; freeze perceptual global 5 intervalos; macro dirigida V2 em preparo, sem relaxar gate	pendente	pendente	pendente	false
+reel-skills-probability-physics	data-and-charts	prova_tecnica_visual	52993609497	test/dot-reel-probability-quedas-v2-20261231	V2 570f/9,5s 60fps únicos, strict gate sem freeze/black, 20 bolas e mesma distribuição/hash, near-still 47,28→5,45%, 56s, macro e números maiores; entregue	pendente	pendente	pendente	false
 reel-skills-stat-reveal	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-timeline-rail	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-versus	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -64,11 +64,11 @@ reel-skills-glossy-space	3d-and-cinematic	catalogado_pendente	-	-	prova individu
 reel-skills-process-3d-host	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-hero-object-doc	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-liminal-horror	3d-and-cinematic	prova_tecnica_visual	52987930115	test/dot-reel-liminal-20261231	A máquina zero original, 306f/10,2s 30fps BT709, 10/10 seeks, 0 dup/freeze/black, 26,9s render; entregue, Nicolas gostou, QA artístico pendente	feedback_positivo	pendente	pendente	false
-reel-skills-miniature-room	3d-and-cinematic	render_em_andamento	52993107681	test/dot-reel-miniature-room-20261231	600f/10s 60fps, maquete quarto/móveis, 6 testes, render ativo	pendente	pendente	pendente	false
+reel-skills-miniature-room	3d-and-cinematic	prova_tecnica_visual	52993107681	test/dot-reel-miniature-room-20261231	Maquete quarto 600f/10s 60fps únicos, 11 seeks, 6 testes, sem freeze/black, 180,6s, montagem apoiada e sombras; entregue, QA arte pendente	pendente	pendente	pendente	false
 reel-skills-case-file-moody	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-product-spin	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-terrain-flyover	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-cartoon-3d	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-cartoon-3d	3d-and-cinematic	catalogado_pendente	-	-	piloto original cartoon 3D em preparo, template Reel nativo distinto de candidato não comercial	pendente	pendente	pendente	false
 reel-skills-audio-viz	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-aurora-glass	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-cyber-hud	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
