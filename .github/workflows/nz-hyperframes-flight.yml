@@ -1,7 +1,7 @@
-name: NZ HyperFrames code-only flight
+name: NZ HyperFrames flight V5 — native 60fps A/B
 on:
   push:
-    branches: [test/dot-hyperframes-flight-20261231]
+    branches: [test/dot-hyperframes-flight-60fps-20261231]
     paths:
       - 'engines/hyperframes/flight.html'
       - 'engines/hyperframes/flight-split.py'
@@ -36,7 +36,7 @@ jobs:
           start=$(date +%s)
           for i in 1 2 3; do
             (cd "/tmp/hf-nz-flight/$i" && npx -y hyperframes@0.10.51 lint) > "$OUT/lint-$i.log" 2>&1 || true
-            (cd "/tmp/hf-nz-flight/$i" && npx -y hyperframes@0.10.51 render --fps 30 --quality delivery -o "$OUT/shot-$i.mp4") 2>&1 | tee "$OUT/render-$i.log"
+            (cd "/tmp/hf-nz-flight/$i" && npx -y hyperframes@0.10.51 render --fps 60 --quality delivery -o "$OUT/shot-$i.mp4") 2>&1 | tee "$OUT/render-$i.log"
           done
           printf "file '%s'\n" "$OUT/shot-1.mp4" "$OUT/shot-2.mp4" "$OUT/shot-3.mp4" > "$OUT/concat.txt"
           ffmpeg -v error -y -f concat -safe 0 -i "$OUT/concat.txt" -map 0:v:0 -an -c:v copy "$OUT/master.mp4"
@@ -46,11 +46,48 @@ jobs:
           import json
           d=json.load(open("out/ffprobe.json")); s=[v for v in d["streams"] if v["codec_type"]=="video"]
           assert len(s)==1 and s[0]["width"]==1080 and s[0]["height"]==1920
-          assert int(s[0]["nb_frames"])==270 and s[0]["r_frame_rate"]=="30/1"
+          assert int(s[0]["nb_frames"])==540 and s[0]["r_frame_rate"]=="60/1"
           assert abs(float(d["format"]["duration"])-9)<0.05
-          print("270 frames, 9s, vertical")
+          print("540 native frames, 9s, vertical")
           PY
-          ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v:0 -an -c:v libx264 -vf "scale=720:1280:out_color_matrix=bt709" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
+          ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v:0 -an -c:v libx264 -vf "scale=720:1280:out_color_matrix=bt709" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -crf 24 -preset veryfast -fps_mode passthrough -movflags +faststart "$OUT/review.mp4"
+          python3 - <<'PY'
+          import json,subprocess,pathlib,decimal,statistics
+          from decimal import Decimal
+          root=pathlib.Path('out')
+          def probe(p,count,seconds):
+            d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height,r_frame_rate,nb_frames,color_space,color_transfer,color_primaries:format=duration','-of','json',str(p)]))
+            streams=d['streams']; assert len(streams)==1 and streams[0]['codec_type']=='video', (p,streams)
+            v=streams[0]; assert v['r_frame_rate']=='60/1' and int(v['nb_frames'])==count, (p,v)
+            assert abs(float(d['format']['duration'])-seconds)<.002, (p,d['format'])
+            pts=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','frame=best_effort_timestamp_time','-of','json',str(p)]))['frames']
+            tt=[Decimal(x['best_effort_timestamp_time']) for x in pts]; assert len(tt)==count
+            delta=[b-a for a,b in zip(tt,tt[1:])]
+            expected=Decimal(1)/Decimal(60); assert all(abs(x-expected)<Decimal('0.000002') for x in delta),(p,min(delta),max(delta))
+            assert abs(tt[0])<=Decimal('0.000002'),(p,tt[0])
+            return {'frames':count,'seconds':seconds,'min_delta_ms':float(min(delta)*1000),'max_delta_ms':float(max(delta)*1000),'all_pts_match_native_60':True,'stream':v}
+          report={}
+          for i in (1,2,3):report['shot_'+str(i)]=probe(root/('shot-'+str(i)+'.mp4'),180,3)
+          report['master']=probe(root/'master.mp4',540,9)
+          report['review']=probe(root/'review.mp4',540,9)
+          assert report['master']['stream']['width']==1080 and report['master']['stream']['height']==1920
+          assert (report['review']['stream']['width'],report['review']['stream']['height'])==(720,1280)
+          assert all(report['review']['stream'][k]=='bt709' for k in ('color_space','color_transfer','color_primaries'))
+          for name in ('master','review'):
+            p=root/(name+'.mp4'); md5=root/(name+'.framemd5')
+            subprocess.run(['ffmpeg','-v','error','-i',str(p),'-map','0:v:0','-c:v','rawvideo','-threads','1','-fps_mode','passthrough','-f','framemd5','-y',str(md5)],check=True)
+            lines=[x.split(',')[-1].strip() for x in md5.read_text().splitlines() if x.strip() and not x.startswith('#')]
+            assert len(lines)==540
+            odd=range(1,539,2)
+            exact=sum(a==b for a,b in zip(lines,lines[1:])); same_mid=sum(lines[i] in (lines[i-1],lines[i+1]) for i in odd)
+            raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-vf','scale=180:320:flags=area,format=gray','-c:v','rawvideo','-threads','1','-fps_mode','passthrough','-f','rawvideo','pipe:1'])
+            n=180*320; assert len(raw)==n*540
+            data=[raw[i*n:(i+1)*n] for i in range(540)]
+            mad=[sum(abs(a-b) for a,b in zip(x,y))/n for x,y in zip(data,data[1:])]
+            report[name]['repeats']={'md5_adjacent_exact':exact,'md5_odd_matches_either_neighbor':same_mid,'odd_intermediate_count':269,'mean_gray_delta':statistics.mean(mad),'median_gray_delta':statistics.median(mad),'adjacent_mad_lt_0_05':sum(v<.05 for v in mad),'adjacent_mad_lt_0_25':sum(v<.25 for v in mad),'odd_near_either_mad_lt_0_05':sum(min(mad[i-1],mad[i])<.05 for i in odd),'odd_near_either_mad_lt_0_25':sum(min(mad[i-1],mad[i])<.25 for i in odd)}
+          (root/'cadence.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({k:{'frames':v['frames'],'pts_ms':[v['min_delta_ms'],v['max_delta_ms']],'repeat':v.get('repeats')} for k,v in report.items()},indent=2))
+          PY
           ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
           ffmpeg -hide_banner -i "$OUT/review.mp4" -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>"$OUT/quality.log"
           if grep -qE "freeze_start|black_start" "$OUT/quality.log"; then exit 1; fi
@@ -58,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-hyperframes-flight-review
+          name: nz-hyperframes-flight-v5-native60-review
           path: out/
           retention-days: 7
           if-no-files-found: warn
