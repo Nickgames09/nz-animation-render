@@ -1,0 +1,4 @@
+# Quilômetro 13 — suspense original NZ
+Base: mesma Style Kit MIT PS2 exata pin e225238a715e5533c0c8f1579eb159a2b849760a de artemnovitckii/claude-animation-skills, template e builder verificáveis por hashes, e mesma branch de produção da prova Entrega Noturna (fe313a8c73941bd9960bc02a72abad650395141c).
+Mantidos: Stage de baixa resolução nativa w432, motor Three.js, céu, materiais pintados, estrada molhada com reflexos, iluminação por vértice, carro/rig de motorista e sombras nativas, ghost/interlace e luzes do modelo aprovado. Nova história ficcional de três passagens pela mesma estrada; camerawork e centralização de carro revisados, nenhuma violência/arma/gore, vulto decorativo distante.
+14s, 420 frames nativos a 30fps; proxy vertical 720x1280; silêncio; QA de car framing, PTS e quadros únicos. Sem imagens externas, I2V, novo motor, instalação doméstica, merge/publicação.

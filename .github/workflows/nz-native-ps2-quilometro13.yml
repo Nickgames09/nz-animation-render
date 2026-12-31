@@ -1,0 +1,132 @@
+name: NZ native PS2 — Quilômetro 13
+on:
+  push:
+    branches: [test/dot-native-ps2-quilometro13-20261231]
+    paths:
+      - 'engines/claude-ps2-horror/**'
+      - '.github/workflows/nz-native-ps2-quilometro13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engines/claude-ps2-horror
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engines/claude-ps2-horror/
+            /engines/claude-ps2-entrega/package.json
+            /engines/claude-ps2-entrega/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse installed Chrome and FFmpeg
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe; google-chrome --version
+      - name: Restore existing audited project lock (no setup or browser installer)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          cp ../claude-ps2-entrega/package.json ../claude-ps2-entrega/package-lock.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exact native PS2 source, original scene, original builder spec validation
+        run: |
+          set -euo pipefail
+          mkdir -p upstream/skills/ps2 upstream/kit out
+          base=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          for f in skills/ps2/template.html skills/ps2/build.py kit/anim.py LICENSE; do
+            curl -fsSL "$base/$f" -o "upstream/$f"
+          done
+          cat <<'HASH' | sha256sum -c -
+          26d547baba01bd972bfb760a9189f30098247c4a22dd2a967319f48abf6c5705  upstream/skills/ps2/template.html
+          d8cdbef63c3607a9c40b1c7ed8d771d417232f6ccce3acf109d700ce8432ad4d  upstream/skills/ps2/build.py
+          dc134fa57754fe4c378c6b0ae3c2c6c801b69839cd7a45632860d4889d7df16d  upstream/kit/anim.py
+          657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7  upstream/LICENSE
+          HASH
+          cp upstream/LICENSE out/LICENSE-upstream.txt
+          python3 - <<'PY'
+          import runpy,json
+          b=runpy.run_path('upstream/skills/ps2/build.py',run_name='nz_ps2_contract')
+          s=b['anim'].load_spec('horror.ps2.json',b['DEFAULTS'])
+          b['check'](s)
+          assert abs(4.4+float(s['hold'])-14)<1e-9
+          print("Original build.py spec check: 14 seconds, original NZ suspense")
+          PY
+          node --test timeline.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+          node prepare.mjs
+          python3 - <<'PY'
+          import pathlib,re
+          s=pathlib.Path('scene.html').read_text()
+          m=re.search(r'<script type="module">(.*?)</script>',s,re.S)
+          assert m
+          pathlib.Path('assembled-check.mjs').write_text(m[1])
+          PY
+          node --check assembled-check.mjs
+      - name: Native WebGL render in existing installed Chrome
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+      - name: Verify fresh native frames and CFR, silent review
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'motion.json').read_text())
+          assert len(f)==len(m)==420 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(420)]
+          hs=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          assert all(a!=b for a,b in zip(hs,hs[1:])), 'native repeated adjacent frame'
+          assert m[-1]['lamp']==0 and m[-1]['shadow']>.95 and m[-1]['pass']==2
+          assert max(abs(q[0]) for k in m for q in k['frame'])<.95 and max(abs(q[1]) for k in m for q in k['frame'])<.92
+          assert abs(m[-1]['shadowProjection'][0])<1 and abs(m[-1]['shadowProjection'][1])<1
+          (p/'frames.json').write_text(json.dumps({'fps':30,'frames':420,'unique_native':len(set(hs)),'max_projection_abs_x':max(abs(q[0]) for k in m for q in k['frame']),'publication':False,'artistic_QA':'PENDING','sha256':hs},indent=2))
+          PY
+          ffmpeg -v error -y -framerate 30 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 22 -maxrate 2600k -bufsize 5200k -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-native-ps2-quilometro13.mp4
+          ffprobe -v error -show_streams -show_format -of json out/nz-native-ps2-quilometro13.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/nz-native-ps2-quilometro13.mp4 >out/pts.json
+          ffmpeg -v error -i out/nz-native-ps2-quilometro13.mp4 -an -f framemd5 out/decoded.md5
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'30/1','420','bt709')
+          assert abs(float(d['format']['duration'])-14)<.03
+          pts=[float(f['best_effort_timestamp_time']) for f in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==420 and all(abs(x-i/30)<.0001 for i,x in enumerate(pts))
+          hashes=[l.split(',')[-1].strip() for l in (p/'decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+          assert len(hashes)==420 and all(a!=b for a,b in zip(hashes,hashes[1:]))
+          (p/'receipt.json').write_text(json.dumps({'template_git_blob':'0726fda0c7ed222a737016a1e86e35bcaccef6de','build_py_sha256':'d8cdbef63c3607a9c40b1c7ed8d771d417232f6ccce3acf109d700ce8432ad4d','sha256':hashlib.sha256((p/'nz-native-ps2-quilometro13.mp4').read_bytes()).hexdigest(),'duration':14,'native_fps':30,'pts_exact':True,'decoded_unique':len(set(hashes)),'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/nz-native-ps2-quilometro13.mp4 -vf "fps=1,scale=216:384,tile=5x3" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-native-ps2-quilometro13.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-ps2-quilometro13
+          path: |
+            engines/claude-ps2-horror/out/*.mp4
+            engines/claude-ps2-horror/out/*.jpg
+            engines/claude-ps2-horror/out/*.json
+            engines/claude-ps2-horror/out/*.log
+            engines/claude-ps2-horror/out/*.txt
+            engines/claude-ps2-horror/out/*.md5
+          retention-days: 7
+          if-no-files-found: warn
+
