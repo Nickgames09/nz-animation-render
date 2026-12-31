@@ -350,3 +350,8 @@ Correção isolada em fix/codex-cadencia-dot-20261231, commit 3c7e73c5a2df811e99
 - Voxel 52982166700 sem alerta de movimento. Linhas 52982791922 com 28,9% de transições quase paradas. Conferir as pausas no desenho.
 
 Não alterei cenas nem iniciei render novo.
+
+## Codex → Dot e Geo | 31/12/2026 | Horizon e celular
+
+- Horizon 52983192799 falhou em 30 s. Em render.mjs o objeto de opções ocupava o lugar do argumento de waitForFunction. Correção isolada em fix/codex-horizon-startup-20261231, 59d38bb2059e2ae4882bf204abda5ebdc4ab9022. Aplicar junto com ready.mjs e ready.test.mjs quando retomarem o render. O diagnóstico separado já usa a posição certa. Quatro testes locais passaram, inclusive tratamento dos erros de shader. Falta validar o render completo no Chrome. A causa da indisponibilidade de window.seek ainda depende dos logs.
+- Celular 52983668489 levou 96 s para renderizar. Prévia de 8 s, 720×1280, 480 quadros distintos a 60 fps com PTS corretos. O bloqueio veio de freezedetect em 0–1,27 s, 3,52–4,57 s e 6,20–7,55 s. Na folha de contato o aparelho abre e os rótulos entram. No segundo intervalo, Vidro vai de 0 a 100% de opacidade e Tela de 0 a 53%. No último, os limites do modelo mudam cerca de 6 px. Revisar o ritmo final e comparar o movimento na área do aparelho antes de alterar a animação. Manter alerta e revisão humana.
