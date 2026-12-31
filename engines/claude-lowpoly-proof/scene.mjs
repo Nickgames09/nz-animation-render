@@ -69,15 +69,15 @@ const cap=document.querySelector('#caption'),status=document.querySelector('#sta
 function draw(t){
  const p=sceneAt(t);
  rob.position.set(p.x,.075,.26);shadow.position.x=p.x;shadow.position.z=.26;for(const w of wheels)w.rotation.y=-p.wheel;
- head.rotation.y=mix(.17,1.10,p.contact);head.rotation.z=.04*Math.sin(p.t*4)*(1-p.contact);
+ head.rotation.y=mix(.17+.34*Math.sin(p.t*3.4),1.03+.09*Math.sin(p.t*5.2),p.contact);head.rotation.z=.075*Math.sin(p.t*4);head.rotation.x=.09*Math.sin(p.t*5.3);
  for(const e of eyes)e.scale.y=p.blink>.97?.24:1;
- dishRoot.rotation.y=mix(-1.15,.72,p.align);crank.rotation.z=mix(-1.2,1.15,p.align);station.updateMatrixWorld(true);
+ dishRoot.rotation.y=mix(-1.15,.72,p.align);dish.rotation.x=-.52+.16*Math.sin(p.t*3.0)*(1-p.signal)+.22*p.align;crank.rotation.z=mix(-1.2,1.15,p.align);station.updateMatrixWorld(true);
  const pin=peg.getWorldPosition(new THREE.Vector3()),joint=V(p.x+.28,.67,.38);
  const rest=V(p.x+.43,.32,.41),hand=rest.lerp(pin,p.contact);
  const elbow=joint.clone().lerp(hand,.50).add(V(0,.10,.085));link(arm0,joint,elbow);link(arm1,elbow,hand);claw.position.copy(hand);
  statusLamp.material=p.signal>.95?mats.light:mats.dark;
  for(let i=0;i<rings.length;i++){const r=rings[i],s=((p.t-5.6)*.8+i*.25)%1;r.visible=p.signal>0&&s>=0;r.scale.setScalar(.7+s*3);r.position.set(.83,1.85+s*2.2,-.12-s*.70);r.rotation.x=-.6;r.material.opacity=(1-s)*p.signal*.85}
- camera.position.set(mix(2.2,.75,p.camera)+.10*Math.sin(p.t*.6),mix(2.78,2.08,p.camera),mix(7.1,5.6,p.camera));camera.lookAt(-.47,1.02,0);
+ const follow=Math.min(1,p.t/2.3);const targetX=mix(mix(-.88,-.40,follow),-.16,p.camera);camera.position.set(mix(2.45,1.20,p.camera)-.22*p.t,mix(2.85,2.26,p.camera)+.18*p.signal,mix(7.60,6.55,p.camera));camera.lookAt(mix(targetX,-.11,p.signal),mix(1.08,1.10,p.camera)+.36*p.signal,0);
  renderer.render(scene,camera);renderer.getContext().finish();cap.textContent=p.caption;
  status.textContent=p.signal>.95?'SINAL ✓  100%':p.align>0?'AJUSTE  '+Math.floor(p.align*100)+'%':'SINAL ×  0%';
  progress.style.width=Math.round(p.align*100)+'%';
