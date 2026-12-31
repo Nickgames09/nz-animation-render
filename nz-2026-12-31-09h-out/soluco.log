@@ -1,6 +1,6 @@
-=== deps 1798688425
+=== deps 1798688947
 Selecting previously unselected package libva2:amd64.
-(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214573 files and directories currently installed.)
 Preparing to unpack .../00-libva2_2.23.0-1ubuntu1.1_amd64v3.deb ...
 Unpacking libva2:amd64 (2.23.0-1ubuntu1.1) ...
 Selecting previously unselected package libva-drm2:amd64.
@@ -375,24 +375,24 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 uv exit 0
 v22.24.0
 ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
-=== clone-pinned 1798688438
+=== clone-pinned 1798688979
 Cloning into 'skill-09h'...
 02c6325 Skill reel-corpo-por-dentro: Reels em pixel art sobre o corpo por dentro
-=== novo-projeto 1798688438
+=== novo-projeto 1798688979
 projeto em /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco 
 próximo: escreva roteiro.md, edite hf/src/tema.js e rode scripts/ver.py
 novo exit 0
-{"dur": 34, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}=== folhas-de-contato 1798688439
+{"dur": 34, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}=== folhas-de-contato 1798688979
 Downloading pillow (6.8MiB)
 Downloading numpy (16.1MiB)
  Downloaded pillow
  Downloaded numpy
-Installed 2 packages in 15ms
+Installed 2 packages in 7ms
 ../out-09h/geral.png (1644, 1936) 23 quadros
 ver-geral exit 0
 ../out-09h/gancho.png (1644, 1452) 13 quadros
 ver-gancho exit 0
-=== montar-render 1798688444
+=== montar-render 1798688984
 index.html 149528
 trilha pronta: -13.8 LUFS, pico -3.5 dBTP
 ok     evento do gancho em 0.13 s (≤ 0,30)
@@ -409,7 +409,7 @@ ok     rótulo NERVO IRRITADO q730–930
 ok     rótulo GATILHO GÁS q960–1180
 ok     rótulo RESETANDO q1210–1470
 ok     rótulo NÃO É O ESTÔMAGO q1500–1760
-FALHA  rótulo SOLUÇA OU SEGURA q1790–1975: alvo sai da tela (-5, -95); rótulo cobre o próprio alvo
+ok     rótulo SOLUÇA OU SEGURA q1790–1975
 ok     HUD HIC 1 (q700–949) tem rótulo
 ok     HUD HIC 2 (q950–1199) tem rótulo
 ok     HUD HIC 3 (q1200–1459) tem rótulo
@@ -418,14 +418,14 @@ ok     HUD SOLUÇA OU SEGURA (q1787–1855) tem rótulo
 ok     áudio -13.8 LUFS (−14 ±1,2)
 ok     pico -3.5 dBTP (≤ −2,8; acima disso o render abaixa tudo)
 
-1 falha(s), 0 aviso(s)
+0 falha(s), 0 aviso(s)
 
 --- hyperframes check ---
 rs, 0 warnings
 Snapshots
   ◇ disabled
 ◇  Check passed
-Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/hf/.hyperframes/artifacts/checks/4a6b2f65-a2ba-40d2-a55d-bc51d0470ee1.json
+Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/hf/.hyperframes/artifacts/checks/ef5b3316-7748-4fc6-bc89-f00bfde0da94.json
 Revision: none (unversioned)
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
@@ -437,17 +437,32 @@ Chrome is still starting...
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
 (Or set HYPERFRAMES_BROWSER_PATH to point at an existing chrome-headless-shell binary.)
-corrija as falhas acima antes de renderizar
-montar exit 1
-=== coletar 1798688487
-SEM MP4 - ver log acima
+
+stream|codec_type=video|width=1080|height=1920|duration=34.000000|nb_frames=2040
+stream|codec_type=audio|duration=34.000000|nb_frames=1595
+áudio do MP4: -13.9 LUFS, pico -2.0 dBTP
+vídeo: /home/runner/work/nz-animation-render/nz-animation-render/nz-soluco/nz-soluco-bruto.mp4
+montar exit 0
+=== coletar 1798689171
+-rw-r--r-- 1 runner runner 16786780 Dec 31 03:52 nz-soluco/nz-soluco-bruto.mp4
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=60/1
+codec_name=aac
+r_frame_rate=0/0
+duration=34.000000
+size=16786780
+sheet exit 0
 out-09h:
-total 744
-drwxr-xr-x  2 runner runner   4096 Dec 31 03:40 .
-drwxr-xr-x 34 runner runner   4096 Dec 31 03:40 ..
--rw-r--r--  1 runner runner   1071 Dec 31 03:40 LICENSE-reel-corpo-por-dentro.txt
--rw-r--r--  1 runner runner  72719 Dec 31 03:40 gancho.png
--rw-r--r--  1 runner runner 641793 Dec 31 03:40 geral.png
--rw-r--r--  1 runner runner    854 Dec 31 03:40 roteiro.md
--rw-r--r--  1 runner runner  25324 Dec 31 03:41 soluco.log
-=== fim 1798688487
+total 17340
+drwxr-xr-x  2 runner runner     4096 Dec 31 03:52 .
+drwxr-xr-x 34 runner runner     4096 Dec 31 03:49 ..
+-rw-r--r--  1 runner runner     1071 Dec 31 03:49 LICENSE-reel-corpo-por-dentro.txt
+-rw-r--r--  1 runner runner   201222 Dec 31 03:52 contact-sheet.jpg
+-rw-r--r--  1 runner runner    72719 Dec 31 03:49 gancho.png
+-rw-r--r--  1 runner runner   641180 Dec 31 03:49 geral.png
+-rw-r--r--  1 runner runner 16786780 Dec 31 03:52 nz-soluco-bruto.mp4
+-rw-r--r--  1 runner runner      854 Dec 31 03:49 roteiro.md
+-rw-r--r--  1 runner runner    25688 Dec 31 03:52 soluco.log
+=== fim 1798689175
