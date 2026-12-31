@@ -1,0 +1,10 @@
+import fs from 'node:fs';import {createHash} from 'node:crypto';
+const spec=JSON.parse(fs.readFileSync('spec.json','utf8')),raw=fs.readFileSync('upstream/skills/vox/template.html'),blob=createHash('sha1').update(Buffer.from('blob '+raw.length+'\0')).update(raw).digest('hex');
+if(blob!=='86d25216b8cd679da86117f43a3e4990c5ee4e33')throw Error('wrong pinned source');
+const source=raw.toString('utf8'),at=source.indexOf('   SCENE: why planes avoid Tibet.'),boundary=source.lastIndexOf('/*',at);if(at<0||boundary<0)throw Error('native style kit boundary missing');let kit=source.slice(0,boundary);
+const one=(a,b)=>{if(kit.split(a).length!==2)throw Error('exact adapter mismatch '+a);kit=kit.replace(a,b)};
+one('__DURATION__',String(spec.duration));one('__SPEC__',JSON.stringify(spec));one('data-fps="30"','data-fps="60"');one('data-width="1080" data-height="1920"','data-width="720" data-height="1280"');one('<canvas id="c" width="1080" height="1920">','<canvas id="c" width="720" height="1280">');
+one('html,body{width:1080px;height:1920px','html,body{width:720px;height:1280px');one('#root{position:relative;width:1080px;height:1920px','#root{position:relative;width:720px;height:1280px');one('#c{position:absolute;left:0;top:0;width:1080px;height:1920px','#c{position:absolute;left:0;top:0;width:720px;height:1280px');one('const W = 1080, H = 1920,','const W = 720, H = 1280,');
+one('./vendor/three/three.module.js','./node_modules/three/build/three.module.js');one('./vendor/three/addons/','./node_modules/three/examples/jsm/');one('fonts/archivo-black-400-normal.woff2','node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2');one("url(fonts/Newsreader-500-normal.woff2) format('woff2')","local('Liberation Serif')");
+if('world'in spec)throw Error('map forbidden');const scene=fs.readFileSync('scene.js','utf8');if(/\b(paperMap|region|airlinerCut|rangePhoto|markerCut)\s*\(/.test(scene))throw Error('demo assets forbidden');
+fs.writeFileSync('scene.html',kit+'\n'+fs.readFileSync('timeline.cjs','utf8')+'\n'+scene+'\n</script>\n</div>\n</body></html>\n');
