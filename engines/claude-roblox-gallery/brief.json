@@ -1,0 +1,41 @@
+{
+  "title": "O quadro de cabeça para baixo",
+  "style": "Animation Skills native Roblox",
+  "duration": 15,
+  "fps": 60,
+  "frames": 900,
+  "format": "720x1280 proxy silent",
+  "genre": "comedia cotidiana leve",
+  "source": "Original NZ generic; no Geo private script, no game assets",
+  "beats": [
+    {
+      "from": 0,
+      "to": 0.75,
+      "action": "estabelecer galeria e quadro invertido, amiga observa"
+    },
+    {
+      "from": 0.75,
+      "to": 5.31,
+      "action": "amigo caminha seis apoios alternados devagar; camera acompanha e aproxima"
+    },
+    {
+      "from": 5.31,
+      "to": 7.35,
+      "action": "amiga detecta quadro invertido, inclina cabeça e aponta; amigo segue olhar"
+    },
+    {
+      "from": 7.35,
+      "to": 10.92,
+      "action": "amigo estende mão, segura pivô; quadro gira 180 graus só após contato, solta"
+    },
+    {
+      "from": 10.92,
+      "to": 15,
+      "action": "ambos conferem a pintura, riem discretamente e final respira"
+    }
+  ],
+  "hud": false,
+  "audio": false,
+  "publication": false,
+  "art_approved": false
+}
