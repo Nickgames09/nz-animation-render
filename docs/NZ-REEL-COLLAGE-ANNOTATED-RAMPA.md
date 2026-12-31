@@ -1,0 +1,3 @@
+# Collage Annotated: descida do carrinho
+
+Template MIT Reel Collage Annotated pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079, engrave/chart/box nativos. Recorte de carrinho civil original sobre rampa fixa, velocidade gráfica de 20 a 82.29px/s, aceleração e rotação em estados analíticos (não dados de mundo real), câmera fixa. 576 estados, 1152 contatos de roda em rampa, rotação sem deslizamento verificada e deslocamento mínimo 0.334236px. Tracker acompanha posição real e valor do estado. Preflight Canvas 576 sem flags strict e 9 quadros de composição; QA Chromium pendente. Sem demo, mídia, voz, publicação/merge/agenda.

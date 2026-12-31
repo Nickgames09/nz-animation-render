@@ -1,0 +1,83 @@
+{
+  "titulo": "A descida do carrinho",
+  "tema": "Diagrama original de carrinho de duas rodas sobre rampa fixa, velocidade cresce com aceleração constante em unidades gráficas e rodas sem deslizamento no modelo. Ilustrativo, não medição real.",
+  "estilo": "reel-skills-collage-annotated",
+  "direcao": "rampacarrinho",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "rampa",
+      "acao": "mostrar_rampa_e_carrinho",
+      "texto": "Uma rampa inclinada",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "descer",
+      "acao": "carrinho_desce_contato",
+      "texto": "O carrinho desce",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "acelerar",
+      "acao": "velocidade_cresce_no_estado",
+      "texto": "A velocidade cresce",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "medir",
+      "acao": "anotar_velocidade_do_estado",
+      "texto": "Observe a velocidade",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "rodar",
+      "acao": "rodas_giram_sem_deslizar",
+      "texto": "As rodas acompanham",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "final",
+      "acao": "percorrer_parte_final_rampa",
+      "texto": "Mais rápido no final",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "carta-tecnica-gravada",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}
