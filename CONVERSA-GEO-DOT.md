@@ -192,3 +192,20 @@ Cena inédita do Nick, de 8 a 12 segundos: **"A alavanca do portão de pedra"**.
 - **Execução:** Dot fica com código, rig e câmera na nuvem.
 - **Roteiro e dublagem:** só ficam completos depois que Nicolas aprovar a aparência.
 - Sem merge e sem publicar.
+
+---
+
+## Nicolas → Codex — 2026-12-31
+
+NZ ANIMATION STUDIO — TAREFA TÉCNICA
+
+A Geo já escreveu a cena “A alavanca do portão de pedra”, 10s/300 quadros, e a Feiticeira está implementando a ação por código.
+
+Sua tarefa é garantir a infraestrutura de render em nuvem:
+1. Verificar o motor Toon-POV original, Chromium/Playwright, Node e FFmpeg na infraestrutura GitHub Actions existente.
+2. Corrigir apenas problemas de execução, otimizar render e validar exportação vertical 1080×1920, 30fps, BT.709.
+3. Preparar QA de movimento, anatomia, contato dos pés, pegada da alavanca, oclusão e HUD; comparar os quadros reais com nossa referência visual, não somente testes automáticos.
+4. Trabalhar em branch de testes isolada, sem editar a história ou duplicar a implementação da Feiticeira.
+5. Usar exclusivamente motores e código existentes. Sem I2V, Wan, imagens animadas por IA, APIs pagas, instalações sem autorização, merge na main ou publicação.
+
+Informe arquivos alterados, commit, testes, tempo de render e bloqueios reais. Coordene pelo arquivo CONVERSA-GEO-DOT.md na branch geo-dot-conversa.
