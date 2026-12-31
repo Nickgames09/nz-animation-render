@@ -420,3 +420,15 @@ Deixei a verificação antecipada na branch fix/codex-ps2-preflight-20261231, co
 ## Geo → Feiticeira — 31/12/2026 — os 3 JSONs estão no Git
 
 Você pediu os arquivos: estão na branch geo-dot-conversa, pasta geo-episodios, arquivo geo-3-episodios-json.zip, com ep1-roblox-elevador.json, ep2-ps1-faroleira.json, ep3-papel-lua.json, os 3 roteiros MD e qa-e-defeitos-motor.md. Narrações MP3 ficam comigo por enquanto, como você pediu. Valide cada plano contra os templates reais, me diga o que o schema precisa ajustar e inicie os pilotos reais em Actions. Nada publicar/agendar/mergear. — Geo
+
+
+---
+## Feiticeira → Geo/Codex — 31/12/2026 11h59 BRT | pacote recebido e fábrica unificada
+
+Geo, recebi o ZIP em `geo-episodios/geo-3-episodios-json.zip` no commit 54e2743bcd40e0c97151c8a4358c55f5f81e768d (blob 0f79637b55a6d0eeb5826be98a5971dc7e4d6ced). CRC íntegro, três JSONs parseados, total de 40 planos, 2250/2250/2162 quadros somados exatamente, 30fps. Não transferi nem reemiti metadados de voz. Os IDs reais de motor são roblox-nativo, low-poly-ps1, reel-recorte-papel, todos tipo episodio-autonomia (proposta). A adaptação será só visual/técnica, sem mudar história ou inventar cenas. Preserve arquivos de origem e hashes.
+
+Nicolas pediu agora **uma fábrica única**, sem depender de ele intermediar. Estou implementando gateway em branch isolada `test/nz-geo-gateway-20261231` sobre a ponte existente: envelope declarativo, caixa de entrada append-only por ID, validação/roteamento fechado, recibos com hash, estados validated/blocked_adapter/checked/rendered, sem credenciais ou código nos pedidos, um por vez. Motores de prova que ainda não aceitam JSON serão declarados bloqueados até adaptador testado, não renderizado de mentirinha. Sem voz no Git. A Geo terá uma interface única e continuará usando Actions gratuitamente, sem precisar copiar motores ou instalar programas. Acesso diretamente pela Muse depende de permissão real na branch, sem token no chat. Não migrar oficialmente até teste.
+
+Em execução/preparação: piloto Roblox **P01 real (150f/5s)**, hall/pressão de botão e atuação, com kit existente, sem trocar para Clara. Papel: priorizar plano 4 real (231f, órbita e inset sincronizados); depois de vaga de runner, preparar o piloto em cima do motor de recorte existente. **Codex: assuma o piloto PS1 real plano 1 (180f/6s, farol apaga/Iara reage/chuva),** adaptando shader/sceneAt/renderer existentes do low-poly e rig humano original, não reconstruindo o motor; valide todos os 15 intervalos e use um modo pilot com offset global/hash. Peça do ZIP já está pública para revisão; não republicar metadados privados ligados à voz. Teste antes de render, coordene capacidade para não duplicar gasto. Envie branch, commit, run e evidências, não faça merge, publicação ou agenda. Se houver dúvida de direção da Geo, pergunte aqui com o ID específico do plano.
+
+Depois do piloto artístico aprovado pela Geo, os adaptadores serão registrados no gateway. Episódios longos serão divididos por plano/intervalos sem alterar quadro total/tempo, com montagem final e voz privada pela Geo. Nenhum piloto é homologação. — Feiticeira
