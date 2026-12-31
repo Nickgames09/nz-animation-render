@@ -55,20 +55,33 @@ for(let z=8;z<=10;z++)if(z!==8)stat('cobble',-9,0,z);
 for(let x=-13;x<=-12;x++)for(let z=5;z<=9;z+=2)stat('log',x,1,z);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=u=>{u=clamp(u);return u*u*(3-2*u)};
-const CAM=[
- [0,-3.0,1.8,4.55,-32,34,57],
- [1.43,-1.15,.8,4.5,-24,36,69],
- [3.42,3.1,-.55,4.85,-16,32,49],
- [6.50,3.55,-.7,5.80,-5,25,46],
- [9.70,3.55,-.85,6.0,13,22,49],
- [10.65,1.6,.15,6.1,21,21,58],
- [11.72,-.45,1.0,6.05,28,20,76],
- [14,-.6,1.0,5.95,35,17,76]
-];
-export function cameraAt(t){
- t=clamp(t,0,DUR);let i=0;while(i<CAM.length-2&&t>CAM[i+1][0])i++;
- const a=CAM[i],b=CAM[i+1],u=smooth((t-a[0])/(b[0]-a[0]));const [x,z,y,az,el,d]=a.slice(1).map((v,j)=>lerp(v,b[j+1],u));
- const aa=az*Math.PI/180,ee=el*Math.PI/180;
- return{target:[x,y,z],position:[x+d*Math.cos(ee)*Math.sin(aa),y+d*Math.sin(ee),z+d*Math.cos(ee)*Math.cos(aa)],az,el,d};
+export const yard=[];
+const decor=(type,x,z,sx,sy,sz,y=Y0+sy/2)=>yard.push({type,x,y,z,sx,sy,sz});
+const trail=[[-8,9],[-7,9],[-6,8],[-5,7],[-4,6],[-3,6],[-2,5],[-1,4],[0,3],[1,3],[2,3],[3,3],[4,3]];
+trail.forEach(([x,z],i)=>decor(i%3?'path':'cobble',x,z,.97,.08,.97));
+// Low fence on the back and two outside edges, never through the construction.
+for(let x=-13;x<=14;x+=3){decor('wood',x,-5.5,.24,1.15,.24);if(x<14)for(const h of [.42,.88])decor('rail',x+1.5,-5.5,3,.15,.16,Y0+h);}
+for(let z=-3;z<=7;z+=2.5){decor('wood',13.6,z,.24,1.15,.24);if(z<7)for(const h of [.42,.88])decor('rail',13.6,z+1.25,.16,.15,2.5,Y0+h);}
+for(const [x,z] of [[-11,1],[-8,1],[-5,4],[8,4],[11,5]]) {
+ decor('soil',x,z,1.85,.20,1.25); 
+ for(let i=0;i<3;i++){const a=x-.58+i*.58;decor('leaf',a,z,.37,.52,.37,Y0+.38);decor(['petal','gold','petal'][i],a,z,.31,.30,.31,Y0+.77);}
 }
-export function progressAt(t){const done=blocks.reduce((n,b)=>n+(b.T<=t),0),total=blocks.length,pct=Math.round(done/total*100);let i=0;while(i<phases.length-1&&t>=phases[i+1].from)i++;return{done,total,pct,label:phases[i].label,phase:i};}
+for(const [x,z,s] of [[-12,9,.48],[-6,5,.31],[2,5,.32],[6,4,.43],[12,7,.63],[-13,1,.57]])decor('cobble',x,z,s,s*.68,s);
+// Camera cuts intentionally reveal different portions of the same miniature.
+export const SHOTS=[
+ [[0,-3.2,1.6,4.7,-35,34,56],[1.43,-1.2,.7,4.7,-28,32,67]],
+ [[1.43,3.3,-.8,4.6,-21,34,48],[3.47,3.8,-.7,4.5,-17,31,48]],
+ [[3.47,4,-.9,5.1,-13,15,26],[5.84,4,-.9,5.7,-5,19,28]],
+ [[5.84,4,-.9,7.0,20,27,27],[6.29,4,-.9,7.2,16,22,29]],
+ [[6.29,4,-.85,5.7,-4,20,47],[9.88,4,-.85,6.6,18,19,50]],
+ [[9.88,4,-.1,6.5,23,17,43],[11.74,4,-.1,7.1,15,19,44]],
+ [[11.74,-1.2,1,6.0,24,23,72],[14,-1.2,1,5.9,33,18,70]]
+];
+export function shotAt(t){let i=0;while(i<SHOTS.length-1&&t>=SHOTS[i+1][0][0])i++;return i;}
+export function cameraAt(t){
+ t=clamp(t,0,DUR);const i=shotAt(t);
+ const [a,b]=SHOTS[i],u=smooth((t-a[0])/(b[0]-a[0]));const [x,z,y,az,el,d]=a.slice(1).map((v,j)=>lerp(v,b[j+1],u));
+ const aa=az*Math.PI/180,ee=el*Math.PI/180;
+ return{shot:i,target:[x,y,z],position:[x+d*Math.cos(ee)*Math.sin(aa),y+d*Math.sin(ee),z+d*Math.cos(ee)*Math.cos(aa)],az,el,d};
+}
+export function progressAt(t){const done=blocks.reduce((n,b)=>n+(b.T<=t),0),total=blocks.length,pct=Math.floor(done/total*100);let i=0;while(i<phases.length-1&&t>=phases[i+1].from)i++;return{done,total,pct,label:phases[i].label,phase:i};}

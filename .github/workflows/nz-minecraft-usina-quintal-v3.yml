@@ -1,0 +1,175 @@
+name: NZ voxel · quintal decorativo V3
+on:
+  push:
+    branches: [test/dot-minecraft-usina-quintal-v3-20261231]
+    paths:
+      - 'engines/claude-minecraft-usina-voxel/template.html'
+      - 'engines/claude-minecraft-usina-voxel/build-plan.mjs'
+      - 'engines/claude-minecraft-usina-voxel/build-plan.test.mjs'
+      - 'engines/claude-minecraft-usina-voxel/prepare.py'
+      - 'engines/claude-minecraft-usina-voxel/render.mjs'
+      - '.github/workflows/nz-minecraft-usina-quintal-v3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0,1,2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engines/claude-minecraft-usina-voxel
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engines/claude-minecraft-usina-voxel/
+            /engines/claude-minecraft-original-demo/PixelifySans-700-normal.woff2.b64
+            /engines/claude-minecraft-original-demo/OFL-pixelifysans.txt
+            /engines/claude-lowpoly-proof/package.json
+            /engines/claude-lowpoly-proof/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reuse proven kit, installed Chrome and ephemeral FFmpeg
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp ../claude-lowpoly-proof/package.json ../claude-lowpoly-proof/package-lock.json .
+          test "$(sha256sum package-lock.json | cut -d' ' -f1)" = 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Check declarative plan, camera bounds, provenance
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          node --test build-plan.test.mjs | tee out/tests.txt
+          python3 prepare.py | tee out/provenance.txt
+          sha256sum template.html fonts/PixelifySans-700-normal.woff2 build-plan.mjs render.mjs >> out/provenance.txt
+          node --check render.mjs
+      - name: Render native 280 frames at 720p60 (not interpolated)
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome)" node render.mjs "$PART" 2>&1 | tee out/render.log
+          test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 280
+          START=$((PART*280))
+          ffmpeg -v error -y -framerate 60 -start_number "$START" -i out/frames/f%04d.jpg -frames:v 280 -an -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset fast -crf 19 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/part.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 out/part.mp4)" = 280
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yard-part-${{ matrix.part }}
+          path: |
+            engines/claude-minecraft-usina-voxel/out/part.mp4
+            engines/claude-minecraft-usina-voxel/out/*.json
+            engines/claude-minecraft-usina-voxel/out/*.txt
+            engines/claude-minecraft-usina-voxel/out/*.log
+            engines/claude-minecraft-usina-voxel/out/*.jpg
+          retention-days: 3
+          if-no-files-found: warn
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: yard-part-*
+          path: parts
+          merge-multiple: false
+      - name: Prepare existing FFmpeg
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Validate native 840 frames, progression, PTS, review
+        run: |
+          set -euo pipefail
+          mkdir out
+          for i in 0 1 2; do
+            ffprobe -v error -show_streams -of json "parts/yard-part-$i/part.mp4" > "out/probe-part-$i.json"
+            printf "file '%s'\n" "$PWD/parts/yard-part-$i/part.mp4" >> out/list.txt
+            cp "parts/yard-part-$i/sample-qa.json" "out/qa-part-$i.json"
+            cp "parts/yard-part-$i/determinism.json" "out/determinism-part-$i.json"
+            cp "parts/yard-part-$i/frames.json" "out/frames-part-$i.json"
+          done
+          cp parts/yard-part-0/provenance.txt out/provenance.txt
+          cp parts/yard-part-0/tests.txt out/tests.txt
+          python3 - <<'PY'
+          import json
+          qs=[];hs=[]
+          for i in range(3):
+            s=json.load(open(f'out/probe-part-{i}.json'))['streams']
+            assert len(s)==1 and s[0]['codec_type']=='video'
+            v=s[0]
+            assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(720,1280,'60/1',280)
+            assert all(v[k]=='bt709' for k in ('color_space','color_transfer','color_primaries'))
+            d=json.load(open(f'out/frames-part-{i}.json'))
+            assert (d['start'],d['end'],d['frames'])==(280*i,280*(i+1),280)
+            hs+=d['hashes'];qs+=json.load(open(f'out/qa-part-{i}.json'))
+          assert len(hs)==840 and len(qs)==15 and all(q['decorative'] for q in qs)
+          assert qs[0]['house']>100 and qs[0]['done']==0 and qs[-1]['pct']==100 and qs[-1]['dusk']>.95
+          assert set(q['phase'] for q in qs)==set(range(6))
+          assert [q['done'] for q in qs]==sorted(q['done'] for q in qs)
+          assert all((q['pct']==100)==(q['done']==q['total']) for q in qs)
+          assert all(q['garden']>60 for q in qs)
+          for q in qs:
+            b=q['bounds'];assert b and b[0]>=10 and b[1]<=710 and b[2]>=55 and b[3]<=1140, q
+          json.dump({'native_frames':len(hs),'unique':len(set(hs)),'adjacent_duplicates':sum(a==b for a,b in zip(hs,hs[1:])),'phases':[q['label'] for q in qs]},open('out/native-cadence.json','w'),indent=2)
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i out/list.txt -c:v copy -an -movflags +faststart out/master.mp4
+          ffmpeg -v error -y -i out/master.mp4 -an -c:v libx264 -preset slow -crf 24 -maxrate 2350k -bufsize 2350k -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
+          test "$(stat -c %s out/review.mp4)" -le 5242880
+          for f in master review; do
+            ffprobe -v error -show_streams -show_format -of json "out/$f.mp4" > "out/$f-probe.json"
+            ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of json "out/$f.mp4" > "out/$f-pts.json"
+            ffmpeg -v error -i "out/$f.mp4" -map 0:v -an -f framemd5 "out/$f-decoded.md5"
+          done
+          python3 - <<'PY'
+          import json
+          native=json.load(open('out/native-cadence.json'))
+          report={'native':native,'fps':60,'duration':14.0}
+          for name in ['master','review']:
+            d=json.load(open(f'out/{name}-probe.json'));v=d['streams'][0]
+            assert len(d['streams'])==1 and v['codec_type']=='video'
+            assert (v['width'],v['height'],v['r_frame_rate'],v['avg_frame_rate'],int(v['nb_frames']))==(720,1280,'60/1','60/1',840)
+            assert abs(float(d['format']['duration'])-14)<.002 and v['color_space']==v['color_transfer']==v['color_primaries']=='bt709'
+            pts=[float(f['best_effort_timestamp_time']) for f in json.load(open(f'out/{name}-pts.json'))['frames']]
+            assert len(pts)==840 and all(abs(x-n/60)<.000002 for n,x in enumerate(pts))
+            hashes=[l.split(',')[-1].strip() for l in open(f'out/{name}-decoded.md5') if not l.startswith('#')]
+            assert len(hashes)==840
+            report[name]={'unique_decoded':len(set(hashes)),'adjacent_duplicates':sum(a==b for a,b in zip(hashes,hashes[1:])),'pts_valid':True,'frame_count':840}
+          json.dump(report,open('out/cadence.json','w'),indent=2);print(report)
+          PY
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=192:341,tile=4x4" -frames:v 1 out/sheet.jpg
+          ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE 'freeze_start|black_start' out/quality.log; then exit 1; fi
+          sha256sum out/master.mp4 out/review.mp4 > out/video.sha256
+          rm out/list.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-minecraft-usina-quintal-v3-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn

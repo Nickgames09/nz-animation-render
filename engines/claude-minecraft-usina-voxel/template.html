@@ -20,7 +20,7 @@ html,body{width:720px;height:1280px;overflow:hidden;background:#86b3f5}
 <div class="cap" id="cap2"></div>
 <script type="module">
 import * as THREE from "three";
-import {blocks as plan,house,T_SLAM,DUR,cameraAt,progressAt} from "./build-plan.mjs";
+import {blocks as plan,house,yard,shotAt,T_SLAM,DUR,cameraAt,progressAt} from "./build-plan.mjs";
 
 const W = 1080, H = 1920;
 // ------------------------------------------------------------ seeded random (init only)
@@ -230,6 +230,10 @@ function oak(x, z, base, h, tl, ll, far = false) {
 }
 oak(-12, -5, hAt(-12,-5), 5, trunks, leaves);
 oak(15, -6, hAt(15, -6), 4, trunks, leaves);
+oak(-15,-10,hAt(-15,-10),6,trunks,leaves);
+oak(-5,-10,hAt(-5,-10),5,trunks,leaves);
+oak(8,-11,hAt(8,-11),6,trunks,leaves);
+oak(19,-9,hAt(19,-9),5,trunks,leaves);
 for (let n = 0; n < 46; n++) {
   const a = rnd() * Math.PI * 2, r = 46 + rnd() * 110;
   const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r);
@@ -259,7 +263,7 @@ const tufts = [];
 for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) {
   if (rnd() > .42) continue;
   const x = i + (rnd() - .5) * .7, z = j + (rnd() - .5) * .7;
-  if (inHouse(x, z) || nearTree(x, z) || (x > -1 && x < 1 && z > 2 && z < 6.5)) continue;
+  if (inHouse(x, z) || yard.some(d=>Math.abs(d.x-x)<d.sx/2+.35&&Math.abs(d.z-z)<d.sz/2+.35) || nearTree(x, z) || (x > -1 && x < 1 && z > 2 && z < 6.5)) continue;
   tufts.push([x, hAt(i, j), z, .75 + rnd() * .45, rnd() * Math.PI]);
 }
 for (let n = 0; n < 1400; n++) { const a = rnd() * Math.PI * 2, r = R + rnd() * 30; tufts.push([Math.cos(a) * r, 0, Math.sin(a) * r, .8 + rnd() * .5, rnd() * Math.PI]); }
@@ -269,7 +273,7 @@ staticInst(crossG, tuftMat, tufts, { cast: false });
 const flowers = [[], [], []];
 for (let n = 0; n < 60; n++) {
   const x = Math.round(-12 + rnd() * 22), z = Math.round(-6 + rnd() * 17);
-  if (inHouse(x, z) || nearTree(x, z) || (x === 0 && z >= 3 && z <= 6)) continue;
+  if (inHouse(x, z) || yard.some(d=>Math.abs(d.x-x)<d.sx/2+.35&&Math.abs(d.z-z)<d.sz/2+.35) || nearTree(x, z) || (x === 0 && z >= 3 && z <= 6)) continue;
   flowers[n % 3].push([x + (rnd() - .5) * .3, hAt(x, z), z + (rnd() - .5) * .3, .62 + rnd() * .18, rnd() * Math.PI]);
 }
 [texPoppy, texDand, texBlue].forEach((tx, k) => staticInst(crossG, lam(tx, { alphaTest: .35, side: THREE.DoubleSide }), flowers[k], { cast: false }));
@@ -309,6 +313,16 @@ const TYPES={cobble:MAT_COBBLE,stone:MAT_STONE,teal:MAT_TEAL,roof:MAT_ROOF2,sign
 // Existing cottage is static, from the same procedural wood/roof/glass textures.
 const houseMats={cobble:MAT_COBBLE,plank:MAT_PLANK,roofwood:MAT_ROOF,houseglass:MAT_GLASS,log:MAT_LOG};
 for(const [k,mat] of Object.entries(houseMats)){const list=house.filter(b=>b.type===k).map(b=>[b.x,Y0+b.L+.5,b.z]);staticInst(boxGeo,mat,list);}
+// Existing garden scenery: original voxel meshes and texture palette.
+const gardenMats={path:lam(makeTex(()=>pick(['#c9aa79','#c2a27b','#b8966b','#c4ab85'].map(C)))),
+ cobble:MAT_COBBLE,wood:MAT_LOG,rail:MAT_PLANK,soil:MAT_DIRT,leaf:MAT_LEAF_FAR,
+ petal:lam(makeTex(()=>pick(['#e1a1a4','#c76278','#da8291','#f2c0bd'].map(C)))),
+ gold:lam(makeTex(()=>pick(['#dba657','#f2ce67','#deba53','#f2deb2'].map(C))))};
+for(const [kind,mat] of Object.entries(gardenMats)){
+ const list=yard.filter(d=>d.type===kind),im=new THREE.InstancedMesh(boxGeo,mat,list.length);
+ list.forEach((d,i)=>{q4.identity();im.setMatrixAt(i,m4.compose(v4.set(d.x,d.y,d.z),q4,s4.set(d.sx,d.sy,d.sz)));});
+ im.castShadow=true;im.receiveShadow=true;scene.add(im);
+}
 const blocks=plan.map(b=>({...b}));
 const build={};
 for(const [k,mat] of Object.entries(TYPES)){
@@ -360,7 +374,7 @@ function renderAt(t){
  t=clamp(t,0,DUR);
  for(const b of blocks)build[b.type].setMatrixAt(b.i,blockMatrix(b,t));
  for(const k in build)build[k].instanceMatrix.needsUpdate=true;
- let lit=litAt(t);const dusk=smooth(9.6,13.8,t);SKY_TOP.copy(DAY_TOP).lerp(DUSK_TOP,dusk);SKY_HOR.copy(DAY_HOR).lerp(DUSK_HOR,dusk);scene.background.copy(SKY_HOR);scene.fog.color.copy(SKY_HOR);sun.color.copy(SUN_DAY).lerp(SUN_DUSK,dusk);sun.intensity=lerp(1.45,.95,dusk);hemi.intensity=lerp(2.05,1.55,dusk);MAT_GLASS.emissiveIntensity=.48*dusk;
+ let lit=litAt(t);const dusk=smooth(9.6,13.8,t);SKY_TOP.copy(DAY_TOP).lerp(DUSK_TOP,dusk);SKY_HOR.copy(DAY_HOR).lerp(DUSK_HOR,dusk);scene.background.copy(SKY_HOR);scene.fog.color.copy(SKY_HOR);sun.color.copy(SUN_DAY).lerp(SUN_DUSK,dusk);sun.intensity=lerp(1.45,1.28,dusk);hemi.intensity=lerp(2.05,1.35,dusk);sun.position.set(-22-8*dusk,46-22*dusk,30+7*dusk);MAT_GLASS.emissiveIntensity=.48*dusk;
  MAT_SIGN.emissiveIntensity=lit*.8;MAT_WINDOW.emissiveIntensity=lit*1.35;
  halos.forEach((h,i)=>h.material.opacity=lit*(i===2?.42:.6));
  let ad=t-T_SLAM;
@@ -395,19 +409,22 @@ function NZ_round(x,y,w,h,r,fill){
 function NZ_compose(t,p,dusk,lit){
  const g=NZ_hud;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,1280);g.drawImage(renderer.domElement,0,0,720,1280);
  const final=t>=T_SLAM;
- NZ_text(final?'QUINTAL TRANSFORMADO':'USINA NO QUINTAL',360,205,final?42:48,'#fff5d7');
- NZ_text('maquete voxel · fictícia',360,235,25,'#fff1d7');
- NZ_text(final?'MAQUETE CONCLUÍDA':p.label.toUpperCase(),360,274,27,final?'#b9f1c6':'#fff4d9');
- const barX=157,bw=406,barY=286;NZ_round(barX,barY,bw,11,6,'#233e37a0');if(p.pct>0)NZ_round(barX+1,barY+1,(bw-2)*p.pct/100,9,5,'#b7eabb');
- NZ_text(p.done+' / '+p.total+' blocos  ·  '+p.pct+'%',360,325,24,'#ffffff');
- NZ_q={t,phase:p.phase,label:p.label,pct:p.pct,done:p.done,total:p.total,dusk,lit,decorative:true,house:house.length};
+ // Compact title only on the opening, one line at the reveal; shot center stays free.
+ if(t<1.43){NZ_text('UM NOVO QUINTAL',360,105,39,'#fff5d7');NZ_text('maquete voxel · fictícia',360,135,24,'#fff1d7');}
+ if(final){NZ_text('QUINTAL TRANSFORMADO',360,105,35,'#fff5d7');NZ_text('maquete fictícia',360,135,22,'#fff1d7');}
+ // The editor's progress pill rests in the lower safe margin, with exact percentage.
+ NZ_round(135,1164,450,84,14,'#22372deb');
+ NZ_text(p.label.toUpperCase(),360,1192,25,final?'#b9f1c6':'#fff4d9');
+ const barX=161,bw=398,barY=1204;NZ_round(barX,barY,bw,8,4,'#77968a66');if(p.pct>0)NZ_round(barX,barY,bw*p.pct/100,8,4,'#b7eabb');
+ NZ_text(p.done+' / '+p.total+' blocos  ·  '+p.pct+'%',360,1234,22,'#ffffff');
+ NZ_q={t,shot:shotAt(t),phase:p.phase,label:p.label,pct:p.pct,done:p.done,total:p.total,dusk,lit,decorative:true,house:house.length,garden:yard.length};
 }
 function NZ_hash(p){let h=2166136261;for(let i=0;i<p.length;i++)h=Math.imul(h^p[i],16777619);return(h>>>0).toString(16);}
 function NZ_bounds(t){
  const out=[Infinity,-Infinity,Infinity,-Infinity],P=new THREE.Vector3(),M=new THREE.Matrix4();
  const add=p=>{const q=p.clone().project(camera),x=(q.x+1)*360,y=(1-q.y)*640;out[0]=Math.min(out[0],x);out[1]=Math.max(out[1],x);out[2]=Math.min(out[2],y);out[3]=Math.max(out[3],y);};
- if(t<1.45||t>=11.5)for(const b of house)for(const x of [-.5,.5])for(const y of [0,1])for(const z of [-.5,.5])add(P.set(b.x+x,Y0+b.L+y,b.z+z));
- for(const b of blocks){if(t<b.T-b.D)continue;build[b.type].getMatrixAt(b.i,M);for(const x of [-.5,.5])for(const y of [-.5,.5])for(const z of [-.5,.5])add(P.set(x,y,z).applyMatrix4(M));}
+ if(t<1.43||t>=11.74)for(const b of house)for(const x of [-.5,.5])for(const y of [0,1])for(const z of [-.5,.5])add(P.set(b.x+x,Y0+b.L+y,b.z+z));
+ for(const b of blocks){if(t<b.T-b.D||([2,3].includes(shotAt(t))&&b.group!=='hall'))continue;build[b.type].getMatrixAt(b.i,M);for(const x of [-.5,.5])for(const y of [-.5,.5])for(const z of [-.5,.5])add(P.set(x,y,z).applyMatrix4(M));}
  return out.every(Number.isFinite)?out:null;
 }
 window.nzState=()=>NZ_q;
