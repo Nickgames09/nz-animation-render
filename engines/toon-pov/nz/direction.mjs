@@ -34,3 +34,11 @@ export function sceneObject(p){
   if(p.acao==='selo_vibra')return {nome:'sino',x:0,y:-108,escala:.85};
   return null;
 }
+
+// Âncoras do pergaminho nas extremidades externas, não no meio da folha.
+export function propGrip(item){
+  const obj=item.objeto,turn=item.turn??0;
+  return {name:obj,grip:'wrap',angle:item.angulo??(obj==='luneta'?(turn<0?180:0):obj==='mapa'?0:-90),
+    ...(obj==='luneta'?{box:[-9,-42,9,17]}:
+    obj==='mapa'?{hand:'both',grip:'pinch',anchors:[[-26,0],[26,0]],box:[-26,-19,26,19]}:{})};
+}

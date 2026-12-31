@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {blocking,framing,sceneObject} from './direction.mjs';
+import {blocking,framing,sceneObject,propGrip} from './direction.mjs';
 const crowd=[{id:'nick',x:44,atuacao:[[0,'correr',-52,1.5]]},{id:'mira',x:-38,atuacao:[]}];
 const y=blocking(crowd);
 assert(y[0].x-y[1].x>=84);
@@ -12,4 +12,6 @@ assert.equal(framing({plano:'xcu',move:'in'},1).shot,'xcu');
 assert.equal(sceneObject({acao:'sino_certo'}).nome,'sino');
 assert.equal(sceneObject({acao:'ouvir_eco'}),null);
 assert.equal(sceneObject({objeto_cena:{nome:'sino',x:30,y:-100,escala:1.2}}).x,30);
-console.log('blocking and framing PASS');
+assert.deepEqual(propGrip({objeto:'mapa'}).anchors,[[-26,0],[26,0]]);
+assert.equal(propGrip({objeto:'mapa'}).grip,'pinch');
+console.log('blocking, framing, prop grip PASS');

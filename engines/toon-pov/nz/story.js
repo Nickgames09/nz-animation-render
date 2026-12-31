@@ -1,7 +1,7 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
 import {follow,bounce} from './nz-motion.mjs';
-import {blocking,framing,sceneObject} from './direction.mjs';
+import {blocking,framing,sceneObject,propGrip} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
 const read=async name=>(await fetch('/piece/'+name+'.json')).json();
 const [cast,plan]=await Promise.all([read('elenco'),read('roteiro')]);
@@ -38,8 +38,7 @@ function ator(S,item){
       default: throw Error('Movimento desconhecido')
     }
   }
-  if(objeto)A.hold(props[objeto],{name:objeto,grip:'wrap',angle:item.angulo??(objeto==='luneta'?(turn<0?180:0):objeto==='mapa'?0:-90),
-    ...(objeto==='luneta'?{box:[-9,-42,9,17]}:objeto==='mapa'?{hand:'both',grip:'pinch',anchors:[[-18,0],[18,0]],box:[-24,-19,24,19]}:{})});
+  if(objeto)A.hold(props[objeto],propGrip(item));
   if(item.reduzir)S.every(t=>{
     const [start,d,to]=item.reduzir;
     A.scale=follow(t,start,d,escala,to)+bounce(t,start+d,.045,3)

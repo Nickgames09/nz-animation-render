@@ -5,6 +5,7 @@ on:
       - integration/nz-geo-bridge
     paths:
       - geo/queue/request.json
+      - geo/queue/check.json
   workflow_dispatch:
     inputs:
       peca:
@@ -27,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,7 +38,17 @@ jobs:
           set -euo pipefail
           mkdir -p out
           python3 scripts/test_nz_geo_request.py
-          python3 scripts/nz_geo_request.py geo/queue/request.json --receipt out/geo-receipt.json --github-env >> "$GITHUB_ENV"
+          paths=$(git diff --name-only HEAD^ HEAD -- geo/queue/request.json geo/queue/check.json)
+          if [[ "$paths" == geo/queue/check.json ]]; then
+            echo "CHECK_ONLY=1" >> "$GITHUB_ENV"
+            request=geo/queue/check.json
+          elif [[ "$paths" == geo/queue/request.json ]]; then
+            request=geo/queue/request.json
+          else
+            echo "Um tipo de pedido por commit" >&2
+            exit 1
+          fi
+          python3 scripts/nz_geo_request.py "$request" --receipt out/geo-receipt.json --github-env >> "$GITHUB_ENV"
       - name: Preparar peças sem arquivos do exemplo
         run: |
           set -euo pipefail
@@ -79,6 +91,10 @@ jobs:
               echo "Expressão ou pose não reconhecida em $p" >&2
               status=1
             fi
+            if [[ "${CHECK_ONLY:-0}" == 1 ]]; then
+              cp "$NZ/$p.json" "out/$p-peca.json"
+              continue
+            fi
             node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
             frames=$(python3 -c 'import json,sys;print(sum(p["frames"] for p in json.load(open(sys.argv[1]))["planos"]))' "$f/roteiro.json")
             test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
@@ -104,7 +120,7 @@ jobs:
           done
           exit "$status"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && env.CHECK_ONLY != '1'
         with:
           name: nz-direcao-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

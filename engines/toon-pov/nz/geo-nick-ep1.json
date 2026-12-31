@@ -11,7 +11,7 @@
       "fundo": "telhados",
       "look": "morning",
       "camera": {
-        "plano": "ms",
+        "plano": "mcu",
         "move": "in"
       },
       "texto": "Acordei num jogo?!",
@@ -25,7 +25,13 @@
           "x": 0,
           "atuacao": [
             [
-              0.1,
+              0,
+              "postura",
+              "crouch",
+              0.01
+            ],
+            [
+              0.16,
               "olhar",
               [
                 0.7,
@@ -33,21 +39,34 @@
               ]
             ],
             [
-              0.6,
-              "rosto",
-              "surprised"
+              0.48,
+              "postura",
+              "stand",
+              0.75
             ],
             [
-              1.1,
+              0.9,
+              "rosto",
+              "surprised",
+              0.25
+            ],
+            [
+              1.35,
+              "pose",
+              "hands-up",
+              0.32
+            ],
+            [
+              2.1,
               "pose",
               "down",
-              0.4
+              0.42
             ],
             [
-              1.7,
+              2.8,
               "virar",
-              0.1,
-              0.35
+              0.14,
+              0.45
             ]
           ]
         }

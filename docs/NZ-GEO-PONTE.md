@@ -24,3 +24,6 @@ Somente runner CPU padrão do repositório público; nenhuma API de inferência 
 - [Actions 52867986517](https://github.com/Nickgames09/nz-animation-render/actions/runs/52867986517): torre 12s, 360 frames, 66s, prova de transporte.
 - [Actions 52873510730](https://github.com/Nickgames09/nz-animation-render/actions/runs/52873510730): primeira peça inédita da Geo, sino-v2, 22,2s, 666 frames, 128s de exportação, QA técnico passou. Dot intermediou a escrita. Original sem voz e matriz bt470bg.
 - Ep. 1: A classe que ninguém vê, 79s/2370 quadros/18 planos, 17 falas. Direção local validada, ajustes visuais sem alterar história e falas. Execução, escolha de vozes, mix e QA artístico ainda pendentes.
+
+## Validação sem exportar novamente
+Para corrigir um defeito de enquadramento/pegada antes de gastar tempo re-renderizando, envie o mesmo schema de pedido a geo/queue/check.json, com ID novo. Não altere request.json no mesmo commit. O Actions prepara o motor e roda check nativo, entrega o log e o recibo, sem MP4 novo. Só reexportar quando os testes e as vozes escolhidas estiverem prontos.
