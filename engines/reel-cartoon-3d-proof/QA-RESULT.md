@@ -1,0 +1,6 @@
+# Cartoon 3D Reel — QA da entrega
+Execução https://github.com/Nickgames09/nz-animation-render/actions/runs/52994962472 SUCCESS, commit 90c23423b2a55ca21ab569724df4b64c05f341c0. Artefato 18343095242: ZIP 3547375B SHA256 b044971255087d528cb121152a9d4eace9ec6b6883c6d825a14943e842838189 CRC OK. review.mp4 1076786B / master.mp4 1510205B.
+- 9s, 720×1280, 60fps CFR BT.709 mudo, 540 quadros únicos nativos (t=i/60) e decodificados, PTS exato, zero duplicados, sem freeze/black, 10/10 seeks, 6 testes reais Node, decode OK, render 198.347s.
+- Visual sheet + 15 quadros sequenciais: entregador de caixa com passos plantados, campainha pressionada, porta abre antes do cão sair, encomenda apoiada e reação/aceno. Volumes cartoon cel bands, olhos expressivos, contatos analíticos e braços com elos fixos. Pontos artísticos pendentes: cão aparece pequeno no plano final, há respiro inferior, topo da fachada sob telhado aberto e caminho pouco contrastado. Não considerar arte aprovada sem Nicolas/Geo.
+- plan.js controla poses/contatos, cena.js (scene.js) define personagem e objetos procedurais; reaproveitar o rig, alterar trajetória/props/cenário para episódios próprios. Preservar testes/hash/origem e revisão humana.
+Sem merge, publicação, agenda.
