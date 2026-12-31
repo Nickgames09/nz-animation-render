@@ -1,0 +1,51 @@
+name: NZ finalizar 2026-12-31 (12h30 lobo-hiena)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  finalizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: nz-2026-12-31-12h30
+          path: bruto
+          run-id: 52882053492
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Finalizar 1080x1920 BT709 -14 LUFS + QA
+        run: |
+          set -x
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          find bruto -type f -printf '%s %p\n' | sort -nr | tee lista.txt
+          SRC=$(find bruto -name '*.mp4' | head -1); echo "SRC=$SRC"
+          mkdir -p final qa nz-2026-12-31-12h30-out
+          ffprobe -v error -show_streams -show_format "$SRC" | tee probe-bruto.txt
+          ffmpeg -y -v error -i "$SRC" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p" -af "loudnorm=I=-14:TP=-1:LRA=11,aresample=48000" -c:v libx264 -preset medium -crf 18 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 192k -movflags +faststart final/nz-2026-12-31-12h30-lobo-hiena-final.mp4
+          ffprobe -v error -show_streams -show_format final/nz-2026-12-31-12h30-lobo-hiena-final.mp4 | tee probe-final.txt
+          ffmpeg -v info -i final/nz-2026-12-31-12h30-lobo-hiena-final.mp4 -af loudnorm=print_format=json -f null - 2>&1 | tail -20 | tee loudnorm-final.txt
+          for t in 0 1 3 6 10 15 20 25 30 35 40; do ffmpeg -y -v error -ss $t -i final/nz-2026-12-31-12h30-lobo-hiena-final.mp4 -frames:v 1 -vf scale=360:640 qa/frame-$t.jpg || true; done
+          ffmpeg -y -v error -i final/nz-2026-12-31-12h30-lobo-hiena-final.mp4 -vf "fps=1/4,scale=270:480,tile=4x3" -frames:v 1 qa/contact-final.jpg || true
+          cp -r qa/* lista.txt probe-bruto.txt probe-final.txt loudnorm-final.txt nz-2026-12-31-12h30-out/ 2>/dev/null || true
+          ls -lh final qa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-2026-12-31-12h30-final
+          path: |
+            final/*.mp4
+            qa/*.jpg
+            probe-*.txt
+            loudnorm-final.txt
+            lista.txt
+      - name: Commit-back QA na branch
+        if: always()
+        run: |
+          git config user.name nz-render; git config user.email nz-render@users.noreply.github.com
+          git add nz-2026-12-31-12h30-out || true
+          git commit -m "nz 12h30 lobo-hiena: QA + probe do final (run $GITHUB_RUN_ID)" || echo "nada p/ commitar"
+          for i in 1 2 3 4 5; do git pull --rebase origin "$GITHUB_REF_NAME" || true; git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
