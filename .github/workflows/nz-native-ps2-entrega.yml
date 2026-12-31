@@ -25,8 +25,11 @@ jobs:
       - name: Reuse installed Chrome and FFmpeg
         run: |
           set -euo pipefail
-          command -v google-chrome; command -v ffmpeg; command -v ffprobe
-          google-chrome --version
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe; google-chrome --version
       - name: Restore existing audited project lock (no setup or browser installer)
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
