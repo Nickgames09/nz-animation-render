@@ -1,4 +1,4 @@
-name: NZ • Ponte V2 • chegada contínua • Bauhaus beat 60fps
+name: NZ • Ponte V2 • sinal final • Bauhaus beat 60fps
 on:
   push:
     branches: [test/dot-reel-bauhaus-ponte-v2-20261231, fix/codex-ponte-enquadramento]

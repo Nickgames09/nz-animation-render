@@ -26,7 +26,23 @@ g.save();g.translate(p.x*G,p.y*G);g.rotate(p.rotation);rd(g,0,0,R,C.r);g.fillSty
 // Arrival sends the yellow marker up the mast while the pennant opens.
 const lift=ph(k.t,6.45,8);
 if(lift>0)rd(g,view.pole-.54,9.2-2.7*lift,.46*lift,C.y);
-rule(g,[view.pole,7,5,1],7);if(p.flag>0.001){tri(g,[[view.pole,7.05],[view.pole-4.25*p.flag,8.3],[view.pole,view.flagBottom]],C.b);tri(g,[[view.pole,7.65],[view.pole-2.1*p.flag,8.3],[view.pole,8.95]],C.y);}
+rule(g,[view.pole,7-.98*clip((k.t-8)/1.59),5+.98*clip((k.t-8)/1.59),1],7);if(p.flag>0.001){
+const wave=clip((k.t-8)/1.59);
+g.save();g.translate(0,-.98*wave*G);
+tri(g,[[view.pole,7.05],[view.pole-4.25*p.flag,8.3],[view.pole,view.flagBottom]],C.b);tri(g,[[view.pole,7.65],[view.pole-2.1*p.flag,8.3],[view.pole,8.95]],C.y);
+g.restore();
+// The three original header shapes echo across the open space in the finale.
+if(wave>0){
+ const bloom=ph(k.t,8,9.59);
+ const x=4.15+1.65*bloom;
+ const size=ph(k.t,8,8.45);
+ g.save();g.translate(x*G,7.7*G);g.scale(size,size);g.translate(-x*G,-7.7*G);
+ rd(g,x,7.7,.64,C.r);
+ sq(g,x-1.65,7.15,1.1,1.1,C.b);
+ tri(g,[[x-3.45,8.25],[x-2.2,8.25],[x-2.825,7.05]],C.y);
+ g.restore();
+}
+}
 g.restore();
 sq(g,1,17.1,10,.1,C.k);sq(g,1,17.1,10*clip((p.x-2)/8),.1,C.r);
 for(let i=0;i<3;i++){const xx=4.1+i*1.9;let active=[k.t>=1.52,k.t>=3.2,k.t>=6.45][i];sq(g,xx,17.48,1.4,.48,active?[C.r,C.b,C.y][i]:C.w);}
