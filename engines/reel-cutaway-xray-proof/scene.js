@@ -35,7 +35,7 @@
   const grainTex=R3.tex(256,256,(g,W,H)=>{g.fillStyle='#e6a353';g.fillRect(0,0,W,H);for(let i=0;i<5100;i++){let v=hash(i+2);g.fillStyle=v>.5?'rgba(255,219,139,.42)':'rgba(124,70,27,.28)';g.fillRect(hash(i+14)*W,hash(i+29)*H,1+hash(i+44)*3,1+hash(i+9)*2);}}, {repeat:[2,2]});
   const amber=new T.MeshStandardMaterial({color:'#ffdb8b',map:grainTex,roughness:.96,metalness:0,emissive:'#a75110',emissiveIntensity:.14,side:T.DoubleSide});
   upperSand=lathe(P.upper(2.36),amber);lowerSand=lathe(P.lower(-2.35),amber);scene.add(upperSand,lowerSand);
-  flow=R3.instances(new T.SphereGeometry(1,8,6),em('#ffffff',.45,{roughness:1}),Array(48).fill([0,0,0,.04]),Array.from({length:48},(_,i)=>i%3===0?'#ffe9a8':i%3===1?'#f6b85a':'#d38132'));flow.castShadow=false;scene.add(flow);
+  flow=R3.instances(new T.SphereGeometry(1,8,6),em('#fff0b4',.72,{roughness:1}),Array(48).fill([0,0,0,.04]),Array.from({length:48},(_,i)=>i%3===0?'#fff0b4':i%3===1?'#ffd27b':'#e9a04c'));flow.castShadow=false;scene.add(flow);
  }
  function backdrop(g){const l=g.createRadialGradient(360,520,40,360,560,820);l.addColorStop(0,'#26303f');l.addColorStop(.55,'#10141c');l.addColorStop(1,'#07090d');g.fillStyle=l;g.fillRect(0,0,720,1280);g.strokeStyle='rgba(120,160,210,.07)';g.lineWidth=1;g.beginPath();for(let x=0;x<720;x+=45){g.moveTo(x,0);g.lineTo(x,1280);}for(let y=10;y<1280;y+=45){g.moveTo(0,y);g.lineTo(720,y);}g.stroke();}
  function project(x,y,z){const v=new T.Vector3(x,y,z).project(camera);return [(v.x+1)*360,(1-v.y)*640];}

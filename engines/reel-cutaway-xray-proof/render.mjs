@@ -1,5 +1,5 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';import {chromium} from 'playwright';
-const FPS=30,N=270,root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'out');fs.mkdirSync(path.join(out,'frames'),{recursive:true});
+const FPS=60,N=540,root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'out');fs.mkdirSync(path.join(out,'frames'),{recursive:true});
 const chrome=process.env.CHROME;if(!chrome||!fs.existsSync(chrome))throw Error('installed Chrome required');
 const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-networking']});
 const allowed=pathToFileURL(root+'/').href,hash=b=>createHash('sha256').update(b).digest('hex');
@@ -15,7 +15,7 @@ try{
   },{t:f/FPS,quality,inspect});if(!result.data.startsWith('data:image/jpeg;base64,'))throw Error('bad output');const b=Buffer.from(result.data.split(',')[1],'base64');
   return {b,hash:hash(b),state:result.state,qa:result.qa};
  }
- const qa=[];for(const f of [0,33,78,84,122,156,174,201,240,269]){
+ const qa=[];for(const f of [0,66,156,168,244,312,348,402,480,539]){
   const a=await capture(f,.94,true);await page.evaluate(()=>window.renderAt(0));const b=await capture(f,.94,true);const row={f,same:a.hash===b.hash,stateEqual:JSON.stringify(a.state)===JSON.stringify(b.state),state:a.state,luma:a.qa};qa.push(row);fs.writeFileSync(path.join(out,'qa.json'),JSON.stringify(qa,null,2));fs.writeFileSync(path.join(out,'still-'+String(f).padStart(3,'0')+'.jpg'),a.b);
   if(!row.same||!row.stateEqual)throw Error('non-deterministic seek at '+f);if(a.qa.mean<20||a.qa.max-a.qa.min<85||a.qa.bright<.15)throw Error('illegible/near-black shot at '+f+': '+JSON.stringify(a.qa));
  }
