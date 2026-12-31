@@ -1,0 +1,83 @@
+{
+  "titulo": "Uma forma, muitas ideias",
+  "tema": "Metamorfose gráfica original contínua de círculo, gota, folha e pássaro abstrato; imaginação visual sem implicação de transformação natural",
+  "estilo": "reel-skills-shape-morph",
+  "direcao": "metamorfose",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "circulo",
+      "acao": "circulo_em_movimento_continuo",
+      "texto": "Tudo começa num círculo",
+      "destaque": 3,
+      "frames": 90,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "circulo",
+        "move": "continuous"
+      }
+    },
+    {
+      "id": "gota",
+      "acao": "transformar_contorno_em_gota",
+      "texto": "A forma ganha ponta",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "gota",
+        "move": "continuous"
+      }
+    },
+    {
+      "id": "curva",
+      "acao": "transformar_gota_em_curva",
+      "texto": "A curva vira desenho",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "curva",
+        "move": "continuous"
+      }
+    },
+    {
+      "id": "folha",
+      "acao": "revelar_veios_da_folha",
+      "texto": "Uma folha aparece",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "folha",
+        "move": "continuous"
+      }
+    },
+    {
+      "id": "asas",
+      "acao": "abrir_asas_do_contorno",
+      "texto": "O desenho ganha asas",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "asas",
+        "move": "continuous"
+      }
+    },
+    {
+      "id": "voo",
+      "acao": "passaro_abstrato_voa",
+      "texto": "A imaginação ganha voo",
+      "destaque": 3,
+      "frames": 102,
+      "fundo": "gradiente-continuo",
+      "camera": {
+        "plano": "voo",
+        "move": "continuous"
+      }
+    }
+  ]
+}
