@@ -13,7 +13,7 @@ ROOT=HERE.parents[1]
 
 def brief(plan):
     fps=plan.get('fps',30)
-    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'),('reel-skills-blueprint','bicicleta'))):
+    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'),('reel-skills-blueprint','bicicleta'),('reel-skills-paper-relief-map','rio'))):
         raise ValueError('FPS de fonte não autorizado')
     ratio=.53 if plan.get('estilo')=='reel-skills-single-line-art' else .5 if plan.get('estilo')=='reel-skills-cartoon-explainer' else .48
     t=0
@@ -105,6 +105,12 @@ def adapt(src, style, direcao=None):
         keys=['{ seg, lerp, text, line }','grid','T','dim','note','axis']
         entry='bicicleta.js'
         prefix=''
+    elif style=='reel-skills-paper-relief-map':
+        if direcao!='rio':
+            raise ValueError('Direção de relevo não autorizada')
+        keys=['{ seg, lerp, clamp, text, E, fbm, disc }','drop','sea','land','pin']
+        entry='rio.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -143,6 +149,15 @@ def adapt(src, style, direcao=None):
             if not generic.endswith(';'):
                 raise ValueError('API do giz divergente')
             keep.append(generic)
+    if style=='reel-skills-paper-relief-map':
+        start='  const build = '
+        end='  const drop = '
+        if src.count(start)!=1 or src.count(end)!=1 or src.index(start)>=src.index(end):
+            raise ValueError('Conferir construtor de relevo')
+        generic=src[src.index(start):src.index(end)].rstrip()
+        if not generic.endswith(';'):
+            raise ValueError('API relevo divergente')
+        keep.append(generic)
     code='(() => {\n'+prefix+'\n'.join(keep)+'\n'+(HERE/entry).read_text()+'\n})();\n'
     if 'rocket' in code.lower() or 'telemetry' in code or code.count('RS.define(')!=1:
         raise ValueError('Verificar isolamento do exemplo')
@@ -161,7 +176,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard','reel-skills-blueprint'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard','reel-skills-blueprint','reel-skills-paper-relief-map'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',

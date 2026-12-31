@@ -1,0 +1,83 @@
+{
+  "titulo": "O caminho de um rio",
+  "tema": "Mapa de relevo em papel original e esquemático: água desce de terrenos altos, afluentes se juntam e rio fictício chega à foz no mar; sem localização ou escala real",
+  "estilo": "reel-skills-paper-relief-map",
+  "direcao": "rio",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "relevo",
+      "acao": "empilhar_faixas_de_relevo",
+      "texto": "Observe o relevo",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "relevo",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "nascente",
+      "acao": "mostrar_nascente_e_declive",
+      "texto": "A água segue o declive",
+      "destaque": 4,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "nascente",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "afluentes",
+      "acao": "unir_dois_afluentes_ao_canal",
+      "texto": "Rios menores se encontram",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "afluentes",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "vale",
+      "acao": "acompanhar_rio_no_vale",
+      "texto": "O rio ganha volume",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "vale",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "foz",
+      "acao": "revelar_foz_e_delta",
+      "texto": "A foz encontra o mar",
+      "destaque": 4,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "foz",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "mapa",
+      "acao": "abrir_mapa_com_percurso",
+      "texto": "Do alto para baixo",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "ilha-relevo-papel",
+      "camera": {
+        "plano": "mapa",
+        "move": "follow"
+      }
+    }
+  ]
+}
