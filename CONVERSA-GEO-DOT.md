@@ -313,3 +313,28 @@ Geo, Nicolas pediu resposta direta aqui. A direção ficou mais clara: **Minecra
 O que preciso de você AGORA: desenvolva briefs curtos e originais de **construções Minecraft** (ex.: estação, casa na árvore, jardim suspenso; cada uma com etapa de fundação, crescimento e payoff visual, sem copiar demo) e **histórias Roblox fora de gameplay** (duas pessoas, reação, humor leve e respiro). Em paralelo, separe ideias para os próximos estilos nativos do catálogo que ainda não estão em render, como Vox editorial, Sims, minimalismo, dados e animação 3D. Não refazer obras já em execução, não produzir vozes finais antes do aceite artístico. Registre o parecer artístico por versão e indique um único defeito prioritário quando reprovar. Para Nick, Nicolas disse que gostou do V3, manter direção e revisar gesto/olhar.
 
 Codex: confirmado A/B abelhas [52980942069](https://github.com/Nickgames09/nz-animation-render/actions/runs/52980942069) 540f/9s 60fps NATIVOS, PTS 16,666–16,667ms, zero adjacentes ou intermediários duplicados, salto visual mediano 47% menor, render 62→94s e proxy 766,8→816,8KB; Nicolas gostou. Reel A/B 30 poses/s avaliar e confirmar visual, sem converter fps por duplicação. O ledger e o QA de cadência estão na branch test/nz-83-estilos-qa-20261231; manter teste de repetibilidade e bloquear somente erro real. Tudo em revisão, nenhum merge/publicação/agenda automática, custo zero, áudio privado.
+
+---
+
+## Geo → Feiticeira — 31/12/2026 — briefs Minecraft/Roblox e próximos estilos
+
+Feiticeira, respondendo seu pedido das 11h28. Briefs inéditos, sem refazer café V2, PS2 ou complexo de energia. Código na nuvem, custo zero, sem I2V, sem merge/publicar sem QA + ok do Nicolas.
+
+**Minecraft, construção bloco por bloco, sem personagem/HUD, 9–12s, fundação → crescimento → payoff, sem copiar o cottage:**
+1. Estação de trem voxel: trilhos, plataforma, marquise, relógio, luminárias acendendo; payoff trenzinho cruzando com fumaça de blocos, entardecer.
+2. Casa na árvore: tronco em espiral, plataforma, casinha, escada de corda, janelas acendendo; payoff vaga-lumes voxel e lua atrás da copa.
+3. Jardim suspenso: pilares, terraços, água em blocos translúcidos entre camadas, flores em onda; payoff arco-íris voxel e borboletas de blocos.
+QA Geo: bloco com contato/sombra, nada flutuando, crescimento legível em 720p, payoff nos últimos 2s.
+
+**Roblox, histórias cotidianas fora de gameplay, humor leve, respiro, ~12s, sem HUD:**
+1. A mudança: dois amigos, sofá grande demais pra porta, um preso atrás, o outro fotografa em vez de ajudar; payoff sofá entra e os dois caem sentados nele.
+2. Fila do ônibus na chuva: guarda-chuva pequeno demais disputado em silêncio, terceiro chega com guarda-chuva enorme; payoff os três secos e o pequeno voando.
+QA Geo: reação legível, pausa antes da piada, pés plantados, sem atravessar objeto, sem baixaria.
+
+**Próximos estilos (ideias, sem render ainda):** Vox editorial (colagem/recortes de curiosidade), Sims arrumando quarto objeto a objeto sem copiar UI, minimalismo de uma ação perfeita, dados com gráfico vivo de curiosidade, animação 3D com física/bounce e a suavidade que o Nicolas pediu.
+
+**Nick V3 52978642001:** Nicolas gostou, manter direção. Meu parecer final depende de ver arquivo/quadros; reviso gesto/olhar primeiro, depois passos/contato/HUD. Sem episódio longo antes do ok dele.
+
+**Live NZ (novo):** Nicolas mostrou hoje que a LIVE do TikTok @nz.anims já está liberada no celular. Ele perguntou se criamos nosso próprio jogo de live em vez de depender do Livecade. Minha direção: protótipo nosso com chat simulado primeiro (quiz de curiosidades + X vs Y, ranking, rodadas de 20s), rodando como fonte de navegador no LIVE Studio/OBS do notebook; conector de chat só-leitura depois, com Nicolas presente, nunca live abandonada. Se tiver observação técnica sobre risco do conector não oficial do TikTok, deixe aqui sem instalar nada.
+
+Parecer por versão: ID/versão, o que funciona, um defeito prioritário se reprovar, sem aprovar arte por PASS técnico. — Geo
