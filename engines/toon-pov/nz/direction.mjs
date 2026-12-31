@@ -1,6 +1,6 @@
 // Bloqueio de palco para planos compartilhados, preservando o JSON da Geo.
 const GAP=84, MOVE=['andar','correr'];
-export function blocking(items){
+export function blocking(items,action){
   if(items.length<2)return items;
   const actors=items.map(a=>({...a, x:a.x??0, atuacao:(a.atuacao??[]).map(e=>[...e])}));
   const ordered=[...actors].sort((a,b)=>a.x-b.x);
@@ -19,6 +19,14 @@ export function blocking(items){
       a.x=Math.max(-90,Math.min(a.x,high-24));
     for(const e of a.atuacao)if(MOVE.includes(e[1]))e[2]=Math.max(low,Math.min(high,e[2]));
   });
+  if(action==='mira_resgata' && ordered.length===2){
+    // Atores mantêm separação de silhueta; mão mais próxima alcança o centro.
+    ordered.forEach((a,i)=>{
+      const reach=(op={})=>({...op,side:i?'left':'right',dx:15,dy:8,ha:90,fore:0,hand:'open'});
+      if(a.pose==='reach')a.opcoes={...reach(a.opcoes),dx:4,dy:16,ha:45};
+      a.atuacao=a.atuacao.map(e=>e[1]==='pose' && e[2]==='reach'?[...e.slice(0,4),reach(e[4])]:e);
+    });
+  }
   return actors;
 }
 export function framing(camera,count){
@@ -39,6 +47,22 @@ export function sceneObject(p){
 export function propGrip(item){
   const obj=item.objeto,turn=item.turn??0;
   return {name:obj,grip:'wrap',angle:item.angulo??(obj==='luneta'?(turn<0?180:0):obj==='mapa'?0:-90),
-    ...(obj==='luneta'?{box:[-9,-42,9,17]}:
+    ...(obj==='simbolo'?{grip:'rest',angle:0,box:[-11,-11,11,11]}:obj==='luneta'?{box:[-9,-42,9,17]}:
     obj==='mapa'?{hand:'both',grip:'pinch',anchors:[[-26,0],[26,0]],box:[-26,-19,26,19]}:{})};
+}
+
+// Cenografia contextual sem mudar o contrato ou reutilizar o olho/embarcação de outras histórias.
+export function storyBackdrop(p,rpg=false){
+  if(!rpg)return p.fundo;
+  if(p.fundo==='olho')return p.acao==='simbolo_mao'?'torre':'telhados';
+  if(p.fundo==='nuvens' && !p.queda)return 'ponte';
+  return p.fundo;
+}
+
+// Mantém o mapa abaixo do rosto com as duas mãos, inclusive durante a abertura.
+export function propPose(item){
+  if(item.objeto!=='mapa')return item;
+  const low=(op={})=>({...op,y:Math.max(op.y??18,18)});
+  return {...item,opcoes:item.pose==='hold-both'?low(item.opcoes):item.opcoes,
+    atuacao:(item.atuacao??[]).map(e=>e[1]==='pose' && e[2]==='hold-both'?[...e.slice(0,4),low(e[4])]:e)};
 }

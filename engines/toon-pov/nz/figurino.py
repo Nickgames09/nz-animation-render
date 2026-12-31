@@ -11,8 +11,18 @@ def vestir(src):
         src = src.replace(de, para)
 
     trocar("const INK = 0.5;", "const INK = 1.12;")
-    trocar("const oname = o.outfit", """Object.assign(body,{sw:22,ww:20,hw:20,belly:0,leg:1.29,arm:1.16,hand:1.16});
+    trocar("const oname = o.outfit", """Object.assign(body,{sw:22,ww:20,hw:20,belly:0,leg:1.29,arm:1.01,hand:1.04});
   const oname = o.outfit""")
+    # A altura/torso chibi mudou, mas a cinemática original usava braços adultos.
+    # Reduzir os dois ossos mantém IK, articulações e punhos conectados.
+    trocar("ua: 30.5 * hs", "ua: 21.0 * hs")
+    trocar("fa: 27.5 * hs", "fa: 18.5 * hs")
+    # A mesma pose pode estender a mão esquerda ou direita no plano de cena.
+    trocar("reach: (B, op = {}) => ({ L: dn(B), R: { tx: (op.dx ?? -8) * B.hs, ty: (op.dy ?? 12) * B.hs, bend: 0, hand: op.hand || 'palm', ha: op.ha ?? 178, haf: 0, fore: op.fore ?? 1, fwd: 1 } }),",
+           "reach: (B, op = {}) => { const a = { tx: (op.dx ?? -8) * B.hs, ty: (op.dy ?? 12) * B.hs, bend: 0, hand: op.hand || 'palm', ha: op.ha ?? 178, haf: 0, fore: op.fore ?? 1, fwd: 1 }; return op.side === 'left' ? { L: a, R: dn(B) } : { L: dn(B), R: a }; },")
+    # Poses de braço cruzado recalibradas para o novo comprimento.
+    trocar("tx: -1.72 * B.sx, ty: 24 * B.hs, bend: 0", "tx: -1.25 * B.sx, ty: 25 * B.hs, bend: 1")
+    trocar("tx: -1.78 * B.sx, ty: 21 * B.hs, bend: 0", "tx: -1.30 * B.sx, ty: 21 * B.hs, bend: 1")
     trocar("gait === 'run' ? 210 : 132", "gait === 'run' ? 112 : 90")
     trocar("(2 + 6 * F.run)", "(3 + 12 * F.run)")
     trocar("(4 + 10 * F.run)", "(6 + 14 * F.run)")

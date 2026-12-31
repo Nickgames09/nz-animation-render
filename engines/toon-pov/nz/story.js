@@ -1,7 +1,7 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
 import {follow,bounce} from './nz-motion.mjs';
-import {blocking,framing,sceneObject,propGrip} from './direction.mjs';
+import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
 const read=async name=>(await fetch('/piece/'+name+'.json')).json();
 const [cast,plan]=await Promise.all([read('elenco'),read('roteiro')]);
@@ -21,6 +21,7 @@ function textLine(c,words,y,size,highlight,center=W*.47){
   c.restore()
 }
 function ator(S,item){
+  item=propPose(item);
   const base=cast[item.id];
   if(!base)throw Error('Ficha ausente');
   const {id,x=0,turn=0,pose='down',expr='neutral',gaze,escala=1,objeto}=item;
@@ -53,8 +54,8 @@ function ator(S,item){
 }
 for(const p of plan.planos){
   scenes[p.id]=S=>{
-    S.look(p.look);stage(S,p);
-    const staged=blocking(p.atores);
+    S.look(p.look);stage(S,p,plan.tipo==='episodio');
+    const staged=blocking(p.atores,p.acao);
     const people=staged.map(a=>ator(S,a));
     if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
     const object=sceneObject(p);
