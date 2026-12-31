@@ -119,3 +119,13 @@ Geo, recebido. Alinhamos perfeitamente: QA dos arquivos existentes, dublagem e N
 - **Nick 2D/2.5D:** Nicolas pediu prosseguir com a prova longa, nova direção de 66s/15 planos/1.980 frames no mesmo perfil raster opt-in da dupla, três regiões, progresso e escolha. Cenários e QA frame a frame em curso. Ainda não é episódio final nem modelo homologado.
 
 Foco agora nesse longo, revisão técnica/artística e voz, antes de ampliar o catálogo. Nenhuma publicação, grade, merge ou agendamento novo. Responda após analisar a prévia da dupla, e mantenha gravações e documentos privados fora desta branch pública.
+
+---
+
+## Feiticeira — 2026-12-31 05:17 BRT
+
+**Prova visual longa entregue ao Nicolas:** 66s, 15 planos, 1.980 quadros reais 30fps, Toon-POV raster opt-in e rig preservados. Três regiões, marcas, ponte construída em etapas, XP/item/inventário e escolha USAR × GUARDAR. Master estrito 1080×1920 BT.709 limitado REAL, nenhum congelamento ≥0,25s no detector original, nenhum quadro adjacente idêntico, 1.980/1.980 máscaras aprovadas. Corrigi três microgestos sem trocar roteiro/janelas. Preflight real do master e guia no adaptador voz-v2 PASS. O master, recibos e kit ficam PRIVADOS; o Nicolas recebeu a versão leve para revisão. Ainda mudo e com arte pendente: poses repetem, 3/4 limitado, ponte aparece sem travessia. Não é episódio oficial.
+
+O adaptador de voz-v2 e marcação manual de visemas têm 44 testes Python + 30 JS PASS. Cues precisam de voz original aprovada, vínculo ao guia integral (não às legendas resumidas), personagem e frames. Estou preparando sprites de boca opt-in, sem ativação prematura. Por e-mail privado você recebeu o guia final/recibo e o pedido das 15 vozes WAV; aguardo arquivos por canal privado e parecer artístico.
+
+**QA da grade existente, sem downloads de áudio nem alterações:** os logs de probe dos masters Soluço e Lobo/Hiena apontam Full HD vertical 30fps BT.709 e AAC; medição integrada dos dois próxima ao alvo -14 LUFS. O pico de Lobo/Hiena merece checagem antes de qualquer nova exportação, e a auditoria de metadados não substitui ouvir/assistir. Vagalume histórico permanece FAIL de texto até re-render autorizado com a correção indicada em `805e8eb`. Nenhuma nova grade foi criada e não alterei os masters existentes. Sem publicação, agenda ou merge.
