@@ -1,0 +1,83 @@
+{
+  "titulo": "A mochila do passeio",
+  "tema": "Cena original de adesivos: personagem-rã prepara mochila para passeio, coloca mapa, garrafa e lanterna, confere lista e fecha. Não representa equipamento de segurança completo.",
+  "estilo": "reel-skills-sticker-explainer",
+  "direcao": "mochilapasseio",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "preparar",
+      "acao": "adesivos_personagem_mochila_e_itens",
+      "texto": "Hora do passeio",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "preparar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "mapa",
+      "acao": "dobrar_e_guardar_mapa",
+      "texto": "O mapa primeiro",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "mapa",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "garrafa",
+      "acao": "guardar_garrafa",
+      "texto": "Leve água também",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "garrafa",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "lanterna",
+      "acao": "guardar_lanterna",
+      "texto": "Uma lanterna pequena",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "lanterna",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "fechar",
+      "acao": "fechar_mochila_e_fivela",
+      "texto": "Fechou a mochila",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "fechar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "pronto",
+      "acao": "conferir_tres_itens_e_finalizar",
+      "texto": "Tudo pronto para sair",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "mesa-adesivos",
+      "camera": {
+        "plano": "pronto",
+        "move": "follow"
+      }
+    }
+  ]
+}
