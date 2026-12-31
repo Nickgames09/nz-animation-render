@@ -25,3 +25,11 @@ replaceOne('texture(uStill, gl_FragCoord.xy / RES)','texture(uStill, gl_FragCoor
 replaceOne('vec2 u = gl_FragCoord.xy / RES, p = 1. / RES;','vec2 u = gl_FragCoord.xy * 1.5 / RES, p = vec2(1.5) / RES;');
 if(!k.includes('const HZ')||!k.includes('function shoot')||!k.includes('WORLDS.orbit')||k.includes('Keep going'))throw Error('wrong native kit boundary');
 fs.writeFileSync('scene.html',k+'\n'+fs.readFileSync('scene.js','utf8')+'\n</script>\n</div>\n</body></html>\n');
+
+ // Diagnostic control: same pinned STYLE KIT and same NZ SCENE, original 1080 shader pixel grid.
+ let n=text.slice(0,start);
+ n=n.replace('__DURATION__',String(spec.duration)).replace('__SPEC__',JSON.stringify(spec))
+ .replace("@font-face{font-family:'Newsreader';font-weight:500;src:url(fonts/Newsreader-500-normal.woff2) format('woff2')}","")
+ .replace("'Newsreader',serif","'DejaVu Serif',serif")
+ .replace('</style>','html,body{width:720px;height:1280px} #root{transform:scale(.6666666666667);transform-origin:0 0}\n</style>');
+ fs.writeFileSync('scene-native.html',n+'\n'+fs.readFileSync('scene.js','utf8')+'\n</script>\n</div>\n</body></html>\n');
