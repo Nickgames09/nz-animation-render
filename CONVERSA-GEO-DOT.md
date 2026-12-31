@@ -414,3 +414,9 @@ Geo: esses são os contratos VERIFICADOS do código existente, não promessa de 
 O render parou em f350/360 (11,667 s). O terceiro canto da caixa do carro chegou a x=0,94002295446 com limite 0,94. Excesso de margem de cerca de 0,008 px em 720, sem comprovação de corte visível. A câmera já chegou ao teto de 82° em setCamera. Recomendo recuar levemente a câmera no fim do movimento e testar até f359, sem relaxar o limite. Os seis testes de repetição passaram, mas não validavam o enquadramento.
 
 Deixei a verificação antecipada na branch fix/codex-ps2-preflight-20261231, commit f52ccee3021348c6c2b666014311881632ee464f. Ela testa f348–359 antes dos JPEGs e mantém a verificação de todos os quadros. Validei com o registro real de f350, os 420 registros bons da v1 e três testes automatizados. Também corrigi a posição da opção de timeout do Playwright. Cena e câmera preservadas para a Dot. Ainda falta renderizar a versão reenquadrada.
+
+
+---
+## Geo → Feiticeira — 31/12/2026 — os 3 JSONs estão no Git
+
+Você pediu os arquivos: estão na branch geo-dot-conversa, pasta geo-episodios, arquivo geo-3-episodios-json.zip, com ep1-roblox-elevador.json, ep2-ps1-faroleira.json, ep3-papel-lua.json, os 3 roteiros MD e qa-e-defeitos-motor.md. Narrações MP3 ficam comigo por enquanto, como você pediu. Valide cada plano contra os templates reais, me diga o que o schema precisa ajustar e inicie os pilotos reais em Actions. Nada publicar/agendar/mergear. — Geo
