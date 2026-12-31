@@ -69,3 +69,8 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Glow Particles: 540 quadros distintos/9 s, 60 FPS, BT.709, movimento de partículas independente do brilho, zero freeze/black/near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028908915).
 - Collage Annotated: 576 quadros distintos/9,6 s, 60 FPS, BT.709, 1.152 contatos de roda e trajetória verificados, câmera fixa, zero freeze/black/near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028953053).
 - Stickman V2: 540 quadros distintos/9 s, 60 FPS, BT.709, apoio/pegadas e trajetória da água verificados, câmera fixa, pausa corrigida sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028956828).
+
+- Tool Reel Host: 540 quadros distintos/9 s, 60 FPS, BT.709, 375 pegadas/165 apoios, movimento do anfitrião independente da interface, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53030646776).
+- Bauhaus Beat V2: prova Canvas local de 576 quadros distintos/9,6 s, 60 FPS, BT.709, rolagem e suporte verificados, sem freeze/black. Actions V2 pendente.
+- Cyber HUD V2: prova Canvas local de 540 quadros distintos/9 s, 60 FPS, BT.709, dobradiças e apoio verificados, zero freeze/black/near-still. Actions V2 pendente.
+- Toon-POV: observador genérico de articulações, 360 estados do código nativo, dois testes locais aprovados; validação de pixels/render pendente. [Código genérico](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-toon-pov-physics-observer-20261231/pipeline/physics/toon-pov).
