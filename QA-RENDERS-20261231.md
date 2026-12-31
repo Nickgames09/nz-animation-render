@@ -103,3 +103,5 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Liquid Motion: prova nativa WebGL [53048261060](https://github.com/Nickgames09/nz-animation-render/actions/runs/53048261060), 540 quadros nativos e distintos/9 s, 60 FPS, BT.709; câmera fixa, componentes 5→1→5, estimativa volumétrica SDF erro 1,886%, sem freeze/black, fonte e artefato conferidos. Revisão artística pendente.
 
 - Roblox Blocky V3: prova nativa [53048880846](https://github.com/Nickgames09/nz-animation-render/actions/runs/53048880846), 540 quadros nativos/9 s 60 FPS distintos, BT.709, contato em 1.964 apoios sem deriva, regrip com duas mãos, caixa/torso separados, aceno real com câmera fixa. Gate freeze/black e ROI final passaram. Revisão artística pendente.
+
+- Logo Reveal V3: prova nativa [53050037370](https://github.com/Nickgames09/nz-animation-render/actions/runs/53050037370), 540 quadros nativos/9 s 60 FPS distintos, BT.709; montagem e rotação do próprio emblema com folgas preservadas, câmera fixa, ROI de movimento e gate freeze/black passaram. Revisão artística pendente.
