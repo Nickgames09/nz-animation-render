@@ -3,6 +3,7 @@ import argparse, hashlib, json, math, re, runpy, shutil, subprocess, tempfile
 from pathlib import Path
 from nz_geo_mail import decode_envelope, inspect, unique, const, stage_mail
 from nz_geo_request import KEYS, SLUG, validate_request
+from nz_ps1_fixture import is_fixture as ps1_fixture, validate_fixture as validate_ps1, manifest as ps1_manifest, receipt_fields as ps1_receipt
 ROOT=Path(__file__).resolve().parents[1]
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
@@ -82,7 +83,7 @@ def proposal(p):
  return offset
 def decode(raw):
  x=read(raw)
- fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256"})
+ fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256","plano_id"})
  require(type(x["schema"]) is int and x["schema"] in (1,2),"Schema do envelope")
  if x["schema"]==1:
   require(set(x)=={"schema","destino","pedido","peca"},"Schema 1 legado")
@@ -93,6 +94,10 @@ def decode(raw):
  require(type(r["schema"]) is int and r["schema"]==1 and all(isinstance(r[k],str) and SLUG.fullmatch(r[k]) and r[k]!="ambas" for k in ("id","peca")),"ID ou slug inválido")
  require(isinstance(r["motor"],str) and r["motor"] in NATIVE|PROPOSALS,"Motor não permitido")
  require(isinstance(p,dict) and (p.get("motor"),p.get("tipo"))==(r["motor"],r["modo"]),"Motor/tipo divergem")
+ if ps1_fixture(x):
+  validate_ps1(x)
+  return x
+ require("plano_id" not in x,"Seleção de plano exclusiva da fixture PS1 fechada")
  if r["motor"] in PROPOSALS:
   require(isinstance(x.get("origem_sha256"),str) and SHA.fullmatch(x["origem_sha256"]),"Hash da origem declarado obrigatório")
   require(x["operacao"]!="check-regressao","Regressão só rota fixa")
@@ -129,6 +134,8 @@ def receipt(x):
  blocked=m in PROPOSALS or (op in {"check","render"} and m!="toon-pov")
  y={**r,"envelope_schema":2,"operacao":op,"sha256_peca_canonica":digest(canonical(p)),"estado":"blocked_adapter" if blocked else "validating","publicacao":False,"qa_artistico":"PENDENTE","audio":"aguarda_voz_privada","render_interval":None}
  if "origem_sha256" in x:y["origem_sha256_declarado"]=x["origem_sha256"]
+ if ps1_fixture(x):
+  y.update(ps1_receipt(x));return y
  if m in PROPOSALS:
   y.update(frames=p["total_frames"],fps=p["fps"],originalidade="PENDENTE_ADAPTADOR")
   y["motivo"]="Proposta textual válida, adaptador/piloto e QA visual pendentes; sem exportação"
@@ -136,6 +143,10 @@ def receipt(x):
  return y
 def stage(x,root,out):
  rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
+ if ps1_fixture(x):
+  (out/"ps1-fixture.json").write_bytes(canonical(ps1_manifest(x)))
+  rec["estado"]="validated"
+  return rec
  if m in PROPOSALS:return rec
  if op=="check-regressao":
   actual=root/"engines/toon-pov/nz/torre.json"

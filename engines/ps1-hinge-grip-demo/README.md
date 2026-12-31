@@ -1,0 +1,2 @@
+# Generic PS1 gateway fixture
+Reuse audited synthetic hinge-and-grip native scene, original no episode material. The only input is the validated closed manifest from `scripts/nz_geo_gateway.py`; runtime accepts two fixed palettes. MIT PS1 shader attribution preserved. `check` preflights without export; `render` captures. Source 30fps / 180 frames, render 60fps native / 360 samples. No audio or release.

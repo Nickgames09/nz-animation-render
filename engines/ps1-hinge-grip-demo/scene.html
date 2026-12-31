@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#192740}
+#c{position:absolute;inset:0;width:1080px;height:1920px;image-rendering:pixelated;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;color:#f9f0df;font:700 54px Arial,sans-serif}
+#caption{position:absolute;bottom:200px;left:65px;width:950px;text-align:center;text-shadow:-3px -3px #111c28,3px -3px #111c28,-3px 3px #111c28,3px 3px #111c28;line-height:1.17}
+#caption b{color:#ffdc69}
+</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head>
+<body><canvas id="c" width="360" height="640"></canvas><div id="hud"><div id="caption"></div></div>
+<script type="module" src="./scene.mjs"></script></body></html>

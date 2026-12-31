@@ -85,24 +85,48 @@
           "type": "string"
         }
       }
+    },
+    "plano_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,45}$"
     }
   },
   "allOf": [
     {
       "if": {
-        "properties": {
-          "pedido": {
+        "allOf": [
+          {
             "properties": {
-              "motor": {
-                "enum": [
-                  "roblox-nativo",
-                  "low-poly-ps1",
-                  "reel-recorte-papel"
-                ]
+              "pedido": {
+                "properties": {
+                  "motor": {
+                    "enum": [
+                      "roblox-nativo",
+                      "low-poly-ps1",
+                      "reel-recorte-papel"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "properties": {
+                "pedido": {
+                  "properties": {
+                    "motor": {
+                      "const": "low-poly-ps1"
+                    },
+                    "modo": {
+                      "const": "prova"
+                    }
+                  }
+                }
               }
             }
           }
-        }
+        ]
       },
       "then": {
         "required": [
@@ -143,6 +167,118 @@
               }
             }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "low-poly-ps1"
+              },
+              "modo": {
+                "const": "prova"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "origem_sha256",
+          "plano_id"
+        ],
+        "properties": {
+          "operacao": {
+            "enum": [
+              "validar",
+              "check",
+              "render"
+            ]
+          },
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fixture",
+              "fps",
+              "total_frames",
+              "planos"
+            ],
+            "properties": {
+              "motor": {
+                "const": "low-poly-ps1"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fixture": {
+                "const": "hinge-grip-v1"
+              },
+              "fps": {
+                "const": 30
+              },
+              "total_frames": {
+                "const": 180
+              },
+              "planos": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "frames",
+                    "acao",
+                    "fundo",
+                    "camera",
+                    "rig",
+                    "palette"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,45}$"
+                    },
+                    "frames": {
+                      "const": 180
+                    },
+                    "acao": {
+                      "const": "open-and-hold"
+                    },
+                    "fundo": {
+                      "const": "atelier"
+                    },
+                    "camera": {
+                      "const": "medium-dolly"
+                    },
+                    "rig": {
+                      "const": "mannequin"
+                    },
+                    "palette": {
+                      "enum": [
+                        "sage-terracotta",
+                        "indigo-ivory"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "plano_id"
+          ]
         }
       }
     }
