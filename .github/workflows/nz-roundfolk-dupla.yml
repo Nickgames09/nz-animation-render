@@ -19,7 +19,7 @@ jobs:
       fail-fast: true
       matrix:
         parte: ${{ fromJSON((inputs.partes || '3') == '3' && '[0,1,2]' || '[0]') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     permissions:
       contents: read
@@ -50,8 +50,11 @@ jobs:
 
       - name: Conferir FFmpeg
         run: |
-          command -v ffmpeg && command -v ffprobe
-          ffmpeg -version | head -1
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          echo "FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          ffmpeg -version | sed -n '1p'
       - name: Conferir o Chrome do runner
         run: |
           if [ ! -x "$CHROME" ]; then
@@ -112,7 +115,7 @@ jobs:
 
   juntar:
     needs: toonshorts-roundfolk
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +123,10 @@ jobs:
           persist-credentials: false
       - name: Conferir FFmpeg
         run: |
-          command -v ffmpeg && command -v ffprobe
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -version | sed -n '1p'
       - uses: actions/download-artifact@v4
         with:
           pattern: part-*

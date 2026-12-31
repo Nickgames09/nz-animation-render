@@ -19,3 +19,5 @@
 - Proposta Dot 03: contorno limitado a Nick/Mira/relíquia; passada ligada à distância integrada e atenuada até repouso; relíquia com empunhadura central e gema abaixo da mão. Workflow manual aceita 1 ou 3 partes de quadros contíguos e junta sem recodificar. Testes locais de contrato, sintaxe e concatenação sintética; render artístico e ganho de tempo reais pendentes. Nenhum merge, publicação ou homologação.
 
 - Ensaio visual Roundfolk 03: branch de teste isolada dispara workflow existente uma vez por push no YAML desta branch, 3 segmentos contíguos, montagem sem recodificar, proxy de celular e medições ffprobe/freeze/black. Sem mudança na animação existente, sem som, sem merge. Render e inspeção ainda pendentes.
+
+- Run 52975887774: sintaxe e testes de contrato passaram nos 3 jobs. O segmento 1 renderizou os 60 quadros em 165,4 s; codificação falhou literalmente com ffmpeg ENOENT: ubuntu-latest virou 26.04. Pin de runner 24.04 igual à prova anterior, fail-fast explícito de FFmpeg e FFprobe sem apt install. Repetição visual pendente.
