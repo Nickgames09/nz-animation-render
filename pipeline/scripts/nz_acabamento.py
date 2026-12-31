@@ -282,6 +282,36 @@ def gerar_proxy(video,perfil,pasta,v,n,formato):
     return validar_proxy(path,v,n,formato)
 
 
+def examinar_quadros(video, fps, x=90, y=160):
+    """Inspeciona miniaturas de todos os quadros, inclusive o último trecho da prova."""
+    # Duas miniaturas em memória. Um quadro uniforme exige inspeção, não diagnóstico automático.
+    uniformes=[]; paradas=[]; anterior=None; n=hold=0
+    with subprocess.Popen([*FF,"-i",str(video),"-an","-vf",f"scale={x}:{y},format=gray","-fps_mode","passthrough",
+                           "-f","rawvideo","-"],stdout=subprocess.PIPE) as proc:
+        while True:
+            chunk=proc.stdout.read(x*y)
+            if not chunk:
+                break
+            if len(chunk)!=x*y:
+                raise ValueError("Falha na decodificação")
+            frame=np.frombuffer(chunk,dtype=np.uint8).astype(np.int16)
+            if frame.std()<2:
+                uniformes.append(n)
+            if anterior is not None and np.mean(np.abs(anterior-frame))<.12:
+                hold+=1
+            else:
+                if hold>=fps*.75:
+                    paradas.append([n-hold-1,n-1])
+                hold=0
+            n+=1
+            anterior=frame
+        if proc.wait()!=0:
+            raise ValueError("Erro ao decodificar a sequência")
+    if hold>=fps*.75:
+        paradas.append([n-hold-1,n-1])
+    return n, uniformes, paradas
+
+
 def revisar(video, perfil, estilo, pasta, formato="vertical"):
     w,h=dimensoes(formato)
     x,y=dimensoes(formato,90)
@@ -316,31 +346,7 @@ def revisar(video, perfil, estilo, pasta, formato="vertical"):
         else:
             check(abs(lu+14)<=.5,"Volume fora da faixa de −14 LUFS")
             check(peak<=-1,"Pico acima de −1 dBTP")
-    # Duas miniaturas em memória. Um quadro uniforme exige inspeção, não diagnóstico automático.
-    uniformes=[]; paradas=[]; anterior=None; n=hold=0
-    with subprocess.Popen([*FF,"-i",str(video),"-an","-vf",f"scale={x}:{y},format=gray","-fps_mode","passthrough",
-                           "-f","rawvideo","-"],stdout=subprocess.PIPE) as proc:
-        while True:
-            chunk=proc.stdout.read(x*y)
-            if not chunk:
-                break
-            if len(chunk)!=x*y:
-                raise ValueError("Falha na decodificação")
-            frame=np.frombuffer(chunk,dtype=np.uint8).astype(np.int16)
-            if frame.std()<2:
-                uniformes.append(n)
-            if anterior is not None and np.mean(np.abs(anterior-frame))<.12:
-                hold+=1
-            else:
-                if hold>=fps*.75:
-                    paradas.append([n-hold-1,n-1])
-                hold=0
-            n+=1
-            anterior=frame
-        if proc.wait()!=0:
-            raise ValueError("Erro ao decodificar a sequência")
-    if hold>=fps*.75:
-        paradas.append([n-hold-1,n-1])
+    n, uniformes, paradas = examinar_quadros(video, fps, x, y)
     check(n>0 and abs(n-fps*float(v.get("duration",sec)))<=1.1,"Revisar contagem de quadros")
     check(not uniformes,"Revisar quadros uniformes")
     check(not paradas,"Revisar pausas de pelo menos 750 ms")
@@ -397,3 +403,4 @@ if __name__=="__main__":
         raise SystemExit(main())
     except subprocess.CalledProcessError as erro:
         raise SystemExit(erro.returncode)
+
