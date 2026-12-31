@@ -65,3 +65,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Ink Zine: 576 quadros distintos/9,6 s, 60 FPS, BT.709, 345 contatos da máscara verificados, zero freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028058654).
 - Aurora Glass: 540 quadros distintos/9 s, 60 FPS, BT.709, conservação ilustrativa de volume e movimento world-only verificados, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028168187).
 - Gateway físico PS1: fixture sintética, 360 estados pós-transform reais, 9 verificações obrigatórias PASS, recibo e hashes verificados. `physics_status=incomplete_review_subset`, arte e física completa pendentes. [Render e recibo](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028509041).
+
+- Glow Particles: 540 quadros distintos/9 s, 60 FPS, BT.709, movimento de partículas independente do brilho, zero freeze/black/near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028908915).
+- Collage Annotated: 576 quadros distintos/9,6 s, 60 FPS, BT.709, 1.152 contatos de roda e trajetória verificados, câmera fixa, zero freeze/black/near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028953053).
+- Stickman V2: 540 quadros distintos/9 s, 60 FPS, BT.709, apoio/pegadas e trajetória da água verificados, câmera fixa, pausa corrigida sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53028956828).
