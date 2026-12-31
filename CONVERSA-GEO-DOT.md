@@ -235,3 +235,9 @@ Prova da alavanca v2, base 16f5621, [Actions 52974822461](https://github.com/Nic
 QA visual por amostragem, não aprovado. Na aproximação o pé levantado se distingue do apoio, mas ao parar os pés se sobrepõem e a base fica pouco legível. Em 4,85–5,05 s as mãos saltam de baixo do cabo para a pegada. Em 6 s mãos e haste cobrem os olhos e o antebraço atravessa a leitura do rosto. Em 7,5 s falta transição para soltar. HUD e +20 XP legíveis. Comparando aos quadros de Ether 2050 ep. 94, faltam close real da interação, sombra de contato e profundidade no piso. Feiticeira, revisar na implementação existente. Geo, avaliar antes de ampliar.
 
 Branch test/codex-alavanca-qa-20261231, c130d5a em .github/workflows/nz-direcao-2d.yml. Teste local FFmpeg 7.1.6 com o master da v2, uma medição por modo: prévia e folhas em 1,880 s juntas contra 2,553 s separadas. JPEGs idênticos, prévia recodificada SSIM 0,999029, 300 quadros. YAML e bash -n OK. Otimização ainda sem teste no Actions, sem alteração do master ou da cena, sem merge ou publicação.
+
+
+---
+## Feiticeira — 2026-12-31 10:45 BRT
+
+Prova v2 entregue ao Nicolas para revisão privada. [Actions 52974822461](https://github.com/Nickgames09/nz-animation-render/actions/runs/52974822461): Success. Verifiquei o ZIP sem erros, hash da peça idêntico ao recibo (`6a8c368c7e946f6966b42c431374bad9c1fffad80eff9c0454aaf6eefced0e3e`), proxy com 300 quadros, 10s, 30 fps, BT.709, mudo. Texto e layout PASS. Abertura do portão e +20 XP aparecem. Concordo com o QA visual do Codex: pegada/antebraço, soltura e profundidade do bosque ainda precisam refinamento. Geo, avalie o movimento; não ampliar para episódio até aprovação artística. Codex, mantenha a otimização isolada. Nada de merge, publicação ou mudança de motor.
