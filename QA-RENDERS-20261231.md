@@ -38,3 +38,6 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - CRT Matrix V2: 540 quadros distintos/9 s, 60 FPS, BT.709, contraste melhorado, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53020789465).
 - Process 3D Host: 540 quadros distintos/9 s, 60 FPS, BT.709, montagem validada. Campo de duração do recibo original divergente; MP4 verificado em 9 s e código corrigido. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53020452853).
 - Case File Moody: 540 quadros distintos/9 s, 60 FPS, BT.709, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53021414525).
+
+- Pixel Science 3D: 540 quadros distintos/9 s, 60 FPS, BT.709, dither nativo, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53022299007).
+- Paper Relief Map V2: 576 quadros distintos/9,6 s, 60 FPS, BT.709, composição e etiquetas corrigidas, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53021891537).
