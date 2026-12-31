@@ -35,3 +35,6 @@ A mesma estrutura de pedido agora pode entrar na fila exclusiva `geo/queue/round
 
 ## Corpo-por-dentro: candidato diagnóstico separado
 A [ponte experimental corpo-por-dentro](NZ-GEO-CORPO.md) usa a grade nativa do motor pinado e o perfil NZ farpa existente. Aceita janelas declarativas curtas em `geo/queue/corpo.json`, sem código/voz, e gera master/proxy, folha e recibo técnico. Não é prova de uma história nova. A arte ainda será julgada e um briefing original da Geo é necessário antes de habilitar outro perfil.
+
+## Cartoon-3d-short: avaliação única separada (licença e QA pendentes)
+A [ponte de avaliação cartoon-3d](NZ-GEO-CARTOON.md) envolve a composição original NZ já existente, sem áudio, só para verificar viabilidade. A fila `geo/queue/cartoon.json` é limitada ao primeiro diagnóstico de 1 s em 540p; rejeita novos pedidos enquanto a elegibilidade Remotion para rotina/comercial não for confirmada. Não é prova original nem homologação. A avaliação local bloqueou na seleção da composição por restrição do ambiente; o workflow de revisão ainda precisa ser testado.

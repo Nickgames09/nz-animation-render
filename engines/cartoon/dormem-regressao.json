@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "motor": "cartoon-3d-short",
+  "tipo": "prova",
+  "perfil": "dormem-impossivel",
+  "janela": [0, 30],
+  "escala": 0.5,
+  "licenca": "avaliacao"
+}

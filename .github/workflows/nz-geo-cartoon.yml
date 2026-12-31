@@ -1,0 +1,62 @@
+name: NZ Geo cartoon-3d-short — avaliação não comercial
+on:
+  push:
+    branches: [integration/nz-geo-bridge]
+    paths:
+      - geo/queue/cartoon.json
+
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-cartoon-avaliacao
+  cancel-in-progress: false
+
+jobs:
+  avaliacao:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PIN: 63b9d9f9f1d3b43b1cd6a882bb12efff76cc15ee
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Contrato fechado da avaliação
+        run: |
+          set -euo pipefail
+          python3 engines/cartoon/test_cartoon.py
+          python3 engines/cartoon/test_render.py
+          PYTHONPATH=engines/cartoon python3 -c 'from preparar import read_inputs; read_inputs("geo/queue/cartoon.json")'
+          command -v ffmpeg
+          command -v ffprobe
+          browser=""
+          for b in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$b" >/dev/null; then browser=$(command -v "$b"); break; fi
+          done
+          test -n "$browser" || { echo "Chrome local ausente: sem instalar ou baixar browser automaticamente"; exit 1; }
+          "$browser" --version
+          printf 'NZ_CHROME=%s\n' "$browser" >> "$GITHUB_ENV"
+      - name: Conferir referência MIT fixada (não executar código da skill)
+        run: |
+          set -euo pipefail
+          git init -q cartoon-skill
+          git -C cartoon-skill fetch -q --depth 1 https://github.com/fahniazz/shorts-studio-skills.git "$PIN"
+          git -C cartoon-skill checkout -q --detach FETCH_HEAD
+          test "$(git -C cartoon-skill rev-parse HEAD)" = "$PIN"
+      - name: Avaliação única com o renderer histórico (sem áudio)
+        run: |
+          set -euo pipefail
+          python3 engines/cartoon/render.py geo/queue/cartoon.json cartoon-skill "$NZ_CHROME" out 2>&1 | tee render-cartoon.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cartoon-avaliacao-nao-comercial
+          retention-days: 3
+          path: |
+            out/
+            render-cartoon.log
+          if-no-files-found: warn
