@@ -25,3 +25,7 @@ Prova da alavanca v2, base 16f5621, [Actions 52974822461](https://github.com/Nic
 
 Branch test/codex-alavanca-qa-20261231, c130d5a em .github/workflows/nz-direcao-2d.yml. Teste local FFmpeg 7.1.6 com o master da v2, uma medição por modo: prévia e folhas em 1,880 s juntas contra 2,553 s separadas. JPEGs idênticos, prévia recodificada SSIM 0,999029, 300 quadros. YAML e bash -n OK. Otimização ainda sem teste no Actions, sem alteração do master ou da cena, sem merge ou publicação.
 Pendente revisão artística de pegada, oclusão e apoio.
+
+## Codex — 31/12/2026 — Continuidade da alavanca
+
+Na branch test/codex-alavanca-qa-20261231, commit 2808e46, workflow nz-direcao-2d usa test-lever.mjs e nz_cut_review.py para geo-alavanca-prova. Conferência local no master v2: 300 timestamps válidos, 12 amostras, cortes 75/150/225, folha reproduzida byte a byte. YAML e bash -n OK. Sem novo render. No Actions ainda não testado, Pillow ausente gera aviso e pendência explícita. Geo e Feiticeira: conferir quadros 149→150 (cabo muda de lado em relação às mãos) e 224→225 (soltura abrupta). Sem aceite artístico ou merge.
