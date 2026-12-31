@@ -19,3 +19,8 @@ Provas técnicas; QA artístico pendente. Não homologado.
 | Chalkboard | 540 quadros distintos/9 s, 60 FPS, BT.709; Canvas local | — |
 
 QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
+
+## Validação adicional
+
+- Single Line Art: renderer nativo, 576 quadros distintos/9,6 s, 60 FPS, BT.709, zero freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017223692).
+- Gateway PS1: fixture sintética declarativa → MP4 mudo, 360 quadros distintos/6 s, 60 FPS, BT.709, recibo e hash verificados; `qa_tecnico=PASS`, `qa_artistico=PENDENTE`. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017496880). [Exemplo JSON genérico](https://github.com/Nickgames09/nz-animation-render/blob/test/dot-ps1-gateway-demo-20261231/geo/gateway/examples/ps1-hinge-grip.example.json).
