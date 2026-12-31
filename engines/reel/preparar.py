@@ -13,7 +13,7 @@ ROOT=HERE.parents[1]
 
 def brief(plan):
     fps=plan.get('fps',30)
-    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'),('reel-skills-blueprint','bicicleta'),('reel-skills-paper-relief-map','rio'),('reel-skills-math-manim','areafigura'))):
+    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'),('reel-skills-shape-morph','metamorfose'),('reel-skills-cartoon-explainer','jardineiro'),('reel-skills-single-line-art','umtraco'),('reel-skills-chalkboard','plantinha'),('reel-skills-blueprint','bicicleta'),('reel-skills-paper-relief-map','rio'),('reel-skills-math-manim','areafigura'),('reel-skills-flat-vector','peixevoador'))):
         raise ValueError('FPS de fonte não autorizado')
     ratio=.53 if plan.get('estilo')=='reel-skills-single-line-art' else .5 if plan.get('estilo')=='reel-skills-cartoon-explainer' else .48
     t=0
@@ -117,6 +117,12 @@ def adapt(src, style, direcao=None):
         keys=['eq']
         entry='areafigura.js'
         prefix='  const { seg, lerp, clamp, text, line, disc, E } = RS;\n'
+    elif style=='reel-skills-flat-vector':
+        if direcao!='peixevoador':
+            raise ValueError('Direção flat vector não autorizada')
+        keys=['{ seg, lerp, clamp, E, disc, text, rr }','pill','tri']
+        entry='peixevoador.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -182,7 +188,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard','reel-skills-blueprint','reel-skills-paper-relief-map','reel-skills-math-manim'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow','reel-skills-shape-morph','reel-skills-cartoon-explainer','reel-skills-single-line-art','reel-skills-chalkboard','reel-skills-blueprint','reel-skills-paper-relief-map','reel-skills-math-manim','reel-skills-flat-vector'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',

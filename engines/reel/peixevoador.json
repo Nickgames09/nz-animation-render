@@ -1,0 +1,83 @@
+{
+  "titulo": "O voo curto do peixe",
+  "tema": "Cena genérica original flat vector de um peixe voador estilizado: acelera sob a água, emerge, abre nadadeiras, plana e mergulha de volta. Ilustração esquemática, sem medidas de voo.",
+  "estilo": "reel-skills-flat-vector",
+  "direcao": "peixevoador",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "nadar",
+      "acao": "nadar_sob_superficie",
+      "texto": "Debaixo da água",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "nadar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "subir",
+      "acao": "ganhar_velocidade_e_subir",
+      "texto": "Ele pega impulso",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "subir",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "saltar",
+      "acao": "emergir_com_gotas",
+      "texto": "Salta para fora",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "saltar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "planar",
+      "acao": "abrir_nadadeiras_e_planar",
+      "texto": "Abre as nadadeiras",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "planar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "voltar",
+      "acao": "aproximar_se_da_superficie",
+      "texto": "O voo termina",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "voltar",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "mergulhar",
+      "acao": "mergulhar_e_nadar",
+      "texto": "De volta ao mar",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mar-vetorial",
+      "camera": {
+        "plano": "mergulhar",
+        "move": "follow"
+      }
+    }
+  ]
+}
