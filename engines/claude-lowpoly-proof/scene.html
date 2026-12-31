@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#192740}
+#c{position:absolute;inset:0;width:1080px;height:1920px;image-rendering:pixelated;display:block}
+#hud{position:absolute;inset:0;color:#e9f2f4;font:700 40px Arial,sans-serif;pointer-events:none}
+.mission{position:absolute;top:220px;left:100px;border-left:8px solid #77e8cb;padding:12px 20px;background:#14273be8;font-size:31px;letter-spacing:3px}
+#status{position:absolute;top:298px;left:100px;padding:9px 15px;font:700 30px monospace;color:#94d4ca;background:#152638da}
+#caption{position:absolute;top:1320px;width:900px;left:90px;text-align:center;color:#ffe95b;font-size:60px;text-shadow:-3px -3px #15223a,3px -3px #15223a,-3px 3px #15223a,3px 3px #15223a}
+#progress{position:absolute;top:1430px;left:300px;width:480px;height:20px;background:#182b42;border:3px solid #e5c685}#progress i{display:block;background:#f0c15a;height:100%;width:0%}
+</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head>
+<body><canvas id="c" width="360" height="640"></canvas><div id="hud"><div class="mission">NZ · MISSÃO 07</div><div id="status"></div><div id="caption"></div><div id="progress"><i></i></div></div>
+<script type="module" src="./scene.mjs"></script></body></html>

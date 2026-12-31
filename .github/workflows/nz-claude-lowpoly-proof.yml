@@ -1,0 +1,74 @@
+name: NZ low-poly — prova procedural 8s
+on:
+  push:
+    branches: [test/nz-claude-lowpoly-20261231]
+    paths:
+      - 'engines/claude-lowpoly-proof/**'
+      - '.github/workflows/nz-claude-lowpoly-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: engines/claude-lowpoly-proof
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check existing runtime
+        shell: bash
+        run: |
+          command -v google-chrome
+          command -v ffmpeg
+          command -v ffprobe
+          google-chrome --version
+          node --version
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -hide_banner -filters 2>/dev/null | grep ' zscale ' >/dev/null
+      - name: Restore exact audited project dependencies (no browser installer)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Unit and syntax checks
+        run: |
+          node --test timeline.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+      - name: Render original proof in installed Chrome
+        shell: bash
+        run: CHROME="$(command -v google-chrome)" node render.mjs out
+      - name: Encode master and review, real BT.709 conversion
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -framerate 30 -i out/frames/f%04d.jpg -vf 'format=gbrpf32le,zscale=pin=709:tin=iec61966-2-1:min=gbr:p=709:t=709:m=709:r=limited,format=yuv420p' -c:v libx264 -crf 17 -preset fast -color_primaries bt709 -colorspace bt709 -color_trc bt709 -color_range tv -movflags +faststart out/nz-lowpoly-master.mp4
+          ffmpeg -v error -i out/nz-lowpoly-master.mp4 -vf scale=720:1280 -c:v libx264 -crf 21 -preset fast -color_primaries bt709 -colorspace bt709 -color_trc bt709 -color_range tv -movflags +faststart out/nz-lowpoly-celular.mp4
+          ffmpeg -v error -i out/nz-lowpoly-celular.mp4 -vf 'fps=1,scale=216:384,tile=4x2' -frames:v 1 out/sheet.jpg
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,nb_frames,color_space,color_range,color_primaries,color_transfer:format=duration -of json out/nz-lowpoly-master.mp4 > out/ffprobe.json
+          ffmpeg -hide_banner -i out/nz-lowpoly-master.mp4 -vf 'freezedetect=n=-50dB:d=0.25' -f null - > out/freeze.log 2>&1
+          python - <<'PY'
+          import json, pathlib, hashlib
+          p=pathlib.Path('out'); d=json.loads((p/'ffprobe.json').read_text()); s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'])==(1080,1920,'30/1','240')
+          assert all(s[0][k]=='bt709' for k in ('color_space','color_primaries','color_transfer'))
+          assert s[0]['color_range']=='tv' and abs(float(d['format']['duration'])-8)<.04
+          assert 'freeze_start:' not in (p/'freeze.log').read_text(), 'Frozen output'
+          receipt={'schema':'nz-lowpoly-proof/1','upstream_pin':'e225238a715e5533c0c8f1579eb159a2b849760a','publication':False,'artistic_QA':'PENDING','video_SHA256':hashlib.sha256((p/'nz-lowpoly-master.mp4').read_bytes()).hexdigest(),'frames':240,'fps':30,'audio':False}
+          (p/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-claude-lowpoly-proof
+          path: |
+            engines/claude-lowpoly-proof/out/*.mp4
+            engines/claude-lowpoly-proof/out/*.json
+            engines/claude-lowpoly-proof/out/sheet.jpg
+            engines/claude-lowpoly-proof/out/freeze.log
+          if-no-files-found: warn
