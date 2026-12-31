@@ -1,0 +1,3 @@
+# Ink Zine: três tintas, um cartaz
+
+Template MIT Reel Ink Zine pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079. screen/pr/circ/word originais, três camadas de impressão e halftone. Arte floral original, nenhuma cena do demo ou mídia. Ilustração de separação gráfica e registro de tinta, não representação de uma máquina de impressão específica. Câmera fixa, 576 estados, 345 amostras de contato (115 por passe), máscara igual à posição da cabeça de impressão, progressão monotônica e registro dentro de limites. Prévia Canvas local 576 sem flags strict; QA Chrome pendente. Prova muda, sem publicação/merge/agenda.

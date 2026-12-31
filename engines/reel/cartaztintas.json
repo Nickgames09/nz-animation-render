@@ -1,0 +1,83 @@
+{
+  "titulo": "Três tintas, um cartaz",
+  "tema": "Ilustração original de três separações de tinta em impressão gráfica: amarelo, rosa e azul sobre folha registrada; cartaz floral original se forma. Diagrama de processo gráfico, não máquina específica nem reprodução.",
+  "estilo": "reel-skills-ink-zine",
+  "direcao": "cartaztintas",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "folha",
+      "acao": "registrar_folha_vazia",
+      "texto": "Uma folha em branco",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "amarelo",
+      "acao": "primeira_separacao_amarela",
+      "texto": "Primeira tinta amarela",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "rosa",
+      "acao": "segunda_separacao_rosa",
+      "texto": "Depois vem o rosa",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "azul",
+      "acao": "terceira_separacao_azul",
+      "texto": "Por último o azul",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "sobrepor",
+      "acao": "sobrepor_tres_tintas",
+      "texto": "As cores se sobrepõem",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "sair",
+      "acao": "retirar_cartaz_pronto",
+      "texto": "E nasce um cartaz",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "mesa-risografica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}
