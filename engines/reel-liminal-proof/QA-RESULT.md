@@ -1,0 +1,7 @@
+# A máquina zero — QA da prova
+- Execução inicial 52987478986 falhou antes do render: STORY.beats precisava de line/seconds; correção mínima testada executando o compositor nativo em VM. Sem alteração artística ou afrouxamento do gate.
+- Commit corrigido 0b83c59c888a96875384fd40bd170ac4ae3d54d6, run 52987930115 SUCCESS; 5/5 testes de contrato, cronologia, causa, câmera e visibilidade.
+- Artifact 18339571157: ZIP 29323550 bytes, SHA256 a8f52d9eed72b37f80c498267c0eca3219a7e563c5abb85a8fc5f71af8530d6b, CRC OK. review.mp4 3515048 bytes; master.mp4 22246807 bytes.
+- 306 frames nativos únicos e decodificados únicos, 30fps CFR, 10,2s, 720x1280, BT.709, sem áudio, sem interpolação, sem duplicados, PTS exato. 10/10 seek iguais e estado igual; decode OK, sem blacks/freeze. Render 26,886s. Luma média dos stills 74,6–107,6.
+- Revisão visual da folha: linguagem liminal nativa com papel de parede amarelo, carpete e teto fluorescente, ponto de fuga. Painel 03→00 e tambor claramente visíveis; porta final escura e placas contraditórias legíveis. A parede atrás da câmera não é mostrada inicialmente, então a novidade da porta depende do corte e da contradição. Avaliação artística pendente. Sem merge, publicação ou agendamento.
+- Alterações futuras pela Geo: `plan.js` controla as três ações/câmera, `scene.js` contém props e funções nativas de textura. Compositor story-kit licenciado mantido intacto. Regenerar hashes do próprio código após editar, testar contrato, fazer somente uma renderização autorizada, revisar visual antes de exportar.
