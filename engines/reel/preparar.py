@@ -13,7 +13,7 @@ ROOT=HERE.parents[1]
 
 def brief(plan):
     fps=plan.get('fps',30)
-    if fps!=30 and not (fps==60 and plan.get('estilo')=='reel-skills-probability-physics' and plan.get('direcao')=='quedas'):
+    if fps!=30 and not (fps==60 and (plan.get('estilo'),plan.get('direcao')) in (('reel-skills-probability-physics','quedas'),('reel-skills-city-night-glow','bondinho'))):
         raise ValueError('FPS de fonte não autorizado')
     t=0
     beats=[]
@@ -66,6 +66,12 @@ def adapt(src, style, direcao=None):
         keys=['label']
         entry='quedas.js'
         prefix=''
+    elif style=='reel-skills-city-night-glow':
+        if direcao!='bondinho':
+            raise ValueError('Direção urbana não autorizada')
+        keys=['{ lerp, clamp, seg, hash, rng, noise, TAU, E }','add','sky','row']
+        entry='bondinho.js'
+        prefix=''
     else:
         raise ValueError('Ainda sem direção de cena própria para este pack')
     keep=[]
@@ -109,7 +115,7 @@ def prepare(kit,plan):
     oid=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
     if oid!=row['exemplo_git']:
         raise ValueError('Exemplo divergente')
-    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics'):
+    if row['id'] in ('reel-skills-pixel-16bit','reel-skills-vox-editorial','reel-skills-probability-physics','reel-skills-city-night-glow'):
         # Mapa de templates aprovado: confirmar licença e runtime usados.
         allowed={
             'LICENSE':'bb58862b3ee49d80d51ec8b054cbd23a9f619087',

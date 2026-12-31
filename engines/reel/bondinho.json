@@ -1,0 +1,83 @@
+{
+  "titulo": "O último bondinho",
+  "tema": "História urbana original: bairro noturno ganha iluminação em sequência, bondinho civil percorre os trilhos e revela a praça das luzes",
+  "estilo": "reel-skills-city-night-glow",
+  "direcao": "bondinho",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "bairro",
+      "acao": "bairro_ao_anoitecer",
+      "texto": "A noite chegou",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "bairro",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "janelas",
+      "acao": "janelas_acendem_em_sequencia",
+      "texto": "As janelas se acendem",
+      "destaque": 3,
+      "frames": 102,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "janelas",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "bondinho",
+      "acao": "bondinho_percorre_trilhos",
+      "texto": "O bondinho se aproxima",
+      "destaque": 1,
+      "frames": 102,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "bondinho",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "avenida",
+      "acao": "camera_acompanha_o_bondinho",
+      "texto": "A avenida ganha vida",
+      "destaque": 3,
+      "frames": 102,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "avenida",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "praca",
+      "acao": "revelar_praca_com_fontes",
+      "texto": "Uma praça se ilumina",
+      "destaque": 3,
+      "frames": 102,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "praca",
+        "move": "follow"
+      }
+    },
+    {
+      "id": "revelacao",
+      "acao": "bondinho_desacelera_revela_praca",
+      "texto": "A cidade está acordada",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "bairro-noite",
+      "camera": {
+        "plano": "revelacao",
+        "move": "follow"
+      }
+    }
+  ]
+}

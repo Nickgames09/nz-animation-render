@@ -1,0 +1,12 @@
+# City night glow — O último bondinho (preparado; sem execução)
+ 
+Origem code-only MIT: satyaxbt/reel-skills pin abb8f8b0849714fe220bf7a8c49b4e00b6e96079, ZIP/preview/demo/mídia não baixados. Manifesto 1b13cbf3f610c0c1dbe65c6f35c3be99e25bdd48, story 67a876391732466055f0aa51bcbf9fffa109e2b9, LICENSE bb58862b3ee49d80d51ec8b054cbd23a9f619087. Adaptador extrai só declaração matemática/paleta, add/orb (halo aditivo), sky/row (torres procedural em camada cacheada) do template; nenhuma cena do exemplo, nenhum objeto/narrativa/mídia/demo. O resto é direção NZ original. Reaproveita mesma base Canvas Reel e renderer. 
+ 
+## Peça
+600 quadros, 10s, 60 seeks/s fonte, 720×1280, seis cenas (bairro → janelas → bondinho → avenida → praça → revelação) num único deslocamento urbano contínuo. 13 fachadas de volumes variados acendem janelas quentes/frias em ondas, 16 luminárias ancoradas e reflexos construtivos no asfalto úmido. Dois planos de skyline com paralaxe 0,24/0,45; primeiro plano acompanha o bondinho civil de linha fictícia 07 com rodas girando de acordo com distância, contato exato pneu/rail, sombra de chassi, pantógrafo ligado à fiação, interior de passageiros esquemático, luz dianteira no piso. Bondinho desacelera e câmera revela praça com pavilhão, luminárias, bancos, árvores e fonte em operação; não há flash artificial, câmera motivada, narrativa nova. Legenda PT-BR grande, palavra chave âmbar, área inferior livre. Sem música, voz, marca ou publicação.
+ 
+## Teste local de fonte
+Mock JS com helpers extraídos do pin: 600 instantes avaliados, 13 prédios e 16 luminárias, contato roda-trilho Y=934 em todos os instantes, deslocamento monotônico max3,079px/frame, pan max4,171px/frame, bondinho totalmente visível em 545/600 instantes; nos últimos segundos enquadramento revela praça e corta naturalmente pequena parte traseira. Centro da praça 404,00px no final, veículo para em world x1560 após desaceleração. Geração e draw mock sem erro. Não equivale a QA visual real.
+ 
+## Run proposto
+Draft fora de .github/workflows, gatilho ausente até autorização de capacidade. Runner público, pin e allowlist de 11 arquivos somente código/texto, no-audio. Uma execução somente; gate estrito original scale=180:320,freezedetect=n=-50dB:d=0.65,blackdetect=d=0.15:pic_th=0.98; se falhar, bloqueado, sem rerender automático. Validação 600f, 60/1, PTS, BT709, decode, recibo hash, proxy <5MB, QA visual de composição/contato/sombras/cadência. Nada pago, instalação no computador do usuário, merge, publicação ou agenda. 
