@@ -1,0 +1,8 @@
+/* Fictional original voxel-game garden quest, decorative collectible crystals. */
+globalThis.NZ_GAME_PLAN=(()=>{
+ const duration=9,fps=60,beats=[{t:0,d:3,label:'Primeiro cristal'},{t:3,d:3,label:'Pelo jardim'},{t:6,d:3,label:'Portal aberto'}],cycle=.86,stance=.57*cycle,root=t=>4.3-1.36*t,gemZ=[1.6,-1.4,-4.4],pickAt=gemZ.map(z=>(4.3-z-.32)/1.36),clamp=x=>Math.max(0,Math.min(1,x)),smooth=q=>{q=clamp(q);return q*q*(3-2*q);};
+ function foot(t,i){const phase=i*cycle/2,c=Math.floor((t+phase)/cycle),start=c*cycle-phase,u=t-start,anchor=root(start+stance/2),next=root(start+cycle+stance/2),planted=u<stance,q=planted?0:smooth((u-stance)/(cycle-stance));return{x:i===0?-.19:.19,y:planted?.12:.12+.18*Math.sin(q*Math.PI),z:anchor+(next-anchor)*q,planted};}
+ function at(raw){const t=Math.max(0,Math.min(8.99999,raw)),z=root(t),hipY=.84+.024*Math.cos(4*Math.PI*t/cycle),feet=[foot(t,0),foot(t,1)],gems=pickAt.map((p,i)=>({picked:t>=p,age:Math.max(0,t-p),z:gemZ[i]})),count=gems.filter(g=>g.picked).length,gate=smooth((t-pickAt[2])/.94),az=.17+.09*Math.sin(t*.67),cam={pos:[2.0+.22*Math.sin(t*.63),3.6+.24*Math.sin(t*.43),z+6.8-.35*Math.sin(t*.7)],target:[0,1.10,z-1.25],fov:47};return{t,z,hipY,feet,gems,count,gate,az,cam};}
+ return{duration,fps,beats,gemZ,pickAt,at};
+})();
+globalThis.STORY={title:'A trilha dourada',duration:NZ_GAME_PLAN.duration,fps:NZ_GAME_PLAN.fps,beats:NZ_GAME_PLAN.beats.map(b=>({...b,seconds:b.d,line:b.label,words:[]}))};
