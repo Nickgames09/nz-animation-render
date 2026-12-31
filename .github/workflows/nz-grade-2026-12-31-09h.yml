@@ -27,7 +27,7 @@ jobs:
         run: |
           set +e
           mkdir -p out-09h
-          log() { echo "=== $1 $(date +%s)" | tee -a out-09h/soluco.log; }
+          log() { echo "=== $1 $(date +%s)" | tee -a "$GITHUB_WORKSPACE/out-09h/soluco.log"; }
           log deps
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out-09h/soluco.log 2>&1
           pip install -q uv >>out-09h/soluco.log 2>&1; echo "uv exit $?" | tee -a out-09h/soluco.log
@@ -61,7 +61,7 @@ jobs:
             echo "SEM MP4 - ver log acima" | tee -a out-09h/soluco.log
           fi
           ls -laR out-09h | tee -a out-09h/soluco.log
-          log fim
+          echo "--- soluco.log tail ---"; tail -n 300 out-09h/soluco.log; log fim
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: nz-2026-12-31-09h, path: out-09h/, retention-days: 7 }
@@ -71,7 +71,7 @@ jobs:
           set -e
           rm -rf nz-2026-12-31-09h-out
           mkdir -p nz-2026-12-31-09h-out
-          cp out-09h/soluco.log nz-2026-12-31-09h-out/ 2>/dev/null || true
+          cp out-09h/soluco.log nz-2026-12-31-09h-out/ 2>/dev/null || true; cp out-09h/geral.png out-09h/gancho.png out-09h/contact-sheet.jpg nz-2026-12-31-09h-out/ 2>/dev/null || true
           cp out-09h/LICENSE-reel-corpo-por-dentro.txt nz-2026-12-31-09h-out/ 2>/dev/null || true
           for f in geral.png gancho.png contact-sheet.jpg; do
             if [ -f "out-09h/$f" ]; then base64 -w0 "out-09h/$f" > "nz-2026-12-31-09h-out/$f.b64"; fi
@@ -86,4 +86,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add nz-2026-12-31-09h-out
           git commit -m "NZ 2026-12-31 09h bruto (run $GITHUB_RUN_ID)" || echo "nada p/ commitar"
-          git push origin HEAD:main
+          for i in 1 2 3 4 5; do git pull --rebase origin "$GITHUB_REF_NAME" || true; git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
