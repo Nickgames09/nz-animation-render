@@ -34,7 +34,14 @@ const sun=new THREE.DirectionalLight('#b5cfe7',1.9);sun.position.set(-6,8,4);sce
 const flash=new THREE.DirectionalLight('#dbf7ff',0);flash.position.set(3,12,-7);scene.add(flash);
 // Revolving lantern tower, clear red/cream stripes, angular rocks and sea.
 const waterGeo=new THREE.PlaneGeometry(80,80,80,80);waterGeo.rotateX(-Math.PI/2);
-const water=mesh(waterGeo,lam('#28667b'),scene,0,-.28,-10);const verts=waterGeo.attributes.position;const originals=Float32Array.from(verts.array);
+const water=mesh(waterGeo,ps1(new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true,flatShading:true})),scene,0,-.36,-10);const verts=waterGeo.attributes.position;const originals=Float32Array.from(verts.array);
+const oceanColors=new Float32Array(verts.count*3);waterGeo.setAttribute('color',new THREE.BufferAttribute(oceanColors,3));
+const darkWave=new THREE.Color('#123b58'),crestWave=new THREE.Color('#4a93a7'),tmpColor=new THREE.Color();
+function wave(x,z,t){return .24*Math.sin(x*.68+z*.82+t*3.25)+.18*Math.cos(z*1.82-x*.41-t*3.8)}
+const surf=[];const foamMaterial=basic('#bddbd9',{transparent:true,opacity:.60,depthWrite:false,side:THREE.DoubleSide});
+for(let i=0;i<38;i++){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));geo.setIndex([0,1,2,3,4,5]);const meshFoam=mesh(geo,foamMaterial.clone(),scene);meshFoam.material.customProgramCacheKey=foamMaterial.customProgramCacheKey;meshFoam.material.onBeforeCompile=foamMaterial.onBeforeCompile;meshFoam.frustumCulled=false;surf.push({o:meshFoam,x:(rnd()-.5)*12+1,z:-13+rnd()*13,phase:rnd()*Math.PI*2,w:.45+rnd()*1.1})}
+const wake=[];for(let i=0;i<7;i++){const o=mesh(new THREE.PlaneGeometry(.80+i*.14,.16),basic('#83bbc6',{transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false}),scene);o.rotation.x=-Math.PI/2;wake.push(o)}
+
 const rock=(x,y,z,sx,sy,sz)=>{const o=mesh(new THREE.DodecahedronGeometry(1,0),rnd()>.5?mats.rock:mats.rock2,scene,x,y,z);o.scale.set(sx,sy,sz);o.rotation.y=rnd()*6.28;return o};
 for(let i=0;i<22;i++){const a=i*2.39996,r=.6+rnd()*2.5;rock(.35+Math.cos(a)*r,.06+rnd()*.30,-9.2+Math.sin(a)*r,1.2+rnd(),.65+rnd()*.50,1+rnd())}
 rock(.35,.38,-9.2,2.35,1.05,2.50);
@@ -54,13 +61,13 @@ const beamMat=basic('#ffdf96',{transparent:true,opacity:.35,depthWrite:false,sid
 const beam=cyl(beacon,beamMat,0,0,5.6,1.65,.09,10.3,7);beam.rotation.x=Math.PI/2;
 const beaconLight=new THREE.PointLight('#ffe3ae',3,12,2);beacon.add(beaconLight);
 // Vessel, bright navigational light and mast, positioned clear of tower silhouette.
-const vessel=new THREE.Group();scene.add(vessel);
+const vessel=new THREE.Group();vessel.scale.setScalar(1.48);scene.add(vessel);
 const hull=new THREE.Shape();hull.moveTo(-.38,-.68);hull.lineTo(.38,-.68);hull.lineTo(.48,.37);hull.lineTo(0,.82);hull.lineTo(-.48,.37);hull.closePath();
 const hg=new THREE.ExtrudeGeometry(hull,{depth:.34,bevelEnabled:false});hg.rotateX(Math.PI/2);
-mesh(hg,mats.boat,vessel,0,.31,0);box(vessel,mats.sail,0,.30,-.12,.58,.39,.55);
+mesh(hg,lam('#a46548'),vessel,0,.31,0);box(vessel,mats.sail,0,.38,-.12,.58,.46,.55);box(vessel,mats.wood,0,.46,.19,.67,.08,.16);box(vessel,basic('#f6bf73'),0,.48,-.405,.36,.19,.035);
 join(vessel,mats.wood,V(0,.35,0),V(0,1.20,0),.035);
-mesh(new THREE.OctahedronGeometry(.12),mats.yellow,vessel,0,1.18,0);
-const lampGlow=mesh(new THREE.SphereGeometry(.17,6,4),basic('#ffe6a1',{transparent:true,opacity:.34,depthWrite:false}),vessel,0,1.18,0);
+mesh(new THREE.OctahedronGeometry(.19),mats.yellow,vessel,0,1.18,0);
+const lampGlow=mesh(new THREE.SphereGeometry(.26,8,5),basic('#ffe6a1',{transparent:true,opacity:.38,depthWrite:false}),vessel,0,1.18,0);
 // Foreground bridge anchored in world. Left silhouette frames shot, wet rope appears in parallax.
 const walkway=box(scene,mats.wood,-.55,.045,1.57,2.22,.18,4.9);
 for(let i=0;i<10;i++)box(scene,mats.sand,-.55,.148,-.58+i*.44,2.15,.035,.39);
@@ -69,10 +76,10 @@ for(let k=0;k<12;k++){let a=k/12,b=(k+1)/12;join(scene,mats.rope,V(-1.67,1.37-.1
 // Original human low-poly Iara, seen from behind, yellow rain cape, articulated head, stable boots.
 const iar=new THREE.Group();iar.position.set(-.63,.16,1.0);scene.add(iar);
 for(const x of [-.15,.15]){box(iar,mats.boot,x,.11,.025,.23,.22,.36);join(iar,mats.pants,V(x,.21,0),V(x,.69,0),.10)}
-cyl(iar,mats.coat,0,.92,0,.27,.36,.70,7);
-const cape=mesh(new THREE.ConeGeometry(.40,.65,7,1,true),mats.coat2,iar,0,.92,.10);cape.rotation.z=.08;
-for(const x of [-1,1]){join(iar,mats.coat,V(x*.24,1.16,0),V(x*.36,.79,.07),.096);mesh(new THREE.IcosahedronGeometry(.10,0),mats.skin,iar,x*.36,.73,.07)}
-const neck=new THREE.Group();neck.position.set(0,1.34,0);iar.add(neck);
+const leanPivot=new THREE.Group();leanPivot.position.y=.66;iar.add(leanPivot);const torso=new THREE.Group();torso.position.y=-.66;leanPivot.add(torso);cyl(torso,mats.coat,0,.92,0,.27,.36,.70,7);
+const cape=mesh(new THREE.ConeGeometry(.40,.65,7,1,true),mats.coat2,torso,0,.92,.10);const capePositions=cape.geometry.attributes.position,capeBase=Float32Array.from(capePositions.array);
+const arms=[];for(const x of [-1,1]){const limb=new THREE.Group();limb.position.set(x*.24,1.16,0);torso.add(limb);join(limb,mats.coat,V(0,0,0),V(x*.12,-.37,.07),.096);mesh(new THREE.IcosahedronGeometry(.10,0),mats.skin,limb,x*.12,-.43,.07);arms.push(limb)}
+const neck=new THREE.Group();neck.position.set(0,1.34,0);torso.add(neck);
 const head=mesh(new THREE.IcosahedronGeometry(.28,1),mats.hair,neck,0,.15,0);head.scale.set(.92,1.10,.87);
 const bun=mesh(new THREE.IcosahedronGeometry(.12,0),mats.hair,neck,0,.09,.22);
 const hood=mesh(new THREE.TorusGeometry(.24,.065,5,7,Math.PI*1.62),mats.coat,neck,0,.05,.08);hood.rotation.z=.7;
@@ -87,13 +94,16 @@ const cap=document.querySelector('#caption');
 function bounds(o){const b=new THREE.Box3();o.traverse(m=>{if(!m.isMesh||m===beam)return;m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))});const a=[];for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const p=V(x,y,z).project(camera);a.push(p)}return [Math.min(...a.map(p=>p.x)),Math.min(...a.map(p=>p.y)),Math.max(...a.map(p=>p.x)),Math.max(...a.map(p=>p.y))]}
 const anchorAt=(o,v)=>o.localToWorld(v.clone()).project(camera).toArray();
 function draw(t,render=true){
- const p=sceneAt(t);for(let i=0;i<verts.count;i++){const x=originals[i*3],z=originals[i*3+2];verts.setY(i,.14*Math.sin(x*.9+z*.7+t*2.4)+.10*Math.cos(z*1.9-x*.27-t*3.4))}verts.needsUpdate=true;waterGeo.computeVertexNormals();
+ const p=sceneAt(t);for(let i=0;i<verts.count;i++){const x=originals[i*3],z=originals[i*3+2],h=wave(x,z,t);verts.setY(i,h);tmpColor.copy(darkWave).lerp(crestWave,clamp((h+.35)/.75,0,1));oceanColors[i*3]=tmpColor.r;oceanColors[i*3+1]=tmpColor.g;oceanColors[i*3+2]=tmpColor.b}verts.needsUpdate=true;waterGeo.attributes.color.needsUpdate=true;waterGeo.computeVertexNormals();
+ for(const f of surf){let phase=(p.wavePhase+f.phase)%(Math.PI*2),sweep=(phase/Math.PI/2),waveZ=f.z+1.4*sweep,xx=f.x+Math.sin(phase)*.18;const a=f.o.geometry.attributes.position;const pts=[[xx-f.w/2,waveZ],[xx+f.w/2,waveZ-.07],[xx,waveZ+.17],[xx,waveZ+.17],[xx+f.w/2,waveZ-.07],[xx+f.w*.35,waveZ+.10]];
+ for(let i=0;i<6;i++){let [x,z]=pts[i];a.setXYZ(i,x,-.36+wave(x,z+10,t)+.045,z)}a.needsUpdate=true;f.o.material.opacity=.65*Math.pow(Math.max(0,Math.sin(phase)),2)}
+ 
  lantern.material.color.set(p.lamp>0?'#ffdb83':'#283644');beam.visible=p.lamp>0;beamMat.opacity=.34*p.lamp;beacon.rotation.y=p.beamAngle;beaconLight.intensity=p.lamp*4;flash.intensity=p.lightning*3.1;
- vessel.position.set(p.boatX,.15+p.boatBob,p.boatZ);vessel.rotation.set(.06*Math.sin(t*3.8),.37,p.boatRoll);
- neck.rotation.x=-p.headTilt;cape.rotation.z=.08+p.breath;layers.forEach((o,i)=>o.position.x=(i===0?.26:-.19)*t);
+ vessel.position.set(p.boatX,.15+p.boatBob,p.boatZ);vessel.rotation.set(.09*Math.sin(t*3.8),.12,p.boatRoll);lampGlow.material.opacity=.30+.13*(.5+.5*Math.sin(t*3.9));for(let i=0;i<wake.length;i++){const o=wake[i],z=p.boatZ-.9-i*.42-.15*Math.sin(t*4+i),x=p.boatX+Math.sin(t*3.2+i)*.18;o.position.set(x,-.36+wave(x,z+10,t)+.06,z);o.material.opacity=(1-i/wake.length)*(.20+.22*(.5+.5*Math.sin(t*3.9+i)))}
+ leanPivot.rotation.x=-.16*p.reaction;neck.rotation.x=p.headTilt;arms[0].rotation.x=-.16*p.reaction+.045*Math.sin(t*3.2);arms[1].rotation.x=-.21*p.reaction-.05*Math.sin(t*3.4);for(let i=0;i<capePositions.count;i++){const y=capeBase[i*3+1],w=clamp((.325-y)/.65,0,1);capePositions.setXYZ(i,capeBase[i*3]+.10*w*w*Math.sin(t*7+y*6),y,capeBase[i*3+2]+.17*w*w*(.5+.5*Math.sin(t*6+y*4)))}capePositions.needsUpdate=true;cape.geometry.computeVertexNormals();layers.forEach((o,i)=>o.position.x=(i===0?.26:-.19)*t);
  for(const r of rain){r.drops.forEach((d,i)=>{const shift=t*d.speed,yy=((d.y-shift)%12+12)%12;const x=d.x+(d.y-yy)*.18;const k=i*6;r.p[k]=x;r.p[k+1]=yy;r.p[k+2]=d.z;r.p[k+3]=x+.18*d.len;r.p[k+4]=yy+d.len;r.p[k+5]=d.z});r.g.attributes.position.needsUpdate=true}
- camera.position.set(mix(.25,.15,p.push)+p.shake, mix(3.75,3.48,p.push)+p.shake*.36,mix(8.7,7.95,p.push));
- camera.lookAt(mix(.10,.22,p.push),mix(2.25,2.40,p.push),-6.9);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+ camera.position.set(mix(.25,-.10,p.push)+p.shake, mix(3.75,3.40,p.push)+p.shake*.36,mix(8.7,7.30,p.push));
+ camera.lookAt(mix(.08,.33,p.push),mix(2.25,2.33,p.push),-6.9);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
  // Source caption split only; not inferred narration synchronization.
  cap.innerHTML=t<2.8?'O <b>farol</b> apagou no meio<br>da tempestade.':'E um barco vinha direto<br>para as pedras.';
  if(render){renderer.render(scene,camera);renderer.getContext().finish()}

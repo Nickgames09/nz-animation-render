@@ -1,1 +1,5 @@
-{"render_status":"pilot","plan_id":1,"source_sha256":"1df0f8e842c83b793a73ab52ec1868cb09c2d22f9b619a9e0a5d9c594a6eaa98"}
+{
+  "render_status": "pilot",
+  "plan_id": 1,
+  "source_sha256": "1df0f8e842c83b793a73ab52ec1868cb09c2d22f9b619a9e0a5d9c594a6eaa98"
+}

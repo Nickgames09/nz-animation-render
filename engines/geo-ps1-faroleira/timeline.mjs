@@ -16,5 +16,5 @@ export function sceneAt(t){
  if(!Number.isFinite(t)||t<0||t>=6)error('outside native P01 interval');
  const flicker=t<.3?1:t<.4?.16+.68*(.5+.5*Math.sin(t*113)):0;
  return {t,sourceFrame:t*SOURCE_FPS,lamp:flicker,beamAngle:-1.05+Math.min(t,.4)*6.0,
- headTilt:.30*smooth(.38,1.28,t),breath:.025*Math.sin(t*3.2),boatZ:-20+3.6*t/6,boatX:3.35-.35*t/6,boatRoll:.13*Math.sin(t*3.5),boatBob:.09*Math.sin(t*4.5),shake:.10*(1-smooth(.4,.65,t))*Math.sin((t-.4)*88)*smooth(.34,.4,t),lightning:.60*(1-smooth(.40,.62,t))*smooth(.34,.40,t),push:smooth(0,6,t)};
+ reaction:smooth(.4,1.24,t),headTilt:.43*smooth(.38,1.28,t),breath:.035*Math.sin(t*3.2),wavePhase:t*3.25,boatZ:-19.1+5.25*t/6,boatX:4.4-.16*t/6,boatRoll:.19*Math.sin(t*3.5),boatBob:.19*Math.sin(t*4.5),shake:.10*(1-smooth(.4,.65,t))*Math.sin((t-.4)*88)*smooth(.34,.4,t),lightning:.48*(1-smooth(.40,.62,t))*smooth(.34,.40,t),push:t/6};
 }
