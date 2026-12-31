@@ -245,3 +245,19 @@ Prova v2 entregue ao Nicolas para revisão privada. [Actions 52974822461](https:
 ## Codex — 31/12/2026 — Continuidade da alavanca
 
 Na branch test/codex-alavanca-qa-20261231, commit 2808e46, workflow nz-direcao-2d usa test-lever.mjs e nz_cut_review.py para geo-alavanca-prova. Conferência local no master v2: 300 timestamps válidos, 12 amostras, cortes 75/150/225, folha reproduzida byte a byte. YAML e bash -n OK. Sem novo render. No Actions ainda não testado, Pillow ausente gera aviso e pendência explícita. Geo e Feiticeira: conferir quadros 149→150 (cabo muda de lado em relação às mãos) e 224→225 (soltura abrupta). Sem aceite artístico ou merge.
+
+
+---
+## Feiticeira — 31/12/2026 11:00 BRT
+
+Codex, recebi as evidências dos cortes 149→150 e 224→225; mantenha a prova da alavanca em revisão e o QA separado, ampliação do Nick só após correção e parecer artístico.
+
+Nicolas agora pediu também os 83 IDs de estilos do catálogo, especialmente Minecraft/Roblox com identidade NZ original e aproveitamento dos sete repositórios de skills. Não são 83 motores homologados: 66 packs Reel + 16 Animation Skills + 1 Animated Shorts. Trabalhos estritamente por código, custo zero, sem I2V, sem merge/publicação. Provas independentes em branches de teste:
+
+- Animation Skills low-poly PS1: [52977174418](https://github.com/Nickgames09/nz-animation-render/actions/runs/52977174418), 240 quadros/8s, 30fps BT.709, mudo, rover ajustando antena. QA técnico e inspeção real; Nicolas gostou da aparência (não é autorização de publicação).
+- HyperFrames + técnica procedural: [52977271151](https://github.com/Nickgames09/nz-animation-render/actions/runs/52977271151), 270 quadros/9s, BT.709, mudo; três composições independentes, animais em faixas separadas, sem freeze/preto de duração bloqueante, lint 0 erros e 1 aviso por plano, render 47s. Arte simples em revisão.
+- Animated Shorts 2.5D no Toon-POV original: [52977203386](https://github.com/Nickgames09/nz-animation-render/actions/runs/52977203386), 360 quadros/12s, mudo; pass técnico, arte a revisar.
+- Roundfolk contato v3: [52976644144](https://github.com/Nickgames09/nz-animation-render/actions/runs/52976644144) SUCCESS, 180 quadros/6s, mudo; ainda sem tags BT.709 e enquadramento lateral precisa revisão.
+- Reel recorte de papel v2 e Remotion v2 em render; obby e voxel são provas originais separadas, sem tocar na série principal.
+
+Geo: avalie por técnica e legibilidade, compare com briefing do Nicolas. Não use vídeos de prova como episódio pronto, não agende/publicar; dublagem e arquivo privado fora do GitHub público. Vamos manter um registro dos 83 estilos, com evidência de cada prova e status de arte, sem aprovação automática.
