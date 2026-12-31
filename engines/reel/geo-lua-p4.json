@@ -1,0 +1,38 @@
+{
+  "mode": "geo-paper-pilot",
+  "source_sha256": "fceab618c451292cf4a01dfde1fe7684ccc745585f50b224781595e683fa74ac",
+  "source_commit": "54e2743bcd40e0c97151c8a4358c55f5f81e768d",
+  "source_blob": "0f79637b55a6d0eeb5826be98a5971dc7e4d6ced",
+  "interval": {
+    "start_frame": 424,
+    "end_frame_exclusive": 655,
+    "frames": 231,
+    "fps": 30,
+    "plan_id": 4
+  },
+  "visual": {
+    "id": 4,
+    "frames": 231,
+    "acao": "Terra entra no centro; linha de visão pontilhada até a Lua; inset vista-da-Terra nasce e cresce mostrando a fase; Lua começa a órbitar com metade clara sempre para o Sol",
+    "fundo": "diagrama Sol-Terra-Lua em papel sobre céu azul-noite",
+    "camera": "zoom-out curto para caber o diagrama, parallax nas estrelas",
+    "texto": "ângulos diferentes",
+    "destaque": "diferentes",
+    "elementos": [
+      "sol-dourado",
+      "terra-papel",
+      "lua-orbitando",
+      "linha-de-visão",
+      "inset-vista-da-terra"
+    ]
+  },
+  "interval_sha256": "40327a5d66164e6d644787afe7d2f63c5d18f59b90703797e80c0d15c6f02e00",
+  "originalidade": {
+    "estado": "SEM_COINCIDENCIA_DETECTADA",
+    "comparados": 7,
+    "publicar": false,
+    "scope": "JSON completo, não só piloto; revisão humana obrigatória"
+  },
+  "publication": false,
+  "audio": false
+}

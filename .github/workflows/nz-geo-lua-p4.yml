@@ -1,0 +1,53 @@
+name: NZ • Geo Lua, piloto plano 4
+on:
+  push:
+    branches: [test/dot-geo-lua-p4-20261231]
+    paths: ['engines/reel/.geo-lua-p4-render']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar direção de recorte pinada e testar contrato
+        run: |
+          set -euo pipefail
+          mkdir out
+          exec > >(tee out/preparar.log) 2>&1
+          command -v ffmpeg
+          command -v ffprobe
+          command -v google-chrome
+          python3 engines/reel/test_papel.py
+          node engines/reel/test_jardim.cjs
+          python3 engines/reel/test_geo_lua.py
+          node engines/reel/test_geo_lua.cjs
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --cone
+          git -C kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel/preparar_geo_piloto.py prepare kit engines/reel/geo-lua-p4.json
+          node --check kit/nz-geo-lua-p4/story.js
+          cp kit/nz-geo-lua-p4/pilot-receipt.json out/
+      - name: Renderizador nativo e QA de 231 quadros
+        run: |
+          set -euo pipefail
+          node kit/scripts/render-video.mjs kit/nz-geo-lua-p4/index.html --size 720x1280 --query scale=1 --crf 20 --no-audio --out out/geo-lua-p4.mp4 2>&1 | tee out/render.log
+          ffmpeg -v error -i out/geo-lua-p4.mp4 -vf 'fps=2,scale=180:320,tile=4x4' -frames:v 1 out/folha.jpg
+          python3 engines/reel/qa_geo_lua.py out/geo-lua-p4.mp4 engines/reel/geo-lua-p4.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-lua-p4-${{ github.run_id }}
+          path: out/
+          retention-days: 7
