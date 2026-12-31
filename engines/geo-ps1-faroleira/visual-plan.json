@@ -1,0 +1,128 @@
+{
+  "schema": "nz-ps1-pilot/1",
+  "source": {
+    "pin": "54e2743bcd40e0c97151c8a4358c55f5f81e768d",
+    "zip_blob_sha": "0f79637b55a6d0eeb5826be98a5971dc7e4d6ced",
+    "json_sha256": "1df0f8e842c83b793a73ab52ec1868cb09c2d22f9b619a9e0a5d9c594a6eaa98",
+    "plan_sha256": "35d5be0f5155f455d6a81d9ec29b79fdbd8a63295eb7ae7d259e0e6ccc577b35",
+    "entry": "ep2-ps1-faroleira.json"
+  },
+  "motor": "low-poly-ps1",
+  "tipo": "episodio-autonomia",
+  "titulo": "A faroleira de pedra",
+  "source_fps": 30,
+  "output_fps": 60,
+  "total_source_frames": 2250,
+  "render_status": "pilot",
+  "intervals": [
+    {
+      "id": 1,
+      "start_frame": 0,
+      "end_frame": 180,
+      "status": "supported_pilot"
+    },
+    {
+      "id": 2,
+      "start_frame": 180,
+      "end_frame": 330,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 3,
+      "start_frame": 330,
+      "end_frame": 450,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 4,
+      "start_frame": 450,
+      "end_frame": 600,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 5,
+      "start_frame": 600,
+      "end_frame": 780,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 6,
+      "start_frame": 780,
+      "end_frame": 930,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 7,
+      "start_frame": 930,
+      "end_frame": 1080,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 8,
+      "start_frame": 1080,
+      "end_frame": 1200,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 9,
+      "start_frame": 1200,
+      "end_frame": 1320,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 10,
+      "start_frame": 1320,
+      "end_frame": 1470,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 11,
+      "start_frame": 1470,
+      "end_frame": 1590,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 12,
+      "start_frame": 1590,
+      "end_frame": 1710,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 13,
+      "start_frame": 1710,
+      "end_frame": 1860,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 14,
+      "start_frame": 1860,
+      "end_frame": 2040,
+      "status": "unsupported_pending_adapter"
+    },
+    {
+      "id": 15,
+      "start_frame": 2040,
+      "end_frame": 2250,
+      "status": "unsupported_pending_adapter"
+    }
+  ],
+  "pilot": {
+    "id": 1,
+    "start_frame": 0,
+    "end_frame": 180,
+    "plan": {
+      "acao": "Feixe do farol gira uma ultima vez e apaga com flicker aos 0,4s; Iara de costas levanta a cabeca; luzinha do barco avanca para as pedras negras ao fundo.",
+      "atores": [
+        "Iara",
+        "barco"
+      ],
+      "camera": "plano aberto atras e acima do ombro da Iara, push-in lento ao farol, micro-tranco no trovao do apagao",
+      "destaque": "farol",
+      "frames": 180,
+      "fundo": "fg corda molhada e poste da ponte em silhueta ocluindo a esquerda; mg rochedo e farol listrado; bg mar revolto, barco e neblina azul-noite em duas camadas com parallax; chuva inclinada nos tres planos.",
+      "id": 1,
+      "inicio_s": 0.0,
+      "texto": "O farol apagou no meio da tempestade. E um barco vinha direto para as pedras."
+    }
+  }
+}

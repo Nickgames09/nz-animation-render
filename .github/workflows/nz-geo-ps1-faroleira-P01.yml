@@ -1,0 +1,92 @@
+name: NZ PS1 native • Geo faroleira P01 pilot
+on:
+  push:
+    branches: [test/dot-geo-ps1-faroleira-p01-20261231]
+    paths: ['engines/geo-ps1-faroleira/RUN-P01.json']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: engines/geo-ps1-faroleira
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact source and explicit run marker
+        run: |
+          python - <<'PY'
+          import pathlib,json,hashlib
+          v=json.loads(pathlib.Path('visual-plan.json').read_text());m=json.loads(pathlib.Path('RUN-P01.json').read_text())
+          assert m=={'render_status':'pilot','plan_id':1,'source_sha256':v['source']['json_sha256']}
+          h=hashlib.sha256(json.dumps(v['pilot']['plan'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+          assert h==v['source']['plan_sha256']
+          PY
+          node --test timeline.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+      - name: Existing runner Chrome and conditional ephemeral FFmpeg
+        run: |
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Exact native PS1 lock
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Full geometry preflight and native 60fps capture
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s)-start ))" > out/time.txt
+      - name: Verify 360 native frames, six seconds, BT709 muted and cadence
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'motion.json').read_text())
+          assert len(f)==len(m)==360 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(360)]
+          assert all(abs(x['sourceFrame']-i/2)<1e-8 for i,x in enumerate(m))
+          h=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          equal=[i for i in range(1,len(h)) if h[i]==h[i-1]]
+          (p/'frame-hashes.json').write_text(json.dumps({'frames':360,'adjacent_equal':equal,'source_fps':30,'native_fps':60}))
+          assert len(equal)<36 and not any(i+1 in equal and i+2 in equal for i in equal)
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:flags=neighbor:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -fps_mode passthrough -c:v libx264 -crf 24 -preset veryfast -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-geo-faroleira-P01-pilot.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate,nb_frames,color_space,color_range,color_primaries,color_transfer:format=duration -of json out/nz-geo-faroleira-P01-pilot.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -show_frames -of json out/nz-geo-faroleira-P01-pilot.mp4 > out/pts.json
+          ffmpeg -v error -y -i out/nz-geo-faroleira-P01-pilot.mp4 -vf "fps=2,scale=180:320,tile=6x2" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-geo-faroleira-P01-pilot.mp4 -vf "freezedetect=n=-50dB:d=0.20,blackdetect=d=0.20:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -Eq 'black_start|freeze_start' out/quality.log; then exit 1; fi
+          python - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('out');v=json.loads(pathlib.Path('visual-plan.json').read_text());d=json.loads((p/'ffprobe.json').read_text());s=d['streams'][0]
+          assert len(d['streams'])==1 and s['codec_type']=='video' and (s['width'],s['height'],s['r_frame_rate'],s['nb_frames'])==(720,1280,'60/1','360')
+          assert all(s[k]=='bt709' for k in ('color_space','color_primaries','color_transfer')) and abs(float(d['format']['duration'])-6)<.002
+          pts=[float(x['best_effort_timestamp_time']) for x in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==360 and all(abs((b-a)-1/60)<.000002 for a,b in zip(pts,pts[1:]))
+          out={'schema':'nz-ps1-pilot-receipt/1','motor':v['motor'],'render_status':'pilot','base_engine_commit':'d6f576051b50bba7ab532eb782020e1ce24d4b60','source_sha256':v['source']['json_sha256'],'source_plan_sha256':v['source']['plan_sha256'],'source_global_interval':[0,180],'source_fps':30,'native_frames':360,'native_fps':60,'duration':6,'total_source_frames':2250,'unsupported_plans':[x['id'] for x in v['intervals'] if x['status']!='supported_pilot'],'visual_QA':'PENDING','publication':False,'sound':False,'sha256':hashlib.sha256((p/'nz-geo-faroleira-P01-pilot.mp4').read_bytes()).hexdigest()}
+          (p/'receipt.json').write_text(json.dumps(out,indent=2))
+          PY
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-ps1-faroleira-P01-pilot
+          path: |
+            engines/geo-ps1-faroleira/out/*.mp4
+            engines/geo-ps1-faroleira/out/*.jpg
+            engines/geo-ps1-faroleira/out/*.json
+            engines/geo-ps1-faroleira/out/*.log
+            engines/geo-ps1-faroleira/out/*.txt
+          retention-days: 7
+          if-no-files-found: warn
