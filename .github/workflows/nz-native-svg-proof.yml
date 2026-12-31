@@ -1,0 +1,63 @@
+name: NZ Claude Native SVG Proofs
+on:
+  push:
+    branches: [test/dot-claude-native-svg-20261231]
+    paths: ['engines/claude-native-svg/stage.py', '.github/workflows/nz-native-svg-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [graph, minimalistic-graphics]
+    env:
+      HYPERFRAMES_NO_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare verified original template and existing runner
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          mkdir -p out
+          python3 engines/claude-native-svg/stage.py "${{ matrix.style }}" /tmp/nz-native-svg
+          cp /tmp/nz-native-svg/provenance.json out/
+          cp /tmp/nz-native-svg/LICENSE-animation-skills out/
+      - name: Render true 60fps from native SVG timeline
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/out"
+          start=$(date +%s)
+          (cd /tmp/nz-native-svg && npx -y hyperframes@0.10.51 lint) > "$OUT/lint.log" 2>&1 || true
+          (cd /tmp/nz-native-svg && npx -y hyperframes@0.10.51 render --fps 60 --quality delivery -o "$OUT/master.mp4") 2>&1 | tee "$OUT/render.log"
+          echo "render_seconds=$(( $(date +%s)-start ))" > "$OUT/time.txt"
+          ffprobe -v error -show_entries stream=width,height,nb_frames,r_frame_rate,color_space,codec_type:format=duration -of json "$OUT/master.mp4" > "$OUT/master.json"
+          ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v:0 -an -fps_mode passthrough -vf 'scale=720:1280:out_color_matrix=bt709' -c:v libx264 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate:frame=best_effort_timestamp_time:format=duration -show_frames -of json "$OUT/review.mp4" > "$OUT/proxy.json"
+          python3 - <<'PY'
+          import json
+          p=json.load(open('out/proxy.json'));v=p['streams'][0];pts=[float(f['best_effort_timestamp_time']) for f in p['frames']]
+          assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(720,1280,'60/1',300)
+          assert len(pts)==300 and all(abs(b-a-1/60)<.001 for a,b in zip(pts,pts[1:]))
+          assert abs(float(p['format']['duration'])-5)<.04
+          print("300 true 60fps timestamps, 5s")
+          PY
+          ffmpeg -v error -y -i "$OUT/review.mp4" -vf 'fps=2,scale=216:384,tile=5x2' -frames:v 1 "$OUT/sheet.jpg"
+          ffmpeg -v error -i "$OUT/review.mp4" -an -f framemd5 "$OUT/frames.md5"
+          rm "$OUT/master.mp4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-${{ matrix.style }}-review
+          path: out/
+          retention-days: 7
+          if-no-files-found: warn
