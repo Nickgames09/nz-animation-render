@@ -1,0 +1,6 @@
+# A/B Massinha 60FPS — Resultado
+Run https://github.com/Nickgames09/nz-animation-render/actions/runs/52991762050 SUCCESS, commit a3e909453c8bb7ab2b40868379c9a4f89fdd7b4a, artefato 18340878621 CRC OK ZIP 12864671 bytes SHA256 7e30a48641d4ef9800dee5fefef750d2b5e741ab98e48f073dbde9de38772367.
+- 9s 720×1280 BT.709, 60fps CFR mudo, 540/540 quadros únicos nativos e decodificados, PTS validado, zero duplicados/freeze/black, 10/10 seeks, 7 testes, decode OK. Render 211.487s; preview 3063460B, master 7079007B.
+- V1 stop-motion 90 poses/270 frames, 10Hz e 30fps, 140.36s; V2 real 540 poses/540 frames a 60Hz, textura artesanal a 10Hz mantida. Medição do modelo de salto sem cortes (bolinho, mãos e prato): p95 36.98→6.12px, mediana 12.43→2.13px, máximo 42.51→6.93px. Não é métrica perceptual inferida do MP4; comparação cinematica de posições.
+- Folha visual: chef desliza naturalmente atrás da bancada para buscar prato; cotovelos dobrados, braço não alongado, olhos/rosto mais legíveis; aproximação de encerramento. Mantém textura, volume e sombra artesanal, mas movimento contínuo substitui o aspecto 10 poses/s. Nicolas escolhe A/B. V1 intacta.
+- Nenhum merge, publicação ou agendamento; aprovação artística pendente.
