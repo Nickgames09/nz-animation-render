@@ -1,0 +1,92 @@
+name: NZ Minecraft skill — native voxel valley V2
+on:
+  push:
+    branches: [test/dot-minecraft-template-vale-20261231]
+    paths:
+      - 'engines/claude-minecraft-proof/**'
+      - '.github/workflows/nz-minecraft-template-vale.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    defaults:
+      run:
+        working-directory: engines/claude-minecraft-proof
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /engines/claude-minecraft-proof/
+            /engines/claude-lowpoly-proof/package.json
+            /engines/claude-lowpoly-proof/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reuse audited project dependencies, Chrome and NZ FFmpeg runner
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp ../claude-lowpoly-proof/package.json ../claude-lowpoly-proof/package-lock.json .
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Check heading, planted feet, inventory and syntax
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          node --test timeline.test.mjs | tee out/tests.txt
+          node --check render.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("scene.html").read_text()
+          Path("scene-check.mjs").write_text(s.split('<script type="module">',1)[1].split('</script>',1)[0])
+          PY
+          node --check scene-check.mjs
+          sha256sum scene.html timeline.mjs > out/source.sha256
+      - name: Render native Minecraft skill template in installed Chrome
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs out
+          echo "render_seconds=$(( $(date +%s) - start ))" | tee out/time.txt
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('out'); frames=sorted((p/'frames').glob('f*.jpg'))
+          assert len(frames)==300
+          assert [x.name for x in frames]==[f'f{i:04d}.jpg' for i in range(300)]
+          hashes=[hashlib.sha256(x.read_bytes()).hexdigest() for x in frames]
+          assert not any(a==b for a,b in zip(hashes,hashes[1:])), 'consecutive identical native frame'
+          (p/'frames.json').write_text(json.dumps({'frames':300,'fps':30,'sha256':hashes,'publication':False,'artistic_QA':'PENDING'},indent=2)+'\n')
+          PY
+          ffmpeg -v error -y -framerate 30 -i out/frames/f%04d.jpg -map 0:v -an -vf "scale=1080:1920:out_color_matrix=bt709" -c:v libx264 -crf 19 -preset veryfast -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/master.mp4
+          ffprobe -v error -show_streams -show_format -of json out/master.mp4 > out/probe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open("out/probe.json")); v=d["streams"][0]
+          assert len(d["streams"])==1 and v["codec_type"]=="video"
+          assert (v["width"],v["height"],v["r_frame_rate"],int(v["nb_frames"]))==(1080,1920,"30/1",300)
+          assert v["color_space"]=="bt709" and abs(float(d["format"]["duration"])-10)<.03
+          print("300 native frames / 10s / 1080x1920 / 30fps / BT.709 / silent")
+          PY
+          ffmpeg -v error -y -i out/master.mp4 -map 0:v -an -vf "scale=720:1280:out_color_matrix=bt709" -c:v libx264 -crf 23 -preset veryfast -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/review.mp4
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=216:384,tile=5x2" -frames:v 1 out/sheet.jpg
+          ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.1" -an -f null - 2>out/quality.log
+          if grep -E "freeze_start|black_start" out/quality.log; then echo "REVISAR TEMPORAL"; fi
+          sha256sum out/master.mp4 out/review.mp4 > out/video.sha256
+          rm -r out/frames
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: nz-minecraft-template-vale-review
+          path: engines/claude-minecraft-proof/out/
+          retention-days: 7
+          if-no-files-found: error
+
