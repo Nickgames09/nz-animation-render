@@ -54,8 +54,11 @@ def decode_envelope(data):
     if r['motor']=='corpo-por-dentro':
         keys(p,{'schema','motor','tipo','perfil','janela','camera','rotulos'},'Perfil diagnóstico corpo-por-dentro')
         return x
-    if set(p)!={'motor','tipo','titulo','tema','planos'}:raise ValueError('Campos da peça fora do contrato')
-    if not isinstance(p['planos'],list) or not 6<=len(p['planos'])<=60:raise ValueError('Quantidade inválida de planos')
+    short=(r['motor']=='toon-pov' and r['modo']=='prova' and p.get('perfil')=='acao-curta-portao')
+    fields={'motor','tipo','titulo','tema','planos'}|({'perfil'} if short else set())
+    if set(p)!=fields:raise ValueError('Campos da peça fora do contrato')
+    if not isinstance(p['planos'],list) or not (len(p['planos'])==4 if short else 6<=len(p['planos'])<=60):raise ValueError('Quantidade inválida de planos')
+    if short and [s.get('alavanca') if isinstance(s,dict) else None for s in p['planos']]!=['aproximar','hesitar','puxar','abrir']:raise ValueError('Fases mecânicas inválidas')
     if r['motor']=='toonshorts-roundfolk':
         for shot in p['planos']:
             keys(shot,{'camera','texto','acao','id','atores','destaque','frames'},'Plano Roundfolk');keys(shot.get('camera'),{'plano','move','x','z'},'Câmera Roundfolk')
@@ -67,7 +70,7 @@ def decode_envelope(data):
                 if type(actor.get('x')) not in (int,float) or not -2.5<=actor['x']<=2.5:raise ValueError('Posição Roundfolk inválida')
         return x
     for s in p['planos']:
-        keys(s,SHOT,'Plano');keys(s.get('camera'),CAMERA,'Câmera')
+        keys(s,SHOT|({'alavanca'} if short else set()),'Plano');keys(s.get('camera'),CAMERA,'Câmera')
         if not isinstance(s.get('atores'),list) or len(s['atores'])>5:raise ValueError('Elenco inválido')
         for a in s['atores']:
             keys(a,ACTOR,'Ator')

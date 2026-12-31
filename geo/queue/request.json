@@ -1,7 +1,1 @@
-{
-  "schema": 1,
-  "id": "geo-nick-ep1-visual-v2-20261231",
-  "motor": "toon-pov",
-  "peca": "geo-nick-ep1",
-  "modo": "episodio"
-}
+{"schema":1,"id":"geo-alavanca-prova-20261231","motor":"toon-pov","peca":"geo-alavanca-prova","modo":"prova"}

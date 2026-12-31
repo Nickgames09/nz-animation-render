@@ -36,3 +36,6 @@ assert(propPose(map).atuacao[0][4].y>=18);
 assert.equal(map.opcoes.y,-12);
 assert.equal(propGrip({objeto:'simbolo'}).grip,'rest');
 console.log('mapa sem ocultar rosto, símbolo sobre palma: OK');
+
+// Regressão opt-in da alavanca, sem render.
+import "./test-lever.mjs";

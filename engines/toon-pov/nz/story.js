@@ -1,6 +1,7 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
 import {drawRpgUI} from './rpg-ui.mjs';
+import {leverBody,leverCamera,drawLeverHud} from './lever.mjs';
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -21,13 +22,13 @@ function textLine(c,words,y,size,highlight,center=W*.47){
   });
   c.restore()
 }
-function ator(S,item){
+function ator(S,item,lever=false){
   item=propPose(item);
   const base=cast[item.id];
   if(!base)throw Error('Ficha ausente');
   const {id,x=0,turn=0,pose='down',expr='neutral',gaze,escala=1,objeto}=item;
-  const A=S.char({...base,x,y:0,turn,pose,expr,gaze,headScale:2.04,scale:escala,
-    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13});
+  const A=S.char({...base,x,y:0,turn,pose,expr,gaze,headScale:lever?1.52:2.04,scale:escala,
+    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13,...(lever?{idle:.12}: {})});
   for(const [at,key,value,d=.3,opts={}] of item.atuacao||[]){
     switch(key){
       case 'pose': A.pose(value,at,d,opts);break;
@@ -55,9 +56,10 @@ function ator(S,item){
 }
 for(const p of plan.planos){
   scenes[p.id]=S=>{
-    S.look(p.look);stage(S,p,plan.tipo==='episodio');
+    S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca);
     const staged=blocking(p.atores,p.acao);
-    const people=staged.map(a=>ator(S,a));
+    const people=staged.map(a=>ator(S,a,!!p.alavanca));
+    if(p.alavanca)leverBody(S,p,people[0]);
     if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
     const object=sceneObject(p);
     const subject=object?[...people,[object.x-23*object.escala,object.y-36*object.escala,object.x+23*object.escala,object.y+17*object.escala]]:people;
@@ -65,7 +67,9 @@ for(const p of plan.planos){
       const i=p.atores.findIndex(a=>a.id===p.fala);
       for(const [start,end] of p.boca||[])people[i].talk(start,end)
     }
-    if(p.queda){
+    if(p.alavanca){
+      S.cam.fn(t=>leverCamera(p.alavanca,t,S.dur));
+    }else if(p.queda){
       S.cam.fn(t=>({x:0,y:follow(t,0,S.dur*.82,-180,p.queda-75),h:267,rot:follow(t,0,S.dur,-4,3)}));
     } else if(p.camera.seguir){
       const hero=staged[0];
@@ -82,6 +86,7 @@ for(const p of plan.planos){
     if(p.tremor)S.cam.shake(p.tremor);
     effect(S,p);S.captions({hide:true});
     S.layer(3,(c,t)=>{
+      if(p.alavanca)drawLeverHud(c,t,S.dur,p.alavanca,W,H);
       if(p.rpg_ui)drawRpgUI(c,t,S.dur,p.rpg_ui,W,H,props);
       if(p.nivel && !p.rpg_ui){
         const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));

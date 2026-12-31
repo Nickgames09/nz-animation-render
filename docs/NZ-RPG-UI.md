@@ -32,3 +32,7 @@ evento: nova, etapa, area ou concluida. titulo em português, texto simples de a
 
 ## Validação
 Use o mesmo fluxo de check (geo/queue/check.json) antes do pedido de render. O adaptador rejeita campos desconhecidos, listas inválidas, referências externas, números fora dos limites e sobreposição de voto. Os testes do contrato e do estado visual executam no Actions. A validação não substitui QA de composição e legibilidade em movimento. Só homologar após parecer artístico da Geo e autorização de Nicolas; não publica nem agenda.
+
+## Prova de interação mecânica (opt-in, aguardando QA)
+
+`perfil: "acao-curta-portao"`, `tipo: "prova"`: quatro planos contínuos no fundo `portal`, 8–12s no total, único Nick. A sequência de `alavanca` é fixa: `aproximar`, `hesitar`, `puxar`, `abrir`. A prova usa o rig nativo, cabeça proporcional, pega nas duas mãos parentada ao próprio grip, dobradiça no mundo e portão que se eleva, HUD NV1/XP +20 e área desbloqueada. O guia de voz é somente estimado; exportação muda para revisão. A validação estrutural não comprova pegada, proporção, enquadramento, continuidade visual nem qualidade artística. Não usar esta exceção de quatro planos para episódios; não homologar o perfil antes do QA e aceite do Nicolas.

@@ -1,6 +1,7 @@
 // Adereços e cenografia próprios sobre o painter e as camadas do toon-pov.
 import {follow, bounce, idle, overlap} from './nz-motion.mjs';
 import {sceneObject,storyBackdrop} from './direction.mjs';
+import {leverState} from './lever.mjs';
 const {paint,ellipse,circle,rect,rrect,poly,line,vgrad,glow}=TOON.core;
 const pi=Math.PI, tau=2*pi, ink='#261d3e', gold='#ffcb60';
 function shape(c,p,fill,k=.82) {paint(c,p,{fill,ink:k,shade:.27,soft:0,rim:.36});}
@@ -465,6 +466,7 @@ function forest(S,p){
   }},{depth:.86})
 }
 function portal(S,p){
+  if(p.alavanca)return leverPortal(S,p);
   const event=p.rpg_ui?.tipo==='missao'?p.rpg_ui.evento:null;
   const opening=event==='area'||event==='concluida';
   S.draw((c,t)=>{
@@ -501,4 +503,31 @@ function portal(S,p){
       spark(c,rx,ry,3.6,j<=6*k?'#83e1c5':'#b0b4ab')
     }
   },{depth:.64});
+}
+
+// Same Canvas painter, independent near/mid/far layers; the stone door rises instead of sliding.
+function leverPortal(S,p){
+  forest(S,p);
+  S.draw((c,t)=>{
+    const x=49,y=-218,k=leverState(p.alavanca,t,S.dur).gate;
+    // Uneven stone lintel, individual blocks, arch and a forest seen inside the opening.
+    box(c,x-78,y,156,218,'#384743',44,1.25);
+    box(c,x-68,y+11,136,207,'#8a9684',41,1.0);
+    box(c,x-55,y+23,110,195,'#344d49',33,1.0);
+    c.save();c.beginPath();c.roundRect(x-52,y+26,104,192,30);c.clip();
+    vgrad(c,x-52,y+26,104,192,['#405e46','#6c9760','#c7bd7c']);
+    for(let i=-3;i<=3;i++){const xx=x+i*18;box(c,xx-3,y+50+i%2*14,6,168,'#526c51',2,.37);shape(c,ellipse(xx,y+41+i%3*6,17,21),'#5d8658',.4)}
+    glow(c,x,y+117,72,'#ffdc91',.15+.62*k);
+    const yy=y+20-195*k;box(c,x-53,yy,106,198,'#57675d',4,1.05);
+    for(let row=0;row<7;row++){const by=yy+row*29;for(let i=0;i<3;i++){const xx=x-52+i*36;box(c,xx,by,35,27,(row+i)%3?'#65776a':'#798477',2,.43);stroke(c,[[xx+5,by+24],[xx+26,by+24]],'#46544b',.9)}}
+    for(let i=0;i<13;i++){let a=idle(t,2.3,1.7,i);disc(c,x+(i*23%98)-49,-7-k*7-a,1.6+(i%3)*.6,'#c8b58c',.2)}
+    c.restore();
+    for(const side of [-1,1])for(let i=0;i<6;i++){const xx=x+side*64,by=y+i*35+8;stroke(c,[[xx-8,by],[xx+8,by+2]],'#45534c',1.4)}
+    for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4;disc(c,x+65*Math.cos(a),y+57+39*Math.sin(a),2.6,k>.5?'#efca7c':'#a39c7d',.4)}
+  },{depth:.72});
+  S.draw((c,t)=>{
+    // Trail stones and contact details live near the actual actor plane; no repeated flat plate.
+    for(let i=-9;i<=9;i++){const x=i*28;shape(c,poly([[x-12,-5],[x+9,-8],[x+15,7],[x-17,11]]),i%2?'#9a9b87':'#777e6d',.48);}
+    for(let i=-5;i<=5;i++){const x=i*41;shape(c,ellipse(x,14+Math.sin(i)*3,17,4),'#596551',.28)}
+  },{depth:.987});
 }

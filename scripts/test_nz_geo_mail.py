@@ -9,6 +9,15 @@ class MailTest(unittest.TestCase):
  def test_declared_public_route(self):
   x=decode_envelope(json.dumps(example()).encode())
   self.assertEqual(x['pedido']['peca'],'ensaio-teste-01')
+ def test_cena_portao_prova_codigo(self):
+  p=json.loads((ROOT/'engines/toon-pov/nz/geo-alavanca-prova.json').read_text())
+  x=example();x['peca']=p
+  self.assertEqual(decode_envelope(json.dumps(x).encode())['peca']['perfil'],'acao-curta-portao')
+  for bad in ('outro','../../fora'):
+   y={**x,'peca':{**p,'perfil':bad}}
+   with self.assertRaises(ValueError):decode_envelope(json.dumps(y).encode())
+  y={**x,'peca':{**p,'tipo':'episodio'},'pedido':{**x['pedido'],'modo':'episodio'}}
+  with self.assertRaises(ValueError):decode_envelope(json.dumps(y).encode())
  def test_duplicate_keys_rejected(self):
   with self.assertRaises(ValueError):decode_envelope(b'{"schema":1,"schema":2}')
  def test_private_or_executable_rejected(self):
