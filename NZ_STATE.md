@@ -10,3 +10,5 @@
 - Economia: AGENTS.md e compactador preservados; testes restritos aos artefatos de integração. Não instalar RTK/Distill nem repetir renders já realizados.
 
 - Branch integração Geo: integration/nz-geo-bridge sobre PR #23. Gatilho de push restrito a geo/queue/request.json e à branch; validador de uma peça Toon-POV (≤900 frames), recibo hash, proxy 720p ≤20 MB. EXEMPLO não dispara; 5 testes do contrato e YAML validados. Actions 52867986517 aprovado tecnicamente para a ponte: torre, 360 frames/12 s, master Full HD, 66 s de exportação, proxy 720p 2,85 MB, hash da peça e ZIP íntegros. Próxima peça inédita da Geo via Nicolas/Dot; acesso direto à Muse, episódio ≥60 s e QA artístico continuam pendentes; não libera postagem.
+
+- Produção Geo: Ep. 1 de 79s/2370 quadros, 18 planos, 17 falas recebidos da Geo; ajustes de palco, props, câmera, HUD e voto, modo episodio 60–120s, histórico completo, saída BT.709 e workflow CPU de voz (MIT/Apache-2.0) preparados. Voz privada sincronizada por plano com recibo de hash; mix final depende da voz aprovada, trilha/efeitos autorizados, render e QA artístico. Main intocada; conexão direta depende da autorização Muse.

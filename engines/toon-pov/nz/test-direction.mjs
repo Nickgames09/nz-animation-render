@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {blocking,framing,sceneObject} from './direction.mjs';
+const crowd=[{id:'nick',x:44,atuacao:[[0,'correr',-52,1.5]]},{id:'mira',x:-38,atuacao:[]}];
+const y=blocking(crowd);
+assert(y[0].x-y[1].x>=84);
+assert(y[0].atuacao[0][2]-y[1].x>=84);
+assert(y[0].atuacao[0][2]<y[0].x,'movement must remain visible');
+assert.equal(crowd[0].atuacao[0][2],-52,'source must remain unchanged');
+assert.deepEqual(blocking([{id:'nick',x:2,atuacao:[]}]),[{id:'nick',x:2,atuacao:[]}]);
+assert(framing({plano:'ws',move:'left'},2).fill>=.60);
+assert.equal(framing({plano:'xcu',move:'in'},1).shot,'xcu');
+assert.equal(sceneObject({acao:'sino_certo'}).nome,'sino');
+assert.equal(sceneObject({acao:'ouvir_eco'}),null);
+assert.equal(sceneObject({objeto_cena:{nome:'sino',x:30,y:-100,escala:1.2}}).x,30);
+console.log('blocking and framing PASS');

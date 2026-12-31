@@ -1,6 +1,7 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
 import {follow,bounce} from './nz-motion.mjs';
+import {blocking,framing,sceneObject} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
 const read=async name=>(await fetch('/piece/'+name+'.json')).json();
 const [cast,plan]=await Promise.all([read('elenco'),read('roteiro')]);
@@ -37,7 +38,8 @@ function ator(S,item){
       default: throw Error('Movimento desconhecido')
     }
   }
-  if(objeto)A.hold(props[objeto],{name:objeto,grip:'wrap',angle:item.angulo??-90});
+  if(objeto)A.hold(props[objeto],{name:objeto,grip:'wrap',angle:item.angulo??(objeto==='luneta'?(turn<0?180:0):objeto==='mapa'?0:-90),
+    ...(objeto==='luneta'?{box:[-9,-42,9,17]}:objeto==='mapa'?{hand:'both',grip:'pinch',anchors:[[-18,0],[18,0]],box:[-24,-19,24,19]}:{})});
   if(item.reduzir)S.every(t=>{
     const [start,d,to]=item.reduzir;
     A.scale=follow(t,start,d,escala,to)+bounce(t,start+d,.045,3)
@@ -53,33 +55,45 @@ function ator(S,item){
 for(const p of plan.planos){
   scenes[p.id]=S=>{
     S.look(p.look);stage(S,p);
-    const people=p.atores.map(a=>ator(S,a));
+    const staged=blocking(p.atores);
+    const people=staged.map(a=>ator(S,a));
+    if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
+    const object=sceneObject(p);
+    const subject=object?[...people,[object.x-23*object.escala,object.y-36*object.escala,object.x+23*object.escala,object.y+17*object.escala]]:people;
     if(p.fala){
       const i=p.atores.findIndex(a=>a.id===p.fala);
       for(const [start,end] of p.boca||[])people[i].talk(start,end)
     }
-    if(p.camera.seguir){
-      const hero=p.atores[0];
+    if(p.queda){
+      S.cam.fn(t=>({x:0,y:follow(t,0,S.dur*.82,-180,p.queda-75),h:267,rot:follow(t,0,S.dur,-4,3)}));
+    } else if(p.camera.seguir){
+      const hero=staged[0];
       const [t0,,x,d]=hero.atuacao.find(e=>['andar','correr'].includes(e[1]));
-      S.cam.move({from:{x:hero.x+3,y:-64,h:291},to:{x:x+4,y:-63,h:284},t0,t1:t0+d});
+      S.cam.move({from:{x:(hero.x??0)+3,y:-70,h:270,rot:-.4},to:{x:x+4,y:-68,h:262,rot:.4},t0,t1:t0+d});
     }else if(p.camera.detalhe){
-      const [x,y]=people[0].headPos();
-      const margin=cast[p.atores[0].id].hat?42:0;
-      S.cam.move({from:{x,y:y+30,h:216+margin},to:{x,y:y+21,h:172+margin}});
+      S.cam.frame(subject,framing(p.camera,people.length));
     }else if(p.camera.voo){
       S.cam.move({from:{x:0,y:-82,h:277,rot:-2},to:{x:2,y:-46,h:434,rot:2}});
     }else if(p.camera.caixa){
-      S.cam.frame([p.camera.caixa],{shot:'fs',fill:.56,move:p.camera.move,amt:.1});
+      S.cam.frame([p.camera.caixa],{shot:'fs',fill:.70,move:p.camera.move,amt:.13,rot:-.5,rotTo:.5});
       S.subject(p.camera.caixa,{name:p.id})
-    } else S.cam.frame(people,{shot:p.camera.plano,move:p.camera.move,amt:p.camera.forca??.065});
+    } else S.cam.frame(subject,framing(p.camera,people.length));
     if(p.tremor)S.cam.shake(p.tremor);
     effect(S,p);S.captions({hide:true});
     S.layer(3,(c,t)=>{
       if(p.nivel){
         const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));
-        textLine(c,['NICK','NV',String(n)],H*.107,58,2);
+        const y=H*.084+14*bounce(t,1,1,2.7);
+        c.save();c.fillStyle='#18152ddd';c.strokeStyle='#ffda47';c.lineWidth=6;
+        c.beginPath();c.roundRect(W*.25,y-58,W*.44,116,33);c.fill();c.stroke();c.restore();
+        textLine(c,['NÍVEL',String(n)],y,84,1,W*.47);
       }
-      if(p.escolha){
+      if(p.hud && !p.escolha){
+        const y=H*(p.nivel ? .16 : .088);
+        c.save();c.fillStyle='#18152ddd';c.beginPath();c.roundRect(W*.12,y-47,W*.70,94,24);c.fill();c.restore();
+        textLine(c,p.hud,y,64,p.hud.length-1);
+      }
+      if(p.escolha && t>=(p.escolha_entrada??0)){
         textLine(c,['CLASSE','???'],H*.103,58,1);
         // Etiquetas para voto por comentário. Os dois lados recebem o mesmo peso.
         p.escolha.forEach((label,i)=>{

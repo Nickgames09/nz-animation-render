@@ -48,15 +48,13 @@ jobs:
             sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
           command -v ffprobe
+          python3 scripts/test_nz_geo_color.py
+          node "$NZ/test-direction.mjs"
           [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
           targets=("$PECA")
           if [[ "$PECA" == ambas ]]; then targets=(torre mare); fi
           for p in "${targets[@]}"; do
-            refs=()
-            for old in torre mare escolha; do
-              if [[ "$p" != "$old" ]]; then refs+=(--anterior "$NZ/$old.json"); fi
-            done
-            python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p" "${refs[@]}"
+            python3 "$NZ/preparar.py" "$NZ/$p.json" "provas/$p" --historico-publico
           done
       - name: Mesmo motor original e lockfile para as duas histórias
         run: |
@@ -84,10 +82,20 @@ jobs:
             node kit/bin/toon-pov.mjs export "$f" "out/$p.mp4" --workers 2 2>&1 | tee "out/$p-render.log"
             frames=$(python3 -c 'import json,sys;print(sum(p["frames"] for p in json.load(open(sys.argv[1]))["planos"]))' "$f/roteiro.json")
             test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
+            if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
+              # Canvas SDR sRGB -> YUV BT.709; converter matriz e curva, não só etiquetas.
+              ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-fonte-info.json"
+              python3 scripts/nz_geo_color.py "out/$p.mp4" "out/$p-bt709.mp4"
+              mv "out/$p-bt709.mp4" "out/$p.mp4"
+              test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p.mp4")" = "$frames"
+            fi
             ffprobe -v error -show_streams -of json "out/$p.mp4" >"out/$p-info.json"
             if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
               cp "$NZ/$p.json" "out/$p-peca.json"
-              ffmpeg -v error -i "out/$p.mp4" -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -movflags +faststart "out/$p-celular.mp4"
+              # Limite de arquivo: 120s a 1.1 Mbps + margem para container.
+              rate=3500
+              if (( frames > 900 )); then rate=1100; fi
+              ffmpeg -v error -i "out/$p.mp4" -vf 'scale=720:1280:flags=lanczos' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "out/$p-celular.mp4"
               test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "out/$p-celular.mp4")" = "$frames"
               test "$(stat -c%s "out/$p-celular.mp4")" -le 20000000
             fi
@@ -99,6 +107,18 @@ jobs:
         if: always()
         with:
           name: nz-direcao-${{ github.run_id }}-${{ github.run_attempt }}
-          path: out/
+          path: |
+            out/*.mp4
+            !out/*-celular.mp4
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-revisao-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/
+            !out/*.mp4
+            out/*-celular.mp4
           retention-days: 7
           if-no-files-found: error

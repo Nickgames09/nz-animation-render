@@ -83,6 +83,8 @@ def sincronizar(plan,samples):
             raise ValueError(p['id']+' — '+str(exc)) from exc
         marks[-1][1]=min(marks[-1][1],p['frames']/FPS)
         p['boca']=marks
+        if p.get('escolha') and p.get('escolha_entrada',0)<marks[-1][1]+.08:
+            p['escolha_entrada']=round(marks[-1][1]+.08,4)
     return out
 
 

@@ -23,6 +23,28 @@ class GeoRequestTests(unittest.TestCase):
         for extra in ({"motor":"unknown"},{"modo":"publicar"},{"id":"geo\nTOKEN=1"},{"extra":"secret"},{"schema":True}):
             with self.subTest(extra=extra),self.assertRaises(ValueError):
                 validate_request(ROOT,self.req|extra)
+    def test_episode_bounds_and_mode_match(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); dest=root/"engines/toon-pov/nz"; dest.mkdir(parents=True)
+            plan=json.loads((ROOT/"engines/toon-pov/nz/torre.json").read_text())
+            target=dest/"episodio.json"
+            req=self.req|{"modo":"episodio","peca":"episodio"}
+            for frames,mode,kind,valid in [(1799,"episodio","episodio",False),(1800,"episodio","episodio",True),
+                    (3600,"episodio","episodio",True),(3601,"episodio","episodio",False),
+                    (1800,"prova","episodio",False),(1800,"episodio","prova",False),
+                    (900,"prova","prova",True),(901,"prova","prova",False)]:
+                with self.subTest(frames=frames,mode=mode,kind=kind):
+                    plan["tipo"]=kind
+                    plan["planos"]=[{"frames":frames}]
+                    target.write_text(json.dumps(plan))
+                    if valid:
+                        receipt=validate_request(root,req|{"modo":mode})
+                        self.assertEqual(receipt["frames"],frames)
+                        self.assertFalse(receipt["publicacao"])
+                        self.assertEqual(receipt["estado_audio"],"aguarda_voz_privada")
+                    else:
+                        with self.assertRaises(ValueError):
+                            validate_request(root,req|{"modo":mode})
     def test_missing_piece(self):
         with self.assertRaises(ValueError):
             validate_request(ROOT,self.req|{"peca":"nao-existe"})

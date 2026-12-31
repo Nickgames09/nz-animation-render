@@ -1,22 +1,26 @@
-# Ponte Geo → motor original (provas em revisão)
+# Ponte Geo → fábrica NZ (revisão, nunca publicação)
 
-## Como usar agora
-A Geo não precisa instalar nem executar código de terceiros. Para cada prova inédita, ela escreve a peça JSON seguindo [o contrato e exemplos Toon-POV](NZ-DIRECAO-2D.md) e [torre.json](../engines/toon-pov/nz/torre.json). Envia a peça ao Nicolas/Dot, que valida a direção, confere se o conteúdo pode ficar no repositório público e cria o arquivo `engines/toon-pov/nz/<slug>.json` na branch `integration/nz-geo-bridge`. Só enviar JSON declarativo; nunca credenciais, gravações, código executável ou informação privada.
+## Acesso e operação direta
+A Geo usa o conector GitHub ou navegador autorizado na Muse; se necessário Nicolas autoriza uma vez pela interface segura da Muse. Não enviar senha, token nem gravações no chat/GitHub. Somente o repositório `Nickgames09/nz-animation-render` e a branch `integration/nz-geo-bridge`. A conexão exige permissão de escrita da conta na branch e leitura dos Actions; não concedemos credenciais pela ponte. Um token de repositório não limita sozinho a escrita por branch: mantenha a main protegida e restrinja o conector às operações abaixo; não alterar regras da conta automaticamente.
 
-Após a peça estar presente, o operador confirma o pedido com [EXEMPLO.json](../geo/queue/EXEMPLO.json) como modelo:
+1. Leia [contrato de direção](NZ-DIRECAO-2D.md), `engines/toon-pov/nz/` e histórico. Crie um JSON de direção original (sem áudio, segredos, executáveis), com `tipo: "episodio"` para 60–120s, ou `tipo: "prova"` para até 30s. Use 30 fps.
+2. Salve `engines/toon-pov/nz/<slug>.json` na branch de testes. O endpoint GitHub Contents API aceita GET e PUT com ref/branch, conteúdo Base64 e SHA anterior (se atualizar). Não usar a branch padrão.
+3. Atualize `geo/queue/request.json` após existir a peça:
+   `{"schema":1,"id":"geo-episodio-001","motor":"toon-pov","peca":"<slug>","modo":"episodio"}`.
+   Troque o ID a cada pedido, aguarde o render anterior. Apenas push nesse arquivo, nessa branch, dispara o Actions.
+4. Abra a execução correspondente ao commit e baixe os artifacts de master e revisão. O recibo contém SHA-256 exato da peça, quadros e estado de áudio. O master corrigido é Full HD BT.709; o proxy 720p cabe no limite de envio, sem voz. QA artístico continua pendente.
+5. Para dublagem original por CPU, atualize `geo/voice/request.json`: copiar schema do pedido atual, descrever personagens fictícios, falas e tempos em quadros. O workflow separado usa Chatterbox PT-BR oficial + Qwen3 VoiceDesign; não recebe referência humana. Áudios sintéticos em artefatos temporários de 3 dias, nunca commitados. **Artefatos do repo público podem ser acessíveis a usuários GitHub: não envie voz privada da Geo nem dados pessoais.** Os modelos oficiais ficam em cache; tempo de síntese/RTF por fala é medido. A descrição funciona como design de voz no Qwen; Chatterbox oferece voz base e modulação expressiva, não dois timbres garantidos. Fazer QA auditivo de identidade, sotaque e duração.
+6. Após Nicolas escolher as vozes, baixar a pasta de WAVs, música própria/licenciada e efeitos sincronizados. Fora do checkout, executar:
+   `python3 pipeline/scripts/nz_geo_voice.py preparar direcao.json /pasta-privada/falas /pasta-privada/sync`.
+   Regravar **somente** `direcao-sync.json` no mesmo caminho da peça (conteúdo exato, com autorização de Nicolas); atualizar o pedido para renderizar marcas de boca reais. Pista seca, recibo privado, gravações e fontes de áudio nunca entram no Git. Marcas de energia não equivalem a visemas fonéticos.
+7. Com master mudo BT.709 e recibo do Actions correspondentes à direção sincronizada, finalizar localmente:
+   `python3 pipeline/scripts/nz_geo_voice.py finalizar /pasta-privada/sync master.mp4 geo-receipt.json musica.wav efeitos.wav /pasta-privada/entrega`.
+   Música atenuada 18 dB abaixo da voz, efeitos 10 dB abaixo, ducking e -14 LUFS com pico ≤-1 dBTP medidos; bloqueia discrepância de hash, áudio e QA. Nada de música sem direitos.
 
-```json
-{"schema":1,"id":"geo-teste-01","motor":"toon-pov","peca":"torre","modo":"prova"}
-```
+## Regras
+Somente runner CPU padrão do repositório público; nenhuma API de inferência paga. QA de originalidade compara todas as peças declarativas existentes e referências, sem substituir revisão criativa. Revisão técnica não autoriza publicar, agendar ou mesclar. Novos motores entram somente após prova visual aprovada individualmente: Roundfolk (rota existente), corpo-por-dentro, cartoon-3d e demais catálogo ainda não homologados nesta ponte.
 
-Apenas o commit explícito em `geo/queue/request.json`, nessa branch específica, dispara o workflow de direção já existente pelo evento push. O arquivo EXEMPLO não dispara nada. Não requer merge na main, nova API paga ou login no ambiente da Geo. O operador precisa de acesso de escrita autorizado no GitHub; esta ponte não concede automaticamente credenciais à Geo. Um pedido por vez, identificador novo a cada pedido.
-
-## Entrega e limites
-O workflow confere o contrato, usa o pin/lockfile e renderer original, verifica frames e movimento e disponibiliza artifact com MP4 vertical nativo, proxy mudo 720×1280 de até 20 MB, folha, logs, fonte JSON e recibo do pedido com hash. O proxy é para revisão/dublagem, não substitui o master. Nenhuma postagem ou release automática.
-
-Por segurança e custo, esta primeira rota aceita uma prova Toon-POV de até 30 s (900 frames) por pedido. O episódio ≥60 s, dublagem, QA artístico e aprovação final ainda exigem a evolução do contrato de produção. Roundfolk, Reel e demais motores serão conectados via suas próprias rotas quando validados. Não declarar a Geo autônoma até ela conseguir entregar uma peça nova e receber o render sem improvisar o motor.
-
-Runner ubuntu-24.04 padrão do repositório público; nenhuma credencial particular, nova dependência, serviço pago ou instalação na máquina de Nicolas. O checkout tem permissão de leitura. O fluxo recebe uma peça por vez, usa as mesmas guardas do motor e não altera a main.
-
-## Prova ponta a ponta — 31/12/2026
-[Actions 52867986517](https://github.com/Nickgames09/nz-animation-render/actions/runs/52867986517) recebeu geo-smoke-20261231, validou e renderizou a peça existente torre no Toon-POV original. Sucesso em todas as etapas; 360 quadros nativos, 1080×1920, 30 fps, 12 s, 66 s de exportação. Master 22.541.274 bytes; proxy 720×1280, mesmo tempo/quadros, 2.854.513 bytes (mudo). ZIP 25.801.342 bytes, CRC íntegro e SHA-256 da peça confere com recibo. Sem alerta freeze/black, sem aprovação artística. Isto comprova a ponte intermediada, não autonomia direta da conta Geo nem episódio completo. Não repetir esta prova; o próximo pedido deve ser peça inédita escrita pela Geo.
+## Evidência anterior
+- [Actions 52867986517](https://github.com/Nickgames09/nz-animation-render/actions/runs/52867986517): torre 12s, 360 frames, 66s, prova de transporte.
+- [Actions 52873510730](https://github.com/Nickgames09/nz-animation-render/actions/runs/52873510730): primeira peça inédita da Geo, sino-v2, 22,2s, 666 frames, 128s de exportação, QA técnico passou. Dot intermediou a escrita. Original sem voz e matriz bt470bg.
+- Ep. 1: A classe que ninguém vê, 79s/2370 quadros/18 planos, 17 falas. Direção local validada, ajustes visuais sem alterar história e falas. Execução, escolha de vozes, mix e QA artístico ainda pendentes.

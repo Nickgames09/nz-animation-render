@@ -1,0 +1,64 @@
+name: NZ • Vozes originais Geo (CPU)
+on:
+  push:
+    branches:
+      - integration/nz-geo-bridge
+    paths:
+      - geo/voice/request.json
+permissions:
+  contents: read
+jobs:
+  voz:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.ref == 'refs/heads/integration/nz-geo-bridge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chatterbox, qwen]
+    env:
+      HF_HOME: /home/runner/.cache/nz-hf-${{ matrix.motor }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Conferir pedido declarativo
+        run: |
+          python3 pipeline/scripts/test_nz_geo_tts.py
+          python3 pipeline/scripts/nz_geo_tts.py geo/voice/request.json --motor ${{ matrix.motor }} --saida out-voz --validar
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HOME }}/hub
+          key: nz-geo-voice-v1-${{ runner.os }}-${{ matrix.motor }}-b3952f18-5ecdb673
+      - name: Instalar dependências CPU (runner efêmero)
+        run: |
+          set -euo pipefail
+          python -m pip install -q --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchaudio==2.8.0
+          if [[ "${{ matrix.motor }}" == chatterbox ]]; then
+            # Loader oficial do Space pt-BR, fixado em revisão; sem Gradio/CUDA.
+            python -m pip install -q --no-cache-dir numpy==1.26.0 resampy==0.4.3 librosa==0.10.0 s3tokenizer transformers==4.46.3 diffusers==0.29.0 omegaconf==2.3.0 resemble-perth==1.0.1 silero-vad==5.1.2 conformer==0.3.2 safetensors==0.5.3 huggingface_hub soundfile
+          else
+            python -m pip install -q --no-cache-dir -r pipeline/requirements/qwen.txt
+            if ! command -v sox >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq sox; fi
+          fi
+          python -c "import torch; assert not torch.cuda.is_available(); print(torch.__version__)"
+      - name: Sintetizar as falas e medir tempo real por plano
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM 35m python pipeline/scripts/nz_geo_tts.py geo/voice/request.json --motor ${{ matrix.motor }} --saida out-voz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-voz-${{ matrix.motor }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out-voz/
+          retention-days: 3
+          if-no-files-found: warn

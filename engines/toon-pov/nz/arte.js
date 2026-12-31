@@ -1,5 +1,6 @@
 // Adereços e cenografia próprios sobre o painter e as camadas do toon-pov.
-import {follow, bounce, idle} from './nz-motion.mjs';
+import {follow, bounce, idle, overlap} from './nz-motion.mjs';
+import {sceneObject} from './direction.mjs';
 const {paint,ellipse,circle,rect,rrect,poly,line,vgrad,glow}=TOON.core;
 const pi=Math.PI, tau=2*pi, ink='#261d3e', gold='#ffcb60';
 function shape(c,p,fill,k=.82) {paint(c,p,{fill,ink:k,shade:.27,soft:0,rim:.36});}
@@ -37,9 +38,50 @@ export const props={
     disc(c,0,-22,11,gold);disc(c,0,-22,7,'#762c31');disc(c,0,-22,4,'#31ffd4');
     glow(c,0,-22,13,'#39ffda',.5+.24*Math.sin(t*9));
   },
+  chave_roxa(c,t){
+    box(c,-2.8,-19,5.6,39,'#a68afa');box(c,-2,13,13,5,'#bb9cff');box(c,5,9,5,9,'#d2acff');
+    disc(c,0,-24,13,'#9865e8');disc(c,0,-24,8,'#30204c');disc(c,0,-24,5,'#dcbbff');
+    glow(c,0,-24,19,'#bf7eff',.5+.22*Math.sin(t*9));
+  },
+  pocao(c,t){
+    box(c,-5,-23,10,11,'#ce9f72',2);
+    box(c,-7,-16,14,7,'#4e4868',2);
+    shape(c,ellipse(0,2,13,16),'#a6e7e8');
+    shape(c,ellipse(0,5,10,11),'#e75b9d',.3);
+    disc(c,-4,0,2,'#ffeff9',0);disc(c,4,5,2+idle(t,.7,1.1),'#ffceec',.3);
+    glow(c,0,6,17,'#f975c8',.45);
+  },
+  mapa(c,t){
+    box(c,-24,-18,48,36,'#f6d798',4);
+    box(c,-26,-19,5,38,'#b47b50',2);box(c,21,-19,5,38,'#b47b50',2);
+    stroke(c,[[-16,-10],[-6,-5],[-1,8],[11,5],[17,-7]],'#8b527c',1.7);
+    disc(c,-16,-10,2.8,'#21a3a7');spark(c,17,-7,4,'#b76df4');
+    glow(c,17,-7,9,'#d7a0ff',.35+.2*Math.sin(t*5));
+  },
+  simbolo(c,t){
+    glow(c,0,0,13,'#bc68ff',.55+.25*Math.sin(t*6));
+    disc(c,0,0,7,'#643d94');
+    spark(c,0,0,9,'#eecaff');
+    disc(c,0,0,2.8,'#fff4ff',0);
+  },
   luneta(c){
-    box(c,-3,-22,6,34,'#70353c');box(c,-5,-27,10,17,'#e7a84b');
-    box(c,-6,-27,12,4,gold);box(c,-4,9,8,4,gold);
+    // Tubo telescópico comprido com três segmentos, aros e lente azul.
+    box(c,-4,-22,8,40,'#5c3444',1);
+    box(c,-5,-32,10,28,'#a76638',1.5);box(c,-7,-38,14,13,'#da9e46',1.5);
+    box(c,-8,-40,16,4,gold,1);shape(c,ellipse(0,-40,7,3),'#285b81',.9);
+    stroke(c,[[-4,-41],[0,-42],[4,-40]],'#b5eafa',1.5);
+    box(c,-6,12,12,5,'#d2a456',1.5);
+  },
+  sino(c,t){
+    const sway=.19*Math.sin(t*8)*Math.exp(-t*.65);
+    group(c,0,0,sway,()=>{
+      box(c,-4,-39,8,11,'#76513d',2);
+      shape(c,poly([[-4,-29],[-12,-22],[-15,-10],[-19,1],[-24,6],[24,6],[19,1],[15,-10],[12,-22],[4,-29]]),'#f0b843');
+      shape(c,ellipse(0,6,24,6),'#a36731',.9);
+      shape(c,ellipse(0,7,18,3.4),'#583849',.6);
+      disc(c,5*Math.sin(t*9),12,6,'#ffe1a0');
+      stroke(c,[[-7,-23],[-11,-9],[-15,1]],'#ffedab',2);
+    });
   }
 };
 function city(S,p){
@@ -166,6 +208,26 @@ function ship(S,p){
     for(let i=-2;i<=2;i++)disc(c,i*30,13,2.6,gold);
   },{depth:.97});
 }
+function bridge(S,p){
+  sea(S,{...p,fundo:'baia'});
+  S.draw(c=>{
+    box(c,-360,-5,720,18,'#8a644e',2);
+    box(c,-360,-10,720,5,'#e7ae69',2);
+    for(let x=-340;x<=350;x+=48){
+      box(c,x,-52,9,46,'#604d58',2);
+      stroke(c,[[x,-45],[x+48,-38]],'#ffcc83',2.3);
+      stroke(c,[[x+3,11],[x-13,66]],'#4d4856',4);
+    }
+  },{depth:.90});
+}
+function fallingSky(S){
+  S.draw((c,t)=>{
+    for(let i=0;i<16;i++){
+      const x=i*29%180-90, y=((i*49-210*t)%430+430)%430-230;
+      stroke(c,[[x,y],[x-4,y-33]],'#d7f1ff',1.8);
+    }
+  },{depth:.88});
+}
 function whale(S,p){
   S.draw((c,t)=>{
     const h=follow(t,0,.65,1,15)+bounce(t,.67,5,2);
@@ -179,13 +241,33 @@ function whale(S,p){
     });
   },{depth:.93})
 }
+function syncPulse(t,duration){
+  return overlap(t,0,duration,Math.min(.25,duration/3),Math.min(.55,duration/3));
+}
 export function stage(S,p){
-  const set={galeria:gallery,selo:seal,torre:workshop,telhados:city,baia:sea,nuvens:sea,olho:sea}[p.fundo];
+  const set={galeria:gallery,selo:seal,torre:workshop,telhados:city,baia:sea,nuvens:sea,olho:sea,ponte:bridge}[p.fundo];
   if(!set)throw Error('Cenário desconhecido');
   set(S,p);
   if(p.fundo==='olho')whale(S,p);
+  else if(p.queda)fallingSky(S);
   else if(['baia','nuvens'].includes(p.fundo))ship(S,p);
-  else if(p.fundo!=='selo')floor(S);
+  else if(!['selo','ponte'].includes(p.fundo))floor(S);
+  const object=sceneObject(p);
+  if(object)S.draw((c,t)=>{
+    const k=syncPulse(t,S.dur);
+    c.save();c.translate(object.x,object.y);
+    c.scale(object.escala,object.escala);
+    if(object.nome==='sino'){
+      for(let i=0;i<3;i++){
+        const phase=(t*.8+i/3)%1;
+        c.save();c.globalAlpha=(1-phase)*k*.64;
+        c.strokeStyle='#ffdb70';c.lineWidth=2;
+        c.beginPath();c.arc(0,-9,28+phase*65,0,tau);c.stroke();c.restore();
+      }
+      glow(c,0,-10,40, gold,.24+.38*k);
+    }
+    props[object.nome](c,t);c.restore();
+  },{depth:.96});
   S.draw((c,t)=>{
     for(let i=0;i<32;i++){
       const x=(i*101+t*11)%340-170,y=60-(i*61+t*21)%370;
@@ -268,7 +350,7 @@ function seal(S,p){
         disc(c,56*Math.sin(a),y-56*Math.cos(a),4.8,t>.046*i?gold:'#233051',.55);
       }
       glow(c,0,y,52,'#43dfcf',.66);
-      group(c,0,y+7,-.65+follow(t,0,1,.1,1.17),()=>{c.scale(1.35,1.35);props.chave(c,t)});
+      if(!sceneObject(p))group(c,0,y+7,-.65+follow(t,0,1,.1,1.17),()=>{c.scale(1.35,1.35);props.chave(c,t)});
     }
   },{depth:.91});
   if(p.esquecer) S.layer(1.74,(c,t,k)=>{

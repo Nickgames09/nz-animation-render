@@ -1,0 +1,1278 @@
+{
+  "titulo": "Nick Ep. 1 — A classe que ninguém vê",
+  "tema": "Nick acorda num RPG, recebe a quest da ponte, acha uma chave roxa ligada à classe secreta e precisa decidir usar ou guardar",
+  "motor": "toon-pov",
+  "tipo": "episodio",
+  "planos": [
+    {
+      "id": "acorda",
+      "frames": 120,
+      "acao": "acordar_no_jogo",
+      "fundo": "telhados",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "in"
+      },
+      "texto": "Acordei num jogo?!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "down",
+          "expr": "surprised",
+          "turn": 0.1,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "surprised"
+            ],
+            [
+              1.1,
+              "pose",
+              "down",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.1,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "nivel": [
+        0
+      ]
+    },
+    {
+      "id": "classe",
+      "frames": 120,
+      "acao": "ver_classe_oculta",
+      "fundo": "olho",
+      "look": "lamp",
+      "camera": {
+        "plano": "xcu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Minha classe é ???",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "fist",
+          "expr": "shock",
+          "turn": 0,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "shock"
+            ],
+            [
+              1.1,
+              "pose",
+              "fist",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "hud": [
+        "CLASSE",
+        "???"
+      ]
+    },
+    {
+      "id": "mira",
+      "frames": 135,
+      "acao": "mira_apresenta",
+      "fundo": "galeria",
+      "look": "lamp",
+      "camera": {
+        "plano": "cu",
+        "move": "left",
+        "detalhe": true
+      },
+      "texto": "Sou Mira. Nível cinco.",
+      "destaque": 3,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "hips",
+          "expr": "smug",
+          "turn": -0.25,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "smug"
+            ],
+            [
+              1.1,
+              "pose",
+              "hips",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.25,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "quest",
+      "frames": 135,
+      "acao": "receber_quest",
+      "fundo": "galeria",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "right"
+      },
+      "texto": "Protege a ponte.",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "angry",
+          "turn": 0.2,
+          "x": -34,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "angry"
+            ],
+            [
+              1.1,
+              "pose",
+              "crossed",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.2,
+              0.35
+            ]
+          ]
+        },
+        {
+          "id": "nick",
+          "pose": "down",
+          "expr": "worried",
+          "turn": -0.2,
+          "x": 34,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "worried"
+            ],
+            [
+              1.1,
+              "pose",
+              "down",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.2,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "corrida",
+      "frames": 150,
+      "acao": "correr_ponte",
+      "fundo": "ponte",
+      "look": "dusk",
+      "camera": {
+        "plano": "ms",
+        "move": "right",
+        "seguir": true
+      },
+      "texto": "Já vou, já vou!",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "run",
+          "expr": "angry",
+          "turn": 0.5,
+          "x": -52,
+          "atuacao": [
+            [
+              0,
+              "correr",
+              58,
+              1.7
+            ],
+            [
+              1.8,
+              "olhar",
+              [
+                -0.7,
+                0.6
+              ]
+            ],
+            [
+              2.2,
+              "rosto",
+              "shock",
+              0.18
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "eco",
+      "frames": 120,
+      "acao": "ouvir_perigo",
+      "fundo": "ponte",
+      "look": "night",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Ouviu isso?",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hands-up",
+          "expr": "shock",
+          "turn": 0,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "shock"
+            ],
+            [
+              1.1,
+              "pose",
+              "hands-up",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "selo",
+      "frames": 120,
+      "acao": "selo_acende",
+      "fundo": "selo",
+      "look": "night",
+      "camera": {
+        "plano": "fs",
+        "move": "out",
+        "caixa": [
+          -110,
+          -180,
+          110,
+          -20
+        ]
+      },
+      "texto": "O selo acendeu!",
+      "destaque": 2,
+      "atores": [],
+      "efeito": "faísca",
+      "tremor": 0.8
+    },
+    {
+      "id": "chave",
+      "frames": 135,
+      "acao": "achar_chave",
+      "fundo": "torre",
+      "look": "lamp",
+      "camera": {
+        "plano": "mcu",
+        "move": "left"
+      },
+      "texto": "Uma chave roxa!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hold-one",
+          "expr": "grin",
+          "turn": 0.15,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "grin"
+            ],
+            [
+              1.1,
+              "pose",
+              "hold-one",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.15,
+              0.35
+            ]
+          ],
+          "objeto": "chave_roxa",
+          "opcoes": {
+            "dx": 34,
+            "y": 34
+          }
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "hud": [
+        "CHAVE",
+        "×1"
+      ]
+    },
+    {
+      "id": "aviso",
+      "frames": 120,
+      "acao": "mira_avisa",
+      "fundo": "torre",
+      "look": "night",
+      "camera": {
+        "plano": "cu",
+        "move": "right",
+        "detalhe": true
+      },
+      "texto": "Não usa ainda!",
+      "destaque": 1,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "chest",
+          "expr": "angry",
+          "turn": 0.25,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "angry"
+            ],
+            [
+              1.1,
+              "pose",
+              "chest",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.25,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "queda",
+      "frames": 135,
+      "acao": "cair_nuvens",
+      "fundo": "nuvens",
+      "look": "dusk",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "Eu tô caindo!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hands-up",
+          "expr": "shock",
+          "turn": 0,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "shock"
+            ],
+            [
+              1.1,
+              "pose",
+              "hands-up",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "nivel": [
+        0
+      ],
+      "queda": 75
+    },
+    {
+      "id": "resgate",
+      "frames": 135,
+      "acao": "mira_resgata",
+      "fundo": "nuvens",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "left"
+      },
+      "texto": "Segura minha mão!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "reach",
+          "expr": "worried",
+          "turn": 0.25,
+          "x": -32,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.65,
+                -0.25
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "worried"
+            ],
+            [
+              1.1,
+              "pose",
+              "reach",
+              0.4,
+              {
+                "dx": 46,
+                "dy": -24,
+                "hand": "palm"
+              }
+            ],
+            [
+              1.9,
+              "rosto",
+              "smile",
+              0.35
+            ]
+          ],
+          "opcoes": {
+            "dx": 46,
+            "dy": -24,
+            "hand": "palm"
+          }
+        },
+        {
+          "id": "nick",
+          "pose": "reach",
+          "expr": "sad",
+          "turn": -0.25,
+          "x": 32,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.65,
+                -0.25
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "worried"
+            ],
+            [
+              1.1,
+              "pose",
+              "reach",
+              0.4,
+              {
+                "dx": 46,
+                "dy": -24,
+                "hand": "palm"
+              }
+            ],
+            [
+              1.9,
+              "rosto",
+              "smile",
+              0.35
+            ]
+          ],
+          "opcoes": {
+            "dx": 46,
+            "dy": -24,
+            "hand": "palm"
+          }
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ]
+    },
+    {
+      "id": "xp",
+      "frames": 120,
+      "acao": "ganhar_xp",
+      "fundo": "telhados",
+      "look": "morning",
+      "camera": {
+        "plano": "ms",
+        "move": "in"
+      },
+      "texto": "Ganhei quarenta XP!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "fist",
+          "expr": "grin",
+          "turn": 0.1,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "grin"
+            ],
+            [
+              1.1,
+              "pose",
+              "fist",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.1,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "nivel": [
+        0,
+        1
+      ],
+      "hud": [
+        "+40",
+        "XP"
+      ]
+    },
+    {
+      "id": "pocao",
+      "frames": 120,
+      "acao": "receber_pocao",
+      "fundo": "galeria",
+      "look": "lamp",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Poção. Guarda bem.",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "hold-one",
+          "expr": "smirk",
+          "turn": -0.2,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "smirk"
+            ],
+            [
+              1.1,
+              "pose",
+              "hold-one",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.2,
+              0.35
+            ]
+          ],
+          "objeto": "pocao"
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "hud": [
+        "POÇÃO",
+        "×1"
+      ]
+    },
+    {
+      "id": "mapa",
+      "frames": 135,
+      "acao": "mapa_abre",
+      "fundo": "galeria",
+      "look": "lamp",
+      "camera": {
+        "plano": "fs",
+        "move": "in"
+      },
+      "texto": "O mapa abriu!",
+      "destaque": 2,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "hold-both",
+          "expr": "surprised",
+          "turn": 0,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "surprised"
+            ],
+            [
+              1.1,
+              "pose",
+              "hold-both",
+              0.4,
+              {
+                "w": 41,
+                "y": -12
+              }
+            ],
+            [
+              1.7,
+              "virar",
+              0,
+              0.35
+            ]
+          ],
+          "objeto": "mapa",
+          "opcoes": {
+            "w": 41,
+            "y": -12
+          }
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "efeito": "faísca",
+      "hud": [
+        "MAPA",
+        "ABERTO"
+      ]
+    },
+    {
+      "id": "simbolo",
+      "frames": 135,
+      "acao": "simbolo_mao",
+      "fundo": "olho",
+      "look": "night",
+      "camera": {
+        "plano": "mcu",
+        "move": "left",
+        "detalhe": true
+      },
+      "texto": "Isso tá na minha mão!",
+      "destaque": 4,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "fist",
+          "expr": "worried",
+          "turn": 0,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "worried"
+            ],
+            [
+              1.1,
+              "pose",
+              "fist",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0,
+              0.35
+            ]
+          ],
+          "objeto": "simbolo"
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "hud": [
+        "CLASSE",
+        "???"
+      ]
+    },
+    {
+      "id": "preco",
+      "frames": 150,
+      "acao": "revelar_preco",
+      "fundo": "torre",
+      "look": "night",
+      "camera": {
+        "plano": "cu",
+        "move": "in",
+        "detalhe": true
+      },
+      "texto": "Usar apaga seu nível.",
+      "destaque": 3,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "tired",
+          "turn": -0.2,
+          "x": 0,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "tired"
+            ],
+            [
+              1.1,
+              "pose",
+              "crossed",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.2,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "hud": [
+        "CUSTO",
+        "NÍVEL"
+      ]
+    },
+    {
+      "id": "duvida",
+      "frames": 135,
+      "acao": "nick_decide",
+      "fundo": "telhados",
+      "look": "dusk",
+      "camera": {
+        "plano": "ms",
+        "move": "right"
+      },
+      "texto": "E se eu guardar?",
+      "destaque": 3,
+      "atores": [
+        {
+          "id": "nick",
+          "pose": "down",
+          "expr": "sad",
+          "turn": 0.2,
+          "x": -30,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "sad"
+            ],
+            [
+              1.1,
+              "pose",
+              "down",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.2,
+              0.35
+            ]
+          ]
+        },
+        {
+          "id": "mira",
+          "pose": "hips",
+          "expr": "worried",
+          "turn": -0.2,
+          "x": 30,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "worried"
+            ],
+            [
+              1.1,
+              "pose",
+              "hips",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.2,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "fala": "nick",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "nivel": [
+        1
+      ]
+    },
+    {
+      "id": "fecho",
+      "frames": 150,
+      "acao": "voto_final",
+      "fundo": "galeria",
+      "look": "morning",
+      "camera": {
+        "plano": "ws",
+        "move": "out"
+      },
+      "texto": "USAR ou GUARDAR?",
+      "destaque": 0,
+      "atores": [
+        {
+          "id": "mira",
+          "pose": "crossed",
+          "expr": "smirk",
+          "turn": -0.15,
+          "x": -34,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "smirk"
+            ],
+            [
+              1.1,
+              "pose",
+              "crossed",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              -0.15,
+              0.35
+            ]
+          ]
+        },
+        {
+          "id": "nick",
+          "pose": "hold-one",
+          "expr": "grin",
+          "turn": 0.15,
+          "x": 34,
+          "atuacao": [
+            [
+              0.1,
+              "olhar",
+              [
+                0.7,
+                -0.7
+              ]
+            ],
+            [
+              0.6,
+              "rosto",
+              "grin"
+            ],
+            [
+              1.1,
+              "pose",
+              "hold-one",
+              0.4
+            ],
+            [
+              1.7,
+              "virar",
+              0.15,
+              0.35
+            ]
+          ],
+          "objeto": "chave_roxa",
+          "opcoes": {
+            "dx": 34,
+            "y": 34
+          }
+        }
+      ],
+      "fala": "mira",
+      "boca": [
+        [
+          0.15,
+          0.85
+        ],
+        [
+          1,
+          1.9
+        ]
+      ],
+      "escolha": [
+        "USAR",
+        "GUARDAR"
+      ],
+      "escolha_entrada": 2.4
+    }
+  ]
+}

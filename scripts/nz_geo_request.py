@@ -7,7 +7,7 @@ from pathlib import Path
 
 KEYS = {"schema", "id", "motor", "peca", "modo"}
 SLUG = re.compile(r"[a-z][a-z0-9_-]{0,45}\Z")
-MAX_FRAMES = 900  # 30 s of proof at native 30 fps
+FRAME_LIMITS = {"prova": (1, 900), "episodio": (1800, 3600)}  # 30 fps; episodes 60–120s
 
 
 def validate_request(root, req):
@@ -15,8 +15,8 @@ def validate_request(root, req):
         raise ValueError("Pedido deve conter exatamente schema, id, motor, peca e modo")
     if type(req["schema"]) is not int or req["schema"] != 1:
         raise ValueError("Schema desconhecido")
-    if req["motor"] != "toon-pov" or req["modo"] != "prova":
-        raise ValueError("Nesta ponte, somente prova Toon-POV; produção/publicação bloqueadas")
+    if req["motor"] != "toon-pov" or not isinstance(req["modo"], str) or req["modo"] not in FRAME_LIMITS:
+        raise ValueError("Nesta ponte, apenas prova ou episódio Toon-POV em revisão; publicação bloqueada")
     for key in ("id", "peca"):
         if not isinstance(req[key], str) or not SLUG.fullmatch(req[key]):
             raise ValueError(f"{key}: slug inválido")
@@ -31,8 +31,8 @@ def validate_request(root, req):
     data = source.read_bytes()
     try:
         piece = json.loads(data)
-        if piece["tipo"] != "prova" or piece["motor"] != "toon-pov":
-            raise ValueError("Peça deve usar o contrato de prova Toon-POV")
+        if piece["tipo"] != req["modo"] or piece["motor"] != "toon-pov":
+            raise ValueError("Tipo e motor da peça precisam coincidir com o pedido Toon-POV")
         shots = piece["planos"]
         if not isinstance(shots, list) or not shots:
             raise ValueError("Planos ausentes")
@@ -42,12 +42,13 @@ def validate_request(root, req):
         frames = sum(counts)
     except (KeyError, TypeError, json.JSONDecodeError) as exc:
         raise ValueError("Peça JSON inválida") from exc
-    if not 1 <= frames <= MAX_FRAMES:
-        raise ValueError("Prova limitada a 900 quadros / 30 s")
+    minimum, maximum = FRAME_LIMITS[req["modo"]]
+    if not minimum <= frames <= maximum:
+        raise ValueError(f"{req['modo']}: duração precisa estar entre {minimum} e {maximum} quadros")
     return {
         **req, "frames":frames, "fps":30,
         "sha256_peca":hashlib.sha256(data).hexdigest(),
-        "publicacao":False,
+        "publicacao":False, "estado_audio":"aguarda_voz_privada",
     }
 
 
