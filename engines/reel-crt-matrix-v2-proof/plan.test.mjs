@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import './plan.js';
+const p=NZ_CRT_PLAN;
+test('9s, 540 samples, 3 continuous native beats',()=>{assert.equal(p.duration*p.fps,540);let x=0;for(const b of p.beats){assert.equal(b.t,x);x+=b.d;}assert.equal(x,9);});
+test('forward continuous native movement and exact reverse-order seeking',()=>{let states=Array.from({length:540},(_,i)=>p.at(i/60));for(let i=539;i>=0;i--){assert.deepEqual(states[i],p.at(i/60));if(i)assert.ok(states[i].x>=states[i-1].x&&Math.hypot(states[i].x-states[i-1].x,states[i].y-states[i-1].y)<3);}});
+test('fish silhouette and moving tail remain completely framed, away from HUD',()=>{for(let i=0;i<540;i++){const q=p.at(i/60);assert.ok(q.x-q.r*1.85>28&&q.x+q.r*1.2<692&&q.y-q.r*.90>240&&q.y+q.r*.9<990,JSON.stringify(q));}});
+test('continuous tail and scan phase, story progress monotonic',()=>{let prev=0;for(let i=0;i<540;i++){let q=p.at(i/60);assert.ok(q.progress>=prev&&q.progress<=1&&Math.abs(q.tail)<=1);prev=q.progress;}assert.ok(p.at(8.999).progress>.99);});
+import fs from 'node:fs';import vm from 'node:vm';
+test('native kit accepts the three-beat original scene',()=>{const c={document:{readyState:'loading'},addEventListener:()=>{},Path2D:class{constructor(){return new Proxy({}, {get:()=>()=>{}});}}};c.window=c;vm.createContext(c);for(const f of ['plan.js','story-kit.js','scene.js'])vm.runInContext(fs.readFileSync(new URL(f,import.meta.url),'utf8'),c,{filename:f});assert.equal(c.STORY.duration,9);assert.equal(c.STORY.beats.length,3);assert.equal(typeof c.nzState,'function');});
+test('low-luma field maps separately from luminous foreground and bloom remains restrained',()=>{const s=fs.readFileSync(new URL('scene.js',import.meta.url),'utf8');assert.match(s,/v < \.28 \? 4 : 3 \+ Math\.round\(v \* 6\)/);assert.match(s,/RS\.bloom\(g,\.26/);});
