@@ -1,0 +1,42 @@
+{
+  "fps": 60,
+  "expected_frame_count": 360,
+  "require_frame_index": true,
+  "dimensions": 2,
+  "actors": {
+    "actor": {
+      "max_speed": 0.2,
+      "max_accel": 1,
+      "ground_y": 0,
+      "contact_tolerance": 0.005,
+      "plant_speed": 0.01,
+      "contact_required": {
+        "start": 0,
+        "end": 6
+      },
+      "max_pose_rate": 2,
+      "pose_required": {
+        "start": 1.3,
+        "end": 2.3,
+        "min_change": 0.00001,
+        "hold_max": 0.2
+      }
+    },
+    "token": {
+      "max_speed": 0.8,
+      "max_accel": 5,
+      "max_braking": 5
+    },
+    "barrier": {}
+  },
+  "pairs": [
+    {
+      "a": "token",
+      "b": "barrier",
+      "world": "separate",
+      "world_overlap_tolerance": 0.005,
+      "screen": "forbid",
+      "max_occluded": 0
+    }
+  ]
+}
