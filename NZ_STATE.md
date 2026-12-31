@@ -62,3 +62,5 @@
 - City night glow Bondinho: run 52995439517 Success, 600/600 quadros únicos 10s 60fps nativo, 12/599 near-still, strict gate zero freeze/black, 104s, 2,89MB, técnica OK arte pendente. Ver docs/NZ-REEL-CITY-BONDINHO.md.
 
 - Shape morph V1 bloqueada: run 52996478248 Failure strict freeze 2,217–3,083s, 576f únicos 9,6s 60fps, 84s render, near-still 188/575. Não entregar/retentar automaticamente. Ver docs/NZ-REEL-SHAPE-METAMORFOSE.md.
+
+- Shape Morph V2: run 52997256947 Success, strict gate zero freeze/black, 576/576 únicos, 60fps nativo, near-still 188→43/575, 113s, 2,447MB, mesma peça. V1 bloqueada; V2 arte pendente. Ver docs/NZ-REEL-SHAPE-METAMORFOSE-V2.md.
