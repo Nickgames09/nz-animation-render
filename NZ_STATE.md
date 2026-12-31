@@ -30,3 +30,5 @@
 - Jardim V2, run 52977108738 Success: 376s de render (V1 210s), master/proxy 270f/9s BT.709, íntegros/mudos; freeze e preto sem alerta. Macro mais legível, fundo repetitivo e legenda tangencia semente: revisão artística pendente. Sem merge/publicação.
 
 - Jardim V3 em revisão do ritmo: 399f/13,3s, câmera casada, transições suaves, continuidade semente–raízes–flor, 15 poses/s e legenda em faixa segura. Quatro fundos em cache nativo do kit; teste local 108 amostras e contratos de transição/câmera PASS. Render/QA real pendentes. Sem merge/publicação.
+
+- Jardim V3, run 52979123244 Success: 160s de render (-57,4% vs V2, uma execução cada), 399f/13,3s, BT.709, master/proxy íntegros e mudos; 27 quadros revisados, legenda segura e fecho pausado. Alerta baixa atividade 2,1–2,833s, hashes distintos; QA artístico pendente. Sem merge/publicação.
