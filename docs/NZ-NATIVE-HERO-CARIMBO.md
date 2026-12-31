@@ -17,3 +17,20 @@ bandeja só desloca com folga, eixo telescópico positivo. QA real valida
 BT.709, frames únicos, sem black/freeze. QA artístico/homologação pendentes;
 não publica, agenda ou mescla. O render é uma prova visual de estilo,
 não um episódio de produção nem engenharia de prensa real.
+
+## V2 dirigida após falha em seek
+V1 `53016582654` bloqueou antes de render. Diagnóstico único
+`53017377935` reproduziu frame 350 frio: PNG e RGBA divergiram
+(512306 pixels, Δ máximo 54, média 0,22749/255, caixa tela inteira),
+com matrizes idênticas. Todas cinco séries posteriores, inclusive
+baseline normal repetido, foram pixel-exatas. Evidência de transiente de
+partida, não prova que GPU, grain ou gl.finish seja a causa específica.
+V2 conserva arte, timeline, motor, pin e gates. A única correção é
+prewarm explícito no HTML gerado via contrato de prontidão do template:
+os oito estados [0,1,80,236,237,350,478,479], em ida e volta, são
+renderizados/PNG lidos, incluindo selo visível; só então __ready=true.
+Isso ocorre tanto na nova página de seek como na nova página de export.
+Os 16 seeks de preparo NÃO contam como quadros exportados. O teste
+exato original é repetido duas vezes, sem tolerância (PNG idêntico
+em reverso) e só depois exporta as 480 amostras nativas a 60. Sem
+mudança de motion/contact/freeze/PTS/BT.709 gate e sem retry automático.

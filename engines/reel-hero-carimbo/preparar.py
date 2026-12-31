@@ -36,8 +36,12 @@ def build(kit,dest):
   b["beats"].append({"id":id,"line":line,"seconds":d,"words":marks});offset+=d
  require(abs(offset-8)<1e-9,"Timeline duration")
  require(dest.resolve().parent==kit.resolve(),"Destination outside kit")
- dest.mkdir(exist_ok=False);shutil.copyfile(kit/"template/index.html",dest/"index.html");shutil.copyfile(kit/"LICENSE",dest/"LICENSE")
+ dest.mkdir(exist_ok=False);shutil.copyfile(kit/"LICENSE",dest/"LICENSE")
+ template=(kit/"template/index.html").read_text(); marker='<script src="../kit/story-kit.js"></script>'
+ require(template.count(marker)==1,"Readiness insertion contract")
+ (dest/"index.html").write_text(template.replace(marker,'<script src="warmup.js"></script>\n'+marker,1))
+ shutil.copyfile(HERE/"warmup.js",dest/"warmup.js")
  (dest/"brief.js").write_text("globalThis.STORY="+json.dumps(b,ensure_ascii=False)+";\n")
  (dest/"story.js").write_text(story)
- return {"style":"reel-skills-hero-object-doc","pin":PIN,"manifest_sha256":MANIFEST,"example_git_blob":BLOB,"license":"MIT","story_sha256":sha(dest/"story.js"),"timeline_sha256":sha(HERE/"timeline.cjs"),"frames":480,"fps":60,"duration":8,"audio":False,"qa_artistico":"PENDENTE","publicacao":False}
+ return {"style":"reel-skills-hero-object-doc","pin":PIN,"manifest_sha256":MANIFEST,"example_git_blob":BLOB,"license":"MIT","story_sha256":sha(dest/"story.js"),"timeline_sha256":sha(HERE/"timeline.cjs"),"warmup_sha256":sha(HERE/"warmup.js"),"warmup_source_seeks":16,"frames":480,"fps":60,"duration":8,"audio":False,"qa_artistico":"PENDENTE","publicacao":False}
 if __name__=="__main__":print(json.dumps(build(Path(sys.argv[1]),Path(sys.argv[2])),ensure_ascii=False,indent=2))

@@ -6,7 +6,7 @@ out=Path(sys.argv[1]);mp=out/"nz-hero-carimbo.mp4";r=json.loads((out/"prepare.js
 def require(ok,why):
  if not ok:raise ValueError(why)
 def run(*a):return subprocess.check_output(a,text=True)
-require(q["poses"]==480 and q["fps"]==60 and q["unique_seeks"]==8 and q["deterministic"] is True,"Native seek gate")
+require(q["poses"]==480 and q["fps"]==60 and q["unique_seeks"]==8 and q["deterministic"] is True and q["exact_rounds"]==2 and q["warmup_frames"]==16,"Native seek gate")
 require(q["contact_frames"]>=8 and q["first_mark_frame"]==237 and q["min_gap"]>=-.000001 and q["min_shaft"]>0,"Contact gate")
 p=json.loads(run("ffprobe","-v","error","-show_streams","-show_format","-show_frames","-of","json",str(mp)));require(len(p["streams"])==1,"Video only")
 v=p["streams"][0];require(v["codec_type"]=="video" and (v["width"],v["height"])==(720,1280),"Size")
