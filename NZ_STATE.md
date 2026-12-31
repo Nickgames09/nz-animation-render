@@ -26,3 +26,5 @@
 - test/reel-paper-jardim-20261231: peça inédita jardim (270 quadros), 108 amostras locais finitas nas duas direções. Novo fluxo teste com originalidade contra correio, master/proxy BT.709 e recibo. Render e QA visual ainda pendentes. Sem merge/publicação.
 
 - Jardim V1 Actions 52976211035: 210s de render, 9s/270 quadros, master/proxy BT.709, recibo e integridade conferidos. Visual revelou objeto pequeno e composição repetitiva; V2 adiciona câmera opt-in por plano com enquadramento limitado, 108 amostras e teste de cobertura. Novo render/arte pendentes.
+
+- Jardim V2, run 52977108738 Success: 376s de render (V1 210s), master/proxy 270f/9s BT.709, íntegros/mudos; freeze e preto sem alerta. Macro mais legível, fundo repetitivo e legenda tangencia semente: revisão artística pendente. Sem merge/publicação.
