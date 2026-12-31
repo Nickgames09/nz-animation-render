@@ -106,14 +106,14 @@ const text=plan.texto;const pre=text.slice(0,text.indexOf(plan.destaque)).trim()
 const first='Nico apertou o botão',second=pre.slice(first.length).trim();if(first+' '+second+' '+rest!==text)throw Error('visual caption source mismatch');
 const caps=[caption(first,{t0:.28,t1:5,y:1415,size:67,hit:1.04}),caption(second,{t0:.28,t1:5,y:1493,size:66,hit:1.04}),caption(rest,{t0:91/30,t1:5,y:1571,size:75,hit:1.08})];
 svg.lastElementChild.style.fill='#ffd24e';
-function renderAt(t){
+function renderAt(t,draw=true){
  const s=pilot.stateAt(t);button.position.z=.27-s.buttonDepression;buttonMat.emissiveIntensity=.035+.50*s.pressWeight;
- const feet=groundNico(s),contact=reachTip(s),c=track(t,[[0,[4.20,5.4,11.8,-1.55,3.15,-4]],[5,[3.65,5.12,10.8,-1.58,3.05,-4]]]);
- camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.updateMatrixWorld(true);stage.render();caps.forEach(fn=>fn(t));
+ const feet=groundNico(s),contact=reachTip(s),c=track(t,[[0,[4.75,5.76,14.25,-1.91,3.15,-4]],[5,[4.13,5.54,13.1,-1.94,3.05,-4]]]); // Widen and center actual geometry; retain gentle push-in.
+ camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);if(draw){stage.render();caps.forEach(fn=>fn(t))}
  const head=n.head.getWorldPosition(V()).project(camera),bp=button.getWorldPosition(V()).project(camera),l=n.kneeL.getWorldPosition(V()).project(camera),r=n.kneeR.getWorldPosition(V()).project(camera);
  return {global_frame:s.global_frame,t,feet:[feet.leftFoot,feet.rightFoot],plantDrift:feet.drift,
   tipError:contact.tipError,contactError:contact.contactError,press:s.press,pressCompleted:s.pressCompleted,buttonDepression:s.buttonDepression,
-  panelLights:s.panelLights,doorClosed:s.doorClosed&&leftDoor.position.x===-1.04&&rightDoor.position.x===1.04,head:[head.x,head.y],headBounds:screenBounds(n.head),doorBounds:screenBounds(door),buttonScreen:[bp.x,bp.y],feetScreen:[l.x,l.y,r.x,r.y],
+  panelLights:s.panelLights,doorClosed:s.doorClosed&&leftDoor.position.x===-1.04&&rightDoor.position.x===1.04,head:[head.x,head.y],headBounds:screenBounds(n.head),doorBounds:screenBounds(door),buttonScreen:[bp.x,bp.y],buttonBounds:screenBounds(button),feetScreen:[l.x,l.y,r.x,r.y],
   housingPenetration:armHousingPenetration(),pause:s.pause};
 }
-window.seek=renderAt;window.addEventListener('hf-seek',e=>renderAt(e.detail.time));renderAt(window.__hfThreeTime||0);
+window.seek=renderAt;window.preflightGeometry=t=>renderAt(t,false);window.addEventListener('hf-seek',e=>renderAt(e.detail.time));renderAt(window.__hfThreeTime||0);

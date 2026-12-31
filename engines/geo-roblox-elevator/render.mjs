@@ -14,6 +14,13 @@ try{
  await page.goto(pathToFileURL(path.join(base,'scene.html')).href,{waitUntil:'load'});
  await page.waitForFunction(()=>typeof window.seek==='function',undefined,{timeout:90000});
  const seek=async f=>{const m=await page.evaluate(t=>window.seek(t),f/tl.FPS);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));return m;};
+ const preflight=await page.evaluate(({start,end,fps})=>Array.from({length:end-start},(_,i)=>window.preflightGeometry((start+i)/fps)),{start:tl.START,end:tl.END,fps:tl.FPS});
+ fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(preflight,null,2));
+ const violation=m=>{const finite=[...m.feet,m.plantDrift,m.tipError,m.contactError,m.housingPenetration,...m.head,...m.headBounds,...m.doorBounds,...m.buttonScreen,...m.buttonBounds,...m.feetScreen].every(Number.isFinite);
+ return !finite||Math.abs(m.feet[0])>.015||m.feet[1]<-.015||m.plantDrift>.005||m.tipError>.065||m.contactError>.025||m.housingPenetration>.015||m.head.some(x=>Math.abs(x)>.88)||m.headBounds.some(x=>Math.abs(x)>.98)||m.doorBounds.some(x=>Math.abs(x)>.98)||m.buttonScreen.some(x=>Math.abs(x)>.92)||m.buttonBounds.some(x=>Math.abs(x)>.92)||m.feetScreen.some(x=>Math.abs(x)>.95)||!m.doorClosed||m.panelLights.some(Boolean);};
+ const invalid=preflight.filter(violation);fs.writeFileSync(path.join(folder,'preflight.json'),JSON.stringify({frames:preflight.length,failures:invalid},null,2));
+ if(invalid.length)throw Error('Full pilot preflight failed '+invalid.length+'/'+preflight.length+' frames; first '+JSON.stringify(invalid[0]));
+ console.log('Geometry preflight PASS '+preflight.length+' frames');
  const hash=x=>createHash('sha256').update(x).digest('hex'),qa=[],all=[],onsets=[];
  for(const f of [0,...CONTACT_FRAMES,120,149]){
   const ma=await seek(f),a=await page.screenshot();await seek(f===149?0:149);const mb=await seek(f),b=await page.screenshot();
@@ -25,9 +32,7 @@ try{
   const m=await seek(f);
   // Keep actual measurements even if a pilot fails; never falsify a PASS.
   all.push(m);if(m.press&&!prev)onsets.push(f);prev=m.press;
-  const finite=[...m.feet,m.plantDrift,m.tipError,m.contactError,m.housingPenetration,...m.head,...m.headBounds,...m.doorBounds,...m.buttonScreen,...m.feetScreen].every(Number.isFinite);
-  const wrong=!finite||Math.abs(m.feet[0])>.015||m.feet[1]<-.015||m.plantDrift>.005||m.tipError>.065||m.contactError>.025||m.housingPenetration>.015||m.head.some(x=>Math.abs(x)>.88)||m.headBounds.some(x=>Math.abs(x)>.98)||m.doorBounds.some(x=>Math.abs(x)>.98)||m.buttonScreen.some(x=>Math.abs(x)>.92)||m.feetScreen.some(x=>Math.abs(x)>.95)||!m.doorClosed||m.panelLights.some(Boolean);
-  if(wrong){fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(all,null,2));throw Error('Pilot contact/framing violation at '+f+' '+JSON.stringify(m))}
+  if(violation(m)||JSON.stringify(m)!==JSON.stringify(preflight[f-tl.START]))throw Error('Capture disagreed with geometry preflight '+f);
   await page.screenshot({path:path.join(folder,'frames','f'+String(f-tl.START).padStart(4,'0')+'.jpg'),type:'jpeg',quality:94});if(f%30===0)console.log(f+'/'+tl.END);
  }
  fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(all,null,2));
