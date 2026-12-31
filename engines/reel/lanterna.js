@@ -5,6 +5,7 @@ const C={ink:'#1a1c2c',plum:'#5d275d',red:'#b13e53',peach:'#ef7d57',gold:'#ffcd7
  aqua:'#73eff7',white:'#f4f4f4',stone:'#94b0c2',slate:'#566c86',dark:'#333c57'};
 const cl=n=>Math.max(0,Math.min(1,n)),e=n=>{n=cl(n);return n*n*(3-2*n)},mix=(a,b,q)=>a+(b-a)*q;
 const easeAt=(t,a,b)=>e((t-a)/(b-a)),pi=Math.PI;
+const POSE_FPS=RS.story.fps===60?60:30;
 const names=['trilha','margem','pedras','pegar','subir','acender'];
 if(RS.story.beats.map(b=>b.id).join('|')!==names.join('|'))throw Error('Planos da lanterna divergentes');
 var PICK_T=6.20,HANG_T=9.72,POST_X=392,LAMP_X=268;
@@ -26,34 +27,64 @@ function walkingFeet(x,start){
  const length=18,d=x-start;
  return [0,length/2].map((off,i)=>{
    const p=(d+off)/length,n=Math.floor(p),f=p-n,anchor=start+n*length+length/2-off;
-   if(f<=.55)return {x:anchor,y:footGround(anchor),planted:true,front:i===1};
+   const front=POSE_FPS===60&&start===255?i===0:i===1;
+   if(f<=.55)return {x:anchor,y:footGround(anchor),planted:true,front};
    const q=e((f-.55)/.45),nx=anchor+length;
-   return {x:mix(anchor,nx,q),y:mix(footGround(anchor),footGround(nx),q)-Math.sin(pi*q)*7,planted:false,front:i===1};
+   return {x:mix(anchor,nx,q),y:mix(footGround(anchor),footGround(nx),q)-Math.sin(pi*q)*7,planted:false,front};
  });
 }
 function idleFeet(x){
  return [{x:x-5,y:footGround(x-5),planted:true,front:false},{x:x+5,y:footGround(x+5),planted:true,front:true}];
 }
 function crossAt(t){
- const f=cl((t-3.6)/1.8)*(crossings.length-1),j=Math.min(crossings.length-2,Math.floor(f)),u=e(f-j);
- const a=crossings[j],b=crossings[j+1],from=j?crossings[j-1]:a-5;
- const planted={x:a,y:footGround(a),planted:true,front:j%2===1};
- const swing={x:mix(from,b,u),y:mix(footGround(from),footGround(b),u)-Math.sin(pi*u)*9,planted:u>=.999,front:j%2===0};
+ const anchors=POSE_FPS===60?[170,181,202,224,246,255]:crossings;
+ const f=cl((t-3.6)/1.8)*(anchors.length-1),j=Math.min(anchors.length-2,Math.floor(f)),u=e(f-j);
+ const a=anchors[j],b=anchors[j+1],from=j?anchors[j-1]:(POSE_FPS===60?163:a-5);
+ const front=POSE_FPS===60?j%2===0:j%2===1;
+ const planted={x:a,y:footGround(a),planted:true,front};
+ const swing={x:mix(from,b,u),y:mix(footGround(from),footGround(b),u)-Math.sin(pi*u)*9,planted:u>=.999,front:!front};
  if(swing.planted){swing.x=b;swing.y=footGround(b)}
- const feet=j%2?[swing,planted]:[planted,swing];
- return {x:mix(a,b,u),ground:mix(footGround(a),footGround(b),u),feet};
+ const feet=POSE_FPS===60?(front?[swing,planted]:[planted,swing]):(j%2?[swing,planted]:[planted,swing]);
+ const bodyA=POSE_FPS===60&&j===0?164:a;
+ return {x:mix(bodyA,b,u),ground:mix(footGround(a),footGround(b),u),feet};
+}
+function settleBank60(t){
+ const prev=walkingFeet(164,26),rear=prev.find(f=>!f.front),front=prev.find(f=>f.front),q=easeAt(t,3.25,3.55);
+ return [{x:mix(rear.x,163,q),y:mix(rear.y,footGround(163),q),planted:q>=1,front:false},front];
+}
+function settleShore60(t){
+ const q=easeAt(t,5.40,5.73);
+ return [{x:255,y:footGround(255),planted:true,front:false},{x:mix(246,264,q),y:mix(footGround(246),footGround(264),q)-Math.sin(pi*q)*6,planted:q>=1,front:true}];
+}
+function settleMirante60(t){
+ const prev=walkingFeet(373,255),q=easeAt(t,8.98,9.18);
+ return prev.map(f=>f.planted?f:{x:mix(f.x,Math.round(f.x),q),y:mix(f.y,footGround(Math.round(f.x)),q),planted:q>=1,front:f.front});
+}
+function bodyGround60(x){
+ let y=176;
+ // O pé permanece na pedra/degrau; o tronco suaviza a subida vertical.
+ for(let j=1;j<=6;j++)y-=5*easeAt(x,300+14*j-4,300+14*j+4);
+ return y;
+}
+function locomotionWeight60(t){
+ return easeAt(t,0,.16)*(1-easeAt(t,3.02,3.25))+
+ easeAt(t,3.6,3.74)*(1-easeAt(t,5.22,5.4))+
+ easeAt(t,7.2,7.4)*(1-easeAt(t,8.75,8.98));
 }
 function heroAt(t){
  let x,feet,ground,walk=false;
  if(t<3.25){x=26+138*easeAt(t,0,3.25);feet=walkingFeet(x,26);ground=landHeight(x);walk=true}
- else if(t<3.6){x=164;feet=idleFeet(x);ground=landHeight(x)}
+ else if(t<3.6){x=164;feet=POSE_FPS===60?settleBank60(t):idleFeet(x);ground=landHeight(x)}
  else if(t<5.4){const c=crossAt(t);x=c.x;feet=c.feet;ground=c.ground;walk=true}
- else if(t<7.2){x=255;feet=idleFeet(x);ground=landHeight(x)}
- else if(t<8.98){x=255+118*easeAt(t,7.2,8.98);feet=walkingFeet(x,255);ground=landHeight(x);walk=true}
- else{x=373;feet=idleFeet(x);ground=landHeight(x)}
- const crouch=11*easeAt(t,5.47,6.10)*(1-easeAt(t,6.30,6.98));
- const bob=walk?1.2*Math.abs(Math.sin((x-26)*pi/9)):0.65*Math.sin(t*3);
- return {x,ground,feet,walk,crouch,baseY:ground+crouch-bob};
+ else if(t<7.2){x=255;feet=POSE_FPS===60?settleShore60(t):idleFeet(x);ground=landHeight(x)}
+ else if(t<8.98){x=255+118*easeAt(t,7.2,8.98);feet=walkingFeet(x,255);ground=POSE_FPS===60?bodyGround60(x):landHeight(x);walk=true}
+ else{x=373;feet=POSE_FPS===60?settleMirante60(t):idleFeet(x);ground=POSE_FPS===60?bodyGround60(x):landHeight(x)}
+ const w=POSE_FPS===60?locomotionWeight60(t):(walk?1:0);
+ const crouch=(POSE_FPS===60?14:11)*easeAt(t,POSE_FPS===60?5.40:5.47,6.10)*(1-easeAt(t,6.30,POSE_FPS===60?7.08:6.98));
+ const idle=.65*Math.sin(t*3),gait=1.2*Math.abs(Math.sin((x-26)*pi/9));
+ const bob=POSE_FPS===60?mix(idle,gait,w):(walk?gait:idle);
+ const lean=POSE_FPS===60?(3.4*easeAt(t,5.50,6.12)*(1-easeAt(t,6.38,7.08))+2.1*easeAt(t,9.05,HANG_T)*(1-easeAt(t,HANG_T,10.32))):0;
+ return {x,ground,feet,walk,crouch,baseY:ground+crouch-bob,motionWeight:w,lean};
 }
 function cameraAt(t){
  const v=[[0,0,0],[1.8,48,0],[2.95,124,0],[3.6,132,0],[5.4,190,0],[7.2,190,0],[9.0,306,25],[11.0,320,30]];
@@ -62,7 +93,7 @@ function cameraAt(t){
  return {x:mix(a[1],b[1],q),y:mix(a[2],b[2],q)};
 }
 function handAt(t,h){
- const sway=h.walk?Math.sin((h.x-26)*pi/9)*2.8:0,carry={x:h.x+16+sway,y:h.baseY-24};
+ const sway=POSE_FPS===60?Math.sin((h.x-26)*pi/9)*3.2*h.motionWeight:(h.walk?Math.sin((h.x-26)*pi/9)*2.8:0),carry={x:h.x+16+sway,y:h.baseY-24};
  if(t<PICK_T){
    const q=easeAt(t,5.62,PICK_T),base={x:h.x+13+sway,y:h.baseY-21};
    return {x:mix(base.x,LAMP_X,q),y:mix(base.y,footGround(LAMP_X)-16,q)};
@@ -107,7 +138,7 @@ function nearTree(g,wx,c,t,h=88,seed=1){
  r(g,x-w+8,y-h+4,w*2-16,11,C.leaf);r(g,x-w+16,y-h-5,w*2-32,8,C.leaf);
  r(g,x-w-3,y-h+18,13,16,C.teal);r(g,x+w-10,y-h+15,13,13,C.teal);
  for(let i=0;i<20;i++){const dx=Math.floor((hashMix(seed*31+i)-.5)*(w*2-8)),yy=y-h+Math.floor(hashMix(seed*53+i+4)*24);r(g,x+dx,yy,2+(i%2),1,i%3?C.leaf:C.lime)}
- const f=Math.floor(t*12);for(let i=0;i<3;i++)r(g,x-w+7+i*9+Math.round(Math.sin(f*.25+i)),y-h+26+i%2,2,1,C.leaf)
+ const f=Math.floor(t*(POSE_FPS===60?18:12));for(let i=0;i<3;i++)r(g,x-w+7+i*9+Math.round(Math.sin(f*.25+i)),y-h+26+i%2,2,1,C.leaf)
 }
 function drawSky(g,t,c){
  const dusk=easeAt(t,6.35,10.3),dy=c.y;
@@ -177,10 +208,10 @@ function limb(g,h,c,foot,back=false){
  r(g,fx-3,fy-4,9,4,C.ink);r(g,fx-2,fy-4,8,2,back?C.dark:C.slate);r(g,fx+3,fy-1,5,1,C.ink)
 }
 function heroDraw(g,h,c,t){
- const x=sx(h.x,c),y=sy(h.baseY,c),frame=Math.floor(t*12);
+ const x=sx(h.x,c)+Math.round(h.lean),y=sy(h.baseY,c),frame=Math.floor(t*(POSE_FPS===60?18:12));
  const rear=h.feet.find(f=>!f.front)||h.feet[0],front=h.feet.find(f=>f.front)||h.feet[1];
  limb(g,h,c,rear,true);
- const armSwing=h.walk?Math.round(Math.sin((h.x-26)*pi/9)*4):0;
+ const armSwing=POSE_FPS===60?Math.round(Math.sin((h.x-26)*pi/9)*4*h.motionWeight):(h.walk?Math.round(Math.sin((h.x-26)*pi/9)*4):0);
  line(g,x-9,y-35,x-14+armSwing,y-25,6,C.ink);line(g,x-10,y-34,x-13+armSwing,y-26,4,C.gold);
  r(g,x-13+armSwing,y-26,5,5,C.peach);
  // Backpack, camisa e jardineira; peças de cor e sombra de 1 pixel.
@@ -246,8 +277,8 @@ function drawBosque(g,k){
  heroDraw(g,h,c,t);
  if(t>=PICK_T)lanternDraw(g,l,c,t,.45+.55*level);
  // Folhagem de primeiro plano só nas bordas, longe do personagem/caption.
- const f=Math.floor(t*12);
+ const f=Math.floor(t*(POSE_FPS===60?18:12));
  for(let i=0;i<4;i++){const x=i%2?141-i:2+i,y=199+i*7;line(g,x,y+22,x+(i%2?-6:6)+Math.round(Math.sin(f*.24+i)*2),y,3,C.teal);r(g,x+(i%2?-7:5),y-2,4,4,C.leaf)}
 }
-RS.define({res:[144,256],step:30,scenes:Array(6).fill(drawBosque),
+RS.define({res:[144,256],step:POSE_FPS,scenes:Array(6).fill(drawBosque),
  small:c=>RS.palettize(c,PAL,34),caption:(g,k)=>RS.pixelCaption(g,k,{px:P,y:1050,hi:C.gold,color:C.white,outline:C.ink,maxw:650,lh:12,box:{fill:C.ink,stroke:C.stone}}),transition:'cut'});

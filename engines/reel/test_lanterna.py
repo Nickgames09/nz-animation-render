@@ -20,7 +20,8 @@ class Lanterna(unittest.TestCase):
     def test_isolamento(self):
         code=API['adapt'](BASE+'\n  const rocket = () => {};',STYLE,'lanterna')
         self.assertIn('res:[144,256]',code)
-        self.assertIn('step:30',code)
+        self.assertIn('step:POSE_FPS',code)
+        self.assertIn('RS.story.fps===60?60:30',code)
         self.assertIn('RS.palettize',code)
         self.assertIn('RS.pixelCaption',code)
         self.assertNotIn('rocket',code.lower())

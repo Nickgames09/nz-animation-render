@@ -12,10 +12,13 @@ ROOT=HERE.parents[1]
 
 
 def brief(plan):
+    fps=plan.get('fps',30)
+    if type(fps) is not int or (fps!=30 and not (fps==60 and plan.get('estilo')=='reel-skills-pixel-16bit' and plan.get('direcao')=='lanterna')):
+        raise ValueError('Cadência fora do contrato de prova')
     t=0
     beats=[]
     for p in plan['planos']:
-        seconds=p['frames']/30
+        seconds=p['frames']/fps
         words=p['texto'].split()
         if (not 2<=len(words)<=5 or not 0<=p['destaque']<len(words)
                 or type(p['frames']) is not int or seconds<=0):
@@ -26,7 +29,7 @@ def brief(plan):
         t+=seconds
     if len(beats)<6 or len({b['id'] for b in beats})!=len(beats) or t>120:
         raise ValueError('Revisar duração ou IDs dos planos')
-    return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=30,beats=beats)
+    return dict(id='nz',title=plan['titulo'],size=[720,1280],fps=fps,beats=beats)
 
 
 def adapt(src, style, direcao=None):
