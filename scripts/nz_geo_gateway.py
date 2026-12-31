@@ -1,13 +1,14 @@
 """NZ Gateway: one immutable public-review JSON, closed routes, no publication."""
-import argparse, hashlib, json, math, re, runpy, shutil, subprocess, tempfile
+import argparse, hashlib, json, math, re, runpy, shutil, subprocess, tempfile, sys
 from pathlib import Path
 from nz_geo_mail import decode_envelope, inspect, unique, const, stage_mail
 from nz_geo_request import KEYS, SLUG, validate_request
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
 NATIVE={"toon-pov","toonshorts-roundfolk","corpo-por-dentro"}
-MODES={"validar","check","render","check-regressao"}
+MODES={"validar","check","render","check-regressao","piloto"}
 SHA=re.compile(r"[0-9a-f]{64}\Z")
 BLOCK=re.compile(r"<\s*/?\s*(?:script|iframe|object|embed)|javascript:|\beval\s*\(|\b(?:curl|wget|sudo|bash|powershell)\s+|\bGITHUB_TOKEN\b|\b(?:github_pat_|gh[opusr]_|sk-)[A-Za-z0-9_-]+",re.I)
 PRIVATE={"narracao","narracao_arquivo","narracao_duracao_segundos","roteiro_arquivo","observacao_schema"}
@@ -80,14 +81,32 @@ def proposal(p):
   offset+=s["frames"]
  require(offset==p["total_frames"],"Soma de quadros divergente")
  return offset
+def pilot_inputs(x):
+ # Only the reviewed episode adapter is executable. The external operation
+ # is a gateway decision; its prepare-only API receives a projected legacy envelope.
+ from engines.reel import preparar_geo_ep as adapter
+ r=x["pedido"];p=x["peca"];shot=x.get("plano_id")
+ require(r["motor"]=="reel-recorte-papel" and r["peca"]=="ep3-papel-lua" and type(shot) is int and 1<=shot<=12 and shot!=4,"Piloto indisponível; P4 já testado")
+ internal={k:v for k,v in x.items() if k!="plano_id"}
+ internal["operacao"]="validar"
+ adapter.validate(internal)
+ offset=0
+ for s in p["planos"]:
+  if s["id"]==shot:
+   require(1<=s["frames"]<=300,"Piloto limitado a um plano de até 10 s")
+   interval={"start_frame":offset,"frames":s["frames"],"shot_id":shot}
+   return internal,interval,adapter.plan(internal,interval)
+  offset+=s["frames"]
+ raise ValueError("Plano não localizado")
 def decode(raw):
  x=read(raw)
- fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256"})
+ fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256","plano_id"})
  require(type(x["schema"]) is int and x["schema"] in (1,2),"Schema do envelope")
  if x["schema"]==1:
   require(set(x)=={"schema","destino","pedido","peca"},"Schema 1 legado")
   x=x|{"schema":2,"operacao":"validar"}
  require(x.get("operacao") in MODES and x["destino"]=="github-public-review","Operação/destino não permitido")
+ require(("plano_id" in x)==(x["operacao"]=="piloto"),"plano_id somente em piloto")
  clean(x)
  r,p=x["pedido"],x["peca"]; fields(r,KEYS)
  require(type(r["schema"]) is int and r["schema"]==1 and all(isinstance(r[k],str) and SLUG.fullmatch(r[k]) and r[k]!="ambas" for k in ("id","peca")),"ID ou slug inválido")
@@ -97,7 +116,9 @@ def decode(raw):
   require(isinstance(x.get("origem_sha256"),str) and SHA.fullmatch(x["origem_sha256"]),"Hash da origem declarado obrigatório")
   require(x["operacao"]!="check-regressao","Regressão só rota fixa")
   proposal(p)
+  if x["operacao"]=="piloto":pilot_inputs(x)
  else:
+  require(x["operacao"]!="piloto","Piloto permitido só na rota papel")
   require("origem_sha256" not in x or isinstance(x["origem_sha256"],str) and SHA.fullmatch(x["origem_sha256"]),"Hash de origem inválido")
   decode_envelope(canonical({"schema":1,"destino":x["destino"],"pedido":r,"peca":p}))
   if x["operacao"]=="check-regressao":
@@ -122,8 +143,14 @@ def history_gate(x,previous):
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
    require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
-   require(old["operacao"]!=x["operacao"],"Operação já recebida; consultar recibo anterior")
-   require((old["operacao"],x["operacao"]) in {("validar","check"),("validar","render"),("check","render")},"Operação fora da progressão prevista")
+   if x["operacao"]=="piloto":
+    require(old["operacao"] in {"validar","piloto"},"Piloto fora da progressão prevista")
+    require(old["operacao"]!="piloto" or old.get("plano_id")!=x["plano_id"],"Piloto deste plano já recebido; consultar recibo")
+   else:
+    require(old["operacao"]!=x["operacao"],"Operação já recebida; consultar recibo anterior")
+    require((old["operacao"],x["operacao"]) in {("validar","check"),("validar","render"),("check","render")},"Operação fora da progressão prevista")
+ if x["operacao"]=="piloto":
+  require(any(y["operacao"]=="validar" and y["pedido"]["peca"]==r["peca"] and digest(canonical(y["peca"]))==h and y.get("origem_sha256")==x.get("origem_sha256") for y in previous),"Piloto exige intake anterior idêntico")
  return h
 def parse_history(entries):
  good=[];rejected=0
@@ -144,11 +171,23 @@ def receipt(x):
  if m in PROPOSALS:
   y.update(frames=p["total_frames"],fps=p["fps"],originalidade="PENDENTE_ADAPTADOR")
   y["motivo"]="Proposta textual válida, adaptador/piloto e QA visual pendentes; sem exportação"
+  if op=="piloto":
+   _,interval,made=pilot_inputs(x)
+   y.pop("motivo",None)
+   y.update(estado="pilot_ready",frames_peca=p["total_frames"],frames=interval["frames"],render_interval=interval,
+            plano_id=x["plano_id"],sha256_intervalo_canonico=made["sha256_intervalo_canonico"],segments=made["segments"],
+            originalidade="GATE_ADAPTADOR_EXISTENTE_QA_HUMANO_PENDENTE")
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
  rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
- if m in PROPOSALS:return rec
+ if m in PROPOSALS:
+  if op=="piloto":
+   internal,interval,_=pilot_inputs(x)
+   dest=out.parent/"gateway-pilot";dest.mkdir(exist_ok=False)
+   (dest/"envelope.json").write_bytes(canonical(internal))
+   (dest/"intervalo.json").write_bytes(canonical(interval))
+  return rec
  if op=="check-regressao":
   actual=root/"engines/toon-pov/nz/torre.json"
   require(json.loads(actual.read_text())==x["peca"],"Regressão exige peça existente byte-semântica")

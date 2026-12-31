@@ -1,12 +1,12 @@
-name: NZ Geo gateway — intake e executor Toon-POV
+name: NZ Geo gateway — integração piloto Papel
 on:
   push:
-    branches: [test/nz-geo-gateway-20261231]
+    branches: [test/nz-geo-gateway-paper-20261231]
     paths: [geo/gateway/inbox/*.json]
 permissions:
   contents: read
 concurrency:
-  group: nz-geo-gateway-20261231
+  group: nz-geo-gateway-paper-20261231
   cancel-in-progress: false
 jobs:
   gateway:
@@ -16,6 +16,7 @@ jobs:
     env:
       NZ: engines/toon-pov/nz
       PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
       PREVIOUS: ${{ github.event.before }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -27,6 +28,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_gateway_paper.py
+          python3 engines/reel/test_geo_ep.py
+          node engines/reel/test_geo_ep.cjs
           python3 scripts/test_nz_geo_mail.py
           python3 scripts/test_nz_geo_request.py
       - name: Validar entrada única (sem exportação implícita)
@@ -41,9 +45,12 @@ jobs:
               assert re.fullmatch(r'[a-z][a-z0-9_-]{0,45}',r['peca'])
               with open(os.environ['GITHUB_ENV'],'a') as f:
                   f.write('NATIVE_TOON=1\nPECA='+r['peca']+'\nOPERACAO='+op+'\n')
+          if r['estado']=='pilot_ready' and r['motor']=='reel-recorte-papel' and op=='piloto':
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  f.write('PAPER_PILOT=1\n')
           PY
       - uses: actions/setup-node@v4
-        if: env.NATIVE_TOON == '1'
+        if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1'
         with:
           node-version: 22
       - name: Preparar exatamente a peça validada
@@ -120,6 +127,32 @@ jobs:
           r.update(estado='rendered',qa_tecnico='PASS',qa_artistico='PENDENTE',publicacao=False,audio='mudo_aguarda_voz_privada')
           p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
           PY
+      - name: Preparar o intervalo real da peça integral (sem voz)
+        if: env.PAPER_PILOT == '1'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+          git init -q paper-kit
+          git -C paper-kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C paper-kit sparse-checkout init --cone
+          git -C paper-kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper
+          git -C paper-kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C paper-kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel/preparar_geo_ep.py prepare gateway-pilot/envelope.json gateway-pilot/intervalo.json paper-kit paper-kit/nz-geo-lua-episode
+          node --check paper-kit/nz-geo-lua-episode/story.js
+          cp paper-kit/nz-geo-lua-episode/interval-receipt.json gateway-out/interval-receipt.json
+      - name: Seek determinístico no Chrome e render nativo exclusivamente deste plano
+        if: env.PAPER_PILOT == '1'
+        run: |
+          set -euo pipefail
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel/qa_gateway_seek.js)" > gateway-out/seek.json
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --crf 20 --no-audio --out gateway-out/geo-paper-pilot.mp4 2>&1 | tee gateway-out/render-paper.log
+          ffmpeg -v error -i gateway-out/geo-paper-pilot.mp4 -vf 'fps=2,scale=180:320,tile=4x4' -frames:v 1 gateway-out/folha-paper.jpg
+          python3 engines/reel/qa_gateway_paper.py gateway-out/geo-paper-pilot.mp4 gateway-out/interval-receipt.json gateway-out/seek.json gateway-pilot/envelope.json gateway-pilot/intervalo.json
       - name: Recibo de falha sem eco de payload
         if: failure()
         run: |
