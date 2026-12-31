@@ -1,0 +1,6 @@
+# QA técnico — O bolinho fugitivo
+Execução https://github.com/Nickgames09/nz-animation-render/actions/runs/52989213881 SUCCESS; código 20369183eaac43eed05c649de6ca3e4004694f56. Artefato 18339123825, ZIP 12303415 bytes CRC OK, SHA256 bc14a7ea1ed11426de9bcba110c89410375af9884b61a634dd63a060ec34add2.
+- 720×1280, 9s, 270 timestamps a 30fps CFR, BT.709, mudo. 90 poses autorais a 10/s, cada pose segura 3 quadros idênticos no render; 180 holds intencionais, não frames perdidos. Todos 270 decodificados no master e preview, PTS exato, sem freeze/black. Render 140,36s, 10/10 seeks iguais, 6 testes.
+- review.mp4 2490336B / master.mp4 7142621B.
+- QA visual: volume massinha, textura digital das impressões, iluminação/sombra real, prato e bolinho resgatado em sequência legível; limitação: braço direito exageradamente alongado na captura, composição com amplo respiro abaixo, bolinho encobre brevemente rosto no empilhamento. Melhorar com deslocamento mais acentuado do corpo, cotovelo flexionado, enquadramento mais próximo e trajeto do bolinho ao lado da face; aprovação artística pendente.
+- Nenhum merge, publicação ou agenda. Para outro tema, editar plan.js (poses, duração, câmera), scene.js (props), validar hashes próprios/testes, QA de contatos e cadência; manter o runtime e a licença original.
