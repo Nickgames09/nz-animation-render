@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),{state,SCALE,FLOOR}=require('./timeline.cjs');let prev=null,gripped=0,supported=0,minKnee=180,com=1e9,maxGrip=0,maxFoot=0,maxSupport=0,motion=[0,0,0];
+for(let i=0;i<540;i++){const q=state(i/60);assert(q.index>=0&&q.index<3);minKnee=Math.min(minKnee,...q.legs.map(l=>l.angle));com=Math.min(com,q.comMargin);
+if(q.attached){gripped++;maxGrip=Math.max(maxGrip,Math.hypot(q.right.end.x-q.object.gx,q.right.end.y-q.object.gy));}else{supported++;maxSupport=Math.max(maxSupport,Math.abs(q.object.gy+q.object.h/2-q.trayY));}
+if(prev){maxFoot=Math.max(maxFoot,...q.feet.map((f,j)=>Math.hypot(f.x-prev.feet[j].x,f.y-prev.feet[j].y)));if(q.index===prev.index)motion[q.index]+=Math.hypot(q.object.gx-prev.object.gx,q.object.gy-prev.object.gy)+20*Math.abs(q.object.rot-prev.object.rot);}
+prev=q;}
+assert(gripped>=330&&supported>=150&&minKnee>=135&&com>=12&&maxGrip<=1e-8&&maxFoot===0&&maxSupport<=1e-8&&motion.every(x=>x>145));console.log({gripped,supported,minKnee,com,maxGrip,maxFoot,maxSupport,motion});
