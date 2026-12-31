@@ -18,6 +18,25 @@ PERFIS = {
     "dados": ("lanczos", "Checar escalas, fonte, números e rótulos. Animar a relação que explica o dado."),
     "geral": ("lanczos", "Conferir a linguagem do motor original, sujeito em ação e leitura de cada plano."),
 }
+# Defaults for the existing catalog. Explicit --perfil always wins.
+_GRUPOS = {
+    "recorte": "stick-figure reel-skills-cartoon-explainer reel-skills-stickman reel-skills-tool-reel-host",
+    "papel": "reel-skills-collage-annotated reel-skills-cut-paper reel-skills-ink-zine reel-skills-paper-relief-map reel-skills-retro-collage",
+    "pixel": "reel-skills-pixel-16bit reel-skills-pixel-diorama",
+    "massinha": "reel-skills-claymation",
+    "ciencia": "kurzgesagt zach-3d-films zach-d-films reel-skills-cutaway-xray reel-skills-pixel-science-3d",
+    "dados": "graph map-route reel-skills-bar-race reel-skills-data-3d reel-skills-line-graph reel-skills-map-route reel-skills-math-manim reel-skills-probability-physics reel-skills-stat-reveal reel-skills-timeline-rail reel-skills-versus reel-skills-blueprint",
+    "ilustracao": "dan-koe minimalistic-graphics reel-skills-boil-line reel-skills-chalkboard reel-skills-single-line-art reel-skills-flat-vector reel-skills-shape-morph reel-skills-sticker-explainer",
+    "3d": "reel-skills-landing-replay low-poly minecraft ps2 roblox sims cartoon-3d-short reel-skills-isometric-2-5d reel-skills-lego-brick reel-skills-low-poly-city reel-skills-ps1-lowpoly reel-skills-ps2-y2k reel-skills-roblox-blocky reel-skills-game-story-shorts reel-skills-billboard-2-5d reel-skills-city-night-glow reel-skills-glossy-space reel-skills-process-3d-host reel-skills-hero-object-doc reel-skills-liminal-horror reel-skills-miniature-room reel-skills-product-spin reel-skills-terrain-flyover reel-skills-cartoon-3d",
+    "geral": "anthropic breakdown vox reel-skills-kinetic-black reel-skills-vox-editorial reel-skills-bauhaus-beat reel-skills-variety-captions reel-skills-crt-matrix reel-skills-synthwave-vhs reel-skills-case-file-moody reel-skills-audio-viz reel-skills-aurora-glass reel-skills-cyber-hud reel-skills-glitch-cut reel-skills-glow-particles reel-skills-kinetic-quote reel-skills-liquid-motion reel-skills-logo-reveal reel-skills-ui-launch reel-skills-ascii-art reel-skills-code-live-split reel-skills-dot-matrix-art",
+}
+PERFIL_ESTILO = {key:group for group,keys in _GRUPOS.items() for key in keys.split()}
+
+def perfil_catalogo(estilo):
+    if estilo not in PERFIL_ESTILO:
+        raise ValueError("Estilo sem perfil automático. Informe --perfil para este motor.")
+    return PERFIL_ESTILO[estilo]
+
 CHECKS = [
     "Originalidade, tema novo e direitos dos materiais confirmados.",
     "Gancho legível no primeiro segundo e mudança visível a cada ideia.",
@@ -38,7 +57,7 @@ def probe(path):
     a = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
     return v, a, float(info["format"]["duration"])
 
-def parse_srt(path, duration):
+def parse_srt(path, duration, reflow=False):
     cues = []
     def ms(stamp):
         if not re.fullmatch(r"\d\d:[0-5]\d:[0-5]\d,\d{3}", stamp):
@@ -50,7 +69,7 @@ def parse_srt(path, duration):
         start, end = map(ms, times.strip().split(" --> "))
         if not (num.strip().isdigit() and (cues[-1][1] if cues else 0) <= start < end <= duration*1000+34):
             raise ValueError("SRT fora da duração ou sobreposto")
-        if not 1 <= len(lines) <= 2 or any(len(line)>27 or set(line)&set("{}\\<>") for line in lines):
+        if not 1 <= len(lines) <= 2 or any(len(line)>(55 if reflow and len(lines)==1 else 27) or set(line)&set("{}\\<>") for line in lines):
             raise ValueError("Usar até duas linhas curtas de texto simples por legenda")
         cues.append((start,end,lines))
     return cues
@@ -62,7 +81,21 @@ def dimensoes(formato, largura=1080):
     return (altura,largura) if formato=="horizontal" else (largura,altura)
 
 
-def ass(srt, duration, out, destaques=None, formato="vertical"):
+def largura_linha(line):
+    return sum(1.12 if x in "MWÔÕÃÁÓ" else .68 if x in " IL!.,:" else .91 for x in line)
+
+def equilibrar(lines, disponivel):
+    # Preserve explicit breaks and captions already readable in one line.
+    if len(lines)!=1 or (len(lines[0])<=27 and largura_linha(lines[0])*56<=disponivel):
+        return lines
+    words=lines[0].split()
+    pairs=[(" ".join(words[:i])," ".join(words[i:])) for i in range(1,len(words))]
+    valid=[p for p in pairs if max(map(len,p))<=27]
+    if not valid:
+        raise ValueError("Encurte a legenda sem quebrar palavras")
+    return min(valid,key=lambda p:max(map(largura_linha,p)))
+
+def ass(srt, duration, out, destaques=None, formato="vertical", fps=None):
     w,h=dimensoes(formato)
     margem=108 if formato=="horizontal" else 394
     # A Geo pode fornecer uma palavra explícita por legenda (ordem do SRT).
@@ -79,11 +112,18 @@ Style: NZ,Open Sans Extrabold,99,&H00FFFFFF,&H0000DDFF,&H00241212,&H660F0819,-1,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    def centis(ms):
+        if fps is None:
+            return round(ms/10)
+        # Millisecond SRT timestamps may be rounded by half a millisecond.
+        # Put the ASS boundary after the previous pose and no later than this one.
+        frame=max(0,int(np.ceil((ms-.5)*fps/1000)))
+        return int(np.floor(frame*100/fps+1e-9))
     def clock(ms):
-        cs=round(ms/10)
+        cs=centis(ms)
         return f"{cs//360000}:{cs//6000%60:02}:{cs//100%60:02}.{cs%100:02}"
     events=[]
-    cues = parse_srt(srt,duration)
+    cues = parse_srt(srt,duration,reflow=True)
     if destaques is not None:
         keywords = json.loads(destaques.read_text(encoding="utf-8-sig"))
         if not isinstance(keywords, list) or len(keywords) != len(cues):
@@ -91,7 +131,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     else:
         keywords = None
     for i,(a,b,lines) in enumerate(cues):
-        lines=[s.upper() for s in lines]
+        if centis(b)<=centis(a):
+            raise ValueError(f"Legenda {i+1} sem quadro visível")
+        lines=equilibrar([s.upper() for s in lines],w-220)
         mark=r"{\1c&H22DCFF&}"
         if keywords is not None:
             word = keywords[i]
@@ -106,7 +148,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             prefix,sep,last=lines[0].rpartition(" ")
             text=prefix+sep+mark+last
-        width=max(sum(1.12 if x in "MWÔÕÃÁÓ" else .68 if x in " IL!.,:" else .91 for x in s) for s in lines)
+        width=max(map(largura_linha,lines))
         size=min(76 if formato=="horizontal" else 100,int((w-220)/max(1,width)))
         if size < 56:
             raise ValueError(f"Encurte a legenda em {clock(a)} para leitura no celular")
@@ -124,7 +166,8 @@ def cadencia(path, fps):
         return {"cfr": False, "gop_segundos": None}
     pts = sorted(float(p["pts_time"]) for p in packets)
     step = 1/fps
-    cfr = all(abs((b-a)-step)<=.001 for a,b in zip(pts,pts[1:]))
+    cfr = (all(abs((b-a)-step)<=.001 for a,b in zip(pts,pts[1:]))
+           and all(abs(t-pts[0]-i*step)<=.0011 for i,t in enumerate(pts)))
     keys = sorted(float(p["pts_time"]) for p in packets if "K" in p.get("flags",""))
     gop = max(b-a for a,b in zip(keys,keys[1:]+[pts[-1]+step])) if keys and abs(keys[0]-pts[0])<=.001 else None
     return {"cfr": cfr, "gop_segundos": round(gop,6) if gop is not None else None}
@@ -195,7 +238,7 @@ def finaliza(video, trilha, voz, srt, perfil, pasta, tmp, destaques=None, format
     if 0 < fps < 29.9:
         vf+=",fps=30"
     if srt:
-        ass(srt,sec,tmp/"legenda.ass",destaques,formato)
+        ass(srt,sec,tmp/"legenda.ass",destaques,formato,fps=target_fps)
         vf+=",ass=legenda.ass"
     encode=["-vf",vf,"-c:v","libx264","-preset","fast","-threads",6,"-crf","18",
             "-profile:v","high","-g",round(target_fps*2),"-color_range","tv","-colorspace","bt709",
@@ -366,7 +409,7 @@ def main():
     ap.add_argument("video",type=Path)
     ap.add_argument("--formato",choices=("vertical","horizontal"),default="vertical")
     ap.add_argument("--estilo",required=True,help="Nome do estilo no catálogo NZ")
-    ap.add_argument("--perfil",choices=PERFIS,required=True)
+    ap.add_argument("--perfil",choices=PERFIS,help="Opcional para IDs do catálogo NZ")
     ap.add_argument("--saida",type=Path,required=True)
     ap.add_argument("--mix",type=Path,help="Substitui o áudio da entrada por música e efeitos já sincronizados")
     ap.add_argument("--voz",type=Path,help="Voz já alinhada, com redução automática do fundo")
@@ -375,6 +418,11 @@ def main():
     ap.add_argument("--somente-qa",action="store_true")
     ap.add_argument("--prova-muda",action="store_true",help="Cria cópia de revisão sem som. QA sempre bloqueado")
     args=ap.parse_args()
+    if args.perfil is None:
+        try:
+            args.perfil=perfil_catalogo(args.estilo)
+        except ValueError as exc:
+            ap.error(str(exc))
     if args.prova_muda and (args.mix or args.voz or args.somente_qa):
         ap.error("--prova-muda é incompatível com --mix, --voz e --somente-qa")
     if args.destaques and not args.srt:
