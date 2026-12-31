@@ -20,3 +20,17 @@ e duas séries de reversos PNG exatos; 540 quadros distintos, PTS,
 quase parado (<.25) ≤75%. Câmera e luz seguem estética de laboratório.
 QA artístico pendente, sem merge/publicação/agendamento,
 sem dependências/instalação local; CPU público gratuito.
+
+## Nota de auditoria do run 53020452853 (sem reexecução)
+O recibo histórico do artifact 18352498022 contém `duration:8`
+por um literal residual no preparador, mas `frames:540`, `fps:60`,
+o gate de ffprobe e a saída real correspondem a 9 segundos.
+Verificação independente: MP4 SHA256
+`92ded98a7a0bdb0d478466f579134aab4d74a9400fe8f2025c854a3a45603614`,
+arquivo 1.282.253 B; ffprobe duração 9.000000, 540 frames, 60/1,
+720×1280, BT.709, somente stream vídeo. Artifact ZIP original SHA256
+`cfbfd2026490f0bf62a805dc2555df41b4d5297af0d1b0306eab093491a37983`.
+O arquivo e o recibo históricos permanecem imutáveis. Esta correção
+apenas calcula duração no preparo pelos frames/fps, exige coerência
+no QA e grava duração medida de ffprobe em novos recibos. Não gera
+um novo resultado técnico nem autoriza outro run/publicação.

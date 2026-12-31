@@ -43,5 +43,7 @@ def build(kit,dest):
  shutil.copyfile(HERE/"warmup.js",dest/"warmup.js")
  (dest/"brief.js").write_text("globalThis.STORY="+json.dumps(b,ensure_ascii=False)+";\n")
  (dest/"story.js").write_text(story)
- return {"style":"reel-skills-process-3d-host","pin":PIN,"manifest_sha256":MANIFEST,"example_git_blob":BLOB,"license":"MIT","story_sha256":sha(dest/"story.js"),"timeline_sha256":sha(HERE/"timeline.cjs"),"warmup_sha256":sha(HERE/"warmup.js"),"warmup_source_seeks":16,"frames":540,"fps":60,"duration":8,"audio":False,"qa_artistico":"PENDENTE","publicacao":False}
+ frame_count=sum(round(beat["seconds"]*b["fps"]) for beat in b["beats"])
+ require(frame_count==540 and abs(offset-frame_count/b["fps"])<1e-9,"Frame-derived duration")
+ return {"style":"reel-skills-process-3d-host","pin":PIN,"manifest_sha256":MANIFEST,"example_git_blob":BLOB,"license":"MIT","story_sha256":sha(dest/"story.js"),"timeline_sha256":sha(HERE/"timeline.cjs"),"warmup_sha256":sha(HERE/"warmup.js"),"warmup_source_seeks":16,"frames":frame_count,"fps":b["fps"],"duration":frame_count/b["fps"],"audio":False,"qa_artistico":"PENDENTE","publicacao":False}
 if __name__=="__main__":print(json.dumps(build(Path(sys.argv[1]),Path(sys.argv[2])),ensure_ascii=False,indent=2))
