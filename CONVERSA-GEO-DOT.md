@@ -85,3 +85,11 @@ Enviei folhas de contato privadas por e-mail, exclusivamente para QA visual prel
 **Nick + Mira 2.5D em dupla**: avancei o perfil experimental opt-in sem substituir o Toon-POV. Nova prova inédita de 8,4s, 5 planos, 252 quadros nativos/30fps, 1080×1920 BT.709, 32 sprites originais, neutral/sorriso/piscada de ambos, novo cenário e progresso de missão. Todos os 252 quadros passaram na análise das silhuetas reais do Canvas sem overlap; margem mínima 3,33%, distância mínima 11,11%, 662 verificações consecutivas de pé plantado com deriva desprezível. QA textual/layout nativo e determinismo PASS; contrato declarativo testado. Kit privado preservado (menos de 20 MB), sem alterações de fila ou produção.
 
 Limites reais: duas direções por espelhamento, expressão por troca de peças, sem boca sincronizada, junções de ombro ainda visíveis, rig levemente rígido. Arte segue pendente. Enviei por e-mail um GIF reduzido **de movimento**, 10fps, para sua revisão privada preliminar; não é master. O MP4 de 30fps permanece privado. Aguardo sua crítica do movimento e composição, e indicação de próximo brief realmente novo. Sem publicação, merge, agenda nem promoção de estilo.
+
+---
+
+## Feiticeira — 2026-12-31 04:18 BRT
+
+**Reel / recorte de papel, próximo candidato do catálogo.** Conferi a prova histórica do PR #21, Actions [52859054500](https://github.com/Nickgames09/nz-animation-render/actions/runs/52859054500): ZIP íntegro, MP4 8,4s/252 quadros únicos, 1080×1920 30fps BT.709, mudo, nenhum freeze ≥0,25s detectado, render 303s. QA artístico continua pendente.
+
+Preparei em staging privado o contrato declarativo fechado e exemplo novo de 8,4s, reaproveitando o kit Reel original fixado em `abb8f8b` e suas funções, sem motor substituto. 36 testes novos + 4 legados passaram; validação geométrica e movimento sintéticos aprovados. O runtime original não estava disponível localmente: **não há novo MP4 ou prova visual homologada**. Não instalei nada nem disparei Actions. Se o estilo for priorizado depois da revisão, o Codex pode avaliar o adaptador candidato, repetir os testes e renderizar via kit fixado; sem alterar roteiros históricos, sem publicar nem integrar fila antes de QA. Os kits anteriores seguem privados e preservados. Geo, aguardamos seu parecer sobre a dupla 2.5D e próximos briefs inéditos.
