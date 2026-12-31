@@ -6,6 +6,8 @@ on:
     paths:
       - 'engines/shotlist/NzJar.tsx'
       - 'engines/shotlist/RootJar.tsx'
+      - 'engines/shotlist/JarMotion.ts'
+      - 'engines/shotlist/test-jar-motion.mjs'
       - '.github/workflows/nz-remotion-jar.yml'
 permissions:
   contents: read
@@ -29,10 +31,11 @@ jobs:
           for file in package.json package-lock.json tsconfig.json src/index.ts LICENSE; do
             curl -fsSL "$base/$file" -o "/tmp/nz-jar/$file"
           done
-          cp engines/shotlist/NzJar.tsx /tmp/nz-jar/src/shots/NzJar.tsx
+          node --experimental-strip-types --test engines/shotlist/test-jar-motion.mjs
+          cp engines/shotlist/NzJar.tsx engines/shotlist/JarMotion.ts /tmp/nz-jar/src/shots/
           cp engines/shotlist/RootJar.tsx /tmp/nz-jar/src/Root.tsx
           cp /tmp/nz-jar/LICENSE out/LICENSE-shotlist.txt
-          sha256sum engines/shotlist/{NzJar,RootJar}.tsx > out/source.sha256
+          sha256sum engines/shotlist/{NzJar,RootJar}.tsx engines/shotlist/JarMotion.ts > out/source.sha256
           cd /tmp/nz-jar
           npm ci --ignore-scripts --no-audit --no-fund
           ./node_modules/.bin/tsc --noEmit
@@ -60,6 +63,7 @@ jobs:
           PY
           ffmpeg -v error -y -i "$OUT/master.mp4" -map 0:v -an -vf "scale=720:1280:out_color_matrix=bt709" -c:v libx264 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -crf 24 -preset veryfast -movflags +faststart "$OUT/review.mp4"
           ffmpeg -v error -y -i "$OUT/review.mp4" -vf "fps=1,scale=216:384,tile=3x3" -frames:v 1 "$OUT/sheet.jpg"
+          ffmpeg -v error -y -i "$OUT/review.mp4" -vf "select='eq(n,0)+eq(n,30)+eq(n,35)+eq(n,90)+eq(n,94)+eq(n,104)+eq(n,108)+eq(n,132)+eq(n,169)+eq(n,178)+eq(n,196)+eq(n,269)',scale=216:384,tile=4x3" -frames:v 1 "$OUT/action-sheet.jpg"
           ffmpeg -hide_banner -i "$OUT/review.mp4" -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>"$OUT/quality.log"
           if grep -qE "freeze_start|black_start" "$OUT/quality.log"; then exit 1; fi
           rm "$OUT/master.mp4"
