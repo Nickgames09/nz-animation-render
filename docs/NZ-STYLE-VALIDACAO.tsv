@@ -1,14 +1,14 @@
 id	familia	status	workflow_run	branch	qa_pendente	qa_arte	qa_audio	aceite_modelo	publicacao
 anthropic	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 breakdown	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-dan-koe	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-graph	animation-skills	render_em_andamento	52982000819	test/dot-claude-native-svg-20261231	template SVG nativo graph com dados reais 80 templates catalogados, 60fps, revisão	pendente	pendente	pendente	false
+dan-koe	animation-skills	catalogado_pendente	-	-	template SVG original ramificação em preparação; frase própria NZ	pendente	pendente	pendente	false
+graph	animation-skills	prova_tecnica_visual	52982418145	test/dot-claude-native-graph-v2-20261231	V2 300f/5s true 60fps BT709 mudo, 21s; curva monotônica preserva dados 0/13/79/80, entregue; arte/áudio pendentes	pendente	pendente	pendente	false
 kurzgesagt	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 low-poly	animation-skills	prova_tecnica_visual	52977174418	test/nz-claude-lowpoly-20261231	rover/antena; 240f 8s BT709 mudo; Nicolas gostou da aparência; falta som e homologação	feedback_positivo	pendente	pendente	false
-map-route	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+map-route	animation-skills	catalogado_pendente	-	-	template nativo em preparação, cidade/rótulos fictícios e simulação ilustrativa	pendente	pendente	pendente	false
 minecraft	animation-skills	prova_tecnica_visual	52980872898	test/dot-minecraft-original-demo-20261231	Demo puro original 120f/4s BT709, 152s; Nicolas aprovou direção de construções bloco por bloco; não usar demo em produção; usina fictícia em preparo	feedback_positivo	pendente	pendente	false
-minimalistic-graphics	animation-skills	render_em_andamento	52982000819	test/dot-claude-native-svg-20261231	template SVG nativo steps com frase NZ, 60fps, revisão	pendente	pendente	pendente	false
-ps2	animation-skills	render_em_andamento	52982033862	test/dot-native-ps2-entrega-20261231	template PS2 original, entrega noturna em render, 300f previstos	pendente	pendente	pendente	false
+minimalistic-graphics	animation-skills	prova_tecnica_visual	52982000819	test/dot-claude-native-svg-20261231	template nativo GSAP verificado, 300f/5s true 60fps BT709 mudo, render 21s; Nicolas 'show de bola'	feedback_positivo	pendente	pendente	false
+ps2	animation-skills	render_em_andamento	52982295556	test/dot-native-ps2-entrega-20261231	template PS2, v1 runner FFmpeg ausente, v2 fallback existente e render em andamento	pendente	pendente	pendente	false
 roblox	animation-skills	prova_tecnica_visual	52978907560	test/dot-native-roblox-20261231	V2 Obby C++ agradou; native STYLE KIT Three.js SUCCESS 270f/9s 720p BT709 mudo; contato sola e câmera contínua conferidos; legenda/lâmpada tangenciam perna; Nicolas gostou da estética, pediu história fora de gameplay, ritmo mais lento; QA arte/1080p pendentes	feedback_positivo	pendente	pendente	false
 sims	animation-skills	prova_tecnica_visual	52980969753	test/dot-claude-sims-20261231	Sims nativo V3 270f/9s, 1080p e 720p BT709 mudo; estado/GL/Canvas JPEG determinístico, sem freeze; arte e áudio pendentes	pendente	pendente	pendente	false
 stick-figure	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -46,7 +46,7 @@ reel-skills-stickman	flat-and-sticker	catalogado_pendente	-	-	prova individual, 
 reel-skills-tool-reel-host	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-variety-captions	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-pixel-16bit	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-lego-brick	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-lego-brick	game-and-retro	catalogado_pendente	-	-	template Reel nativo de blocos de brinquedo sem marca, cena original em preparação	pendente	pendente	pendente	false
 reel-skills-claymation	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-crt-matrix	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-low-poly-city	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
