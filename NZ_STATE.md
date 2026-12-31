@@ -19,3 +19,5 @@
 - Revisão 31/12: `fix/nz-code-only-skill-routes-20261231`, base `integration/nz-geo-bridge` `145c86c`. Rotas RPG/personagem/cenário por código somente, `codeart2d` procedural e técnicas Animated Shorts/Reel. I2V e geração via modelo de imagem não selecionados. Regressão específica falhou antes da correção e 7 testes de roteamento passaram depois. Nenhum motor alterado, nenhum render novo, merge ou publicação. Próximo: prova curta no motor existente e QA artístico.
 
 - fix/codex-dot-fisica-83-estilos | style-physics-registry e flat/wheel-contact com testes. 11 testes locais passaram, incluindo a verificação estrutural de 83 IDs. Revisar nos adaptadores das cenas, sem publicação.
+
+- Revisão de câmera | physics-qa.mjs e testes. Sobreposição em tela opcional, validação de lacunas e coordenadas. 27 testes Node passaram. Conferência local de 14.580 projeções em 540 quadros da trajetória do minigolfe, com obstrução de controle detectada no 412. A integração de cada motor precisa fornecer os retângulos. Arte pendente.

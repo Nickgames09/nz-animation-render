@@ -3,7 +3,7 @@
 export const FPS=60,DT=1/FPS;
 const EPS=1e-10;const require=(ok,msg)=>{if(!ok)throw TypeError(msg)};
 const finite=(x,name='number')=>{require(typeof x==='number'&&Number.isFinite(x),name+' must be finite');return x};
-const vec=(p,name='point',n=3)=>{require(Array.isArray(p)&&p.length===n,name+' length '+n);p.forEach(x=>finite(x,name));return p};
+const vec=(p,name='point',n=3)=>{require(Array.isArray(p)&&p.length===n,name+' length '+n);for(const x of p)finite(x,name);return p};
 const nn=(v,name)=>{finite(v,name);require(v>=0,name+' nonnegative');return v};const positive=(v,name)=>{nn(v,name);require(v>0,name+' positive');return v};
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0),norm=a=>Math.hypot(...a),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>norm(sub(a,b));
 function quat(q){vec(q,'quaternion',4);const m=norm(q);require(m>EPS&&Math.abs(m-1)<1e-4,'quaternion must be unit normalized');return mul(q,1/m)}
@@ -66,14 +66,51 @@ export function kinematicMetrics(a,c){frames(a);require(a.length>=3,'kinematic t
  return result(!failed.length,{maxSpeed:speed,maxAcceleration:accel,maxJerk:jerk,gravitySamples,maxGravityError:gravitySamples?gravityError:null,failures:failed})
 }
 function rayBox(a,b,B){box(B);const d=sub(b,a);let lo=0,hi=1;for(let i=0;i<3;i++){if(Math.abs(d[i])<EPS){if(a[i]<B.min[i]||a[i]>B.max[i])return false;continue}const x=(B.min[i]-a[i])/d[i],y=(B.max[i]-a[i])/d[i];lo=Math.max(lo,Math.min(x,y));hi=Math.min(hi,Math.max(x,y));if(lo>hi)return false}return lo<1-EPS&&hi>EPS}
-export function cameraMetric({camera,points,blockers},c){vec(camera);require(Array.isArray(points)&&points.length>0&&Array.isArray(blockers),'visibility input');const limit=positive(c.ndcLimit,'ndcLimit'),target=nn(c.minVisibleFraction,'minVisibleFraction');require(limit<=1&&target<=1,'camera fractions');
- let cropped=0,occluded=0,visible=0;for(const t of points){vec(t.world);const ndc=vec(t.ndc);if(Math.abs(ndc[0])>limit||Math.abs(ndc[1])>limit||ndc[2]<-1||ndc[2]>1){cropped++;continue}if(blockers.some(b=>rayBox(camera,t.world,b))){occluded++;continue}visible++}
- const visibleFraction=visible/points.length;const metrics={count:points.length,cropped,occluded,visible,visibleFraction};
- if(cropped)return result(false,metrics);if(visibleFraction+EPS<target&&c.allowIntentionalOcclusion)return {status:'flagged_intentional_occlusion',ok:false,...metrics};return result(visibleFraction+EPS>=target,metrics)
+// Screen rectangles and projected points share NDC coordinates (Y up).
+// Omit screenBlockers if the renderer does not expose its UI rectangles.
+export function cameraMetric({camera,points,blockers,screenBlockers},c){
+ vec(camera);
+ require(Array.isArray(points)&&points.length>0&&Array.isArray(blockers),'visibility input');
+ const limit=positive(c.ndcLimit,'ndcLimit'),target=positive(c.minVisibleFraction,'minVisibleFraction');
+ require(limit<=1&&target<=1,'camera fractions');
+ for(const blocker of blockers)box(blocker);
+ const overlayMeasured=screenBlockers!==undefined;
+ const overlays=overlayMeasured?screenBlockers:[];
+ require(Array.isArray(overlays),'screenBlockers array');
+ for(const rect of overlays){
+  vec(rect.min,'screen min',2);vec(rect.max,'screen max',2);
+  require(rect.min.every((v,i)=>v<rect.max[i]),'positive screen rectangle');
+ }
+ let cropped=0,occluded=0,screenOccluded=0,visible=0;
+ for(const t of points){
+  vec(t.world);
+  const [x,y,z]=vec(t.ndc);
+  if(Math.abs(x)>limit||Math.abs(y)>limit||z< -1||z>1){cropped++;continue}
+  if(blockers.some(b=>rayBox(camera,t.world,b))){occluded++;continue}
+  if(overlays.some(b=>b.min[0]<=x&&x<=b.max[0]&&b.min[1]<=y&&y<=b.max[1])){
+   screenOccluded++;occluded++;continue;
+  }
+  visible++;
+ }
+ const visibleFraction=visible/points.length;
+ const metrics={count:points.length,cropped,occluded,visible,visibleFraction,screenOccluded,overlayMeasured};
+ if(cropped)return result(false,metrics);
+ if(visibleFraction+EPS<target&&c.allowIntentionalOcclusion===true)
+  return {status:'flagged_intentional_occlusion',ok:false,...metrics};
+ return result(visibleFraction+EPS>=target,metrics);
 }
-const handlers={plant:(d,c)=>plantMetrics(d,c),grip:(d,c)=>arrayMetric(d,x=>gripMetrics(x.object,x.contacts,c)),ownership:(d)=>ownershipMetrics(d),balance:(d,c)=>arrayMetric(d,x=>{if(x.quasiStatic!==true)return unsupported('balance only quasi-static');return balanceMetric(x.com??massCenter(x.parts),x.supportPoints,c)}),bones:(d,c)=>arrayMetric(d,x=>boneMetric(x.a,x.j,x.b,x.limits??c)),kinematics:(d,c)=>kinematicMetrics(d,c),camera:(d,c)=>arrayMetric(d,x=>cameraMetric(x,c)),collision:(d,c)=>arrayMetric(d,x=>{let q;if(x.kind==='sphere-aabb')q=sphereAABB(x.p,x.radius,x.box);else if(x.kind==='capsule-aabb')q=capsuleAABB(x.a,x.b,x.radius,x.box);else if(x.kind==='swept-sphere-aabb')q=sweptSphereAABB(x.a0,x.a1,x.radius,x.box,{delta:x.delta});else if(x.kind==='swept-spheres')q=sweptSpheres(x);else return unsupported('unimplemented primitive '+String(x.kind));const tolerance=nn(c.maxPenetration,'maxPenetration');if(q.depthLowerBound&&q.penetration<=tolerance+EPS)return unsupported('centerline intersects volume; exact penetration depth unknown',q);return result(q.penetration<=tolerance+EPS,{...q})})};
-function arrayMetric(a,fn){require(Array.isArray(a)&&a.length>0,'nonempty samples');const m=a.map(fn);return {status:m.some(x=>x.status==='failed')?'failed':m.every(x=>x.ok)?'measured_pass':'unsupported',ok:m.every(x=>x.ok),samples:m}}
-export function auditSequence(data,config){require(config&&config.fps===60&&Array.isArray(config.require)&&config.require.length>0&&new Set(config.require).size===config.require.length&&config.require.every(k=>typeof handlers[k]==='function'),'explicit 60fps required sensors');const reports={};
+function cameraSequence(samples,c){
+ if(Array.isArray(samples)&&samples.some(x=>x?.frame!==undefined))frames(samples);
+ return arrayMetric(samples,x=>{
+  const m=cameraMetric(x,c);
+  if(c.requireScreenBlockers===true&&!m.overlayMeasured&&m.ok)
+   return unsupported('missing screen rectangles');
+  return m;
+ });
+}
+const handlers={plant:(d,c)=>plantMetrics(d,c),grip:(d,c)=>arrayMetric(d,x=>gripMetrics(x.object,x.contacts,c)),ownership:(d)=>ownershipMetrics(d),balance:(d,c)=>arrayMetric(d,x=>{if(x.quasiStatic!==true)return unsupported('balance only quasi-static');return balanceMetric(x.com??massCenter(x.parts),x.supportPoints,c)}),bones:(d,c)=>arrayMetric(d,x=>boneMetric(x.a,x.j,x.b,x.limits??c)),kinematics:(d,c)=>kinematicMetrics(d,c),camera:cameraSequence,collision:(d,c)=>arrayMetric(d,x=>{let q;if(x.kind==='sphere-aabb')q=sphereAABB(x.p,x.radius,x.box);else if(x.kind==='capsule-aabb')q=capsuleAABB(x.a,x.b,x.radius,x.box);else if(x.kind==='swept-sphere-aabb')q=sweptSphereAABB(x.a0,x.a1,x.radius,x.box,{delta:x.delta});else if(x.kind==='swept-spheres')q=sweptSpheres(x);else return unsupported('unimplemented primitive '+String(x.kind));const tolerance=nn(c.maxPenetration,'maxPenetration');if(q.depthLowerBound&&q.penetration<=tolerance+EPS)return unsupported('centerline intersects volume; exact penetration depth unknown',q);return result(q.penetration<=tolerance+EPS,{...q})})};
+function arrayMetric(a,fn){require(Array.isArray(a)&&a.length>0,'nonempty samples');const m=Array.from(a,fn);return {status:m.some(x=>x.status==='failed')?'failed':m.every(x=>x.ok)?'measured_pass':'unsupported',ok:m.every(x=>x.ok),samples:m}}
+export function auditSequence(data,config){require(config&&config.fps===60&&Array.isArray(config.require)&&config.require.length>0&&new Set(config.require).size===config.require.length&&Array.from(config.require).every(k=>typeof k==='string'&&Object.hasOwn(handlers,k)),'explicit 60fps required sensors');const reports={};
  for(const k of config.require){const v=data?.[k];if(v===undefined||Array.isArray(v)&&!v.length){reports[k]=unsupported('required sensor missing');continue}try{reports[k]=handlers[k](v,config[k]??{})}catch(e){reports[k]={status:'failed',ok:false,reason:String(e.message)}}}
  const r=Object.values(reports);return {schema:'nz-physics-qa/1',status:r.some(x=>x.status==='failed')?'failed':r.every(x=>x.ok)?'measured_pass':'incomplete',fps:60,reports,approval:false,publication:false,visualQA:'PENDING'}
 }
