@@ -1,11 +1,14 @@
 // NZ uses the original model and original leader DOM. Retimed camera and deterministic safe-area layout only.
 import {motionAt,labelAt,FPS,DURATION,FRAME_COUNT} from './timeline.mjs';
 const box3=new THREE.Box3(),p3=new THREE.Vector3(),rank=L.map((_,i)=>i);
+// Project each original mesh's local box, not one loose world box per entire layer.
+// Keeps the actual hardware silhouettes larger while giving labels a measured clear lane.
+const partsMeshes=[];for(const part of parts)part.traverse(o=>{if(o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();partsMeshes.push(o)}});
 function modelBounds(){
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
- for(const p of parts){box3.setFromObject(p);
-  for(const x of [box3.min.x,box3.max.x])for(const y of [box3.min.y,box3.max.y])for(const z of [box3.min.z,box3.max.z]){
-   p3.set(x,y,z).project(camera);const px=(p3.x+1)*W/2,py=(1-p3.y)*H/2;
+ for(const o of partsMeshes){const b=o.geometry.boundingBox;
+  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+   p3.set(x,y,z).applyMatrix4(o.matrixWorld).project(camera);const px=(p3.x+1)*W/2,py=(1-p3.y)*H/2;
    x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);
   }
  }
@@ -21,10 +24,10 @@ function poseAt(t){
  function place(){camera.clearViewOffset();camera.position.set(d*Math.cos(el)*.22,look.y+d*Math.sin(el),d*Math.cos(el));camera.lookAt(look);camera.updateProjectionMatrix();camera.updateMatrixWorld();}
  // Fit the actual exploded geometry to the left lane, rather than shrinking labels.
  // Three iterations absorb perspective; shifts remain continuous functions of the pose.
- for(let n=0;n<4;n++){place();b=modelBounds();const k=Math.max(1,(b[2]-b[0])/540,(b[3]-b[1])/1000);if(k<1.0001)break;d*=k*1.004;}
- place();b=modelBounds();camera.setViewOffset(W,H,(b[0]+b[2])/2-350,(b[1]+b[3])/2-905,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();return modelBounds();
+ for(let n=0;n<6;n++){place();b=modelBounds();const k=Math.max((b[2]-b[0])/m.layoutWidth,(b[3]-b[1])/m.layoutHeight);if(Math.abs(k-1)<.003)break;d=Math.max(16,d*k*1.003);}
+ place();b=modelBounds();camera.setViewOffset(W,H,(b[0]+b[2])/2-m.centerX,(b[1]+b[3])/2-m.centerY,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();return modelBounds();
 }
-poseAt(5.9);
+poseAt(6.2);
 {
  const y=L.map(([n,tt,ss,pi,anchor])=>proj(parts[pi],anchor)[1]);
  const sorted=y.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]);

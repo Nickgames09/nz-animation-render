@@ -1,7 +1,7 @@
-name: NZ native Breakdown — celular genérico 60fps
+name: NZ native Breakdown — celular genérico 60fps v2
 on:
   push:
-    branches: [test/dot-native-breakdown-celular-20261231]
+    branches: [test/dot-native-breakdown-celular-v2-20261231]
     paths:
       - 'engines/claude-breakdown-celular/**'
       - '.github/workflows/nz-native-breakdown-celular.yml'
@@ -85,7 +85,7 @@ jobs:
           hs=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
           assert all(a!=b for a,b in zip(hs,hs[1:])), 'native repeated adjacent frame'
           assert m[-1]['final'] and sum(x['opacity']>.99 for x in m[-1]['labels'])==6
-          (p/'frames.json').write_text(json.dumps({'fps':60,'frames':480,'unique_native':len(set(hs)),'max_model_right':max(k['bounds'][2] for k in m),'publication':False,'artistic_QA':'PENDING','sha256':hs},indent=2))
+          (p/'frames.json').write_text(json.dumps({'fps':60,'frames':480,'unique_native':len(set(hs)),'max_label_phase_model_right':max(k['bounds'][2] for k in m if k['t']>=4.12),'publication':False,'artistic_QA':'PENDING','sha256':hs},indent=2))
           PY
           ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 22 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-native-breakdown-celular.mp4
           ffprobe -v error -show_streams -show_format -of json out/nz-native-breakdown-celular.mp4 > out/ffprobe.json

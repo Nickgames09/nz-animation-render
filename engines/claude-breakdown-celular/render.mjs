@@ -17,7 +17,7 @@ try{
  fs.writeFileSync(path.join(folder,'determinism.json'),JSON.stringify(qa,null,2));
  for(let f=0;f<FRAME_COUNT;f++){
   const m=await seek(f/FPS),[x0,y0,x1,y1]=m.bounds;
-  if(!m.bounds.every(Number.isFinite)||x0<55||x1>650||y0<325||y1>1450)throw Error('Model outside left lane frame '+f+' '+JSON.stringify(m.bounds));
+  if(!m.bounds.every(Number.isFinite)||x0<55||x1>(f/FPS<4.12?1000:650)||y0<325||y1>1450)throw Error('Model outside its staged safe area frame '+f+' '+JSON.stringify(m.bounds));
   const visible=m.labels.filter(l=>l.opacity>.15).sort((a,b)=>a.rank-b.rank);
   for(let i=0;i<visible.length;i++){
    const a=visible[i],b=visible[i-1];if(a.wordOverflow||a.noteOverflow||a.anchor[0]>660||a.box[0]<455||a.box[2]>660||a.box[1]<258||a.box[3]>1000||b&&a.box[1]-b.box[3]<12)throw Error('Label layout at frame '+f+' '+JSON.stringify(a));
