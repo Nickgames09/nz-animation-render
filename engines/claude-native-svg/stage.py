@@ -32,6 +32,14 @@ def main():
  assert text.count("__SPEC__")==1 and text.count("__DURATION__")==2
  # Preserve the scene and its motion exactly; original short duration plus payoff hold.
  text=text.replace("__SPEC__",json.dumps(spec,ensure_ascii=False)).replace("__DURATION__","5.000").replace('data-fps="30"','data-fps="60"')
+ if a.style=="graph":
+  # Clamp the upstream Catmull-Rom control points to each observed interval.
+  # A near-flat [79,80] interval overshot to 84 in v1; data must never exceed its actual bound.
+  old="  d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;"
+  fix="  const yy=[c1[1],c2[1]].map(y=>Math.max(Math.min(p1[1],p2[1]),Math.min(Math.max(p1[1],p2[1]),y))).sort((a,b)=>p2[1]>=p1[1]?a-b:b-a); c1[1]=yy[0]; c2[1]=yy[1];\n"+old
+  assert text.count(old)==1
+  text=text.replace(old,fix)
+  text=text.replace("Math.max(0, (Y0 - pt.y)", "Math.min(vmax, Math.max(0, (Y0 - pt.y)").replace("/ (Y0 - Y1) * vmax);","/ (Y0 - Y1) * vmax));")
  (dst/"index.html").write_text(text,encoding="utf-8")
  (dst/"fonts").mkdir(exist_ok=True);(dst/"vendor").mkdir(exist_ok=True)
  for f in FONTS[a.style]:(dst/"fonts"/f).write_bytes(pinned("kit/fonts/"+f))

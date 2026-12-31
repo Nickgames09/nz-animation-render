@@ -1,7 +1,7 @@
-name: NZ Claude Native SVG Proofs
+name: NZ Native Graph Corrected
 on:
   push:
-    branches: [test/dot-claude-native-svg-20261231]
+    branches: [test/dot-claude-native-graph-v2-20261231]
     paths: ['engines/claude-native-svg/stage.py', '.github/workflows/nz-native-svg-proof.yml']
   workflow_dispatch:
 permissions:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        style: [graph, minimalistic-graphics]
+        style: [graph]
     env:
       HYPERFRAMES_NO_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
