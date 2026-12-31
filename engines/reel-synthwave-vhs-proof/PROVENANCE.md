@@ -1,0 +1,4 @@
+# Synthwave VHS — Vila Neon (genérico)
+Prova original e fictícia: veículo arcade decorativo de costas, pista neon sob pôr-do-sol, arcos passam e horizonte cintila. 9s, 540 seeks independentes t=i/60, 720×1280, mudo. Não é trajeto real, sem dados de usuário, roteiro privado ou mídia externa.
+Fonte reel-skills-synthwave-vhs, satyaxbt/reel-skills abb8f8b0849714fe220bf7a8c49b4e00b6e96079 MIT LICENSE; story.js blob e089b198d7af0cb72aa72665c3706d2d58744eb8: reutilização literal de sky/sun/grid/ridge/title/glow, adaptação do VHS finish (tracking suavizado), projeto original do carro e arcos. Compositor story-kit.js blob 46bb1c28b030a2e64519baba570974a88b7042e7 intacto, RS.cues vazio. Não reutiliza demo/objetos/música.
+5 testes: cronologia, câmera contínua, contato e framing do carro, arcos e contrato nativo. Runner standard public gratuito, prova de vídeo genérica muda/QA retenção 3 dias. Sem merge, publicação nas redes ou agenda.
