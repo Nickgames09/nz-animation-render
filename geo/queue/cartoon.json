@@ -1,7 +1,1 @@
-{
-  "schema": 1,
-  "id": "geo-cartoon-dormem-avaliacao-01",
-  "motor": "cartoon-3d-short",
-  "peca": "dormem-regressao",
-  "modo": "prova"
-}
+{"schema":1,"id":"geo-cartoon-dormem-avaliacao-01","motor":"cartoon-3d-short","peca":"dormem-regressao","modo":"prova"}

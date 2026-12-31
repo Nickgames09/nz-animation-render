@@ -1,6 +1,6 @@
 """QA de metadados, sem dependência de ffmpeg no teste unitário."""
 import unittest
-from render import validate_stream, freeze_periods, exact_magenta
+from render import validate_stream, freeze_periods, exact_magenta, validate_label_geometry
 
 class TestRender(unittest.TestCase):
     def stream(self):
@@ -23,4 +23,10 @@ class TestRender(unittest.TestCase):
         self.assertEqual(exact_magenta(b'\xff\x00\xff\x00\x00\x00'),1)
         self.assertEqual(exact_magenta(b'\x00\xff\x00\xff\x00\x00'),0)
 
+    def test_geometry(self):
+        r={'rotulos':[{'q':[1,80],'s':'SOLUÇO','pos':[12,78],'w':32,'linhas':[[20,88,150,200]]}]}
+        self.assertEqual(validate_label_geometry(r,0,120),[])
+        r['rotulos'][0]['linhas'][0][2]=-8
+        self.assertTrue(validate_label_geometry(r,0,120))
+        self.assertEqual(validate_label_geometry(r,100,180),[])
 if __name__=='__main__':unittest.main()

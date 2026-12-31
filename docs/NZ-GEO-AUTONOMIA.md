@@ -33,5 +33,5 @@ Use --falas /privado/falas em vez de --narracao para gravações individuais. --
 
 A mesma entrada de e-mail também valida dois candidatos em filas isoladas, sem homologação:
 - toonshorts-roundfolk: modo prova, até 180 quadros (6s a 30fps), peça engines/roundfolk/<slug>.json, fila geo/queue/roundfolk.json; exige tema/direção original e QA.
-- corpo-por-dentro: modo prova, perfil farpa já versionado, janela de 60–360 quadros a 60fps, peça engines/corpo/<slug>.json, fila geo/queue/corpo.json; é diagnóstico, originalidade false, não aceita uma narrativa ou afirmação médica nova. Ver [contrato do candidato](NZ-GEO-CORPO.md).
+- corpo-por-dentro: modo prova, perfis farpa ou soluco já versionados, janela de 60–360 quadros a 60fps, peça engines/corpo/<slug>.json, fila geo/queue/corpo.json; é diagnóstico, originalidade false, não aceita uma narrativa ou afirmação médica nova. Ver [contrato do candidato](NZ-GEO-CORPO.md).
 O envelope conserva destino github-public-review e schema 1; pedido.motor/peca.motor e modo/tipo devem coincidir. Nenhuma rota pode disparar episódio fora do limite. Outros motores entram um por um com prova visual e QA, sem substituir o catálogo existente. Se o serviço de e-mail bloquear MP3 ou MP4, não coloque os arquivos em repositório público: a entrega continua privada pela Library ou outra conexão explícita do proprietário.

@@ -54,4 +54,9 @@ class TesteCorpo(unittest.TestCase):
             link=Path(d)/'link.json';link.symlink_to(target)
             with self.assertRaises(ValueError):load_json(link)
 
+    def test_soluco_existing_profile(self):
+        p={'schema':1,'motor':'corpo-por-dentro','tipo':'prova','perfil':'soluco','janela':[1790,2040],'camera':[[1980,1.12,135,262]],'rotulos':['SOLUÇO','PODE AJUDAR']}
+        self.assertEqual(validate(p),p)
+        with self.assertRaises(ValueError):validate({**p,'janela':[1800,2041]})
+        with self.assertRaises(ValueError):validate({**p,'rotulos':['CURA GARANTIDA']})
 if __name__=='__main__':unittest.main()

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -15,8 +16,8 @@ from preparar import prepare, sha256, FPS, NATIVE_W, NATIVE_H
 BYTES_PER_FRAME=NATIVE_W*NATIVE_H*3
 
 
-def run(argv,timeout=300):
-    r=subprocess.run([str(x) for x in argv],capture_output=True,text=True,timeout=timeout)
+def run(argv,timeout=300,env=None):
+    r=subprocess.run([str(x) for x in argv],capture_output=True,text=True,timeout=timeout,env=env)
     if r.returncode:
         raise RuntimeError(f'Falhou {Path(argv[0]).name}: {(r.stdout+r.stderr)[-1600:]}')
     return r
@@ -56,6 +57,22 @@ def freeze_periods(log,duration):
     return periods
 
 
+FONT=set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789><- ÁÉÍÓÚÂÊÔÃÕÇ")
+def validate_label_geometry(meta,a,b):
+    """Mesmas zonas de rótulo do verificador pinado, sem dependência numpy."""
+    problems=[]
+    for r in meta.get('rotulos',[]):
+        q0,q1=r['q']
+        if q1<a or q0>=b:continue
+        s,(x,y),w=r['s'],r['pos'],r['w']
+        if set(s)-FONT or len(s)>16 or x<12 or x+w>258 or not 46<=y<=420 or (q1-q0-len(s)/.8)/FPS<.5:
+            problems.append('Rótulo ilegível/fora da zona: '+s);continue
+        for line in r['linhas']:
+            ax,ay=line[2:4]
+            if ax is None or ay is None or not(4<=ax<=266 and 20<=ay<=470) or (x-3<ax<x+w+3 and y-4<ay<y+11):
+                problems.append('Alvo fora de quadro ou coberto: '+s);break
+    return problems
+
 def exact_magenta(data):
     # RGB24: ignora sequências que cruzam dois pixels.
     i=0;count=0
@@ -87,6 +104,9 @@ def render_request(request,engine,out):
         shutil.copyfile(engine/'LICENSE',out/'LICENSE-reel-corpo-por-dentro.txt')
         a,b=receipt['janela'];n=b-a
         lr=project/'kit/lowrender.js';hf=project/'hf'
+        meta=folder/'rotulos.json'
+        run(['node',lr,hf,folder/'meta-frame.rgb',a,a],timeout=90,env={**os.environ,'JSON_OUT':str(meta)})
+        label_errors=validate_label_geometry(json.loads(meta.read_text()),a,b)
         before=time.monotonic()
         run(['node',lr,hf,raw,a,b-1],timeout=600)
         native_time=time.monotonic()-before
@@ -109,7 +129,7 @@ def render_request(request,engine,out):
         # blurring the pixel style. Master is exact integer enlargement.
         run(['ffmpeg','-v','error','-nostdin','-y','-i',master,'-an','-vf','scale=720:1280:flags=neighbor,setsar=1']+codec+['-crf','23','-maxrate','1800k','-bufsize','3600k']+tags+[proxy])
         info=ffprobe(master);pinfo=ffprobe(proxy)
-        errors=validate_stream(info,n,1080,1920)+validate_stream(pinfo,n,720,1280)
+        errors=validate_stream(info,n,1080,1920)+validate_stream(pinfo,n,720,1280)+label_errors
         if magenta:errors.append('Encontrado RGB magenta de erro na grade nativa')
         if not repeat:errors.append('Amostra nativa não determinística')
         freeze=run(['ffmpeg','-hide_banner','-nostdin','-i',master,'-vf','scale=270:480:flags=neighbor,freezedetect=n=-52dB:d=0.75','-an','-f','null','-']).stderr

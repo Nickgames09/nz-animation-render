@@ -1,7 +1,7 @@
 """Contrato fechado para provas do motor original reel-corpo-por-dentro.
 
 Não recebe tema.js, roteiro livre, voz, código nem arquivo externo.
-A única arte/linha biológica disponível aqui é o tema NZ farpa já versionado.
+Perfis fixados e revisados da NZ; somente janelas diagnósticas, sem histórias livres.
 """
 from __future__ import annotations
 
@@ -28,6 +28,14 @@ CAMERA_KEYS = (124,150,175,215,262,330,380,500,570,720,800,960,1080,1250,1310,14
 LABELS = ('FARPA ENTROU','NERVO ACORDOU','ÁREA ISOLADA','DEFESA CHEGA',
           'PELE SELANDO','CASCA PROTETORA','NEUTRÓFILOS','MACRÓFAGOS',
           'PELE FECHANDO','QUASE SUMIU')
+PROFILES = {
+    'farpa': {'source':'nz-corpo-farpa/tema.js','frames':SOURCE_FRAMES,'camera':CAMERA_KEYS,'labels':LABELS},
+    'soluco': {'source':'engines/corpo/perfis/soluco/tema.js','frames':2040,
+               'camera':(124,220,460,730,960,1210,1500,1770,1980),
+               'labels':('SOLUÇO','DIAFRAGMA','GLOTE FECHOU','NERVO IRRITADO',
+                         'GATILHO GÁS','PODE AJUDAR','NÃO É O ESTÔMAGO','SOLUÇA OU SEGURA')},
+}
+
 
 
 def require(ok, message):
@@ -72,9 +80,10 @@ def validate_request(r):
 def validate(p):
     required={'schema','motor','tipo','perfil','janela'}
     require(isinstance(p,dict) and required<=set(p) and set(p)<=required|{'camera','rotulos'},'Campos da peça inválidos')
-    require(type(p['schema']) is int and p['schema']==1 and p['motor']==MOTOR and p['tipo']=='prova' and p['perfil']==PROFILE,'A ponte aceita só o perfil farpa em prova')
+    require(type(p['schema']) is int and p['schema']==1 and p['motor']==MOTOR and p['tipo']=='prova' and isinstance(p['perfil'],str) and p['perfil'] in PROFILES,'Perfil diagnóstico não autorizado')
+    profile=PROFILES[p['perfil']]
     j=p['janela']
-    require(isinstance(j,list) and len(j)==2 and all(integer(x,0,SOURCE_FRAMES) for x in j),'Janela de quadros inválida')
+    require(isinstance(j,list) and len(j)==2 and all(integer(x,0,profile['frames']) for x in j),'Janela de quadros inválida')
     a,b=j
     require(MIN_FRAMES<=b-a<=MAX_FRAMES,'Janela deve conter 60–360 quadros, fim exclusivo')
     if 'camera' in p:
@@ -84,13 +93,13 @@ def validate(p):
         for k in c:
             require(isinstance(k,list) and len(k)==4,'Chave de câmera [quadro,zoom,x,y]')
             q,z,x,y=k
-            require(integer(q,a,b-1) and q in CAMERA_KEYS and q>previous,'Quadro de câmera fora das chaves autorizadas ou ordem inválida')
+            require(integer(q,a,b-1) and q in profile['camera'] and q>previous,'Quadro de câmera fora das chaves autorizadas ou ordem inválida')
             require(finite(z,1.0,1.95) and finite(x,110,160) and finite(y,175,280),'Câmera fora do enquadramento autorizado')
             previous=q
     if 'rotulos' in p:
         labels=p['rotulos']
-        require(isinstance(labels,list) and 1<=len(labels)<=len(LABELS),'Rótulos inválidos')
-        require(all(isinstance(x,str) and x in LABELS for x in labels),'Só rótulos originais do perfil')
+        require(isinstance(labels,list) and 1<=len(labels)<=len(profile['labels']),'Rótulos inválidos')
+        require(all(isinstance(x,str) and x in profile['labels'] for x in labels),'Só rótulos originais do perfil')
         require(len(set(labels))==len(labels),'Rótulo repetido')
     return p
 
@@ -142,13 +151,18 @@ def prepare(request_path, engine, dest):
     require(head==PIN,'PIN do motor divergente')
     require(not subprocess.check_output(['git','-C',str(engine),'status','--porcelain','--untracked-files=no'],text=True).strip(),'Motor pinado alterado')
     subprocess.run(['python3',str(engine/'scripts/novo.py'),str(dest),'--modelo','corte-de-papel'],check=True)
-    source=ROOT/'nz-corpo-farpa/tema.js'
+    profile=PROFILES[p['perfil']]
+    source=ROOT/profile['source']
     (dest/'hf/src/tema.js').write_text(compile_theme(source.read_text(encoding='utf-8'),p),encoding='utf-8')
-    config=load_json(dest/'hf/src/config.json')
-    require(config['fps']==FPS and config['dur']*FPS==SOURCE_FRAMES,'Config original divergente')
+    cp=dest/'hf/src/config.json'
+    config=load_json(cp)
+    require(config['fps']==FPS and config['dur']*FPS==SOURCE_FRAMES,'Config base original divergente')
+    if profile['frames']!=SOURCE_FRAMES:
+        require(profile['frames']%FPS==0,'Duração do perfil não integral')
+        config['dur']=profile['frames']//FPS;cp.write_text(json.dumps(config,ensure_ascii=False),encoding='utf8')
     subprocess.run(['node','--check',str(dest/'hf/src/tema.js')],check=True)
     data={
-      'schema':1,'id':r['id'],'motor':MOTOR,'modo':'prova','perfil':PROFILE,
+      'schema':1,'id':r['id'],'motor':MOTOR,'modo':'prova','perfil':p['perfil'],
       'tipo_prova':'regressao_diagnostico','peca':r['peca'],'engine_pin':PIN,
       'request_sha256':sha256(request_path),'peca_sha256':sha256(candidate),
       'tema_base_sha256':sha256(source),'tema_compilado_sha256':sha256(dest/'hf/src/tema.js'),
