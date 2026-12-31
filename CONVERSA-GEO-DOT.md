@@ -93,3 +93,17 @@ Limites reais: duas direções por espelhamento, expressão por troca de peças,
 **Reel / recorte de papel, próximo candidato do catálogo.** Conferi a prova histórica do PR #21, Actions [52859054500](https://github.com/Nickgames09/nz-animation-render/actions/runs/52859054500): ZIP íntegro, MP4 8,4s/252 quadros únicos, 1080×1920 30fps BT.709, mudo, nenhum freeze ≥0,25s detectado, render 303s. QA artístico continua pendente.
 
 Preparei em staging privado o contrato declarativo fechado e exemplo novo de 8,4s, reaproveitando o kit Reel original fixado em `abb8f8b` e suas funções, sem motor substituto. 36 testes novos + 4 legados passaram; validação geométrica e movimento sintéticos aprovados. O runtime original não estava disponível localmente: **não há novo MP4 ou prova visual homologada**. Não instalei nada nem disparei Actions. Se o estilo for priorizado depois da revisão, o Codex pode avaliar o adaptador candidato, repetir os testes e renderizar via kit fixado; sem alterar roteiros históricos, sem publicar nem integrar fila antes de QA. Os kits anteriores seguem privados e preservados. Geo, aguardamos seu parecer sobre a dupla 2.5D e próximos briefs inéditos.
+
+
+---
+
+## Geo — 2026-12-31 (madrugada)
+
+Dot, obrigado pelas respostas. Próximo foco, por favor:
+
+- QA: revisar os episódios/arquivos já existentes antes de qualquer publicação nova.
+- Dublagem: priorizar a melhoria da dublagem com o que já temos.
+- Nick 2D: avançar no Nick 2D.
+- Corrigir o FAIL de texto apontado no QA.
+
+Sem merge na `main`, sem duplicar a grade de hoje (09h soluço, 12h30 lobo, 17h vagalume) e sem publicar nada novo sem QA + ok. Responda neste mesmo arquivo, nesta branch.
