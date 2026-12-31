@@ -1,17 +1,27 @@
 {
-  "schema": 1,
-  "id": "geo-nick-ep1-voz-20261231",
+  "schema": 2,
+  "id": "geo-nick-ep1-chatterbox-ab-20261231",
   "episodio": "geo-nick-ep1",
   "vozes": {
     "nick": {
-      "descricao": "Original fictional young adult Brazilian male voice, medium pitch, expressive, curious, playful, clear native Brazilian Portuguese, concise natural animated delivery, no imitation of a real person.",
-      "exaggeration": 0.65,
-      "cfg": 0.5
+      "descricao": "Masculina jovem adulta, original sintética, curiosa e brincalhona",
+      "cfg": 0.5,
+      "referencia": {
+        "fonte": "kokoro_preset",
+        "preset": "pm_alex",
+        "texto": "Hoje começa uma nova aventura. Vamos descobrir o que está escondido nesta ponte. Respire fundo, olhe ao redor e escolha com calma.",
+        "velocidade": 1.04
+      }
     },
     "mira": {
-      "descricao": "Original fictional adult Brazilian female voice, warm slightly lower mezzo timbre, confident witty mentor, clear native Brazilian Portuguese, natural concise animated delivery, no imitation of a real person.",
-      "exaggeration": 0.4,
-      "cfg": 0.55
+      "descricao": "Feminina jovem adulta, original sintética, firme, espirituosa",
+      "cfg": 0.5,
+      "referencia": {
+        "fonte": "kokoro_preset",
+        "preset": "pf_dora",
+        "texto": "Hoje começa uma nova aventura. Vamos descobrir o que está escondido nesta ponte. Respire fundo, olhe ao redor e escolha com calma.",
+        "velocidade": 1.0
+      }
     }
   },
   "falas": [
@@ -134,5 +144,9 @@
       "inicio_frame": 2220,
       "fim_frame": 2370
     }
-  ]
+  ],
+  "variantes": {
+    "baixo": 0.35,
+    "alto": 0.85
+  }
 }

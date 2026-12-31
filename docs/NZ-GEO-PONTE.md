@@ -27,3 +27,6 @@ Somente runner CPU padrão do repositório público; nenhuma API de inferência 
 
 ## Validação sem exportar novamente
 Para corrigir um defeito de enquadramento/pegada antes de gastar tempo re-renderizando, envie o mesmo schema de pedido a geo/queue/check.json, com ID novo. Não altere request.json no mesmo commit. O Actions prepara o motor e roda check nativo, entrega o log e o recibo, sem MP4 novo. Só reexportar quando os testes e as vozes escolhidas estiverem prontos.
+
+## Revisão de voz — decisão do Nicolas/Geo
+Qwen rejeitado pelo sotaque e timbre. O primeiro Chatterbox usou a mesma base para ambos e não serve como voz oficial. Novo schema 2: referências sintéticas distintas Nick (Kokoro pm_alex) e Mira (Kokoro pf_dora), geradas no runner por modelos/presets licenciados Apache-2.0; Chatterbox pt-BR MIT condiciona nelas, registra hash de cada referência e embedding para confirmar que são distintos. Não aceita URL ou arquivo de voz humana. As duas intensidades (.35/.85) reutilizam as referências e seeds por fala; os 34 WAVs e tempos ficam em artefato temporário, nunca em commit. As referências são candidatas sintéticas, não vozes oficiais; Geo compara com as próprias vozes e Nicolas escolhe pelo ouvido.

@@ -36,7 +36,7 @@ def validate(r):
 def write(path,obj):
     path.write_text(json.dumps(obj,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf8')
 
-def load_chat(torch,temp):
+def load_chat_model(torch,temp):
     from huggingface_hub import snapshot_download
     code=Path(snapshot_download(CHAT_CODE,repo_type='space',revision=CHAT_CODE_REV,allow_patterns=['chatterbox/src/chatterbox/**']))
     sys.path.insert(0,str(code/'chatterbox/src'))
@@ -46,7 +46,10 @@ def load_chat(torch,temp):
     ckpt=Path(temp)/'pt-br';ckpt.mkdir()
     for name in ('ve.pt','conds.pt'):(ckpt/name).symlink_to(base/name)
     for name in ('t3_pt_br.safetensors','s3gen_v3.pt','grapheme_mtl_merged_expanded_v1.json'):(ckpt/name).symlink_to(weights/name)
-    model=ChatterboxTTS.from_local(ckpt,'cpu')
+    return ChatterboxTTS.from_local(ckpt,'cpu')
+
+def load_chat(torch,temp):
+    model=load_chat_model(torch,temp)
     def synth(text,voice):
         wav=model.generate(text,language_id='pt',exaggeration=voice['exaggeration'],cfg_weight=voice['cfg'],temperature=.75)
         return wav.detach().cpu().numpy().reshape(-1),model.sr
