@@ -142,7 +142,7 @@ const TEMA = {
   // fonte pixel sem ! : . (acentos/cedilha passam, log 2026-12-31);
   // janelas fora das transicoes de camera p/ o alvo nao sair da tela.
   rotulos: [
-    { s: "SOLUÇO", q: [10, 90], alvo: [140, 140], pos: [172, 44] },
+    { s: "SOLUÇO", q: [10, 90], alvo: [140, 140], pos: [172, 64] },
     { s: "DIAFRAGMA", q: [200, 430], alvo: [134, 232], pos: [12, 78] },
     { s: "GLOTE FECHOU", q: [470, 700], alvo: [134, 174], pos: [128, 72] },
     { s: "NERVO IRRITADO", q: [730, 930], alvo: [104, 200], pos: [116, 78] },
