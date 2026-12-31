@@ -20,6 +20,16 @@ class SkillsTest(unittest.TestCase):
             self.assertFalse(result["missing"])
             self.assertEqual(result["renderer"], "nz")
 
+    def test_code_only_routes_never_select_image_or_video_generation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for task in ("rpg", "character", "scene"):
+                result = mod.route(root, task, "nz")
+                names = set(result["missing"])
+                self.assertFalse(names & {"generate2dsprite", "video2dsprite", "generate2dmap", "generate2dmedia"}, task)
+                self.assertIn("codeart2d", names, task)
+                self.assertIn("sem I2V", result["policy"])
+
     def test_missing_and_explicit_renderer(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = mod.route(Path(tmp), "render", "hyperframes")

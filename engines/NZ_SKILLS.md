@@ -14,12 +14,12 @@ python3 scripts/nz-skills.py route render --renderer hyperframes
 python3 scripts/nz-skills.py route qa
 ```
 
-Selecione somente o resultado relevante e leia os `SKILL.md` indicados, mais as referências estritamente necessárias. O padrão `--renderer nz` preserva o motor atual. `NZ_SKILLS_DIR` ou `--skills-dir` ajusta a pasta; o padrão é `~/.agents/skills`. Se a skill estiver ausente, o comando retorna 1; não baixa nem executa nada, e a Geo pode continuar com o motor original. O `doctor` confere manifestos e presença de binários, não testa render, dependências, licença ou persistência entre sessões. Não usar todos os packs ao mesmo tempo.
+Selecione somente o resultado relevante e leia os `SKILL.md` indicados, mais as referências estritamente necessárias. O padrão `--renderer nz` preserva o motor atual. `NZ_SKILLS_DIR` ou `--skills-dir` ajusta a pasta; o padrão é `~/.agents/skills`. Se a skill estiver ausente, o comando retorna 1; não baixa nem executa nada, e a Geo pode continuar com o motor original. O `doctor` confere manifestos e presença de binários, não testa render, dependências, licença ou persistência entre sessões. As rotas RPG, personagem e cenário selecionam somente técnicas por código; `codeart2d` deve ser usado explicitamente no modo procedural, sem chamada a resolvedores de mídia/modelos ou I2V. A presença das outras skills no inventário não autoriza seu uso na produção. Não usar todos os packs ao mesmo tempo.
 
 | Tarefa | Recurso complementar | Guardrail |
 |---|---|---|
-| RPG/atuação | Sprite Forge, Reel game-story | Sprite sheet não é rig esquelético; reutilizar o rig NZ e aprovar poses antes de animar. |
-| Cenários | Sprite Forge | Reutilizar assets/licenças NZ, planos de fundo/meio/frente separados. |
+| RPG/atuação | Codeart2D, Animated Shorts, Reel game-story | Animação procedural por código; reutilizar rig NZ, sem I2V ou modelo gerador de imagem. |
+| Cenários | Codeart2D, Reel 2.5D billboards | Reutilizar geometria, assets/licenças NZ, planos de fundo/meio/frente separados. |
 | Estilo | Reel / Animation Skills | Escolher técnica no catálogo NZ; não substituir estilo nem reproduzir assets de referência. |
 | Cinematografia 2.5D | Animated Shorts | Adaptar câmera, profundidade e luz, não copiar o filme de exemplo nem suas regras de idioma/legenda. Requer runtime Remotion/three se for renderizar; checar licença. |
 | Legendas | Reel / pipeline NZ | pt-BR, palavra-chave amarela quando aplicável, sem cobrir ação. |

@@ -19,9 +19,9 @@ GROUPS = {
 REEL_REQUIRED = ("reel-skills-choose-style", "reel-skills-house-rules", "reel-skills-qa-gate", "reel-skills-word-highlight-caption")
 REEL_EXPECTED = 72
 ROUTES = {
-    "rpg": ("generate2dsprite", "video2dsprite", "reel-skills-game-story-shorts", "reel-skills-word-highlight-caption"),
-    "character": ("generate2dsprite", "video2dsprite"),
-    "scene": ("generate2dmap",),
+    "rpg": ("codeart2d", "cartoon-3d-short", "reel-skills-game-story-shorts", "reel-skills-word-highlight-caption"),
+    "character": ("codeart2d", "cartoon-3d-short"),
+    "scene": ("codeart2d", "reel-skills-billboard-2-5d"),
     "style": ("reel-skills-choose-style",),
     "caption": ("reel-skills-word-highlight-caption",),
     "post": ("effects",),
@@ -73,7 +73,7 @@ def route(root, task, renderer, style=None, animation_skill=None):
         raise ValueError("effects indisponível para NZ comercial (PolyForm Noncommercial 1.0.0). Usar acabamento NZ.")
     return {"task": task, "renderer": renderer, "selected": [str(root / n / "SKILL.md") for n in names if exists(root, n)],
             "missing": [n for n in names if not exists(root, n)],
-            "policy": "usar motor NZ existente por padrão; sem instalar, executar ou baixar; QA e aprovação obrigatórios"}
+            "policy": "usar motor NZ existente por padrão; animação por código, sem I2V nem geração por modelo de imagem; codeart2d somente arte/rig procedural, não resolver mídia; sem instalar, executar ou baixar; QA e aprovação obrigatórios"}
 
 
 def main(argv=None):
