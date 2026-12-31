@@ -82,3 +82,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Timeline Rail: prova local Canvas, 576 quadros distintos/9,6 s, 60 FPS, BT.709; apoio e sequência de etapas verificados, sem freeze/black. Actions pendente.
 - ASCII Art: prova local com compositor ASCII nativo e fonte Canvas2D, 540 quadros distintos/9 s, 60 FPS, BT.709; trajetória e apoio, sem freeze/black/near-still. Three/Actions pendente.
 - Versus: prova local Canvas, 576 quadros distintos/9,6 s, 60 FPS, BT.709; 1.152 contatos tangentes e rotação sem deslizamento, zero freeze/black/near-still. Actions pendente.
+
+- Stat Reveal: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709; contagem por encaixe, 24 peças, 102.188 verificações de pares sem sobreposição; gate freeze/black passou. Actions pendente.
+- Kinetic Black: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; pêndulo amortecido, pivô fixo, comprimento constante, energia decrescente; gate freeze/black passou. Actions pendente.
+- UI Launch: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709; arrastar/soltar e ativação condicional, gate freeze/black passou; leitura do estado final precisa melhorar. Actions pendente.
