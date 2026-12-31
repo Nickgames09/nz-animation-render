@@ -74,3 +74,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Bauhaus Beat V2: prova Canvas local de 576 quadros distintos/9,6 s, 60 FPS, BT.709, rolagem e suporte verificados, sem freeze/black. Actions V2 pendente.
 - Cyber HUD V2: prova Canvas local de 540 quadros distintos/9 s, 60 FPS, BT.709, dobradiças e apoio verificados, zero freeze/black/near-still. Actions V2 pendente.
 - Toon-POV: observador genérico de articulações, 360 estados do código nativo, dois testes locais aprovados; validação de pixels/render pendente. [Código genérico](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-toon-pov-physics-observer-20261231/pipeline/physics/toon-pov).
+
+- Bar Race: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709, ranking/valores fictícios verificados; sem freeze/black/near-still. Actions pendente.
+- Dot Matrix Art: prova Canvas local, 540 quadros distintos/9 s, 60 FPS, BT.709, trajetória contínua e raízes ancoradas, sem freeze/black/near-still. Actions pendente.
+- Line Graph: prova Canvas local, 576 quadros distintos/9,6 s, 60 FPS, BT.709, dados simulados e cursor sincronizados, sem freeze/black/near-still. Actions pendente.
