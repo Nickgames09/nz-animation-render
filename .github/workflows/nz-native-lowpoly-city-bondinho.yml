@@ -1,7 +1,7 @@
 name: NZ • Reel Low-poly City — bondinho original
 on:
   push:
-    branches: [test/dot-native-lowpoly-city-bondinho-20261231]
+    branches: [test/dot-native-lowpoly-city-bondinho-20261231, fix/codex-dot-bondinho-visibilidade-20261231]
     paths: [engines/reel-lowpoly-city-bondinho/.render-once]
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
             sudo apt-get install -qq -y --no-install-recommends ffmpeg
           fi
           command -v google-chrome
+          node engines/reel-lowpoly-city-bondinho/test_station.cjs
           node engines/reel-lowpoly-city-bondinho/test_timeline.cjs
           node engines/reel-lowpoly-city-bondinho/test_warmup.cjs
           git init -q kit
