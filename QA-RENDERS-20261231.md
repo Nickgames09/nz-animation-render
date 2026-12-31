@@ -26,3 +26,6 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 - Gateway PS1: fixture sintética declarativa → MP4 mudo, 360 quadros distintos/6 s, 60 FPS, BT.709, recibo e hash verificados; `qa_tecnico=PASS`, `qa_artistico=PENDENTE`. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017496880). [Exemplo JSON genérico](https://github.com/Nickgames09/nz-animation-render/blob/test/dot-ps1-gateway-demo-20261231/geo/gateway/examples/ps1-hinge-grip.example.json).
 
 - Chalkboard: renderer nativo, 540 quadros distintos/9 s, 60 FPS, BT.709, zero freeze/black e zero pares quase parados. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017889733).
+
+- Hero Object Doc V2: 480 quadros distintos/8 s, 60 FPS, BT.709, seek exato após prewarm, sem freeze/black. Ritmo artístico pendente. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53017876436).
+- Synthwave VHS: 540 quadros distintos/9 s, 60 FPS, BT.709, sem freeze/black ou pares quase parados. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53018538374).
