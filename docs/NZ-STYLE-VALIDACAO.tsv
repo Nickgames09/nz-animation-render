@@ -40,7 +40,7 @@ reel-skills-bauhaus-beat	flat-and-sticker	catalogado_pendente	-	-	prova individu
 reel-skills-cartoon-explainer	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-flat-vector	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-isometric-2-5d	flat-and-sticker	bloqueado	52992710096	test/dot-native-reel-isometric-praca-v2-20261231	540f/9s 60fps únicos e PTS OK; V1 freeze inicial, V2 corrigiu início, novo hold perceptual 6,25–7,083s acima de .8s; manter bloqueado sem terceira execução	pendente	pendente	pendente	false
-reel-skills-shape-morph	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-shape-morph	flat-and-sticker	catalogado_pendente	-	-	piloto morph geométrico original em preparo, 60fps de fonte	pendente	pendente	pendente	false
 reel-skills-sticker-explainer	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-stickman	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-tool-reel-host	flat-and-sticker	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -57,10 +57,10 @@ reel-skills-roblox-blocky	game-and-retro	catalogado_pendente	-	-	prova individua
 reel-skills-synthwave-vhs	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-game-story-shorts	game-and-retro	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-billboard-2-5d	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-city-night-glow	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-city-night-glow	3d-and-cinematic	prova_tecnica_visual	52995439517	test/dot-reel-city-bondinho-20261231	O último bondinho 600f/10s 60fps nativos únicos, 2% near-still, 104s, zero freeze, luzes/parallax/reflexo; entregue; QA arte pendente	pendente	pendente	pendente	false
 reel-skills-cutaway-xray	3d-and-cinematic	prova_tecnica_visual	52991219074	test/dot-reel-cutaway-xray-v2-20261231	Ampulheta V2 540f/9s 60fps reais únicos, sem freeze/preto, 10 seeks, 132s, conservação esquemática e partículas dentro, enviado; V1 52990516310 reprovado freeze perceptual	pendente	pendente	pendente	false
 reel-skills-landing-replay	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-glossy-space	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+reel-skills-glossy-space	3d-and-cinematic	catalogado_pendente	-	-	piloto satélite estilizado civil em preparo, sem mídias ou dados reais inventados	pendente	pendente	pendente	false
 reel-skills-process-3d-host	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-hero-object-doc	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-liminal-horror	3d-and-cinematic	prova_tecnica_visual	52987930115	test/dot-reel-liminal-20261231	A máquina zero original, 306f/10,2s 30fps BT709, 10/10 seeks, 0 dup/freeze/black, 26,9s render; entregue, Nicolas gostou, QA artístico pendente	feedback_positivo	pendente	pendente	false
@@ -68,7 +68,7 @@ reel-skills-miniature-room	3d-and-cinematic	prova_tecnica_visual	52993107681	tes
 reel-skills-case-file-moody	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-product-spin	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-terrain-flyover	3d-and-cinematic	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-cartoon-3d	3d-and-cinematic	catalogado_pendente	-	-	piloto original cartoon 3D em preparo, template Reel nativo distinto de candidato não comercial	pendente	pendente	pendente	false
+reel-skills-cartoon-3d	3d-and-cinematic	prova_tecnica_visual	52994962472	test/dot-reel-cartoon-3d-20261231	Uma entrega de surpresa original 540f/9s 60fps nativos únicos, 10/10 seek sem freeze, 198s render; personagem, caixa, botão, cão, contato verificado, enviado; arte pendente	pendente	pendente	pendente	false
 reel-skills-audio-viz	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-aurora-glass	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-cyber-hud	ui-type-abstract	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
