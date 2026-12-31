@@ -1,4 +1,4 @@
-name: NZ horizon native template — diagnostic stills only
+name: NZ native horizon film — A casa é azul
 on:
   push:
     branches: [test/dot-native-horizon-20261231]
@@ -11,7 +11,7 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     defaults:
       run:
         working-directory: engines/claude-horizon-proof
@@ -48,17 +48,48 @@ jobs:
           pathlib.Path('assembled-check.js').write_text(m[1])
           PY
           node --check assembled-check.js
-      - name: Compare original native 1080 shader grid and mobile adapter — no video render
+      - name: Render native shaders in installed Chrome
         run: |
           set -euo pipefail
           mkdir -p out
-          node --check diagnose.mjs
-          CHROME="$(command -v google-chrome)" node diagnose.mjs 2>&1 | tee out/diagnostic.log
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+      - name: Verify all native frames and encode silent mobile proof
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('out');f=sorted((p/'frames').glob('f*.jpg'));m=json.loads((p/'motion.json').read_text())
+          assert len(f)==len(m)==234 and [x.name for x in f]==[f'f{i:04d}.jpg' for i in range(234)]
+          h=[hashlib.sha256(x.read_bytes()).hexdigest() for x in f]
+          assert len(set(h))==234
+          assert [m[0]['world']]+[x['world'] for i,x in enumerate(m[1:],1) if x['world']!=m[i-1]['world']]==['mars','ice','orbit']
+          assert {tuple(round(v,6) for v in x['curve']) for x in m}=={(1037,960,1037)}
+          assert all(x['title']==0 for x in m[:150]) and m[-1]['title']==1
+          (p/'frames.json').write_text(json.dumps({'frames':234,'fps':30,'sha256':h,'publication':False,'artistic_QA':'PENDING'},indent=2)+'\n')
+          PY
+          ffmpeg -v error -y -framerate 30 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 25 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-casa-azul.mp4
+          ffprobe -v error -show_streams -show_format -of json out/nz-casa-azul.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -show_frames -of json out/nz-casa-azul.mp4 > out/pts.json
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out');d=json.loads((p/'ffprobe.json').read_text());s=d['streams']
+          assert len(s)==1 and s[0]['codec_type']=='video'
+          assert (s[0]['width'],s[0]['height'],s[0]['r_frame_rate'],s[0]['nb_frames'],s[0]['color_space'])==(720,1280,'30/1','234','bt709')
+          assert abs(float(d['format']['duration'])-7.8)<.03
+          pts=[float(x['pts_time']) for x in json.loads((p/'pts.json').read_text())['frames']]
+          assert len(pts)==234 and max(abs(v-i/30) for i,v in enumerate(pts))<1e-5
+          (p/'receipt.json').write_text(json.dumps({'template_git_blob':'29717993c8ba765cebaaf074fbe41442e3c04dc4','sha256':hashlib.sha256((p/'nz-casa-azul.mp4').read_bytes()).hexdigest(),'duration':7.8,'publication':False,'sound':False,'art_approved':False},indent=2))
+          PY
+          ffmpeg -v error -y -i out/nz-casa-azul.mp4 -vf "fps=1,scale=216:384,tile=4x2" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/nz-casa-azul.mp4 -vf "freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE "freeze_start|black_start" out/quality.log; then exit 1; fi
+          rm -r out/frames
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-native-horizon-diagnostic
+          name: nz-native-horizon-casa-azul
           path: |
+            engines/claude-horizon-proof/out/*.mp4
             engines/claude-horizon-proof/out/*.jpg
             engines/claude-horizon-proof/out/*.json
             engines/claude-horizon-proof/out/*.log
