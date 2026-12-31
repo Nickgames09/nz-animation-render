@@ -51,3 +51,7 @@ QA artístico pendente; os dois testes Canvas locais ainda não validam Actions.
 
 - Flat Vector: 576 quadros distintos/9,6 s, 60 FPS, BT.709, zero freeze/black e near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53024727755).
 - Retro Collage V2: 540 quadros distintos/9 s, 60 FPS, BT.709, rodas/pedais e contato verificados, zero freeze/black e near-still. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53025261544).
+
+- Sticker Explainer: 576 quadros distintos/9,6 s, 60 FPS, BT.709, 651 pares de objetos e sequência de fechamento verificados, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53025678137).
+- Pixel Diorama V2: 540 quadros distintos/9 s, 60 FPS, BT.709, 148 blocos com apoio verificado, movimento de cena validado com câmera fixa, sem freeze/black. [Render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53026687177).
+- QA físico genérico: 37 testes 2D/3D aprovados; integração por motor pendente. [Código e contrato de QA](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-physics-qa-kit-20261231/pipeline/physics).
