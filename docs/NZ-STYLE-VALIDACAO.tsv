@@ -6,16 +6,16 @@ graph	animation-skills	catalogado_pendente	-	-	prova individual, licença de ass
 kurzgesagt	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 low-poly	animation-skills	prova_tecnica_visual	52977174418	test/nz-claude-lowpoly-20261231	rover/antena; 240f 8s BT709 mudo; Nicolas gostou da aparência; falta som e homologação	feedback_positivo	pendente	pendente	false
 map-route	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-minecraft	animation-skills	revisao_artistica_reprovada	52977720228	test/dot-voxel-mina-20261231	prova voxel 300f/10s BT709; Nicolas pediu marcha correta e visual voxel convincente	reprovada	pendente	pendente	false
+minecraft	animation-skills	render_em_andamento	52978848715	test/dot-minecraft-template-vale-20261231	V1 C++ reprovada; V2 template Minecraft original #3, heading/passo e textura voxel verificados no contrato; QA real pendente	pendente	pendente	pendente	false
 minimalistic-graphics	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 ps2	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-roblox	animation-skills	adaptacao_em_revisao	52977972323	test/dot-obby-cristais-20261231	v2 Obby motor NZ 300f/10s BT709 mudo; não é rig Three.js nativo, Nicolas gostou mas quer movimentos mais naturais; prova template Roblox em preparação	feedback_positivo	pendente	pendente	false
-sims	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
+roblox	animation-skills	render_em_andamento	52978907560	test/dot-native-roblox-20261231	V2 Obby C++ agradou; modelo nativo Roblox Three.js, rota/câmera contínua em render	pendente	pendente	pendente	false
+sims	animation-skills	catalogado_pendente	-	-	template nativo Three.js em preparação; prova individual pendente	pendente	pendente	pendente	false
 stick-figure	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 vox	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 zach-3d-films	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 zach-d-films	animation-skills	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-cartoon-3d-short	animated-shorts	revisao_artistica_reprovada	52977203386	test/dot-animated-shorts-25d-20261231	Toon-POV 2.5D adaptado; 360f 12s BT709 mudo; usuário gostou, mas achou estranho; atuação/profundidade precisam correção	reprovada	pendente	pendente	false
+cartoon-3d-short	animated-shorts	adaptacao_2_5d_em_revisao	52978642001	test/dot-animated-shorts-25d-20261231	V3 12s/360f BT709 mudo; vaga-lume inseto, caminhada e trilha ampliada, direção do gesto de Mira ainda a ajustar. Adaptado, não runtime nativo	pendente	pendente	pendente	false
 reel-skills-bar-race	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-data-3d	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-kinetic-black	data-and-charts	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
@@ -30,7 +30,7 @@ reel-skills-collage-annotated	paper-and-print	catalogado_pendente	-	-	prova indi
 reel-skills-blueprint	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-boil-line	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-chalkboard	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
-reel-skills-cut-paper	paper-and-print	prova_tecnica_visual	52977108738	test/reel-paper-jardim-20261231	v2 270f/9s 30fps BT709 mudo, render 376s; legenda tangencia gota, fundo repetido, Nicolas gostou mas achou cortes secos/rápidos, revisão	feedback_positivo	pendente	pendente	false
+reel-skills-cut-paper	paper-and-print	render_em_andamento	52979123244	test/reel-paper-jardim-20261231	V2 agradou, cortes secos/rápidos; V3 399f/13,3s câmera casada, transições papel e respiro em render	feedback_positivo	pendente	pendente	false
 reel-skills-ink-zine	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-paper-relief-map	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false
 reel-skills-retro-collage	paper-and-print	catalogado_pendente	-	-	prova individual, licença de assets, QA arte/áudio e aceite	pendente	pendente	pendente	false

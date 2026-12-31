@@ -33,3 +33,5 @@ python3 scripts/nz-template.py --id minecraft --stage /tmp/nz-minecraft
 python3 scripts/nz-template.py --id reel-skills-cut-paper --stage /tmp/nz-paper
 ```
 Testes reais de staging: Minecraft, quatro arquivos (37.294 bytes); Reel cut-paper, três arquivos (15.698 bytes), todos hashes confirmados; 83 IDs e 80 templates, 3 guias. Nenhum script executado. O caminho `--runtime` só baixa código de referência listado e não comprova dependências; revisar antes de usar. Inclua apenas código autorizado e mantenha licenças na adaptação. Não copiar exemplos como história inédita.
+
+Atualização 11h12: HF abelhas V4 run 52978509010 melhorou deslocamento; Nicolas pediu caule com raiz fixa, V5 em 52979420731. Remotion v3 52978723194 causa/impacto aprovado tecnicamente; Nicolas pediu maior suavidade e realismo, revisão V4 em preparo. Nick 2.5D V3 run 52978642001 entregue, 360f/12s BT709, gesto e luz ainda em revisão. Minecraft run 52978848715 e Roblox 52978907560 do template nativo em render. Reel V3 52979123244 em render, 399f. Sims template nativo em preparação. Zero homologações.
