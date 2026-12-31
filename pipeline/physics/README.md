@@ -1,5 +1,7 @@
 # NZ física e movimento — módulo matemático reutilizável, code-only
 **Status:** experimental; valida estados analíticos a 60FPS, não um motor novo, não aprovação artística. Sem dependências, sem áudio, sem workflow. Interpretação de física não equivale a simulação de rigid bodies nem transforma automaticamente todos os estilos. Não substituir motores/arte.
+### Catálogo de aplicabilidade (83 IDs públicos)
+Veja `STYLE-REGISTRY.md`, `style-physics-registry.json` e `style-physics-registry.mjs`: pin e teste de completude, 11 famílias, ações explícitas e sensores obrigatórios por check, unvalidated/N/A. Nenhum estilo aprovado por cadastro. Adapter adicional source-only de rodas/câmera fixa em `flat/retro-draw-adapter.mjs`, com helpers de rolling e testes; não copiar source/story para a branch.
 ### Dois módulos complementares
 - `physics-qa.mjs` (3D/rig): quaternion, apoio em espaço local/móvel, grips/ownership, COM, cadeia de ossos/IK, proxies capsule/sphere e swept linear, trajetória/gravidade e câmera. 60fps nativo requerido.
 - `flat/physics_gate.py` (2D/2.5D, motion graphics, voxel/root): stdlib Python, frames real 30 ou 60fps declarados, distinção root/pose/câmera, apoio em plano fixo, velocidade/aceleração/frenagem, squash opt-in, caixas e sobreposição world/screen. Veja `flat/CONTRACT.md`, adapters de estado root-only e testes; não é solver de apoio móvel/COM/rig 3D.

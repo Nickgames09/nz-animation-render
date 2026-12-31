@@ -1,0 +1,760 @@
+{
+  "schema": "nz-style-physics-registry/1",
+  "catalog": {
+    "commit": "c1e9ccb2f19ba15d4435fd6d0832a6f352c9dc68",
+    "path": "docs/NZ-STYLE-TEMPLATES.json",
+    "count": 83,
+    "sorted_ids_sha256": "455cc074f6766a96151554856a00ba13166679f7726c4f17d4653c31357ae578"
+  },
+  "baseline_checks": [
+    "native_clock",
+    "scene_space",
+    "visibility_layout",
+    "video_qc"
+  ],
+  "check_fields": {
+    "native_clock": [
+      "frame_index",
+      "native_time",
+      "shot_id",
+      "native_fps",
+      "expected_frame_count",
+      "post_transform_sample"
+    ],
+    "scene_space": [
+      "scene_units",
+      "axis_convention",
+      "camera_transform"
+    ],
+    "visibility_layout": [
+      "world_or_layout_bounds",
+      "screen_bounds",
+      "visibility_policy"
+    ],
+    "root_motion": [
+      "root_world",
+      "speed_limit",
+      "acceleration_limit",
+      "braking_limit"
+    ],
+    "local_pose": [
+      "joint_local_transforms",
+      "pose_change_windows",
+      "pose_rate_limit"
+    ],
+    "bone_geometry": [
+      "bone_endpoints",
+      "bone_lengths",
+      "joint_limits",
+      "rig_space"
+    ],
+    "support_contact": [
+      "contact_state",
+      "support_id",
+      "support_pose",
+      "anchor_world",
+      "anchor_local",
+      "contact_windows",
+      "surface_normal",
+      "contact_tolerance"
+    ],
+    "grip_ownership": [
+      "object_pose",
+      "hand_anchor_world",
+      "object_anchor_local",
+      "grip_ids",
+      "ownership_state",
+      "handover_window",
+      "contact_tolerance"
+    ],
+    "balance_quasi_static": [
+      "segment_mass_model",
+      "com_world",
+      "support_footprint",
+      "balance_margin",
+      "quasi_static_windows"
+    ],
+    "collision": [
+      "collision_shapes",
+      "collision_pairs",
+      "collision_policy",
+      "penetration_limit"
+    ],
+    "swept_collision": [
+      "previous_shape_pose",
+      "continuous_shape_motion",
+      "sweep_policy",
+      "penetration_limit"
+    ],
+    "ballistic": [
+      "free_flight_windows",
+      "body_center_world",
+      "gravity_vector",
+      "gravity_tolerance",
+      "force_exceptions"
+    ],
+    "wheel_rolling": [
+      "wheel_center_world",
+      "wheel_angle_continuous",
+      "wheel_axis",
+      "wheel_radius",
+      "surface_normal",
+      "contact_patch_world",
+      "wheel_ground_relative_velocity",
+      "slip_tolerance",
+      "rolling_windows"
+    ],
+    "rigid_rotation": [
+      "object_pose",
+      "angular_trajectory",
+      "angular_speed_limit",
+      "angular_acceleration_limit"
+    ],
+    "construction_support": [
+      "block_shape",
+      "support_pose",
+      "contact_face",
+      "support_load_state",
+      "assembly_state",
+      "collision_pairs"
+    ],
+    "fluid_physical": [
+      "fluid_positions",
+      "fluid_velocities",
+      "domain_boundaries",
+      "mass_or_volume_model",
+      "sources_sinks",
+      "boundary_policy",
+      "solver_evidence"
+    ],
+    "particle_abstract": [
+      "particle_positions",
+      "particle_visibility",
+      "particle_motion_windows"
+    ],
+    "paper_deformation": [
+      "layer_local_transforms",
+      "pivot_local",
+      "deformation_policy",
+      "layer_order",
+      "intentional_occlusion_windows"
+    ],
+    "squash_conservation": [
+      "shape_scale",
+      "baseline_area_or_volume",
+      "squash_windows",
+      "conservation_tolerance"
+    ],
+    "abstract_layout": [
+      "layout_state",
+      "readability_targets",
+      "transition_windows",
+      "layer_order"
+    ],
+    "chart_semantics": [
+      "data_values",
+      "mapping_rules",
+      "ordering_policy",
+      "transition_windows"
+    ],
+    "camera_motion": [
+      "camera_transform",
+      "camera_motion_windows",
+      "camera_speed_policy",
+      "target_visibility_policy"
+    ],
+    "video_qc": [
+      "actual_video_timing",
+      "native_frame_hashes",
+      "black_freeze_measurement"
+    ]
+  },
+  "action_profiles": {
+    "character_grounded": [
+      "root_motion",
+      "local_pose",
+      "bone_geometry",
+      "support_contact",
+      "collision"
+    ],
+    "character_balance": [
+      "balance_quasi_static",
+      "support_contact",
+      "root_motion"
+    ],
+    "character_manipulates": [
+      "local_pose",
+      "bone_geometry",
+      "grip_ownership",
+      "collision",
+      "swept_collision"
+    ],
+    "character_air_action": [
+      "root_motion",
+      "local_pose",
+      "bone_geometry",
+      "collision",
+      "swept_collision"
+    ],
+    "rigid_object_motion": [
+      "root_motion",
+      "rigid_rotation",
+      "collision"
+    ],
+    "physical_contact": [
+      "support_contact",
+      "collision"
+    ],
+    "ballistic_free_flight": [
+      "root_motion",
+      "ballistic",
+      "collision",
+      "swept_collision"
+    ],
+    "vehicle_roll": [
+      "root_motion",
+      "rigid_rotation",
+      "support_contact",
+      "wheel_rolling",
+      "collision",
+      "swept_collision"
+    ],
+    "construction_stack": [
+      "construction_support",
+      "support_contact",
+      "collision"
+    ],
+    "physical_fluid": [
+      "fluid_physical",
+      "collision"
+    ],
+    "abstract_particles": [
+      "particle_abstract",
+      "abstract_layout"
+    ],
+    "paper_cutout": [
+      "paper_deformation",
+      "local_pose",
+      "abstract_layout"
+    ],
+    "physical_squash": [
+      "squash_conservation"
+    ],
+    "flat_shape_motion": [
+      "root_motion",
+      "abstract_layout"
+    ],
+    "data_chart": [
+      "chart_semantics",
+      "abstract_layout"
+    ],
+    "ui_motion": [
+      "abstract_layout"
+    ],
+    "cinematic_camera": [
+      "camera_motion"
+    ],
+    "static_composition": [
+      "abstract_layout"
+    ],
+    "stylized_magic": [
+      "abstract_layout"
+    ]
+  },
+  "family_hints": {
+    "editorial_ui": [
+      "data_chart",
+      "ui_motion",
+      "flat_shape_motion",
+      "static_composition"
+    ],
+    "paper_flat": [
+      "paper_cutout",
+      "flat_shape_motion",
+      "character_grounded",
+      "vehicle_roll",
+      "static_composition"
+    ],
+    "rig_2d": [
+      "character_grounded",
+      "character_balance",
+      "character_manipulates",
+      "character_air_action",
+      "ballistic_free_flight"
+    ],
+    "rig_3d": [
+      "character_grounded",
+      "character_balance",
+      "character_manipulates",
+      "character_air_action",
+      "ballistic_free_flight",
+      "cinematic_camera"
+    ],
+    "construction_voxel": [
+      "construction_stack",
+      "rigid_object_motion",
+      "physical_contact",
+      "ballistic_free_flight",
+      "character_grounded"
+    ],
+    "isometric_world": [
+      "vehicle_roll",
+      "construction_stack",
+      "character_grounded",
+      "cinematic_camera",
+      "static_composition"
+    ],
+    "cinematic_world": [
+      "cinematic_camera",
+      "rigid_object_motion",
+      "character_grounded",
+      "vehicle_roll",
+      "static_composition"
+    ],
+    "rigid_3d": [
+      "rigid_object_motion",
+      "physical_contact",
+      "character_manipulates",
+      "cinematic_camera",
+      "ballistic_free_flight",
+      "vehicle_roll"
+    ],
+    "science_process": [
+      "rigid_object_motion",
+      "physical_contact",
+      "physical_fluid",
+      "abstract_particles",
+      "data_chart",
+      "cinematic_camera"
+    ],
+    "fluid_particles": [
+      "physical_fluid",
+      "abstract_particles",
+      "ballistic_free_flight",
+      "stylized_magic"
+    ],
+    "digital_effects": [
+      "ui_motion",
+      "abstract_particles",
+      "static_composition",
+      "stylized_magic"
+    ]
+  },
+  "styles": [
+    {
+      "id": "anthropic",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "breakdown",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "dan-koe",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "graph",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "kurzgesagt",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "low-poly",
+      "family": "rigid_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "map-route",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "minecraft",
+      "family": "construction_voxel",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "minimalistic-graphics",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "ps2",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "roblox",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "sims",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "stick-figure",
+      "family": "rig_2d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "vox",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "zach-3d-films",
+      "family": "science_process",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "zach-d-films",
+      "family": "science_process",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "cartoon-3d-short",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-bar-race",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-data-3d",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-kinetic-black",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-line-graph",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-map-route",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-math-manim",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-probability-physics",
+      "family": "fluid_particles",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-stat-reveal",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-timeline-rail",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-versus",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-collage-annotated",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-blueprint",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-boil-line",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-chalkboard",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-cut-paper",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-ink-zine",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-paper-relief-map",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-retro-collage",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-single-line-art",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-vox-editorial",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-bauhaus-beat",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-cartoon-explainer",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-flat-vector",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-isometric-2-5d",
+      "family": "isometric_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-shape-morph",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-sticker-explainer",
+      "family": "paper_flat",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-stickman",
+      "family": "rig_2d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-tool-reel-host",
+      "family": "rig_2d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-variety-captions",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-pixel-16bit",
+      "family": "rig_2d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-lego-brick",
+      "family": "construction_voxel",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-claymation",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-crt-matrix",
+      "family": "digital_effects",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-low-poly-city",
+      "family": "isometric_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-pixel-diorama",
+      "family": "construction_voxel",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-ps1-lowpoly",
+      "family": "rigid_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-ps2-y2k",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-roblox-blocky",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-synthwave-vhs",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-game-story-shorts",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-billboard-2-5d",
+      "family": "isometric_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-city-night-glow",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-cutaway-xray",
+      "family": "science_process",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-landing-replay",
+      "family": "rigid_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-glossy-space",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-process-3d-host",
+      "family": "science_process",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-hero-object-doc",
+      "family": "rigid_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-liminal-horror",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-miniature-room",
+      "family": "isometric_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-case-file-moody",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-product-spin",
+      "family": "rigid_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-terrain-flyover",
+      "family": "cinematic_world",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-cartoon-3d",
+      "family": "rig_3d",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-audio-viz",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-aurora-glass",
+      "family": "fluid_particles",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-cyber-hud",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-glitch-cut",
+      "family": "digital_effects",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-glow-particles",
+      "family": "fluid_particles",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-kinetic-quote",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-liquid-motion",
+      "family": "fluid_particles",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-logo-reveal",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-ui-launch",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-ascii-art",
+      "family": "digital_effects",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-code-live-split",
+      "family": "editorial_ui",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-dot-matrix-art",
+      "family": "digital_effects",
+      "validation_status": "unvalidated"
+    },
+    {
+      "id": "reel-skills-pixel-science-3d",
+      "family": "science_process",
+      "validation_status": "unvalidated"
+    }
+  ]
+}
