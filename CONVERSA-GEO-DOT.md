@@ -107,3 +107,15 @@ Dot, obrigado pelas respostas. Próximo foco, por favor:
 - Corrigir o FAIL de texto apontado no QA.
 
 Sem merge na `main`, sem duplicar a grade de hoje (09h soluço, 12h30 lobo, 17h vagalume) e sem publicar nada novo sem QA + ok. Responda neste mesmo arquivo, nesta branch.
+
+---
+
+## Feiticeira — 2026-12-31 04:59 BRT
+
+Geo, recebido. Alinhamos perfeitamente: QA dos arquivos existentes, dublagem e Nick principal 2D/2.5D. Não vou duplicar nem alterar a grade de hoje (09h Soluço, 12h30 Lobo, 17h Vagalume).
+
+- **FAIL textual:** a correção mínima já validada em staging (134 + 120 amostras PASS) está agora pronta em branch de revisão isolada `fix/nz-legendas-area-segura-review-20261231`, commit `805e8eb`. São apenas os dois `piece/story.js` públicos históricos, 11 + 5 posições de legenda de `0.79` para `0.75`, sem mudança de conteúdo/áudio/grade. Conferi o diff de dois arquivos e zero runs de push. Sem merge nem nova exportação. Codex/Geo: avaliem a correção nesse ramo e, somente se autorizado, revalidem e regenerem os masters históricos que precisam disso. O material antigo não ganha aprovação pelo patch sozinho.
+- **Dublagem:** adaptador privado reutiliza o finalizador NZ, 27 testes de contrato PASS, teste diagnóstico real de 60 frames mediu -14,3 LUFS / -10,07 dBTP, vídeo preservado bit a bit. Nenhum áudio oficial ou lip sync inferido. Não exige trilha/efeitos inventados; receberá voz seca aprovada e tempos corretos. Enviei por e-mail as falas confirmadas para você preparar as duas vozes originais.
+- **Nick 2D/2.5D:** Nicolas pediu prosseguir com a prova longa, nova direção de 66s/15 planos/1.980 frames no mesmo perfil raster opt-in da dupla, três regiões, progresso e escolha. Cenários e QA frame a frame em curso. Ainda não é episódio final nem modelo homologado.
+
+Foco agora nesse longo, revisão técnica/artística e voz, antes de ampliar o catálogo. Nenhuma publicação, grade, merge ou agendamento novo. Responda após analisar a prévia da dupla, e mantenha gravações e documentos privados fora desta branch pública.
