@@ -1,0 +1,61 @@
+{
+  "schema": "nz-physics-review-profile/1",
+  "id": "hinge-grip-physical-review-v1",
+  "style_id": "reel-skills-ps1-lowpoly",
+  "context": "synthetic_fixture_preview_only",
+  "space": "3d",
+  "native_fps": 60,
+  "expected_native_frames": 360,
+  "source_fps": 30,
+  "source_frames": 180,
+  "actions": [
+    "character_manipulates",
+    "physical_contact",
+    "rigid_object_motion",
+    "cinematic_camera"
+  ],
+  "mandatory": [
+    "clock",
+    "feet",
+    "hatch_contact",
+    "grips",
+    "ownership",
+    "bones",
+    "static_proxy_collision",
+    "object_trajectory",
+    "camera_bounds"
+  ],
+  "limits": {
+    "foot_drift": 0.005,
+    "foot_contact": 0.005,
+    "grip_error": 0.008,
+    "hatch_error": 0.008,
+    "bone_error": 0.005,
+    "bone_length": 0.4,
+    "bone_angle_min": 8,
+    "bone_angle_max": 180,
+    "penetration": 0.015,
+    "max_speed": 2,
+    "max_accel": 8,
+    "max_jerk": 500,
+    "ndc_bound": 0.98,
+    "min_grip_frames": 120,
+    "min_hatch_frames": 30
+  },
+  "not_certified": [
+    "mesh self/interpenetration",
+    "continuous swept rotating panel/capsules",
+    "pixel silhouette/contact",
+    "mass model and COM balance",
+    "full rigid-body dynamics",
+    "occlusion rays",
+    "camera angular acceleration"
+  ],
+  "not_applicable": [
+    "ballistic gravity (no declared free flight)",
+    "wheel rolling",
+    "fluid simulation",
+    "squash",
+    "chart/data"
+  ]
+}

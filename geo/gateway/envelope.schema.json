@@ -269,6 +269,9 @@
                     }
                   }
                 }
+              },
+              "physics_profile": {
+                "const": "hinge-grip-physical-review-v1"
               }
             }
           }

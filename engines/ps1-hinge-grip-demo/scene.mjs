@@ -44,10 +44,10 @@ for(let j=0;j<2;j++){box(scene,mats.wood,.25,.40+j*.75,-1.33,1.4,.095,.56);for(l
 const windowGlass=box(scene,basic('#d8e8d7'),1.08,1.85,-1.85,.04,1.0,.75);box(scene,mats.wood,1.04,2.35,-1.85,.07,.07,.8);box(scene,mats.wood,1.04,1.34,-1.85,.07,.07,.8);
  // Cabinet solid colliders used by physics fixture.
 const stones=[[[.48,0,-1.25],[1.0,.76,1.25]],[[.48,1.48,-1.25],[1,2.4,1.25]],[[.48,.76,-1.25],[1,1.48,-.35]],[[.48,.76,.35],[1,1.48,1.25]],[[.97,.76,-.35],[1,1.48,.35]]];
-stones.forEach(([lo,hi],i)=>fromBox(lo,hi,i===1?mats.cream:mats.wood));box(scene,mats.cream,.45,1.72,0,.07,.22,2.50);box(scene,mats.rock2,.45,2.10,0,.070,.19,2.5);
+const cabinetMeshes=stones.map(([lo,hi],i)=>fromBox(lo,hi,i===1?mats.cream:mats.wood));box(scene,mats.cream,.45,1.72,0,.07,.22,2.50);box(scene,mats.rock2,.45,2.10,0,.070,.19,2.5);
 box(scene,mats.rock,.401,1.93,.54,.025,.29,.22);box(scene,mats.metal,.39,2.08,.54,.025,.04,.28);
 box(scene,mats.rock2,.50,2.42,0,.51,.17,2.73);
-const hatch=new THREE.Group();hatch.position.set(.44,1.10,-.35);scene.add(hatch);box(hatch,mats.wood,0,0,.35,.05,.68,.70);
+const hatch=new THREE.Group();hatch.position.set(.44,1.10,-.35);scene.add(hatch);const doorPanel=box(hatch,mats.wood,0,0,.35,.05,.68,.70);
 for(const y of [-.23,.23])box(hatch,mats.metal,-.03,y,.15,.035,.10,.30);
 box(hatch,mats.gold,-.03,0,.69,.04,.06,.12);const knob=sphere(hatch,mats.gold,.045,-.040,0,.735);
 const hinge1=mesh(new THREE.CylinderGeometry(.045,.045,.15,8),mats.metal,hatch,0,-.22,0);
@@ -66,6 +66,19 @@ const gem=mesh(new THREE.OctahedronGeometry(1,0),gemMaterial,scene);gem.scale.se
 const light=new THREE.PointLight('#ffad43',1.4,3,2);scene.add(light);
 const cap=document.querySelector('#caption');
 function bounds(o){const b=new THREE.Box3().setFromObject(o),p=[];for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])p.push(V(x,y,z).project(camera));return [Math.min(...p.map(x=>x.x)),Math.min(...p.map(x=>x.y)),Math.max(...p.map(x=>x.x)),Math.max(...p.map(x=>x.y))]}
+// Actual renderer transform instrumentation after scene.updateMatrixWorld, before screenshot.
+const worldPos=o=>o.getWorldPosition(V(0,0,0)).toArray();
+const worldQuat=o=>o.getWorldQuaternion(new THREE.Quaternion()).toArray();
+const endpoint=(o,y)=>o.localToWorld(V(0,y,0)).toArray();
+const boxData=b=>({min:b.min.toArray(),max:b.max.toArray()});
+function physicalState(m,n,projected){
+ const objectP=worldPos(gem),objectQ=worldQuat(gem),inv=new THREE.Quaternion(...objectQ).invert();
+ const feet=shoes.map(o=>{const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V(0,0,0));return [c.x,b.min.y,c.z]});
+ doorPanel.geometry.computeBoundingBox();const panel=boxData(doorPanel.geometry.boundingBox.clone().applyMatrix4(doorPanel.matrix));
+ const arms=armMeshes.map((o,i)=>({shoulder:endpoint(o.upper,-.5),elbow:endpoint(o.upper,.5),palm:worldPos(o.palm),lowerStart:endpoint(o.lower,-.5),lowerEnd:endpoint(o.lower,.5),fingers:o.fingers.map((r,j)=>{const f=m.grips[i].fingers[j],active=m.grips[i].closed;
+ return {id:'hand-'+i+'-finger-'+j,knuckle:endpoint(r.a,-.5),bend:endpoint(r.a,.5),bendNext:endpoint(r.b,-.5),tipEndpoint:endpoint(r.b,.5),tip:worldPos(r.tip),active,normal:active?[...f.normal]:null,anchorLocal:active?vec(f.point).sub(vec(objectP)).applyQuaternion(inv).toArray():null}})}));
+ return {frame:m.globalNativeFrame,t:m.globalT,pelvis:worldPos(hip),floorY:new THREE.Box3().setFromObject(floor).max.y,feet,arms,object:{p:objectP,q:objectQ,owner:m.ornament.owner},hatch:{p:worldPos(hatch),q:worldQuat(hatch),knob:worldPos(knob),gripped:m.hatch.gripped,panel},cabinet:cabinetMeshes.map(o=>boxData(new THREE.Box3().setFromObject(o))),camera:{p:worldPos(camera),matrix:camera.matrixWorld.toArray(),bounds:projected}};
+}
 function draw(n,render=true){
  const m=stateAt(n),t=m.globalT;hatch.rotation.y=m.hatch.angle;
  const top=shoulderMid.clone().add(vec(m.bodyShift));segment(coat,pelvis.toArray(),top.toArray());coat.scale.x=1.15;coat.scale.z=1;
@@ -78,6 +91,7 @@ function draw(n,render=true){
  const u=m.cameraPush;camera.position.set(mix(-2.90,-2.00,u),mix(2.10,1.87,u),mix(3.75,3.12,u));camera.lookAt(mix(.05,.16,u),mix(1.10,1.23,u),.02);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
  cap.textContent=m.hatch.gripped?'DOBRADIÇA · CONTATO':m.ornament.owner==='both_hands'?'PEÇA · APOIO BILATERAL':'ENSAIO DE MANIPULAÇÃO';
  if(render){renderer.render(scene,camera);renderer.getContext().finish()}
- return {globalNativeFrame:n,nativeFrame:m.nativeFrame,handBounds:armMeshes.map(a=>bounds(a.palm)),gemBounds:bounds(gem),faceBounds:bounds(face),knobBounds:bounds(knob),hatchAngle:m.hatch.angle,owner:m.ornament.owner,underlight:m.underlight};
+ const handBounds=armMeshes.map(a=>bounds(a.palm)),gemBounds=bounds(gem),faceBounds=bounds(face),knobBounds=bounds(knob);
+ return {globalNativeFrame:n,nativeFrame:m.nativeFrame,handBounds,gemBounds,faceBounds,knobBounds,hatchAngle:m.hatch.angle,owner:m.ornament.owner,underlight:m.underlight,physics:physicalState(m,n,[...handBounds,gemBounds,faceBounds,knobBounds])};
 }
 window.seekFrame=n=>draw(n);window.preflightFrame=n=>draw(n,false);window.mathPreflight=preflight;draw(NATIVE_START);
