@@ -12,6 +12,9 @@ jobs:
   render:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    env:
+      HYPERFRAMES_NO_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,13 +23,18 @@ jobs:
       - name: Render NZ SVG + CSS with existing pinned HyperFrames
         run: |
           set -euo pipefail
-          command -v ffmpeg && command -v ffprobe
+          # Same disposable-runner FFmpeg setup as the existing NZ render workflows.
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
           mkdir -p "$GITHUB_WORKSPACE/out"
           export OUT="$GITHUB_WORKSPACE/out"
           sha256sum engines/hyperframes/flight.html > "$OUT/source.sha256"
           npx -y hyperframes@0.10.51 --version | tee "$OUT/version.txt"
-          npx -y hyperframes@0.10.51 init /tmp/hf-nz-flight
+          # index.html is the entire project. Avoid init and auto-install of agent skills.
+          mkdir -p /tmp/hf-nz-flight
           cp engines/hyperframes/flight.html /tmp/hf-nz-flight/index.html
+          (cd /tmp/hf-nz-flight && npx -y hyperframes@0.10.51 lint) > "$OUT/lint.log" 2>&1 || true
           start=$(date +%s)
           (cd /tmp/hf-nz-flight && npx -y hyperframes@0.10.51 render --fps 30 --quality delivery -o "$OUT/master.mp4") 2>&1 | tee "$OUT/render.log"
           echo "render_seconds=$(( $(date +%s) - start ))" | tee "$OUT/time.txt"
