@@ -1,5 +1,5 @@
 import copy,json,unittest
-from nz_geo_gateway import decode, normalize_proposal, canonical, history_gate, changed_request, receipt
+from nz_geo_gateway import decode, normalize_proposal, canonical, history_gate, changed_request, receipt, parse_history
 
 def proposal():
  return {"titulo":"Lua ilustrada","tema":"Fases lunares","motor":"reel-recorte-papel","tipo":"episodio-autonomia","fps":30,"duracao_segundos":60,"total_frames":1800,"narracao_arquivo":"PRIVATE.wav","roteiro_arquivo":"PRIVATE.txt","observacao_schema":"rascunho","planos":[dict(id=i+1,frames=300,acao="Ação "+str(i),fundo="Céu",camera="Zoom",texto="Lua cheia",destaque="Lua",elementos=["disco"]) for i in range(6)]}
@@ -41,6 +41,13 @@ class GatewayTest(unittest.TestCase):
   self.assertEqual(changed_request("A\tgeo/gateway/inbox/geo-primeiro.json\n"),"geo/gateway/inbox/geo-primeiro.json")
   for changes in ["M\tgeo/gateway/inbox/geo-primeiro.json", "A\tgeo/gateway/inbox/geo-primeiro.json\nM\tscripts/nz_geo_gateway.py", "A\tgeo/gateway/inbox/../a.json"]:
    with self.assertRaises(ValueError):changed_request(changes)
+ def test_bad_history_record_does_not_poison_future_valid_requests(self):
+  x=envelope()
+  good,rejected=parse_history([("invalid-entry",b"not-json"),("wrong-id",canonical(x)),("geo-primeiro",canonical(x))])
+  self.assertEqual(rejected,2)
+  self.assertEqual(good,[x])
+  y=copy.deepcopy(x);y["pedido"]["id"]="geo-next"
+  with self.assertRaises(ValueError):history_gate(y,good)
  def test_closed_proposals_never_report_render(self):
   x=envelope()
   for operation in ("check","render"):

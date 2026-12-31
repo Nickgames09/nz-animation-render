@@ -83,7 +83,7 @@ hash normalizado, operação, e originalidade nativa com peças anteriores.
 O checkout tem permissão read-only e não persiste credenciais. O GitHub
 concurrency mantém um job ativo e pode substituir a execução pendente
 se vários pushes forem empilhados; envie só depois de receber o recibo.
-O histórico preserva mesmo envio cancelado, que deverá ser reconciliado
+Um histórico sintaticamente inválido não bloqueia pedidos posteriores: o recibo conta entradas rejeitadas sem expor conteúdo, e mantém os demais registros válidos. O histórico preserva mesmo envio cancelado, que deverá ser reconciliado
 manualmente (não há reexecução/recuperação automática de falhas). Segredos
 e arquivos privados nunca entram. O repositório é público: os artefatos
 de revisão também podem ser acessíveis. Gate técnico experimental, não

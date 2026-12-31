@@ -121,9 +121,21 @@ def history_gate(x,previous):
   require(q["id"]!=r["id"],"ID já recebido")
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
+   require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
    require(old["operacao"]!=x["operacao"],"Operação já recebida; consultar recibo anterior")
    require((old["operacao"],x["operacao"]) in {("validar","check"),("validar","render"),("check","render")},"Operação fora da progressão prevista")
  return h
+def parse_history(entries):
+ good=[];rejected=0
+ for stem,raw in entries:
+  try:
+   require(isinstance(raw,bytes),"Histórico não regular")
+   prior=decode(raw)
+   require(stem==prior["pedido"]["id"],"ID histórico divergente")
+   good.append(prior)
+  except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
+   rejected+=1
+ return good,rejected
 def receipt(x):
  r=x["pedido"];p=x["peca"];m=r["motor"];op=x["operacao"]
  blocked=m in PROPOSALS or (op in {"check","render"} and m!="toon-pov")
@@ -167,13 +179,16 @@ def main():
   parent=subprocess.check_output(["git","rev-parse","HEAD^"],text=True).strip()
   require(a.before==parent,"Push deve conter exatamente um commit")
   diff=subprocess.check_output(["git","diff","--name-status","--no-renames",parent,"HEAD"],text=True)
-  file=changed_request(diff);p=ROOT/file;require(p.is_file() and not p.is_symlink(),"JSON regular obrigatório")
+  file=changed_request(diff);p=ROOT/file;require(p.is_file() and not p.is_symlink() and p.stat().st_size<=272*1024,"JSON regular de até 272 KiB obrigatório")
   x=decode(p.read_bytes());require(p.stem==x["pedido"]["id"],"Nome do arquivo deve coincidir com ID")
-  previous=[]
-  for path in sorted(p.parent.glob("*.json")):
-   if path!=p:
-    require(not path.is_symlink(),"Histórico não regular")
-    prior=decode(path.read_bytes());require(path.stem==prior["pedido"]["id"],"Histórico inválido");previous.append(prior)
+  def past_records():
+   for path in sorted(p.parent.glob("*.json")):
+    if path==p:continue
+    try:
+     raw=path.read_bytes() if path.is_file() and not path.is_symlink() and path.stat().st_size<=272*1024 else None
+    except OSError:raw=None
+    yield path.stem,raw
+  previous,invalid_history=parse_history(past_records())
   history_gate(x,previous)
   # Existing native originality also compares the previously submitted gateway pieces.
   m=x["pedido"]["motor"]
@@ -181,7 +196,7 @@ def main():
    original=runpy.run_path(str(ROOT/"pipeline/scripts/nz_originalidade.py"))
    refs=[y["peca"] for y in previous if y["pedido"]["motor"]==m and y["pedido"]["peca"]!=x["pedido"]["peca"] and y["operacao"]!="check-regressao"]
    if refs:require(not original["comparar"](x["peca"],refs)["alertas"],"Revisar originalidade no histórico da entrada única")
-  rec=stage(x,ROOT,out);rec.update(request_sha256=digest(p.read_bytes()),git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),history_entries=len(previous))
+  rec=stage(x,ROOT,out);rec.update(request_sha256=digest(p.read_bytes()),git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),history_entries=len(previous),invalid_history_entries=invalid_history)
   target.write_bytes(canonical(rec))
   print("Estado:",rec["estado"],"; motor:",m,"; QA artístico: PENDENTE")
  except (ValueError, OSError, TypeError, KeyError, subprocess.CalledProcessError, RecursionError):
