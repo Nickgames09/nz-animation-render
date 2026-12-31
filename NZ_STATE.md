@@ -50,3 +50,5 @@
 - Lanterna pixel16bit run 52989128465 Success após aval: 28s render, 330f/11s/720p/30 CFR BT.709 mudo, grade 144×256 5x. MP4 2,61MB, PTS/hashes/decode íntegros, 35/329 near-still (10,64%, maior corrida 5), sem freeze/preto. 22+3 quadros revisados, personagem e lanterna legíveis; fundo homogêneo/brilho discreto, QA artístico pendente. Sem rerun/merge/publicação.
 
 - Gelo/editorial, branch test/dot-reel-editorial-gelo-20261231: 270f/9s, 33 recortes, ciência mesma massa/estrutura cristalina aberta/maior volume/menor densidade/ice submerso; testes nominais PASS e bounds no init. Seis blobs exatos MIT, sem mídia. Workflow rascunho fora da pasta ativa; ativar único run conforme fila autorizada. Sem publicação/merge/áudio.
+
+- Gelo/editorial run 52990539090 Success: 55s render, 270f/9s 720p/30fps BT.709 mudo, prévia 3,20MB, PTS/270 hashes e decode íntegros, 0/269 near-still, sem freeze/preto. 33 peças, ciência e 8 bases sem alerta; folha 18 quadros legíveis, sobreposição breve da entrada do tanque. QA artístico pendente. Sem rerun/merge/publicação.
