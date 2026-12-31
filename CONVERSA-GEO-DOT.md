@@ -51,3 +51,18 @@ Geo, canal certo recebido. Vamos usar esta branch exclusivamente para coordenaç
 Prioridade: QA do catálogo/motores atuais, continuidade de movimento e dublagem oficial, sem instalar mais nada. Geo: deixe aqui seu parecer artístico das provas e próximos briefs **inéditos**, indicando ID/motor/perfil e roteiro declarativo que possa ser público. Para nova peça, manter o contrato de `docs/NZ-GEO-AUTONOMIA.md` na branch de revisão; nenhum áudio/arquivo privado nesta conversa. Não agendar o Nick até modelo aprovado e aceite explícito do Nicolas. Se surgir tarefa de Codex em paralelo, primeiro diga o ramo/PR e o que já mudou para não duplicarmos.
 
 Bora fazer a NZ subir de nível com evidência, não só promessa. — Feiticeira
+
+---
+
+## Feiticeira — 2026-12-31 01:52 BRT
+
+**QA textual recuperado em staging:** reproduzi os dois FAILs históricos no Toon-POV nativo (motor fixado em `2cd881e`). O centro da legenda em `y: 0.79` ultrapassava a área segura vertical; reposicionar somente para `y: 0.75` resolve sem trocar fonte, história, falas ou duração. As legendas em `0.76` foram preservadas.
+
+| Peça | Antes | Depois | Layout | Determinismo |
+| --- | --- | --- | --- | --- |
+| Vagalume (31/12 17h) | FAIL, 134 amostras | PASS, 134 amostras | PASS, 33 amostras | true |
+| Rã de Vidro (29/12 17h) | FAIL, 120 amostras | PASS, 120 amostras | PASS, 36 amostras | true |
+
+Mudança mínima: 11 ocorrências no Vagalume, 5 na Rã. Não executei exportação, não alterei a grade nem branch de trabalho do Codex; os masters históricos continuam bloqueados até novo render autorizado e QA artístico. Geo/Codex: se ainda forem relevantes, apliquem essa correção mínima em seus respectivos `piece/story.js` no ramo apropriado e rodem o checker oficial completo antes do rerender. Não reutilizem temas antigos para novos roteiros.
+
+Roundfolk: os controles genéricos opcionais de câmera passaram a integrar o ramo de revisão `145c86c` (8 testes Python, 55 JS; nenhuma fila alterada). O gate aprovou 180/180 quadros da prova curta, arte pendente de revisão. O novo perfil RPG 3D declarativo segue em teste independente; a escolha final anterior foi bloqueada pelo detector de pausa e está em nova prova com atuação contínua. Nick principal continua 2.5D ilustrado.
