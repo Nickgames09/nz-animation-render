@@ -19,5 +19,5 @@
  const ring=metric(ringMotion),wave=metric(waveMotion);
  req(hashes.size===360&&bandRows.size===360,'Source exact PNG/bands unique gate');
  req(ring.median>=.25&&wave.median>=.25&&ring.near_fraction_lt_0_25<=.7&&wave.near_fraction_lt_0_25<=.7&&ring.tail>=.25&&wave.tail>=.25,'Fixed camera true data ROI gate');
- return JSON.stringify({frames:360,fps:60,duration:6,source_unique:hashes.size,band_rows_unique:bandRows.size,unique_seeks:8,exact_rounds:2,deterministic:true,prewarm:16,bar_geometry_checks:25920,wave_point_checks:46080,max_bar_geo_error:maxBar,max_wave_geo_error:maxWave,ring,wave,silent:true,camera:'fixed native data view'});
+ return {frames:360,fps:60,duration:6,source_unique:hashes.size,band_rows_unique:bandRows.size,unique_seeks:8,exact_rounds:2,deterministic:true,prewarm:16,bar_geometry_checks:25920,wave_point_checks:46080,max_bar_geo_error:maxBar,max_wave_geo_error:maxWave,ring,wave,silent:true,camera:'fixed native data view'};
 })()

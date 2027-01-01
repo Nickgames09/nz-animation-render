@@ -1,8 +1,8 @@
 name: NZ native Audio Viz — new silent sensor fixture
 on:
   push:
-    branches: ['test/dot-native-audio-viz-sensor-20270101']
-    paths: ['engines/reel-audio-viz-sensor/.render-once']
+    branches: ['test/dot-native-audio-viz-sensor-reporter-20270101']
+    paths: ['engines/reel-audio-viz-sensor/.reporter-once']
 permissions:
   contents: read
 concurrency:
@@ -24,6 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out
+          python3 engines/reel-audio-viz-sensor/test_reporter.py
           node --version
           node -e 'if(Number(process.versions.node.split(".")[0])<22)throw Error("Provisioned Node22+ required")'
           python3 --version
@@ -46,6 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           node kit/scripts/render-video.mjs kit/nz-audio-viz-sensor/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel-audio-viz-sensor/seek.js)" > out/seek.json
+          python3 engines/reel-audio-viz-sensor/read_seek.py out/seek.json
           node kit/scripts/render-video.mjs kit/nz-audio-viz-sensor/index.html --size 720x1280 --query scale=1 --fps 60 --png --crf 20 --no-audio --out out/nz-audio-viz-sensor.mp4 2>&1 | tee out/render.log
           python3 engines/reel-audio-viz-sensor/qa.py out | tee out/qa.log
       - uses: actions/upload-artifact@v4

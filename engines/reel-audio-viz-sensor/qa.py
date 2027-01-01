@@ -2,11 +2,12 @@
 import hashlib,json,math,statistics,subprocess,sys,re
 from pathlib import Path
 from fractions import Fraction
+from read_seek import read_seek
 o=Path(sys.argv[1]);mp=o/'nz-audio-viz-sensor.mp4'
 def req(q,msg):
  if not q:raise ValueError(msg)
 def run(*args):return subprocess.check_output(args,text=True)
-s=json.loads((o/'seek.json').read_text());a=json.loads((o/'analysis.json').read_text());r=json.loads((o/'prepare.json').read_text())
+s=read_seek(o/'seek.json');a=json.loads((o/'analysis.json').read_text());r=json.loads((o/'prepare.json').read_text())
 req(r["fixture"]=="new_equivalent_sensor_sweep_not_historical_exact" and r["pin"]=="abb8f8b0849714fe220bf7a8c49b4e00b6e96079","Native equivalent declared")
 req(a["data_sha256"]==r["analysis_sha256"]=="ef2becf0e150303b63a7a81f4a19d2c5fb7cbab8ab8c9c5d0c7c584a4170c0f5" and a["unique_rows"]==a["unique_bands"]==360 and a["wave_samples_verified"]==23040 and a["stationary_dft_bin"]==96 and a["max_peak_rel_err"]<.12 and a["pcm_saved"] is False and a["soundtrack"] is False,"Actual native FFT analysis proof")
 req(s["frames"]==360 and s["fps"]==60 and s["prewarm"]==16 and s["exact_rounds"]==2 and s["unique_seeks"]==8 and s["deterministic"] and s["source_unique"]==360 and s["band_rows_unique"]==360 and s["bar_geometry_checks"]==25920 and s["wave_point_checks"]==46080 and s["max_bar_geo_error"]<1e-9 and s["max_wave_geo_error"]<1e-9 and s["silent"],"Source exact native at 60fps")
