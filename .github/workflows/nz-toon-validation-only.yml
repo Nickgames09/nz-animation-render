@@ -1,0 +1,28 @@
+name: NZ Toon native episode validation only (neutral)
+on:
+  push:
+    branches: [test/dot-toon-gateway-validation-only-20270101]
+    paths: [geo/gateway/inbox/test-validate.json]
+permissions:
+  contents: read
+jobs:
+  validate-only:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      NZ_PUSH_BEFORE: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Strict original native validation and originality, no browser or export
+        run: python3 scripts/nz_toon_validation_only.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-toon-validation-test-only-${{ github.run_id }}-1
+          path: toon-validation-only-out/receipt.json
+          retention-days: 3
+          if-no-files-found: error
