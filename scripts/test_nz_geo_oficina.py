@@ -1,5 +1,5 @@
 """Regressões da fila pública, montagem e download. Sem rede ou render."""
-import json,shutil,tempfile,unittest
+import base64,json,shutil,tempfile,unittest
 from pathlib import Path
 from unittest.mock import Mock
 import nz_geo_gateway as g
@@ -143,6 +143,80 @@ class Oficina(unittest.TestCase):
         self.assertEqual(g.read(path.read_bytes())['commit'],'5'*40)
         self.assertNotIn('PATCH',[x.args[0] for x in api.api.call_args_list])
         with self.assertRaises(ValueError):cli.track(api,g.read(path.read_bytes())|{'branch':'main'})
+
+    def recovery(self, change=None, base=None, run=None, full=False, filename=None):
+        sha='a'*40
+        parent='b'*40
+        path=g.INBOX+'/'+(filename or (BASE if full else ALLOWED['id']))+'.json'
+        raw=prior()[0][1] if full else g.canonical(ALLOWED)
+        responses={'commits/'+sha:{
+            'sha':sha, 'parents':[{'sha':parent}],
+            'files':[{'filename':path, 'status':'added'}]} | (change or {})}
+        for f,ref,blob in [(path,sha,raw),(g.INBOX+'/'+BASE+'.json',parent,base or prior()[0][1])]:
+            responses['contents/'+f+'?ref='+ref]={'path':f,'type':'file','encoding':'base64',
+                'size':len(blob),'content':base64.encodebytes(blob).decode()}
+        def get(method,endpoint):
+            self.assertEqual(method,'GET')
+            if endpoint.startswith('actions/runs?'):
+                item={'head_sha':sha,'head_branch':cli.BRANCH,'event':'push',
+                      'path':cli.WORKFLOW,'run_attempt':1}|(run or {})
+                return {'total_count':1,'workflow_runs':[item]}
+            return responses[endpoint]
+        api=Mock()
+        api.api.side_effect=get
+        return cli.recover(api,sha,self.out/'local.json',root=self.root)
+
+    def test_recover_original_with_exact_bytes(self):
+        rec=self.recovery(full=True)
+        self.assertEqual((rec['id'],rec['operacao']),(BASE,'validar'))
+        self.assertEqual(rec['request_sha256'],g.digest(prior()[0][1]))
+        self.assertEqual((self.out/'local.json').stat().st_mode & 0o777,0o600)
+
+    def test_recover_continuation_read_only(self):
+        rec=self.recovery()
+        self.assertEqual(rec,g.read((self.out/'local.json').read_bytes()))
+        self.assertEqual(rec['request_sha256'],g.digest(g.canonical(ALLOWED)))
+        self.assertEqual(rec['sha256_peca_canonica'],g.digest(g.canonical(get_request()['peca'])))
+        self.assertEqual((rec['commit'],rec['id'],rec['operacao']),('a'*40,ALLOWED['id'],'piloto'))
+        with self.assertRaises((ValueError,FileExistsError)):
+            self.recovery()
+
+    def test_recover_rejects_unrelated_or_ambiguous_requests(self):
+        for args in ({'change':{'files':[]}}, {'change':{'parents':[]}},
+                     {'filename':'outro'},
+                     {'change':{'files':[{'filename':g.INBOX+'/outro.json','status':'modified'}]}},
+                     {'change':{'sha':'c'*40}}, {'base':prior()[1][1]},
+                     {'run':{'head_branch':'main'}}, {'run':{'run_attempt':2}},
+                     {'run':{'path':'.github/workflows/nz-palco.yml'}},
+                     {'change':{'files':[{'filename':'scripts/x.py','status':'added'}]}}):
+            with self.subTest(args=list(args)),self.assertRaises(ValueError):
+                self.recovery(**args)
+            self.assertFalse((self.out/'local.json').exists())
+
+    def test_no_incomplete_or_unrelated_kit(self):
+        x=get_request()
+        r=g.receipt(x)|dict(git_commit='1'*40,request_sha256=g.digest(g.canonical(ALLOWED)))
+        write_edit_kit(self.out,x,r)
+        client=cli.local_receipt(x,g.canonical(ALLOWED),r['git_commit'])
+        movie=self.out/'geo-paper-pilot.mp4'
+        movie.write_bytes(b'hash-fixture')
+        r.update(estado='pilot_rendered',qa_tecnico='PASS',render_sha256=g.digest(movie.read_bytes()))
+        (self.out/'receipt.json').write_bytes(g.canonical(r))
+        self.assertEqual(cli.verify_bundle(client,self.out)['estado'],'pilot_rendered')
+        for field in ('guia.srt','legendas.json','parecer.json','montagem.json'):
+            files=r['edicao'].copy()
+            if field in ('guia.srt','legendas.json'):
+                del files[field]
+            else:
+                path=self.out/'edicao'/field
+                orig=path.read_bytes()
+                path.write_bytes(b'{}')
+                files[field]=g.digest(b'{}')
+            (self.out/'receipt.json').write_bytes(g.canonical(r|{'edicao':files}))
+            with self.assertRaises(ValueError):
+                cli.verify_bundle(client,self.out)
+            if field in ('parecer.json','montagem.json'):
+                path.write_bytes(orig)
 
 if __name__=='__main__':
     unittest.main()
