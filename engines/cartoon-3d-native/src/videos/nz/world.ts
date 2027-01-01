@@ -6,6 +6,7 @@ import {Pen,blobPts,headBlob,thickAngle} from './toon';
 import {twoTone,TONE,CHAR,untone} from './shade';
 import {LIGHTS,LOOK} from './lights';
 import {NOINK} from './ink';
+import {blobMaterial} from './cardshade';
 import {ctex,cobbleHD,grassHD,planksHD,rep} from './paint';
 import {state,cameraAt,point,anchor,SU,TOTAL} from './story';
 import type {Kit} from './build';
@@ -66,7 +67,7 @@ export class World{
  this.actor=new Actor(this.root);this.actor.mesh.position.set(...anchor);this.actor.mesh.castShadow=true;this.actor.mesh.visible=true;
  // Native painted texture contact blob (alpha-free multiply; white background)
  const tex=ctex('nz-fixture-contact',128,128,g=>{const grad=g.createRadialGradient(64,64,5,64,64,60);grad.addColorStop(0,'#838383');grad.addColorStop(1,'#ffffff');g.fillStyle=grad;g.fillRect(0,0,128,128)});
- this.shadow=new THREE.Mesh(new THREE.PlaneGeometry(.75,.46),new THREE.MeshBasicMaterial({map:tex,blending:THREE.MultiplyBlending,transparent:true,depthWrite:false,toneMapped:false}));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.set(anchor[0],.002,0);this.shadow.layers.set(NOINK);this.root.add(this.shadow);
+ this.shadow=new THREE.Mesh(new THREE.PlaneGeometry(.75,.46),blobMaterial(tex));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.set(anchor[0],.002,0);this.shadow.layers.set(NOINK);this.root.add(this.shadow);
  this.sun.position.set(3,6,5);this.sun.target.position.set(0,1,0);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);const sc=this.sun.shadow.camera;sc.left=-5;sc.right=5;sc.bottom=-5;sc.top=5;sc.near=.1;sc.far=20;sc.updateProjectionMatrix();this.sun.shadow.bias=L.bias;this.sun.shadow.normalBias=L.normalBias;
  this.root.add(this.sun,this.sun.target,this.hemi);
  }

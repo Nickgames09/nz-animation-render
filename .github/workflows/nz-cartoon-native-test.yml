@@ -1,7 +1,7 @@
 name: NZ Animated Shorts Native 3D (isolated)
 on:
   push:
-    branches: ['test/dot-cartoon-3d-native-jardim-v2-20261231']
+    branches: ['test/dot-cartoon-3d-native-jardim-v3-20270101']
     paths: ['engines/cartoon-3d-native/.render-once']
 permissions:
   contents: read
@@ -40,6 +40,7 @@ jobs:
           set -euo pipefail
           mkdir -p out
           test "$(git hash-object baseline-lock.json)" = "fdeb911d92d681f398595c1be848daded3c85769"
+          node test-pixel-regression.mjs
           node --experimental-strip-types src/videos/nz/test-motion.ts | tee out/physical.json
           node --experimental-strip-types src/videos/nz/projection-check.ts | tee out/projection.json
           test -f LICENSE
@@ -79,6 +80,7 @@ jobs:
             engines/cartoon-3d-native/out/*.jpg
             engines/cartoon-3d-native/out/*.mp4
             engines/cartoon-3d-native/out/seek/forward-*.png
+            engines/cartoon-3d-native/out/seek/reverse-*.png
             engines/cartoon-3d-native/LICENSE
           if-no-files-found: warn
           retention-days: 7

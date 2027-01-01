@@ -6,13 +6,13 @@
 // source; the grade is display-referred, so it comes after tone mapping. Every pixel-sized parameter is specified at
 // 1080x1920 and scaled with the output size, so stills at --scale 0.5 and the 1440x2560 final match.
 // Place changes crossfade by stacking a second canvas for the fade frames; the hook ends on a 4-frame white flash.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame, useRemotionEnvironment, cancelRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
-import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, EffectComposer as NativeComposer } from "postprocessing";
 import { World, loadKit } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
@@ -48,7 +48,9 @@ const useKit = () => {
 
 const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   const f = useCurrentFrame();
-  const { camera, scene } = useThree();
+  const { camera, scene, gl } = useThree();
+  const isRendering = useRemotionEnvironment().isRendering;
+  const composerRef = useRef<NativeComposer>(null);
   const world = useMemo(() => new World(kit), [kit]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
@@ -62,7 +64,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   }), [camera, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
   const post = useMemo(() => (
-    <EffectComposer multisampling={4}>
+    <EffectComposer ref={composerRef} enabled={!isRendering} multisampling={4}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
       {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}
@@ -71,7 +73,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
       {on.grade ? <primitive object={fx.grade} dispose={null} /> : null}
       {on.grain ? <primitive object={fx.grain} dispose={null} /> : null}
     </EffectComposer>
-  ), [fx, on]);
+  ), [fx, on, isRendering]);
   const cam = camera as THREE.PerspectiveCamera;
   target.copy(world.update(id, f, cam, scene));
   noInkFallback(world.root);
@@ -83,6 +85,39 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.cInf = d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
   fx.grain.seed = f; // deterministic per frame
+  // The native ThreeCanvas still owns scene, renderer, frame grid and all native effects.
+  // During export prevent the automatic variable-delta composer from becoming the captured pass.
+  // Hold Remotion until the committed frame is painted by the same native composer at fixed delta.
+  useLayoutEffect(() => {
+    if (!isRendering) return;
+    const handle = delayRender("NZ native deterministic frame " + f);
+    let a = 0, b = 0, settled = false;
+    const finish = () => { if (!settled) { settled = true; continueRender(handle); } };
+    a = requestAnimationFrame(() => {
+      b = requestAnimationFrame(() => {
+        try {
+          const composer = composerRef.current;
+          if (!composer) throw new Error("Native EffectComposer ref not mounted");
+          if (gl.getContext().isContextLost()) throw new Error("Native WebGL context lost");
+          const old = gl.autoClear;
+          try {
+            gl.autoClear = true;
+            gl.shadowMap.needsUpdate = true;
+            composer.render(0); // settle native passes and both ping-pong targets
+            gl.shadowMap.needsUpdate = true;
+            composer.render(0); // exact final snapshot for this frame with no clock delta
+            gl.getContext().finish();
+          } finally { gl.autoClear = old; }
+          console.info("NZ_NATIVE_SETTLED:" + f);
+          finish();
+        } catch (err) {
+          finish();
+          cancelRender(err instanceof Error ? err : new Error(String(err)));
+        }
+      });
+    });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); finish(); };
+  }, [f, gl, isRendering]);
   return (
     <>
       <primitive object={world.root} dispose={null} />
