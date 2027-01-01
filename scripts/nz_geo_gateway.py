@@ -9,7 +9,8 @@ import nz_timeline_rail_fixture as timeline
 import nz_versus_fixture as versus
 import nz_code_live_fixture as code_live
 import nz_kinetic_black_fixture as kinetic
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic}
+import nz_map_route_fixture as map_route
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -153,6 +154,9 @@ def history_gate(x,previous):
  for old in previous:
   q=old["pedido"];oldh=digest(canonical(old["peca"]))
   require(q["id"]!=r["id"],"ID já recebido")
+  if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
+   keys=("inicio_y","fim_y","rampa_frames")
+   require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
    require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
