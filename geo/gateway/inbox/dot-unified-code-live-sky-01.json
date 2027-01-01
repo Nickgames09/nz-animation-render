@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-unified-code-live-sky-01",
+    "peca": "dot-unified-desenho-6-150-sky",
+    "motor": "reel-skills-code-live-split",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-code-live-split",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "desenho-restrito",
+    "parametros": [
+      6,
+      150
+    ],
+    "paleta": "sky"
+  },
+  "origem_sha256": "1fdb29bbd9f9bb996ba3ec720a2ea48007ab33228f24ad7bb560d8bb4fe74e07"
+}
