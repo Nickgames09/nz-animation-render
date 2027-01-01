@@ -45,8 +45,16 @@ class Map(unittest.TestCase):
   bind={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado']}
   rr={**r,'estado':'state_checked','kit_lock':'PASS','kit_checkout':True,'check_nativo_estados':{**bind,'samples':576,'reverseChecks':576,'cornerChecks':2304,'clearanceChecks':5184,'boundary_cases':5,'minClear':62,'maxRoad':49,'minStep':.02}}
   with self.assertRaises(ValueError):uni.browser_checked(rr)
-  br={**bind,'samples':576,'unique':576,'seek_pass':10,'map_changed':575,'source_frame_list_sha256':'b'*64}
-  good={**rr,'check_nativo_browser':br};uni.require_render(uni.browser_checked(good))
+  br={**bind,'samples':576,'unique':576,'seek_pass':10,'map_changed':575,'native_1to1_rgba_seek_exact':10,'scaled_roi_rgba_seek_exact':10,'source_frame_list_sha256':'b'*64}
+  good={**rr,'check_nativo_browser':br};checked=uni.browser_checked(good);uni.require_render(checked)
+  for field in ('native_1to1_rgba_seek_exact','scaled_roi_rgba_seek_exact'):
+   for value in (None,9,True,10.0,'10'):
+    bad=dict(br)
+    if value is None:bad.pop(field)
+    else:bad[field]=value
+    with self.subTest(field=field,value=value):
+     with self.assertRaises(ValueError):uni.browser_checked({**rr,'check_nativo_browser':bad})
+     with self.assertRaises(ValueError):uni.require_render({**checked,'check_nativo_browser':bad})
   bad_state=dict(rr['check_nativo_estados']);bad_state.pop('boundary_cases')
   with self.assertRaises(ValueError):uni.browser_checked({**good,'check_nativo_estados':bad_state})
   for bad in ({**br,'map_changed':574},{**br,'unique':575},{**br,'source_sha256':'a'*64},{**br,'source_frame_list_sha256':'bad'}):
