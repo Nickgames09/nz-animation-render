@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "mentor-logo-integrated",
+    "motor": "reel-skills-logo-reveal",
+    "peca": "mentor-logo-integrated",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-logo-reveal",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "emblema-ficticio",
+    "forma": "petala",
+    "paleta": "ambar",
+    "numero": 32
+  },
+  "origem_sha256": "ba919e639319bb020a12bc44bc1c242e588644270537a691d035f9b8f3a5e729"
+}
