@@ -1,4 +1,4 @@
-"""Closed six-motor dispatch for the unified public-review gateway.
+"""Closed seven-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -24,8 +24,10 @@ ROUTES = MappingProxyType({
     'reel-skills-versus': Route('data-and-charts/versus', 'nz_versus_fixture.py', 'versus-stage', 'versus_ready'),
     'reel-skills-code-live-split': Route('pixel-dot-ascii/code-live-split', 'nz_code_live_fixture.py', 'code-live-stage', 'code_live_ready'),
     'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
+    'reel-skills-map-route': Route('data-and-charts/map-route', 'nz_map_route_fixture.py', 'map-route-stage', 'map_route_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
+MAP_ROUTE='reel-skills-map-route'
 def frames_for(motor):
     return 540 if motor==KINETIC else 576
 
@@ -72,6 +74,14 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==MAP_ROUTE:
+        require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('reverseChecks',576),('cornerChecks',2304),('clearanceChecks',5184),('boundary_cases',5))))
+        require(all(type(checks.get(k)) in (int,float) and math.isfinite(checks[k]) for k in ('minClear','maxRoad','minStep')) and checks['minClear']>=55 and checks['maxRoad']<=55 and checks['minStep']>0)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('map_changed',575))))
+        require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==KINETIC:
         browser=r.get('check_nativo_browser')
         require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',540),('unique',540),('seek_pass',10))))
