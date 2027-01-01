@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {keys} from './probe-map.mjs';
+import {production,prePairs,postPairs,episodeOffset,needsGpu,keepPng} from './production-map.mjs';
+assert.equal(production.length,594);assert.equal(episodeOffset,36);
+assert.ok(production.every((r,i)=>Number.isInteger(r.target)&&r.target>=0&&r.target<540&&(i===0||r.target!==production[i-1].target)));
+assert.deepEqual(production.slice(36,576).map(r=>r.target),Array.from({length:540},(_,i)=>i));
+assert.ok(production.slice(36,576).every(r=>r.phase==='episode'));
+assert.equal(prePairs.length,8);assert.equal(postPairs.length,8);
+assert.ok(postPairs.every(p=>p.forward>=577&&p.forward<=584&&p.reverse>=586&&p.reverse<=593));
+assert.equal(production.filter(needsGpu).length,62);assert.equal(production.filter(keepPng).length,572);
+assert.ok(keys.every(f=>needsGpu(production[episodeOffset+f])));
+console.log(JSON.stringify({captures:production.length,episodeFrames:540,preflightGateOuter:34,episodeStart:36,episodeLast:575,postflightEnd:593,gpuTraceHashes:production.filter(needsGpu).length,storedPngs:production.filter(keepPng).length}));

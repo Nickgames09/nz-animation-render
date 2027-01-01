@@ -1,0 +1,89 @@
+name: NZ Animated Shorts approved single-context native technical proof
+on:
+  push:
+    branches: ['test/dot-cartoon-native-single-context-20270101']
+    paths: ['engines/cartoon-3d-native/.serial-once']
+permissions:
+  contents: read
+concurrency:
+  group: nz-cartoon-native-single-context
+  cancel-in-progress: false
+jobs:
+  serial-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    defaults:
+      run:
+        working-directory: engines/cartoon-3d-native
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check provisioned runtime and conditional authorized FFmpeg only
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          python --version
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "NZ_CHROME=$CHROME" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+          mkdir -p out-serial
+          node production-map.test.mjs | tee out-serial/map.json
+          node test-pixel-regression.mjs
+          node --check render-serial.mjs
+          node --experimental-strip-types src/videos/nz/test-motion.ts | tee out-serial/physical.json
+          node --experimental-strip-types src/videos/nz/projection-check.ts | tee out-serial/projection.json
+          sha256sum src/videos/nz/* src/production-root.tsx production-map.mjs render-serial.mjs pixel-diff.mjs qa-serial.py encode-serial.sh > out-serial/source.sha256
+      - name: Verify existing exact lock; no new libraries or lock resolution
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '65f48aa96428853cc0649bf6638b5f987e789a928ebcc2c5bd3c7452dd93db0a  package-lock.json' | sha256sum -c -
+          node audit-lock.mjs > out-serial/lock-audit.json
+          sha256sum package-lock.json > out-serial/lock.sha256
+          npm ci --ignore-scripts --no-audit --no-fund
+          sha256sum -c out-serial/lock.sha256
+      - name: Native one-context capture (594 poses, preflight before 540 source)
+        timeout-minutes: 75
+        env:
+          NZ_ACCEPT_SINGLE_CONTEXT: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node render-serial.mjs out-serial 2>&1 | tee out-serial/render.log
+      - name: Encode ONLY verified 540 native frames and strict QA (historical cross-context FAIL separate)
+        env:
+          NZ_ACCEPT_SINGLE_CONTEXT: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash encode-serial.sh out-serial 2>&1 | tee out-serial/qa.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cartoon-native-single-context-evidence
+          path: |
+            engines/cartoon-3d-native/out-serial/map.json
+            engines/cartoon-3d-native/out-serial/physical.json
+            engines/cartoon-3d-native/out-serial/projection.json
+            engines/cartoon-3d-native/out-serial/source.sha256
+            engines/cartoon-3d-native/out-serial/lock-audit.json
+            engines/cartoon-3d-native/out-serial/lock.sha256
+            engines/cartoon-3d-native/out-serial/serial-seek.json
+            engines/cartoon-3d-native/out-serial/serial-traces.json
+            engines/cartoon-3d-native/out-serial/serial-progress.json
+            engines/cartoon-3d-native/out-serial/render.log
+            engines/cartoon-3d-native/out-serial/qa.log
+            engines/cartoon-3d-native/out-serial/motion.log
+            engines/cartoon-3d-native/out-serial/receipt.json
+            engines/cartoon-3d-native/out-serial/sheet.jpg
+            engines/cartoon-3d-native/out-serial/nz-cartoon-native.mp4
+            engines/cartoon-3d-native/out-serial/seek/*.png
+          if-no-files-found: warn
+          retention-days: 7
