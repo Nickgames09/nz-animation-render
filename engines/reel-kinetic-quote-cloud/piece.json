@@ -1,0 +1,83 @@
+{
+  "titulo": "Um plano ganha forma",
+  "tema": "Texto autoral sobre processo de teste e ajuste, sem atribuição ou citação externa. Tipografia de leitura animada, sem voz ou música.",
+  "estilo": "reel-skills-kinetic-quote",
+  "direcao": "planoautoral",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "plano",
+      "acao": "palavras_do_plano_se_alinham",
+      "texto": "Um plano",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "forma",
+      "acao": "tipografia_preenche_forma",
+      "texto": "Ganha forma",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "teste",
+      "acao": "palavra_teste_avanca",
+      "texto": "Quando é testado",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "erro",
+      "acao": "palavras_de_erro_se_alinham",
+      "texto": "Cada erro",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "ajuste",
+      "acao": "ajuste_tipografico_converge",
+      "texto": "Aponta um ajuste",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "avanco",
+      "acao": "frase_final_avanca",
+      "texto": "Que nos faz avançar",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "tipografia-autoral",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}
