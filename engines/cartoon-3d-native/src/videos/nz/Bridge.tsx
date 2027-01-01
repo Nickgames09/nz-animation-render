@@ -102,6 +102,9 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
           const old = gl.autoClear;
           try {
             gl.autoClear = true;
+            // Exact offline color: disable optional driver framebuffer dithering before both native passes.
+            const context = gl.getContext();
+            context.disable(context.DITHER);
             gl.shadowMap.needsUpdate = true;
             composer.render(0); // settle native passes and both ping-pong targets
             gl.shadowMap.needsUpdate = true;

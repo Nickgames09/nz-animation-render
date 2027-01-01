@@ -1,0 +1,3 @@
+# Native Jardim v5 — controlled candidate
+
+V3 run 53092623699 preserved all eight scenes but failed exact color matching at two times (33 pixels max 2, 30 pixels max 3). V4 run 53093759094 returned only uniform sky (`uniqueSeeks=1`); spatial FXAA/no-MSAA experiment rejected. V5 starts directly from the visually valid V3, retains MSAA 4 and all its effects, and changes only the optional WebGL DITHER state before native export composition. Small RGB deltas motivate this hypothesis; it is not a proven root cause. Original exact gate, scene motion and dependency pin untouched. Do not merge or publish without full native proof and review.

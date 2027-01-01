@@ -1,7 +1,7 @@
 name: NZ Animated Shorts Native 3D (isolated)
 on:
   push:
-    branches: ['test/dot-cartoon-3d-native-jardim-v3-20270101']
+    branches: ['test/codex-cartoon-native-jardim-v5-20270101']
     paths: ['engines/cartoon-3d-native/.render-once']
 permissions:
   contents: read
