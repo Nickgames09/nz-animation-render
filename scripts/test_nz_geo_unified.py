@@ -30,8 +30,8 @@ def state_checked(r,**changes):
     return dict(r,estado='state_checked',kit_lock='PASS',kit_checkout=True,check_nativo_estados={'samples':576},**changes)
 
 class Unified(unittest.TestCase):
-    def test_registry_exactly_five(self):
-        self.assertEqual(len(uni.ROUTES),5)
+    def test_registry_exactly_six(self):
+        self.assertEqual(len(uni.ROUTES),6)
         self.assertEqual(set(gw.REEL_DATA),set(uni.ROUTES))
         self.assertNotIn('toon-pov',uni.ROUTES)
     def test_bar_validate(self):self.validate_route(0)
@@ -214,7 +214,7 @@ class Unified(unittest.TestCase):
         self.assertEqual(set(s['required']),{'schema','destino','operacao','pedido','peca','origem_sha256'})
     def test_workflow_single_trigger_and_native_order(self):
         w=(ROOT/'.github/workflows/nz-geo-gateway-unified.yml').read_text()
-        self.assertIn('branches: [test/nz-geo-gateway-unified-20270101]',w)
+        self.assertIn('branches: [test/nz-geo-gateway-kinetic-20270101]',w)
         self.assertIn('paths: [geo/gateway/inbox/*.json]',w)
         self.assertNotIn('workflow_dispatch',w);self.assertNotIn('playwright install',w)
         self.assertIn('--unified',w);self.assertIn('contents: read',w)

@@ -1,0 +1,3 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{verifyStates}=require('./physics.cjs');
+const cfg=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));const c={RS:{clamp:x=>Math.min(1,Math.max(0,x)),define:()=>{}}};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(process.argv[2],'utf8'),c);
+const states=Array.from({length:540},(_,i)=>c.nzStateAt(i/60));const checks=verifyStates(states,cfg.params);for(let i=539;i>=0;i--)assert.equal(JSON.stringify(c.nzStateAt(i/60)),JSON.stringify(states[i]));console.log(JSON.stringify({...checks,reverse:540}));

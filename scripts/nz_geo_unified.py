@@ -1,8 +1,10 @@
-"""Closed five-motor dispatch for the unified public-review gateway.
+"""Closed six-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
 import json
+import math
+import re
 import os
 from pathlib import Path
 from types import MappingProxyType
@@ -21,7 +23,12 @@ ROUTES = MappingProxyType({
     'reel-skills-timeline-rail': Route('data-and-charts/timeline-rail', 'nz_timeline_rail_fixture.py', 'timeline-rail-stage', 'timeline_ready'),
     'reel-skills-versus': Route('data-and-charts/versus', 'nz_versus_fixture.py', 'versus-stage', 'versus_ready'),
     'reel-skills-code-live-split': Route('pixel-dot-ascii/code-live-split', 'nz_code_live_fixture.py', 'code-live-stage', 'code_live_ready'),
+    'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
 })
+KINETIC='reel-skills-kinetic-black'
+def frames_for(motor):
+    return 540 if motor==KINETIC else 576
+
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
 
@@ -43,10 +50,12 @@ def receipt_route(r):
     require(type(r) is dict and type(r.get('motor')) is str and r['motor'] in ROUTES)
     require(type(r.get('operacao')) is str and r['operacao'] in OPS)
     require(r.get('envelope_schema') == 2 and r.get('modo') == 'prova'
-            and r.get('frames') == 576 and r.get('fps') == 60 and r.get('layout') == [720,1280]
+            and r.get('frames') == frames_for(r['motor']) and r.get('fps') == 60 and r.get('layout') == [720,1280]
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
+    if r['motor']==KINETIC:
+        require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':540,'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
 def dispatch(r):
@@ -62,7 +71,13 @@ def native_evidence(r):
     receipt_route(r)
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
-            and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==576)
+            and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==KINETIC:
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',540),('unique',540),('seek_pass',10))))
+        require(all(type(browser.get(k)) in (int,float) and math.isfinite(browser[k]) and browser[k]>=v for k,v in (('physical_roi_min',8),('full_roi_min',1))))
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
 
 def browser_checked(r):
     """Only invoke after the original native fixture and actual system Chrome health step succeed."""

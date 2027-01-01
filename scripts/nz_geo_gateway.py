@@ -8,7 +8,8 @@ import nz_line_graph_fixture as graph
 import nz_timeline_rail_fixture as timeline
 import nz_versus_fixture as versus
 import nz_code_live_fixture as code_live
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live}
+import nz_kinetic_black_fixture as kinetic
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic}
 ROOT=Path(__file__).resolve().parents[1]
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}

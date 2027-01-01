@@ -1,12 +1,12 @@
-name: NZ Geo gateway — unified five declarative review modes
+name: NZ Geo gateway — unified six declarative review modes
 on:
   push:
-    branches: [test/nz-geo-gateway-unified-20270101]
+    branches: [test/nz-geo-gateway-kinetic-20270101]
     paths: [geo/gateway/inbox/*.json]
 permissions:
   contents: read
 concurrency:
-  group: nz-geo-gateway-unified-20270101
+  group: nz-geo-gateway-kinetic-20270101
   cancel-in-progress: false
 jobs:
   gateway:
@@ -37,6 +37,7 @@ jobs:
           python3 scripts/test_nz_versus_gateway.py
           python3 scripts/test_nz_code_gateway.py
           python3 scripts/test_nz_geo_unified.py
+          python3 scripts/test_nz_kinetic_gateway.py
           python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out --unified
           python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
       - name: Existing pinned runtime and mandatory native state/Chrome check
@@ -53,6 +54,9 @@ jobs:
           node --check kit/nz/story.js
           command -v google-chrome
           google-chrome --version
+          if [[ "$NZ_MOTOR" == 'reel-skills-kinetic-black' ]]; then
+            node engines/reel/kinetic-black-gateway/browser-check.mjs
+          else
           node --input-type=module <<'JS'
           import {openPage} from './kit/scripts/lib/chrome.mjs';
           const page=await openPage('./kit/nz/index.html',{size:[720,1280],query:'scale=1'});
@@ -62,6 +66,7 @@ jobs:
             console.log('Chrome health check OK');
           } finally {await page.close();}
           JS
+          fi
           python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
       - name: Render only explicit render operation after check
         if: env.NZ_NATIVE == '1' && env.NZ_OPERATION == 'render'

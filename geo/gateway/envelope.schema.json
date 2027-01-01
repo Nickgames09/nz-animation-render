@@ -64,7 +64,8 @@
             "reel-skills-line-graph",
             "reel-skills-timeline-rail",
             "reel-skills-versus",
-            "reel-skills-code-live-split"
+            "reel-skills-code-live-split",
+            "reel-skills-kinetic-black"
           ]
         },
         "modo": {
@@ -431,6 +432,53 @@
               ]
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-kinetic-black"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "angle0",
+                "damping",
+                "length"
+              ],
+              "properties": {
+                "angle0": {
+                  "type": "number",
+                  "minimum": 0.48,
+                  "maximum": 0.54
+                },
+                "damping": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 0.12
+                },
+                "length": {
+                  "type": "integer",
+                  "minimum": 390,
+                  "maximum": 410
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -550,6 +598,30 @@
             "properties": {
               "motor": {
                 "const": "reel-skills-code-live-split"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-black"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-black"
               }
             }
           }

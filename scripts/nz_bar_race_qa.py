@@ -1,29 +1,30 @@
 """Validate fully decoded candidate; move into public review artifact only on PASS."""
-import argparse,json,hashlib,re,subprocess,math
+import argparse,json,hashlib,re,subprocess,math,statistics
 from pathlib import Path
 def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
- require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==576)
+ frames=540 if a.motor=='reel-skills-kinetic-black' else 576
+ require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
  ss=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(v)]))['streams']
  require(len(ss)==1);s=ss[0]
- require(s['codec_type']=='video' and (s['width'],s['height'])==(720,1280) and s['r_frame_rate']==s['avg_frame_rate']=='60/1' and int(s['nb_frames'])==576)
+ require(s['codec_type']=='video' and (s['width'],s['height'])==(720,1280) and s['r_frame_rate']==s['avg_frame_rate']=='60/1' and int(s['nb_frames'])==frames)
  require(s['color_range']=='tv' and all(s.get(k)=='bt709' for k in ('color_space','color_primaries','color_transfer')))
  pts=json.loads(run(['ffprobe','-v','error','-select_streams','v','-show_frames','-show_entries','frame=best_effort_timestamp_time','-of','json',str(v)]))['frames']
- require(len(pts)==576)
+ require(len(pts)==frames)
  error=max(abs(float(f['best_effort_timestamp_time'])-i/60) for i,f in enumerate(pts));require(error<=1e-6)
  md5=run(['ffmpeg','-v','error','-i',str(v),'-map','0:v','-f','framemd5','-']).decode()
  hashes=[l.rsplit(',',1)[-1].strip() for l in md5.splitlines() if l and not l.startswith('#')]
- require(len(hashes)==len(set(hashes))==576)
+ require(len(hashes)==len(set(hashes))==frames)
  gate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','scale=180:320,freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10:pic_th=0.98','-f','null','-'],capture_output=True,text=True)
  (o/'gate.log').write_text(gate.stderr);require(gate.returncode==0 and not re.search(r'freeze_start|black_start',gate.stderr))
- raw=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=180:320,format=gray','-f','rawvideo','-']);n=180*320;require(len(raw)==576*n)
+ raw=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=180:320,format=gray','-f','rawvideo','-']);n=180*320;require(len(raw)==frames*n)
  near=0
- for i in range(1,576):
+ for i in range(1,frames):
   d=[abs(x-y) for x,y in zip(raw[(i-1)*n:i*n],raw[i*n:(i+1)*n])]
   near+=sum(d)/n<=.2 and sum(x>5 for x in d)/n<=.005
  roi=None
@@ -35,7 +36,7 @@ def main():
    cy=721-radius;ids=[y*180+x for y in range(320) for x in range(180) if ((4*x+2-cx)**2+(4*y+2-cy)**2)<=(.75*radius)**2]
    require(len(ids)>100)
    changed=near_roi=0
-   for i in range(1,576):
+   for i in range(1,frames):
     a0=(i-1)*n;b0=i*n
     d=[abs(raw[a0+j]-raw[b0+j]) for j in ids]
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
@@ -54,7 +55,25 @@ def main():
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
    require(changed>=15)
    output_roi.append(dict(stage=j,pixels=len(ids),changed=changed,near=near_roi,pairs=95))
- qa=dict(width=720,height=1280,frames=576,unique=576,fps=60,pts_maxerror=error,near=near,pairs=575,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
+ kinetic_roi=None
+ if a.motor=='reel-skills-kinetic-black':
+  # Retain historical full-resolution gate in addition to the common scaled gate.
+  fullgate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+  (o/'kinetic-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+  # Exact historical pendulum path gate: excludes meter/title; actual decoded motion.
+  c=r['check_nativo_browser'];require(c['samples']==c['unique']==540 and c['seek_pass']==10)
+  for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+   require(c[key]==r['check_nativo_estados'][key]==r[field])
+  def crop(i,y0,y1):return raw[i*n+y0*180:i*n+y1*180]
+  def mad(x,y):return sum(abs(a-b) for a,b in zip(x,y))/len(x)
+  p=[crop(i,62,225) for i in range(frames)];f=[crop(i,62,274) for i in range(frames)]
+  adj=[mad(p[i],p[i-1]) for i in range(1,frames)]
+  path=[sum(adj[i:i+30]) for i in range(frames-30)]
+  endpoint=[mad(f[i],f[i-30]) for i in range(30,frames)]
+  require(min(path)>=8 and min(endpoint)>=1)
+  kinetic_roi={'physical_path_min':min(path),'physical_path_median':statistics.median(path),'full_state_endpoint_min':min(endpoint),'full_state_endpoint_median':statistics.median(endpoint)}
+ qa=dict(width=720,height=1280,frames=frames,unique=frames,fps=60,pts_maxerror=error,near=near,pairs=frames-1,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
+ if kinetic_roi is not None:qa.update(kinetic_roi=kinetic_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  subprocess.run(['ffmpeg','-v','error','-i',str(v),'-vf','fps=2,scale=180:320,tile=6x4','-frames:v','1',str(o/'folha.jpg')],check=True)
  (o/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
  v.rename(o/'review.mp4')
