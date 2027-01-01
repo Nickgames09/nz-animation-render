@@ -1,0 +1,112 @@
+name: NZ mentoria | Logo Reveal diagnóstico de fonte
+on:
+  push:
+    branches: [test/dot-nz-logo-source-only-20270101]
+    paths: [mentor-check/RUN-LOGO-SOURCE-ONLY.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-mentor-logo-source-only-20270101
+  cancel-in-progress: false
+jobs:
+  technical-check:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Limitar escopo
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-source-only-20270101
+          test "$(cat mentor-check/RUN-LOGO-SOURCE-ONLY.txt)" = 'diagnostic source only; preserve gate stderr; no encode'
+          mkdir -p mentor-result
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fonte original auditada da prova V3, sem roteiro externo
+        run: |
+          set -euo pipefail
+          ADAPTER=engines/reel/logo-reveal-gateway
+          git init -q original-logo
+          git -C original-logo remote add origin https://github.com/Nickgames09/nz-animation-render.git
+          git -C original-logo sparse-checkout init --no-cone
+          git -C original-logo sparse-checkout set --no-cone /engines/reel-logo-reveal-v3-proof/ /engines/claude-lowpoly-proof/package.json /engines/claude-lowpoly-proof/package-lock.json
+          git -C original-logo fetch -q --filter=blob:none --depth=1 origin ac2bf859466808d97df74b047f4f0e51f7a3c877
+          git -C original-logo checkout -q --detach FETCH_HEAD
+          test "$(git -C original-logo rev-parse HEAD)" = ac2bf859466808d97df74b047f4f0e51f7a3c877
+          mkdir "$ADAPTER/pinned"
+          for f in plan.js plan.test.mjs scene.js story-kit.js render.mjs LICENSE; do
+            cp "original-logo/engines/reel-logo-reveal-v3-proof/$f" "$ADAPTER/pinned/$f"
+          done
+      - name: Preparação declarativa e estado nativo, sem inbox
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import sys,json,pathlib
+          sys.path.insert(0,'engines/reel/logo-reveal-gateway')
+          import nz_logo_reveal_fixture as m
+          root=pathlib.Path.cwd()
+          p={'motor':m.MOTOR,'tipo':'prova','fps':60,'tema':'emblema-ficticio','forma':'compacta','paleta':'aurora','numero':21}
+          x={'schema':2,'destino':'github-public-review','operacao':'render','pedido':{'schema':1,'id':'mentor-logo-office-export','motor':m.MOTOR,'peca':'mentor-logo-office-export','modo':'prova'},'peca':p,'origem_sha256':m.digest(m.canonical(p))}
+          pin=root/'engines/reel/logo-reveal-gateway/pinned'
+          rec=m.stage(x,pin,root/'gateway-out')
+          local=m.check_local(root/m.STAGE,rec,pin)
+          assert local['estado']=='state_checked_local' and local['can_export'] is False and local['check_nativo'] is False
+          (root/'mentor-result/stage-receipt.json').write_bytes(m.canonical(rec))
+          (root/'mentor-result/local-state.json').write_bytes(m.canonical(local))
+          PY
+          node --check logo-reveal-stage/render.mjs
+      - name: Isolar exatamente saída de JPEG e filtro original, sem MP4
+        run: |
+          set -euo pipefail
+          cp original-logo/engines/claude-lowpoly-proof/package.json original-logo/engines/claude-lowpoly-proof/package-lock.json logo-reveal-stage/
+          printf '%s  %s\n' 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f logo-reveal-stage/package-lock.json | sha256sum -c -
+          (cd logo-reveal-stage && npm ci --ignore-scripts --no-audit --no-fund)
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          export CHROME="$(command -v google-chrome)"
+          cd logo-reveal-stage
+          mkdir -p out
+          trap 'for f in out/*.json out/*.log out/still-*.jpg; do if test -f "$f"; then cp "$f" ../mentor-result/; fi; done' EXIT
+          node render.mjs 2>&1 | tee out/render.log
+          count="$(find out/frames -maxdepth 1 -type f -name 'f*.jpg' | wc -l)"
+          echo "native_jpeg_count=$count"
+          test "$count" = 540
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out/frames');r=json.loads(pathlib.Path('out/frames.json').read_text())
+          seq=[hashlib.sha256((p/f'f{i:04d}.jpg').read_bytes()).hexdigest() for i in range(540)]
+          assert len(set(seq))==540 and seq==r['hashes']
+          print('540 source JPEGs exact, unique; running full source freeze gate.')
+          PY
+          set +e
+          ffmpeg -hide_banner -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - >out/source-stdout.log 2>out/source-quality.log
+          status=$?
+          set -e
+          echo "source_ffmpeg_exit=$status" | tee out/source-status.log
+          tail -35 out/source-quality.log
+          test "$status" -eq 0
+          if grep -qE 'freeze_start|black_start' out/source-quality.log; then
+            echo "SOURCE_GATE_FAIL" | tee -a out/source-status.log
+            grep -E 'freeze_start|freeze_end|freeze_duration|black_start|black_end|black_duration' out/source-quality.log
+            exit 1
+          fi
+          echo "SOURCE_GATE_PASS; no encode or MP4" | tee -a out/source-status.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-logo-source-only-diagnostic
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
