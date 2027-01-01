@@ -34,4 +34,10 @@ let sceneCode=sceneSource.slice(0,sceneSource.indexOf(begin))+wiring+sceneSource
 const receiptAnchor='housingPenetration:armHousingPenetration(),pause:s.pause};';
 if(sceneCode.split(receiptAnchor).length!==2)throw Error('Contact receipt anchor differs');
 sceneCode=sceneCode.replace(receiptAnchor,'housingPenetration:armHousingPenetration(),pause:s.pause,panelContactPhysics:contactResolver.receipt};');
+const timelineRaw=fs.readFileSync('timeline.mjs'),timelineBlob=createHash('sha1').update(Buffer.from('blob '+timelineRaw.length+'\0')).update(timelineRaw).digest('hex');
+if(timelineBlob!=='61cab672825011e6ccd8e0eca2b947553cf93ac9')throw Error('Native timeline pin differs');
+const headAnchor="const pilot=createTimeline(visual,'P01'),plan=visual.pilot.plan;";
+if(sceneCode.split(headAnchor).length!==2)throw Error('Head anticipation anchor differs');
+sceneCode=sceneCode.replace(headAnchor,"import { withHeadAnticipation } from './head-anticipation.mjs';\nconst pilot=withHeadAnticipation(createTimeline(visual,'P01')),plan=visual.pilot.plan;");
+
 fs.writeFileSync('scene.html',kit+'\n'+sceneCode+'\n</script>\n</div>\n</body></html>\n');

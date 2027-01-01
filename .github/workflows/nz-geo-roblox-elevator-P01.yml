@@ -1,7 +1,7 @@
 name: NZ Roblox native • Geo elevator P01 pilot
 on:
   push:
-    branches: [test/dot-roblox-elevator-panel-ik-20261231]
+    branches: [test/dot-roblox-elevator-panel-ik-v2-20270101]
     # Intentionally dormant until root explicitly authorizes the run marker.
     paths: ['engines/geo-roblox-elevator/RUN-PANEL-SOLVER.txt']
 permissions:
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o upstream-template.html
-          node --test timeline.test.mjs
+          node --test timeline.test.mjs head-anticipation.test.mjs
           node --check scene.mjs
           node --check render.mjs
           node prepare.mjs
