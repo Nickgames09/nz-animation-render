@@ -1,0 +1,84 @@
+name: NZ reusable Reel Canvas proof
+on:
+  push:
+    branches: [test/nz-reel-canvas-cloud-promotion-20270101]
+    paths: ['.github/workflows/nz-reel-canvas-cloud-proof.yml']
+permissions:
+  contents: read
+jobs:
+  native-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    defaults:
+      run:
+        working-directory: engines/reel-canvas-cloud
+    env:
+      STYLE_ID: reel-skills-cyber-hud
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /engines/reel-canvas-cloud/
+            /engines/claude-lowpoly-proof/package.json
+            /engines/claude-lowpoly-proof/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Existing immutable runtime, free disposable runner
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp ../claude-lowpoly-proof/package.json ../claude-lowpoly-proof/package-lock.json .
+          test "$(sha256sum package-lock.json | cut -d' ' -f1)" = 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f
+          npm ci --ignore-scripts --no-audit --no-fund
+          # Explicitly authorized FFmpeg only if absent in this disposable free runner.
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe
+      - name: Verify immutable fixture, test, capture native frames
+        run: |
+          set -euo pipefail
+          python3 manifest.test.py
+          python3 prepare.py "$STYLE_ID"
+          mkdir -p "work/$STYLE_ID/out"
+          node --test "work/$STYLE_ID/plan.test.mjs" | tee "work/$STYLE_ID/out/tests.txt"
+          node --check "work/$STYLE_ID/render-scene.mjs"; node --check render.mjs
+          CHROME="$(command -v google-chrome)" node render.mjs "$STYLE_ID" | tee "work/$STYLE_ID/out/render.log"
+      - name: Strict encode and QA
+        run: |
+          set -euo pipefail
+          cd "work/$STYLE_ID"
+          N="$(python3 -c 'import json;print(json.load(open("spec.json"))["frames"])')"
+          test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = "$N"
+          V="scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p"
+          G="freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10"
+          ffmpeg -hide_banner -framerate 60 -i out/frames/f%04d.jpg -frames:v "$N" -vf "$V,$G" -an -f null - 2>out/source-quality.log
+          if grep -qE 'freeze_start|black_start' out/source-quality.log; then exit 1; fi
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v "$N" -an -vf "$V,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset fast -crf 21 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/master.mp4
+          ffmpeg -v error -y -i out/master.mp4 -an -c:v libx264 -preset fast -crf 23 -maxrate 2700k -bufsize 2700k -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
+          test "$(stat -c %s out/review.mp4)" -le 5242880
+          for f in master review; do
+            ffmpeg -hide_banner -i "out/$f.mp4" -vf "$G" -an -f null - 2>"out/$f-quality.log"
+            if grep -qE 'freeze_start|black_start' "out/$f-quality.log"; then exit 1; fi
+          done
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=192:341,tile=4x3" -frames:v 1 out/sheet.jpg
+          cd ../..
+          python3 qa.py "work/$STYLE_ID" | tee "work/$STYLE_ID/out/qa-summary.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-reel-canvas-promotion-cyber-hud
+          path: |
+            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/review.mp4
+            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.json
+            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.txt
+            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.log
+            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.jpg
+          retention-days: 3
+          if-no-files-found: warn
