@@ -1,0 +1,86 @@
+name: nz-2027-01-01-17h
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'nz-engine/build/2027-01-01/17h-cachorro-fogos/piece/**'
+permissions:
+  contents: write
+jobs:
+  nz-2027-01-01-17h:
+    name: NZ 2027-01-01 17h cachorro-fogos sprite-stacking (9:16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PIECE_DIR: nz-engine/build/2027-01-01/17h-cachorro-fogos/piece
+      OUT_DIR: nz-engine/build/2027-01-01/17h-cachorro-fogos/out
+    steps:
+      - name: Checkout do repo (peca)
+        uses: actions/checkout@v4
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+      - name: Instalar ply2d 0.1.1 (MIT) + Playwright
+        working-directory: ${{ env.PIECE_DIR }}
+        run: |
+          npm install --no-audit --no-fund --loglevel=error
+          node -e "const v=require('./node_modules/ply2d/package.json').version; console.log('ply2d', v); if (v !== '0.1.1') process.exit(1);"
+          for simbolo in createSpriteStack createVolume setPose render; do
+            grep -rq "$simbolo" node_modules/ply2d/dist/ || { echo "ERRO: $simbolo ausente no dist"; exit 1; }
+            echo "ok: $simbolo"
+          done
+          npx playwright install --with-deps chromium
+      - name: Smoke de captura (2s)
+        working-directory: ${{ env.PIECE_DIR }}
+        env:
+          SMOKE_SECONDS: "2"
+        run: |
+          node capture.mjs frames-smoke 2>&1 | tee capture-smoke.log
+          ffprobe -v error -show_entries stream=width,height -of csv=p=0 frames-smoke/f0000.png
+      - name: Captura completa (36.4s, 30fps)
+        working-directory: ${{ env.PIECE_DIR }}
+        run: |
+          node capture.mjs frames 2>&1 | tee capture.log
+          ls frames/ | wc -l
+      - name: Montar mp4 bruto + contact sheet + chunks
+        run: |
+          mkdir -p "$OUT_DIR"
+          ffmpeg -hide_banner -y -framerate 30 -i "$PIECE_DIR/frames/f%04d.png" \
+            -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
+            -t 36.4 -map 0:v -map 1:a -r 30 \
+            -c:v libx264 -profile:v high -preset medium -crf 16 -pix_fmt yuv420p \
+            -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+            -c:a aac -b:a 128k -ar 48000 -movflags +faststart \
+            "$OUT_DIR/bruto.mp4" 2>&1 | tail -3
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames \
+            -show_entries format=duration,size -of default=noprint_wrappers=1 \
+            "$OUT_DIR/bruto.mp4" | tee "$OUT_DIR/ffprobe.log"
+          ffmpeg -hide_banner -y -i "$OUT_DIR/bruto.mp4" \
+            -vf "fps=1,scale=270:480,tile=6x7:margin=4:padding=4" \
+            -frames:v 1 "$OUT_DIR/contact-sheet.jpg"
+          cp "$PIECE_DIR/capture.log" "$PIECE_DIR/capture-smoke.log" "$OUT_DIR/" || true
+          split -b 3M -d -a 2 "$OUT_DIR/bruto.mp4" "$OUT_DIR/bruto.mp4.part"
+          sha256sum "$OUT_DIR/bruto.mp4" | tee "$OUT_DIR/sha256.txt"
+          ls -la "$OUT_DIR"
+      - name: Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2027-01-01-17h
+          path: ${{ env.OUT_DIR }}/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Commit-back da saida (chunks + sheet + logs)
+        run: |
+          git config user.name "nz-render-bot"
+          git config user.email "nz-render-bot@users.noreply.github.com"
+          git add "$OUT_DIR"
+          git commit -m "NZ 2027-01-01 17h cachorro-fogos sprite-stacking: saida do render (run ${{ github.run_id }})" || echo "nada novo"
+          git push
