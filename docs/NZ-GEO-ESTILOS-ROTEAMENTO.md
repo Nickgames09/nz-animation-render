@@ -2,14 +2,14 @@
 
 Atualização 01/01/2027, revisão candidata. Este arquivo **não habilita motores**. É o inventário de trabalho do gateway: escolher um ID, encontrar a família e implementar contrato declarativo fechado, validação, adaptação para o motor original e recibo de QA. Não aceitar código, comando, URL ou caminho arbitrário de um pedido. Não publicar nem agendar. Somente custo zero, sem I2V, sem novas dependências sem aprovação.
 
-Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com o gateway atual, um tem candidato Map Route comprovado em teste isolado, e 76 ainda exigem adaptador ou validação de equivalência. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
+Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com o gateway atual, dois têm candidatos Map Route e Logo Reveal comprovados em testes isolados, e 75 ainda exigem adaptador ou validação de equivalência. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
 
 **Legenda**: operacional curto = contrato fechado com prova; candidato = comprovado em branch de testes, revisão/integração pendente; adaptar = a prova histórica existe, mas não há rota declarativa própria de produção comprovada. Nenhum estado significa revisão artística definitiva, nem episódio completo.
 
 ## Ordem de execução
 
 1. Aprovar a integração isolada de recibos recuperáveis, Toon e Map. Geo faz o próprio envio da Lua para comprovar o ciclo de acesso e devolução real.
-2. Próxima leva: pacote declarativo UI/abstrato (Logo Reveal candidato local já identificado), restantes de dados, variantes papel/flat. Reutilizar o executor Reel pinado; um esquema específico por família de parâmetros, sem execução de código vindo do pedido.
+2. Próxima leva: pacote declarativo UI/abstrato (Logo Reveal candidato comprovado em teste e rota em revisão), restantes de dados, variantes papel/flat. Reutilizar o executor Reel pinado; um esquema específico por família de parâmetros, sem execução de código vindo do pedido.
 3. Lotes de jogos/retro e cinema: preservar rig/contatos/câmera/tempos, apoiar primeiro os episódios que a Geo já dirige. A rota PS1/Roblox nome distinto ainda requer adaptação, mesmo com MP4 de piloto.
 4. Templates Claude e Animated Shorts: preservar o código e o ambiente comprovados; Animated Shorts somente contexto único. Sem converter materiais privados em arquivos públicos. Cada estilo necessita validação, check visual e teste de exportação com recibo; não rerender provas antigas só para contar de novo.
 5. Fluxo de duração completa e voz privada: Geo usa suas próprias peças e arquivos, montagem por quadro e QA ≥8/10 sem falhas físicas. Só a Geo e Nicolas podem concluir revisão artística e publicação.
@@ -132,7 +132,7 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-glow-particles` | adaptar |
 | `reel-skills-kinetic-quote` | adaptar |
 | `reel-skills-liquid-motion` | adaptar |
-| `reel-skills-logo-reveal` | adaptar |
+| `reel-skills-logo-reveal` | candidato comprovado; sem integração |
 | `reel-skills-ui-launch` | adaptar |
 
 ### Reel — pixel, dot e ASCII — 4
