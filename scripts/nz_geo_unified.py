@@ -1,4 +1,4 @@
-"""Closed eight-motor dispatch for the unified public-review gateway.
+"""Closed nine-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -26,10 +26,12 @@ ROUTES = MappingProxyType({
     'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
     'reel-skills-map-route': Route('data-and-charts/map-route', 'nz_map_route_fixture.py', 'map-route-stage', 'map_route_ready'),
     'reel-skills-logo-reveal': Route('ui-type-abstract/logo-reveal','nz_logo_reveal_fixture.py','logo-reveal-stage','logo_ready'),
+    'reel-skills-math-manim': Route('data-and-charts/math-manim','nz_math_manim_fixture.py','math-manim-stage','math_manim_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
 LOGO='reel-skills-logo-reveal'
+MATH='reel-skills-math-manim'
 def frames_for(motor):
     return 540 if motor in (KINETIC,LOGO) else 576
 
@@ -76,6 +78,18 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==MATH:
+        require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('areaChecks',576),('reverseChecks',576),('state_unique',576),('collision',0),('boundary_cases',9))))
+        require(checks.get('endpoint') is True and type(checks.get('maxStep')) in (int,float) and math.isfinite(checks['maxStep']) and 0<checks['maxStep']<8)
+        q=r.get('parametros_normalizados')
+        require(type(q) is dict and all(type(q.get(k)) is int for k in ('base','altura','inclinacao')))
+        require(checks.get('area')==q['base']*q['altura'] and checks.get('wedge')==q['inclinacao']*q['altura']/2)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(browser.get('geometry_changed')) is int and 240<=browser['geometry_changed']<=300)
+        require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==LOGO:
         require(all(type(checks.get(k)) is int and checks[k]==540 for k in ('state_unique','reverse_seeks')))
         require(type(checks.get('lag_mean_min')) in (int,float) and math.isfinite(checks['lag_mean_min']) and checks['lag_mean_min']>17 and checks.get('pixel_qa') is False)
