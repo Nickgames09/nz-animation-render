@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 5 public-review data modes",
+  "title": "NZ Gateway unified v2 — 12 public-review proof routes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -65,7 +65,13 @@
             "reel-skills-timeline-rail",
             "reel-skills-versus",
             "reel-skills-code-live-split",
-            "reel-skills-kinetic-black"
+            "reel-skills-kinetic-black",
+            "reel-skills-map-route",
+            "reel-skills-logo-reveal",
+            "reel-skills-stat-reveal",
+            "reel-skills-kinetic-quote",
+            "reel-skills-ascii-art",
+            "reel-skills-math-manim"
           ]
         },
         "modo": {
@@ -479,6 +485,499 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-map-route"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "inicio_y",
+                "fim_y",
+                "rampa_frames",
+                "origem",
+                "destino"
+              ],
+              "properties": {
+                "inicio_y": {
+                  "type": "integer",
+                  "minimum": 890,
+                  "maximum": 930
+                },
+                "fim_y": {
+                  "type": "integer",
+                  "minimum": 395,
+                  "maximum": 440
+                },
+                "rampa_frames": {
+                  "type": "integer",
+                  "minimum": 34,
+                  "maximum": 40
+                },
+                "origem": {
+                  "enum": [
+                    "biblioteca",
+                    "escola",
+                    "mercado"
+                  ]
+                },
+                "destino": {
+                  "enum": [
+                    "jardim",
+                    "praca",
+                    "museu"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "grupos"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-stat-reveal"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "agrupamento-ilustrativo"
+            },
+            "grupos": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 6
+              },
+              "not": {
+                "const": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "enum": [
+                [
+                  3,
+                  3,
+                  3,
+                  3
+                ],
+                [
+                  3,
+                  3,
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  3,
+                  3,
+                  5
+                ],
+                [
+                  3,
+                  3,
+                  3,
+                  6
+                ],
+                [
+                  3,
+                  3,
+                  4,
+                  4
+                ],
+                [
+                  3,
+                  3,
+                  4,
+                  5
+                ],
+                [
+                  3,
+                  3,
+                  4,
+                  6
+                ],
+                [
+                  3,
+                  3,
+                  5,
+                  5
+                ],
+                [
+                  3,
+                  3,
+                  5,
+                  6
+                ],
+                [
+                  3,
+                  3,
+                  6,
+                  6
+                ],
+                [
+                  3,
+                  4,
+                  4,
+                  4
+                ],
+                [
+                  3,
+                  4,
+                  4,
+                  5
+                ],
+                [
+                  3,
+                  4,
+                  4,
+                  6
+                ],
+                [
+                  3,
+                  4,
+                  5,
+                  5
+                ],
+                [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                [
+                  3,
+                  4,
+                  6,
+                  6
+                ],
+                [
+                  3,
+                  5,
+                  5,
+                  5
+                ],
+                [
+                  3,
+                  5,
+                  5,
+                  6
+                ],
+                [
+                  3,
+                  5,
+                  6,
+                  6
+                ],
+                [
+                  3,
+                  6,
+                  6,
+                  6
+                ],
+                [
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                [
+                  4,
+                  4,
+                  4,
+                  5
+                ],
+                [
+                  4,
+                  4,
+                  4,
+                  6
+                ],
+                [
+                  4,
+                  4,
+                  5,
+                  5
+                ],
+                [
+                  4,
+                  4,
+                  5,
+                  6
+                ],
+                [
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                [
+                  4,
+                  5,
+                  5,
+                  5
+                ],
+                [
+                  4,
+                  5,
+                  5,
+                  6
+                ],
+                [
+                  4,
+                  5,
+                  6,
+                  6
+                ],
+                [
+                  4,
+                  6,
+                  6,
+                  6
+                ],
+                [
+                  5,
+                  5,
+                  5,
+                  5
+                ],
+                [
+                  5,
+                  5,
+                  5,
+                  6
+                ],
+                [
+                  5,
+                  5,
+                  6,
+                  6
+                ],
+                [
+                  5,
+                  6,
+                  6,
+                  6
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-kinetic-quote"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "tipografia-autoral"
+            },
+            "preset": {
+              "enum": [
+                "linha",
+                "ponto"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "inicio_x",
+            "fim_x",
+            "altura_voo"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-ascii-art"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "ave-vale-ficticio"
+            },
+            "inicio_x": {
+              "type": "integer",
+              "minimum": 165,
+              "maximum": 180
+            },
+            "fim_x": {
+              "type": "integer",
+              "minimum": 540,
+              "maximum": 555
+            },
+            "altura_voo": {
+              "type": "integer",
+              "minimum": 235,
+              "maximum": 260
+            }
+          },
+          "not": {
+            "properties": {
+              "inicio_x": {
+                "const": 165
+              },
+              "fim_x": {
+                "const": 555
+              },
+              "altura_voo": {
+                "const": 260
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "forma",
+            "paleta",
+            "numero"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-logo-reveal"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "emblema-ficticio"
+            },
+            "forma": {
+              "enum": [
+                "petala",
+                "compacta"
+              ]
+            },
+            "paleta": {
+              "enum": [
+                "oceano",
+                "aurora",
+                "ambar"
+              ]
+            },
+            "numero": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99,
+              "not": {
+                "const": 4
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-math-manim"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base",
+                "altura",
+                "inclinacao"
+              ],
+              "properties": {
+                "base": {
+                  "type": "integer",
+                  "minimum": 350,
+                  "maximum": 390
+                },
+                "altura": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 270
+                },
+                "inclinacao": {
+                  "type": "integer",
+                  "minimum": 120,
+                  "maximum": 145
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -622,6 +1121,545 @@
             "properties": {
               "motor": {
                 "const": "reel-skills-kinetic-black"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-map-route"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-map-route"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-logo-reveal"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "forma",
+              "paleta",
+              "numero"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-logo-reveal"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "tema": {
+                "const": "emblema-ficticio"
+              },
+              "forma": {
+                "enum": [
+                  "petala",
+                  "compacta"
+                ]
+              },
+              "paleta": {
+                "enum": [
+                  "oceano",
+                  "aurora",
+                  "ambar"
+                ]
+              },
+              "numero": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99,
+                "not": {
+                  "const": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-stat-reveal"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "grupos"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-stat-reveal"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "tema": {
+                "const": "agrupamento-ilustrativo"
+              },
+              "grupos": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 6
+                },
+                "not": {
+                  "const": [
+                    6,
+                    6,
+                    6,
+                    6
+                  ]
+                },
+                "enum": [
+                  [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    3,
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    3,
+                    3,
+                    5
+                  ],
+                  [
+                    3,
+                    3,
+                    3,
+                    6
+                  ],
+                  [
+                    3,
+                    3,
+                    4,
+                    4
+                  ],
+                  [
+                    3,
+                    3,
+                    4,
+                    5
+                  ],
+                  [
+                    3,
+                    3,
+                    4,
+                    6
+                  ],
+                  [
+                    3,
+                    3,
+                    5,
+                    5
+                  ],
+                  [
+                    3,
+                    3,
+                    5,
+                    6
+                  ],
+                  [
+                    3,
+                    3,
+                    6,
+                    6
+                  ],
+                  [
+                    3,
+                    4,
+                    4,
+                    4
+                  ],
+                  [
+                    3,
+                    4,
+                    4,
+                    5
+                  ],
+                  [
+                    3,
+                    4,
+                    4,
+                    6
+                  ],
+                  [
+                    3,
+                    4,
+                    5,
+                    5
+                  ],
+                  [
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  [
+                    3,
+                    4,
+                    6,
+                    6
+                  ],
+                  [
+                    3,
+                    5,
+                    5,
+                    5
+                  ],
+                  [
+                    3,
+                    5,
+                    5,
+                    6
+                  ],
+                  [
+                    3,
+                    5,
+                    6,
+                    6
+                  ],
+                  [
+                    3,
+                    6,
+                    6,
+                    6
+                  ],
+                  [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    4,
+                    4,
+                    5
+                  ],
+                  [
+                    4,
+                    4,
+                    4,
+                    6
+                  ],
+                  [
+                    4,
+                    4,
+                    5,
+                    5
+                  ],
+                  [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  [
+                    4,
+                    4,
+                    6,
+                    6
+                  ],
+                  [
+                    4,
+                    5,
+                    5,
+                    5
+                  ],
+                  [
+                    4,
+                    5,
+                    5,
+                    6
+                  ],
+                  [
+                    4,
+                    5,
+                    6,
+                    6
+                  ],
+                  [
+                    4,
+                    6,
+                    6,
+                    6
+                  ],
+                  [
+                    5,
+                    5,
+                    5,
+                    5
+                  ],
+                  [
+                    5,
+                    5,
+                    5,
+                    6
+                  ],
+                  [
+                    5,
+                    5,
+                    6,
+                    6
+                  ],
+                  [
+                    5,
+                    6,
+                    6,
+                    6
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-quote"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-quote"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "tema": {
+                "const": "tipografia-autoral"
+              },
+              "preset": {
+                "enum": [
+                  "linha",
+                  "ponto"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ascii-art"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "inicio_x",
+              "fim_x",
+              "altura_voo"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ascii-art"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "tema": {
+                "const": "ave-vale-ficticio"
+              },
+              "inicio_x": {
+                "type": "integer",
+                "minimum": 165,
+                "maximum": 180
+              },
+              "fim_x": {
+                "type": "integer",
+                "minimum": 540,
+                "maximum": 555
+              },
+              "altura_voo": {
+                "type": "integer",
+                "minimum": 235,
+                "maximum": 260
+              }
+            },
+            "not": {
+              "properties": {
+                "inicio_x": {
+                  "const": 165
+                },
+                "fim_x": {
+                  "const": 555
+                },
+                "altura_voo": {
+                  "const": 260
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base",
+                  "altura",
+                  "inclinacao"
+                ],
+                "properties": {
+                  "base": {
+                    "type": "integer",
+                    "minimum": 350,
+                    "maximum": 390
+                  },
+                  "altura": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 270
+                  },
+                  "inclinacao": {
+                    "type": "integer",
+                    "minimum": 120,
+                    "maximum": 145
+                  }
+                }
               }
             }
           }

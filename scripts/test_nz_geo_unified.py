@@ -30,8 +30,8 @@ def state_checked(r,**changes):
     return dict(r,estado='state_checked',kit_lock='PASS',kit_checkout=True,check_nativo_estados={'samples':576},**changes)
 
 class Unified(unittest.TestCase):
-    def test_registry_exactly_six(self):
-        self.assertEqual(len(uni.ROUTES),6)
+    def test_registry_exactly_twelve(self):
+        self.assertEqual(len(uni.ROUTES),12)
         self.assertEqual(set(gw.REEL_DATA),set(uni.ROUTES))
         self.assertNotIn('toon-pov',uni.ROUTES)
     def test_bar_validate(self):self.validate_route(0)

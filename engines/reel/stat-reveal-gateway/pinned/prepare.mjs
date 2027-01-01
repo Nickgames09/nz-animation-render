@@ -1,0 +1,12 @@
+import fs from 'node:fs';import vm from 'node:vm';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+const digest=x=>createHash('sha256').update(x).digest('hex');
+const files={'scene.js':'1d2cab9be846a5dd10e6ad387a53e08c4025212d138bc206528a190717e44220','test.cjs':'860dbe871befbbe278b2878eefc3b4007846c4b53d93d1e179dfa92c9401c4a2','piece.json':'c0a038c0b685e846b35cb05b7e9a6481ae369b9a99caa1d3e524aa7c204d423c','story-kit.js':'c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71','recovered-render.cjs':'c3846f459c459a7dcb331b70254d93589e77d23fc78d880e50055e1eb142a635'};
+const read=n=>{const s=fs.readFileSync(n,'utf8');if(files[n])assert.equal(digest(s),files[n],n);return s};
+const scene=read('scene.js'),test=read('test.cjs'),historical=read('recovered-render.cjs'),p=JSON.parse(read('piece.json')),kit=read('story-kit.js'),native=read('native-story.js');
+const h=s=>s.split('\n').filter(x=>/const (num|sub) =/.test(x)).map(x=>x.trim());
+assert.equal(h(native).length,2);assert.deepEqual(h(native),h(scene));
+const inline=/vm.runInContext\(("(?:[^"\\]|\\.)*"),sb\)/;const m=historical.match(inline);assert.ok(m);assert.equal(JSON.parse(m[1]),scene);
+assert.equal(p.estilo,'reel-skills-stat-reveal');assert.equal(p.fps,60);assert.equal(p.planos.length,6);assert.ok(p.planos.every(b=>b.frames===96));
+const story={duration:9.6,fps:60,beats:p.planos.map((b,i)=>({id:b.id,seconds:1.6,line:b.texto,words:b.texto.split(' ').map((word,j)=>({word,key:j===b.destaque,start:i*1.6+j*.48*1.6/b.texto.split(' ').length,end:i*1.6+(j+1)*.48*1.6/b.texto.split(' ').length}))}))};
+const script='globalThis.STORY='+JSON.stringify(story)+';\nif(document.readyState!=="loading")throw Error("manual load expected");\n(()=>{const addEventListener=(name,fn)=>{if(name!=="load")throw Error("unexpected native setup");};\n'+kit+'\n})();\nwindow.RS.define=d=>window.nzDef=d; window.NZ_STAT_TEST=true;\n'+scene+'\n'+read('manual.js');
+new vm.Script(script,{filename:'assembled.js'});if(process.argv.includes('--check-only'))console.log('PASS recovered manual route and original helper equality; assembled browser syntax');else fs.writeFileSync('assembled.js',script);
