@@ -1,11 +1,12 @@
-// CODE-ONLY proposal. Do not execute until single-context criterion is expressly approved.
+// Keep the serial timeline. Check both independent-context reference hashes before frame 0.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {bundle} from '@remotion/bundler';
 import {selectComposition,renderFrames,openBrowser,makeCancelSignal} from '@remotion/renderer';
 import {decodeRGBA,groundWhite} from './pixel-diff.mjs';
-import {keys} from './probe-map.mjs';
+import {validatePaving} from './verify-paving.mjs';
+const flooring=[];
 import {production,prePairs,postPairs,episodeOffset,needsGpu,keepPng} from './production-map.mjs';
 if(process.env.NZ_ACCEPT_SINGLE_CONTEXT!=='1')throw Error('Single-context contract not approved; no capture');
 const out=path.resolve(process.argv[2]),browserExecutable=process.env.NZ_CHROME;
@@ -18,6 +19,8 @@ const {cancelSignal,cancel}=makeCancelSignal();
 const errors=[],byOuter=new Map(),evidence={},traces=[],source={},checks=[];let contextId=null,next=0,preflight=false,postflight=false,maxWhite=0;
 const fail=s=>{cancel();throw Error(s)};
 const onBrowserLog=l=>{const msg=String(l.text),i=msg.indexOf('NZ_GPU_TRACE:');
+ const k=msg.indexOf('NZ_PAVING:');
+ if(k>=0) {try {flooring.push(JSON.parse(msg.slice(k+'NZ_PAVING:'.length)))}catch{errors.push('Paving trace parse failure')}}
  if(i>=0){try{const t=JSON.parse(msg.slice(i+'NZ_GPU_TRACE:'.length));traces.push(t);const old=byOuter.get(t.outer);
  if(old&&(old.ctx!==t.ctx||old.target!==t.target||old.gpu_sha256!==t.gpu_sha256))errors.push('Repeated trace mismatch at '+t.outer);byOuter.set(t.outer,t);}catch(e){errors.push('Trace parse '+msg.slice(0,500))}}
  if(l.type==='error')errors.push(msg.slice(0,1200));};
@@ -28,7 +31,9 @@ function compare(a,b,label,target){const x=evidence[a],y=evidence[b];if(!x||!y)f
  checks.push({label,target,outerA:a,outerB:b,exact:!!ok,rgbaA:x.rgba_sha256,rgbaB:y.rgba_sha256,gpuA:x.gpu_sha256,gpuB:y.gpu_sha256,ctx:x.ctx});
  if(!ok)fail('Exact same-context '+label+' mismatch target '+target);
 }
-function checkPreflight(){for(const p of prePairs)compare(p.forward,p.reverse,'pre-flight',p.target);if(errors.length)fail('Native browser preflight errors');preflight=true;console.log('PASS 8 preflight pairs in one context; beginning episode');}
+function checkPreflight(){for(const p of prePairs)compare(p.forward,p.reverse,'pre-flight',p.target);if(errors.length)fail('Native browser preflight errors');const report=validatePaving(flooring,evidence);
+ fs.writeFileSync(path.join(out,'paving-match.json'),JSON.stringify(report,null,2));
+ preflight=true;console.log('PASS independent GPU and RGBA references for 8 controls in both directions; beginning episode');}
 function checkPostflight(){
  for(const p of postPairs){const pre=prePairs.find(r=>r.target===p.target);compare(p.forward,p.reverse,'post-flight',p.target);compare(pre.forward,p.forward,'pre-post',p.target);compare(pre.forward,episodeOffset+p.target,'pre-source',p.target);compare(p.forward,episodeOffset+p.target,'post-source',p.target);}
  if(errors.length)fail('Native browser errors');postflight=true;
@@ -36,7 +41,7 @@ function checkPostflight(){
 try{
  const composition=await selectComposition({...common,id:'NzCartoonSerialCandidate'});
  if(composition.durationInFrames!==594||composition.fps!==60||composition.width!==720||composition.height!==1280)fail('Composition grid');
- traces.length=0;byOuter.clear();
+ traces.length=0;byOuter.clear();flooring.length=0;
  await renderFrames({...common,cancelSignal,composition,frameRange:[0,593],concurrency:1,outputDir:null,imageFormat:'png',muted:true,onStart:()=>{},onFrameUpdate:()=>{},onFrameBuffer:(buf,outer)=>{
   if(outer!==next||!production[outer])fail('Nonsequential capture outer '+outer+', expected '+next);
   const row=production[outer],t=byOuter.get(outer);if(!t||t.target!==row.target||t.composerMSAA!==4||!t.ctx)fail('Native mapped context/target trace missing '+outer);

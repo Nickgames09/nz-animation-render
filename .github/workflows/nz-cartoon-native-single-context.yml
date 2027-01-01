@@ -1,12 +1,12 @@
-name: NZ Animated Shorts approved single-context native technical proof
+name: NZ Jardim 3D | native 540 with exact independent references
 on:
   push:
-    branches: ['test/dot-cartoon-native-single-context-20270101']
+    branches: ['test/codex-jardim-nativo-final-20270101']
     paths: ['engines/cartoon-3d-native/.serial-once']
 permissions:
   contents: read
 concurrency:
-  group: nz-cartoon-native-single-context
+  group: nz-cartoon-native-paving-exact
   cancel-in-progress: false
 jobs:
   serial-proof:
@@ -17,6 +17,8 @@ jobs:
         working-directory: engines/cartoon-3d-native
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check provisioned runtime and conditional authorized FFmpeg only
         shell: bash
         run: |
@@ -37,9 +39,10 @@ jobs:
           node production-map.test.mjs | tee out-serial/map.json
           node test-pixel-regression.mjs
           node --check render-serial.mjs
+          node --test verify-paving.test.mjs verify-serial-evidence.test.mjs
           node --experimental-strip-types src/videos/nz/test-motion.ts | tee out-serial/physical.json
           node --experimental-strip-types src/videos/nz/projection-check.ts | tee out-serial/projection.json
-          sha256sum src/videos/nz/* src/production-root.tsx production-map.mjs render-serial.mjs pixel-diff.mjs qa-serial.py encode-serial.sh > out-serial/source.sha256
+          sha256sum src/videos/nz/* src/production-root.tsx src/paving-proof.ts paving-anchors.json verify-paving.mjs verify-serial-evidence.mjs production-map.mjs render-serial.mjs pixel-diff.mjs qa-serial.py encode-serial.sh > out-serial/source.sha256
       - name: Verify existing exact lock; no new libraries or lock resolution
         shell: bash
         run: |
@@ -64,11 +67,14 @@ jobs:
         run: |
           set -euo pipefail
           bash encode-serial.sh out-serial 2>&1 | tee out-serial/qa.log
+          node verify-serial-evidence.mjs out-serial | tee out-serial/independent-review.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-cartoon-native-single-context-evidence
+          name: nz-jardim-native-exact-evidence
           path: |
+            engines/cartoon-3d-native/out-serial/paving-match.json
+            engines/cartoon-3d-native/out-serial/independent-review.json
             engines/cartoon-3d-native/out-serial/map.json
             engines/cartoon-3d-native/out-serial/physical.json
             engines/cartoon-3d-native/out-serial/projection.json

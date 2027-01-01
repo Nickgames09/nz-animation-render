@@ -2,7 +2,9 @@ import React from 'react';
 import {Composition,Freeze,registerRoot,useCurrentFrame} from 'remotion';
 import {BridgeShort} from './videos/nz/Bridge';
 import {production,needsGpu} from '../production-map.mjs';
+import {usePavingProof} from './paving-proof';
 const Serial:React.FC=()=>{
+ usePavingProof();
  const outer=useCurrentFrame(),row=production[outer];
  if(!row)throw Error('Serial production map index invalid');
  return <Freeze frame={row.target}><BridgeShort probeOuter={outer} probeGPU={needsGpu(row)}/></Freeze>;

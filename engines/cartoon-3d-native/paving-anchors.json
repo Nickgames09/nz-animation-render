@@ -1,0 +1,40 @@
+{
+  "run": 53099095740,
+  "commit": "e38ce263a59b2395497f3c44aa78620ff4a59ba3",
+  "artifact_sha256": "769644bd67ef7b6d3a6b1ebd109a5e95cb4ce031550602f856956a806dad4eb1",
+  "texture": "ac3b8be5ffad11fc2dc003acf889585736fa96c245aeb6be0cf9a9d81ad168bc",
+  "frames": {
+    "0": {
+      "gpu": "1f246f70e89f7a8a4928dd4b939ebf20dc969cc51cfae80672d1d148ea1ec6db",
+      "rgba": "a9bd5aca226888accdd051c277522f014d5635bca24d2db8d80ca387d00e7154"
+    },
+    "66": {
+      "gpu": "7d38cd41baa605e9e1079f68b812d55cc7d598cb0abbd5b06d561b7858e2af7f",
+      "rgba": "f32d8410c6523c568f13f730d298cc0c876b000bec3bbd31f46b1d5b431514c5"
+    },
+    "125": {
+      "gpu": "46630368fdb0afe03ebeccb95483f0e8c2612009b7daf79dfb7af84e13a5bf73",
+      "rgba": "528a73efe6ce91e95e6bebda58862209767ec15efdf98aa71e0726289f6faa4c"
+    },
+    "215": {
+      "gpu": "aad4f0503e0628f15a1cae3c9d74e1ce33813ceaf7c446587eb0b9d36d9e0e75",
+      "rgba": "10a24686770ff79c71cb709f444e42f7f1a549e52176a98b2f4fe4a7aa161fab"
+    },
+    "325": {
+      "gpu": "be6bb66f2b9e6e341193bde676bfce0af59a436335144f6bac60e13be63b9c40",
+      "rgba": "04729a6b99d268c6876aca1f31d2deb9552140dd79947c1599434292c3642d7f"
+    },
+    "410": {
+      "gpu": "e94b26aca15ab7007e4ae1aff8f121883b1efa8d9d0f32c696b7b8290158dd58",
+      "rgba": "47faf03b59a196d16bec70377980080bd1205926f22b4ae0eac1963f3fd87a07"
+    },
+    "480": {
+      "gpu": "60ed504f3dfc9ec2ab8624c8df5a76b1a9d89b85f8b00515bff07ff1e3fbe3dc",
+      "rgba": "fea085d621ae34a30ad2ca5e0aa844812396305d0f81baba670ed113c8baefb8"
+    },
+    "539": {
+      "gpu": "1cce62c553f5c56bb26c4852731f2df4909fe4c33d07b9f21efae87c6acd27fd",
+      "rgba": "4a3f78b5fa9c5c449bc4a3f670972a04fae2ccbd3b9b61d207a17030f7df55b8"
+    }
+  }
+}
