@@ -4,6 +4,8 @@ from pathlib import Path
 from nz_geo_mail import decode_envelope, inspect, unique, const, stage_mail
 from nz_geo_request import KEYS, SLUG, validate_request
 import nz_bar_race_fixture as bar
+import nz_line_graph_fixture as graph
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph}
 ROOT=Path(__file__).resolve().parents[1]
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
@@ -83,8 +85,8 @@ def proposal(p):
  return offset
 def decode(raw):
  x=read(raw)
- if isinstance(x,dict) and isinstance(x.get('pedido'),dict) and x['pedido'].get('motor')==bar.MOTOR:
-  clean(x);return bar.decode(raw)
+ if isinstance(x,dict) and isinstance(x.get('pedido'),dict) and x['pedido'].get('motor') in REEL_DATA:
+  clean(x);return REEL_DATA[x['pedido']['motor']].decode(raw)
  fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256"})
  require(type(x["schema"]) is int and x["schema"] in (1,2),"Schema do envelope")
  if x["schema"]==1:
@@ -151,7 +153,7 @@ def receipt(x):
  return y
 def stage(x,root,out):
  r=x['pedido'];m=r['motor'];op=x['operacao']
- if m==bar.MOTOR:return bar.stage(x,root,out)
+ if m in REEL_DATA:return REEL_DATA[m].stage(x,root,out)
  rec=receipt(x)
  if m in PROPOSALS:return rec
  if op=="check-regressao":
@@ -173,7 +175,7 @@ def stage(x,root,out):
    rec.update(validate_request(root,r))
  return rec
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=[bar.MOTOR]);ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
  if a.normalize:
   print(canonical(normalize_proposal(a.normalize.read_bytes(),a.id,a.slug)).decode(),end="");return
  out=a.out;out.mkdir(parents=True,exist_ok=True);target=out/"receipt.json"
