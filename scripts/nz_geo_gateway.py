@@ -6,7 +6,8 @@ from nz_geo_request import KEYS, SLUG, validate_request
 import nz_bar_race_fixture as bar
 import nz_line_graph_fixture as graph
 import nz_timeline_rail_fixture as timeline
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline}
+import nz_versus_fixture as versus
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus}
 ROOT=Path(__file__).resolve().parents[1]
 INBOX="geo/gateway/inbox"
 PROPOSALS={"roblox-nativo","low-poly-ps1","reel-recorte-papel"}
