@@ -1,0 +1,66 @@
+name: NZ mentoria | Math Manim diagnóstico de seek (sem exportação)
+on:
+  push:
+    branches: [test/dot-nz-math-seek-diagnostic-20270101]
+    paths: [geo/gateway/inbox/mentor-math-integrated.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-math-seek-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnosis:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Escopo de diagnóstico e entrada única
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-math-seek-diagnostic-20270101
+          python3 - <<'PY'
+          import json
+          p=json.load(open('geo/gateway/inbox/mentor-math-integrated.json'))
+          assert p['pedido']=={'schema':1,'id':'mentor-math-integrated','motor':'reel-skills-math-manim','peca':'mentor-math-integrated','modo':'prova'}
+          assert p['operacao']=='check' and p['peca']=={'motor':'reel-skills-math-manim','tipo':'prova','fps':60,'parametros':{'base':360,'altura':250,'inclinacao':128}}
+          PY
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out
+      - name: Diagnóstico nativo original sem autorizar exportação
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/data-and-charts/math-manim/SKILL.md /styles/data-and-charts/math-manim/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_math_manim_fixture.py --kit kit --stage math-manim-stage --receipt gateway-out/receipt.json
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/reel/math-manim-gateway/seek-diagnostic.mjs
+          python3 - <<'PY'
+          import json,pathlib
+          r=json.load(open('gateway-out/receipt.json'))
+          assert r['estado']=='state_checked' and r['operacao']=='check' and r.get('render_executado') is False and r['publicacao'] is False
+          assert not list(pathlib.Path('gateway-out').glob('*.mp4'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-math-seek-diagnostic-${{ github.run_id }}
+          path: gateway-out/
+          retention-days: 7
