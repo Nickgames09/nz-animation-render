@@ -8,9 +8,13 @@ def req(n=1,op='check'):
  p={'motor':MOTOR,'tipo':'prova','fps':60,'tema':'sementes' if n==1 else 'pecas','series':[{'id':i,'valores':v} for i,v in zip(['manga','ceu','lilas','menta','coral'],[[200,500,850,1250,1680,2100,2550] if n==1 else [650,850,1200,1600,2100,2550,3200],[420,710,1040,1380,1720,2210,2650],[300,630,970,1450,1850,2300,2850],[530,780,1140,1480,1920,2400,2950],[180,440,790,1300,1800,2350,3100]])]}
  return dict(schema=2,destino='github-public-review',operacao=op,pedido=dict(schema=1,id=f'bar-generic-{n}-{op}',motor=MOTOR,peca=f'bar-generic-{n}',modo='prova'),origem_sha256=hashlib.sha256(canonical(p)).hexdigest(),peca=p)
 class Integration(unittest.TestCase):
+ route_motor=MOTOR
+ stage_name='bar-race-stage'
+ fixture_script='scripts/nz_bar_race_fixture.py'
+ check_script='engines/reel/bar-race-gateway/check.cjs'
  def setUp(self):
   self.t=tempfile.TemporaryDirectory();self.root=Path(self.t.name)
-  for f in ['scripts/nz_geo_gateway.py','scripts/nz_geo_mail.py','scripts/nz_geo_request.py','scripts/nz_bar_race_fixture.py','engines/reel/bar-race-gateway/scene-original.js','engines/reel/bar-race-gateway/check.cjs']:
+  for f in ['scripts/nz_geo_gateway.py','scripts/nz_geo_mail.py','scripts/nz_geo_request.py','scripts/nz_bar_race_fixture.py','scripts/nz_line_graph_fixture.py','engines/reel/line-graph-gateway/scene-original.js','engines/reel/line-graph-gateway/check.cjs','engines/reel/bar-race-gateway/scene-original.js','engines/reel/bar-race-gateway/check.cjs']:
    dst=self.root/f;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/f,dst)
   self.inbox=self.root/'geo/gateway/inbox';self.inbox.mkdir(parents=True)
   self.git('init','-q');self.git('config','user.name','NZ Local Test');self.git('config','user.email','nz-test@example.invalid');self.git('add','.');self.git('commit','-qm','generic base')
@@ -20,11 +24,11 @@ class Integration(unittest.TestCase):
   before=self.git('rev-parse','HEAD');f=self.inbox/(filename or x['pedido']['id']+'.json')
   f.write_bytes(canonical(x) if raw is None else raw)
   self.git('add',str(f.relative_to(self.root)));self.git('commit','-qm','generic request')
-  out=self.root/'gateway-out';stage=self.root/'bar-race-stage'
+  out=self.root/'gateway-out';stage=self.root/self.stage_name
   if out.exists():shutil.rmtree(out)
   if stage.exists():shutil.rmtree(stage)
   env=os.environ.copy();env['GITHUB_RUN_ATTEMPT']=attempt;env['PYTHONDONTWRITEBYTECODE']='1'
-  r=subprocess.run([sys.executable,'scripts/nz_geo_gateway.py','--before',before,'--out',str(out),'--only-motor',MOTOR],cwd=self.root,env=env,capture_output=True,text=True)
+  r=subprocess.run([sys.executable,'scripts/nz_geo_gateway.py','--before',before,'--out',str(out),'--only-motor',self.route_motor],cwd=self.root,env=env,capture_output=True,text=True)
   self.assertEqual(r.returncode==0,success,r.stdout+r.stderr)
   receipt=json.loads((out/'receipt.json').read_text());self.assertFalse(receipt['publicacao'])
   self.assertEqual(receipt['qa_artistico'],'PENDENTE')
@@ -34,9 +38,9 @@ class Integration(unittest.TestCase):
   # Actual state check used in CI, same trusted scene, input produced by entrypoint.
   archive=os.environ.get('NZ_BAR_TEST_ARCHIVE')
   if archive:
-   r=subprocess.run([sys.executable,'scripts/nz_bar_race_fixture.py','--archive',archive,'--stage',str(s),'--receipt',str(o/'receipt.json')],cwd=self.root,capture_output=True,text=True)
+   r=subprocess.run([sys.executable,self.fixture_script,'--archive',archive,'--stage',str(s),'--receipt',str(o/'receipt.json')],cwd=self.root,capture_output=True,text=True)
    self.assertEqual(r.returncode,0,r.stdout+r.stderr);rec=json.loads((o/'receipt.json').read_text());self.assertEqual(rec['estado'],'state_checked');self.assertEqual(rec['kit_lock'],'PASS');return rec['check_nativo_estados']
-  r=subprocess.run(['node','engines/reel/bar-race-gateway/check.cjs',str(s/'story.js'),str(s/'brief.json')],cwd=self.root,capture_output=True,text=True)
+  r=subprocess.run(['node',self.check_script,str(s/'story.js'),str(s/'brief.json')],cwd=self.root,capture_output=True,text=True)
   self.assertEqual(r.returncode,0,r.stdout+r.stderr);return json.loads(r.stdout)
  def test_two_datasets_check_entrypoint_then_explicit_render(self):
   a=req();o,s,r=self.entry(a);self.assertEqual(r['estado'],'bar_ready')
