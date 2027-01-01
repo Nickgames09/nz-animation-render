@@ -1,0 +1,92 @@
+name: NZ native Stick Figure — Três blocos 60fps
+on:
+  push:
+    branches: [test/dot-native-stick-figure-cloud-20270101]
+    paths: [engines/claude-stick-figure-cloud/.render-once]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    defaults:
+      run:
+        working-directory: engines/claude-stick-figure-cloud
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /engines/claude-stick-figure-cloud/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reuse installed Chrome and conditionally authorized FFmpeg
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe
+      - name: Fetch and verify exact MIT native canvas rig/compositor and audited runtime
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          web="$base/skills/stick-figure/engine/template/web"
+          curl -fsSL "$base/LICENSE" -o LICENSE-upstream.txt
+          curl -fsSL "$web/lib.js" -o lib.js
+          curl -fsSL "$web/chars.js" -o chars.js
+          curl -fsSL "$web/main.js" -o main.js
+          curl -fsSL "$base/kit/package.json" -o package.json
+          curl -fsSL "$base/kit/package-lock.json" -o package-lock.json
+          test "$(git hash-object LICENSE-upstream.txt)" = 4941cadb8ad2ccccccc6016c7d157a1fb6a2c88c
+          test "$(git hash-object lib.js)" = 8685e53585e3330939aa6d22592b6423cf043b5b
+          test "$(git hash-object chars.js)" = 5b82ae1f77f2fb88f5980c88b5de7e3b406297b8
+          test "$(git hash-object main.js)" = 75f304dc004454e4525feffdb1d00e1d9294e8ae
+          test "$(git hash-object package.json)" = baff2aaf783c9781f01fc330210eba260af616d9
+          test "$(git hash-object package-lock.json)" = 0f5504a0218bc70074cc3972368cebf1f3eb6447
+          test "$(sha256sum shots.js | cut -d' ' -f1)" = 24ce9060b5ef6e0a8ba6a9d78382eefcbd31e44e8ac38e8f896153ed21d715a6
+          python3 - <<'PY'
+          from pathlib import Path
+          for name,a,b in [('lib.js','FPS = 30;','FPS = 60;'),('main.js','out.globalAlpha = .07;','out.globalAlpha = 0;')]:
+              p=Path(name);s=p.read_text()
+              assert s.count(a)==1,(name,a)
+              p.write_text(s.replace(a,b))
+          PY
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p out
+          cp LICENSE-upstream.txt out/
+          node --check shots.js; node --check checks.js; node --check render.mjs
+      - name: Native deterministic seeks and 540 physical poses, no grain
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+      - name: Validate silent BT709 delivery, exact decoded cadence and real action ROI
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 19 -maxrate 2800k -bufsize 5600k -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4
+          ffprobe -v error -show_streams -show_format -of json out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4 >out/pts.json
+          ffmpeg -v error -i out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4 -an -f framemd5 out/decoded.md5
+          ffmpeg -v error -y -i out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4 -vf "fps=1,scale=180:320,tile=3x3" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/NZ-Tres-Blocos-Stick-Figure-Cloud.mp4 -vf "freezedetect=n=-50dB:d=0.75,blackdetect=d=0.20:pix_th=0.10:pic_th=0.98" -an -f null - 2>out/quality.log
+          python3 qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-stick-figure-cloud
+          path: |
+            engines/claude-stick-figure-cloud/out/*.mp4
+            engines/claude-stick-figure-cloud/out/*.jpg
+            engines/claude-stick-figure-cloud/out/*.json
+            engines/claude-stick-figure-cloud/out/*.log
+            engines/claude-stick-figure-cloud/out/*.txt
+            engines/claude-stick-figure-cloud/out/*.md5
+          retention-days: 3
+          if-no-files-found: warn
