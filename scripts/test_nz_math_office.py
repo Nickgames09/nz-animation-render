@@ -17,16 +17,30 @@ class Office(unittest.TestCase):
   with tempfile.TemporaryDirectory() as t:
    d=Path(t);o=d/'out';o.mkdir();r=gw.stage(y,ROOT,o);self.assertEqual(uni.dispatch(r)['NZ_STAGE'],'math-manim-stage')
    c=m.check_states(d/'math-manim-stage/story.js',d/'math-manim-stage/brief.json')
-   bind={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado']}
+   r['index_sha256']='d'*64
+   bind={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado'],'context_sha256':r['context_sha256'],'index_sha256':r['index_sha256']}
    c.update(bind,boundary_cases=9)
    rr=dict(r,estado='state_checked',kit_lock='PASS',kit_checkout=True,check_nativo_estados=c)
    with self.assertRaises(ValueError):uni.browser_checked(rr)
-   b=dict(bind,samples=576,unique=576,seek_pass=10,geometry_changed=270,native_1to1_rgba_seek_exact=10,scaled_roi_rgba_seek_exact=10,source_frame_list_sha256='a'*64)
+   b=dict(bind,samples=576,unique=576,seek_pass=10,geometry_changed=270,native_1to1_rgba_seek_exact=10,scaled_roi_rgba_seek_exact=10,source_frame_list_sha256='a'*64,canvas_readback_context=True,canvas_contexts=3)
    good=dict(rr,check_nativo_browser=b);checked=uni.browser_checked(good);uni.require_render(checked)
    for k,v in [('geometry_changed',239),('unique',575),('seek_pass',True),('source_sha256','b'*64),('scaled_roi_rgba_seek_exact',9)]:
     with self.assertRaises(ValueError):uni.browser_checked(dict(good,check_nativo_browser=dict(b,**{k:v})))
    for k,v in [('boundary_cases',8),('collision',1),('state_unique',575),('endpoint',False)]:
     with self.assertRaises(ValueError):uni.browser_checked(dict(good,check_nativo_estados=dict(c,**{k:v})))
+ def test_math_context_is_required_for_native_evidence(self):
+  x=env('render')
+  with tempfile.TemporaryDirectory() as t:
+   d=Path(t);o=d/'out';o.mkdir();r=gw.stage(x,ROOT,o)
+   c=m.check_states(d/'math-manim-stage/story.js',d/'math-manim-stage/brief.json')
+   bind={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado'],'context_sha256':r.get('context_sha256','f'*64),'index_sha256':'d'*64}
+   r.update(context_sha256=bind['context_sha256'],index_sha256=bind['index_sha256'])
+   c.update(bind,boundary_cases=9)
+   rr=dict(r,estado='state_checked',kit_lock='PASS',kit_checkout=True,check_nativo_estados=c)
+   b=dict(bind,samples=576,unique=576,seek_pass=10,geometry_changed=270,native_1to1_rgba_seek_exact=10,scaled_roi_rgba_seek_exact=10,source_frame_list_sha256='a'*64,canvas_readback_context=True,canvas_contexts=3)
+   good=dict(rr,check_nativo_browser=b);uni.require_render(uni.browser_checked(good))
+   for key,value in [('canvas_readback_context',False),('canvas_contexts',2),('context_sha256','e'*64),('index_sha256','c'*64)]:
+    with self.subTest(key=key),self.assertRaises(ValueError):uni.browser_checked(dict(good,check_nativo_browser=dict(b,**{key:value})))
  def test_client_recovers_math_edit_kit(self):
   try:x=gw.decode(gw.canonical(env('render')))
   except ValueError:self.fail('Math route rejected by client')

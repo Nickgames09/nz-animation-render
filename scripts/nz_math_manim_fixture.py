@@ -8,6 +8,17 @@ SOURCE_SHA='aada6c3b30e8fc43813ec7a239877ce710e53b0fe3dc3349eea2b580aa8efebd'
 LOCK={k:v for k,v in BAR_LOCK.items() if not k.startswith('styles/')}
 LOCK.update({STYLE+'SKILL.md':'ef9ee33682a2b3963c74bd1499839e2b17881f4cdfb705b9c70e4fd54deb90eb',STYLE+'story.js':'6189ce63609ac282e225a232bb6f2776c0ec58df3135220d4778d6121f80adb7'})
 PARAMS=('base','altura','inclinacao')
+# Trusted page-local renderer setting. Only the generated Math Manim HTML loads it.
+CONTEXT_JS=b'''(function preferReadbackContexts(){
+ const native=HTMLCanvasElement.prototype.getContext;
+ const seen=new WeakSet();window.__mathReadbackContexts=0;
+ HTMLCanvasElement.prototype.getContext=function(type,options){
+  const result=native.call(this,type,type==='2d'?{...(options||{}),willReadFrequently:true}:options);
+  if(type==='2d'&&result&&!seen.has(result)){seen.add(result);window.__mathReadbackContexts++;}
+  return result;
+ };
+})();\n'''
+
 def decode(raw,stem=None):
  require(type(raw)is bytes and 1<=len(raw)<=8192)
  x=json.loads(raw,object_pairs_hook=unique,parse_constant=const)
@@ -62,11 +73,11 @@ def compile_source(src):
  return s.encode()
 def build(x,src):
  x=decode(canonical(x));brief,shots=plan(x);p=x['peca'];op=x['operacao']
- files={'request.json':canonical(x),'config.json':canonical(p['parametros']),'brief.json':canonical(brief),'story.js':compile_source(src)}
+ files={'request.json':canonical(x),'config.json':canonical(p['parametros']),'brief.json':canonical(brief),'story.js':compile_source(src),'context.js':CONTEXT_JS}
  r={**x['pedido'],'envelope_schema':2,'operacao':op,'estado':'validated' if op=='validar' else READY,
  'sha256_peca_canonica':digest(canonical(p)),'origem_sha256_declarado':x['origem_sha256'],'sha256_fonte_historica':SOURCE_SHA,
  'sha256_fonte_adaptada':digest(files['story.js']),'sha256_brief_canonica':digest(files['brief.json']),'config_sha256':digest(files['config.json']),
- 'sha256_envelope_canonico':digest(files['request.json']),'parametros_normalizados':p['parametros'],'stage_hashes':{k:digest(v) for k,v in files.items()},'source_pin':PIN,
+ 'sha256_envelope_canonico':digest(files['request.json']),'context_sha256':digest(files['context.js']),'parametros_normalizados':p['parametros'],'stage_hashes':{k:digest(v) for k,v in files.items()},'source_pin':PIN,
  'layout':[720,1280],'fps':60,'frames':FRAMES,'planos':shots,'render_interval':{'start_frame':0,'frames':FRAMES,'shot_id':None} if op=='render' else None,
  'originalidade':'IDENTIDADE_E_HASH_APENAS_QA_HUMANO_PENDENTE','publicacao':False,'qa_artistico':'PENDENTE','audio':'mudo','render_executado':False,'master':False}
  return r,files
@@ -77,7 +88,7 @@ def stage(x,root,out):
   for k,v in f.items():(d/k).write_bytes(v)
  return r
 def check_bundle(rec,actual,src):
- require(type(actual)is dict and set(actual)=={'request.json','config.json','brief.json','story.js'})
+ require(type(actual)is dict and set(actual)=={'request.json','config.json','brief.json','story.js','context.js'})
  x=decode(actual['request.json']);r,f=build(x,src)
  require(r['estado']==READY and rec['estado']==READY and all(rec.get(k)==v for k,v in r.items()) and actual==f)
  return x,r
@@ -98,6 +109,16 @@ def check_boundaries(src):
    for n in ('story.js','brief.json'):(t/n).write_bytes(f[n])
    checks.append(check_states(t/'story.js',t/'brief.json'))
  require(len(checks)==len(BOUNDARIES));return checks
+def materialize_math_kit(kit,files):
+ # Called only after the original kit and the stage are hash-verified.
+ require(files['context.js']==CONTEXT_JS)
+ materialize_kit(kit,files['story.js'],files['brief.json'])
+ d=kit/'nz';index=d/'index.html';raw=index.read_bytes()
+ anchor=b'<script src="brief.js"></script>'
+ require(raw.count(anchor)==1 and b'context.js' not in raw)
+ adapted=raw.replace(anchor,b'<script src="context.js"></script>\n'+anchor,1)
+ (d/'context.js').write_bytes(files['context.js']);index.write_bytes(adapted)
+ return digest(adapted)
 def check_kit(kit,archive,stage,receipt):
  r=json.loads(receipt.read_bytes());require(stage.is_dir() and not stage.is_symlink());actual={}
  for p in stage.iterdir():require(p.is_file() and not p.is_symlink());actual[p.name]=p.read_bytes()
@@ -105,8 +126,10 @@ def check_kit(kit,archive,stage,receipt):
  native=verify_pinned_kit(kit,archive,LOCK,PIN,STYLE+'story.js')
  eq=next(l.strip() for l in native.splitlines() if l.startswith('  const eq = '));require(eq in actual['story.js'].decode())
  checks=check_states(stage/'story.js',stage/'brief.json')
- if kit:checks['boundary_cases']=len(check_boundaries(original(ROOT)));materialize_kit(kit,actual['story.js'],actual['brief.json'])
- checks.update(config_sha256=r['config_sha256'],source_sha256=r['sha256_fonte_adaptada'],origin_sha256=r['origem_sha256_declarado'])
+ if kit:
+  checks['boundary_cases']=len(check_boundaries(original(ROOT)))
+  r['index_sha256']=materialize_math_kit(kit,actual);checks['index_sha256']=r['index_sha256']
+ checks.update(config_sha256=r['config_sha256'],source_sha256=r['sha256_fonte_adaptada'],origin_sha256=r['origem_sha256_declarado'],context_sha256=r['context_sha256'])
  r.update(estado='state_checked',check_nativo_estados=checks,kit_lock='PASS',kit_checkout=bool(kit),render_executado=False)
  receipt.write_bytes(canonical(r));return checks
 def main():

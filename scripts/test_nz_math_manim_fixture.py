@@ -32,6 +32,26 @@ class Math(unittest.TestCase):
   self.assertEqual(len(states),9)
   for s in states:
    self.assertEqual(s['samples'],576);self.assertEqual(s['reverseChecks'],576);self.assertEqual(s['areaChecks'],576);self.assertEqual(s['collision'],0);self.assertTrue(s['endpoint'])
+ def test_math_context_is_bound_and_materialized_before_runtime(self):
+  import hashlib
+  x=env('check');r,files=m.build(x,m.original(ROOT))
+  self.assertIn('context.js',files)
+  self.assertEqual(r['context_sha256'],digest(files['context.js']))
+  self.assertEqual(r['stage_hashes']['context.js'],r['context_sha256'])
+  self.assertIn(b'willReadFrequently:true',files['context.js'])
+  self.assertIn(b"HTMLCanvasElement.prototype.getContext",files['context.js'])
+  with self.assertRaises(ValueError):m.check_bundle(r,{**files,'context.js':files['context.js']+b' '},m.original(ROOT))
+  with tempfile.TemporaryDirectory() as td:
+   k=Path(td);(k/'template').mkdir()
+   original=b'<!doctype html>\n<canvas id="c"></canvas>\n<script src="brief.js"></script>\n<script src="../kit/story-kit.js"></script>\n'
+   (k/'template/index.html').write_bytes(original);(k/'LICENSE').write_text('test-only')
+   h=m.materialize_math_kit(k,files)
+   actual=(k/'nz/index.html').read_bytes()
+   self.assertEqual(h,digest(actual));self.assertEqual((k/'template/index.html').read_bytes(),original)
+   self.assertEqual((k/'nz/context.js').read_bytes(),files['context.js'])
+   self.assertEqual(actual.count(b'<script src="context.js"></script>'),1)
+   self.assertLess(actual.index(b'context.js'),actual.index(b'brief.js'))
+   self.assertLess(actual.index(b'context.js'),actual.index(b'story-kit.js'))
  def test_original_source_pin_and_variation(self):
   a=m.original(ROOT);b=m.compile_source(a);self.assertNotEqual(a,b)
   with self.assertRaises(ValueError):m.compile_source(a+b' ')

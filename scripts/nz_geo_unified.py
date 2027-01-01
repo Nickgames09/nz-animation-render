@@ -88,7 +88,8 @@ def native_evidence(r):
         require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
         require(type(browser.get('geometry_changed')) is int and 240<=browser['geometry_changed']<=300)
         require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
-        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+        require(browser.get('canvas_readback_context') is True and type(browser.get('canvas_contexts')) is int and browser['canvas_contexts']==3)
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
             require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==LOGO:
         require(all(type(checks.get(k)) is int and checks[k]==540 for k in ('state_unique','reverse_seeks')))

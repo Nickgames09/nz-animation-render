@@ -2,8 +2,9 @@ import fs from 'node:fs';import assert from 'node:assert/strict';import {createH
 import {openPage} from '../../../kit/scripts/lib/chrome.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex'),receipt='gateway-out/receipt.json',r=JSON.parse(fs.readFileSync(receipt,'utf8'));
 assert.equal(r.motor,'reel-skills-math-manim');assert.equal(r.estado,'state_checked');assert.equal(r.frames,576);
-for(const [file,key] of [['config.json','config_sha256'],['story.js','sha256_fonte_adaptada'],['brief.json','sha256_brief_canonica'],['request.json','sha256_envelope_canonico']])assert.equal(hash(fs.readFileSync('math-manim-stage/'+file)),r[key]);
+for(const [file,key] of [['config.json','config_sha256'],['story.js','sha256_fonte_adaptada'],['brief.json','sha256_brief_canonica'],['request.json','sha256_envelope_canonico'],['context.js','context_sha256']])assert.equal(hash(fs.readFileSync('math-manim-stage/'+file)),r[key]);
 assert.equal(hash(fs.readFileSync('kit/nz/story.js')),r.sha256_fonte_adaptada);
+assert.equal(hash(fs.readFileSync('kit/nz/context.js')),r.context_sha256);assert.equal(hash(fs.readFileSync('kit/nz/index.html')),r.index_sha256);
 const brief=JSON.parse(fs.readFileSync('math-manim-stage/brief.json','utf8'));
 function reset(canvas,g,source,w,h,smooth){
  canvas.width=w;canvas.height=h;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;
@@ -14,6 +15,7 @@ const page=await openPage('./kit/nz/index.html',{size:[720,1280],query:'scale=1'
 try{
  assert.ok(await page.evaluate('document.readyState==="complete"&&window.__ready===true&&RS.story.fps===60&&RS.story.beats.length===6&&Math.abs(window.SHOWCASE.duration-9.6)<1e-9&&typeof window.nzAreaState==="function"'));
  assert.deepEqual(await page.evaluate('RS.story.area'),brief.area);
+ const context=await page.evaluate('({readback:document.getElementById("c").getContext("2d").getContextAttributes().willReadFrequently,created:window.__mathReadbackContexts})');assert.deepEqual(context,{readback:true,created:3});
  const seeks=Array.from({length:10},(_,i)=>Math.round(575*i/9)).reverse(),set=new Set(seeks);
  await page.evaluate(`window.__mathReset=${reset.toString()};window.__mathSame=${same.toString()};
  window.__mathSmall=document.createElement('canvas');window.__mathG=window.__mathSmall.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});
@@ -48,6 +50,6 @@ try{
   await page.evaluate('window.renderAt(0)');const c=await page.evaluate(`window.__mathCapture(${i},'compare')`);
   assert.deepEqual(c.exact,{native:true,roi:true});assert.equal(hash(Buffer.from(c.jpeg.split(',')[1],'base64')),hashes[i]);assert.equal(hash(Buffer.from(c.roi,'base64')),roi[i]);assert.deepEqual(c.state,states[i]);
  }
- r.check_nativo_browser={samples:576,unique:576,seek_pass:10,geometry_changed:moving,native_1to1_rgba_seek_exact:10,scaled_roi_rgba_seek_exact:10,source_frame_list_sha256:hash(hashes.join('\n')),config_sha256:r.config_sha256,source_sha256:r.sha256_fonte_adaptada,origin_sha256:r.origem_sha256_declarado};
+ r.check_nativo_browser={samples:576,unique:576,seek_pass:10,geometry_changed:moving,native_1to1_rgba_seek_exact:10,scaled_roi_rgba_seek_exact:10,source_frame_list_sha256:hash(hashes.join('\n')),config_sha256:r.config_sha256,source_sha256:r.sha256_fonte_adaptada,origin_sha256:r.origem_sha256_declarado,context_sha256:r.context_sha256,index_sha256:r.index_sha256,canvas_readback_context:context.readback,canvas_contexts:context.created};
  fs.writeFileSync(receipt,JSON.stringify(r,null,2)+'\n');console.log('Math native check PASS: 576 JPEG unique, 10 exact seeks, geometry pairs',moving);
 }finally{await page.close();}
