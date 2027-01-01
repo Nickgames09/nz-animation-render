@@ -229,3 +229,20 @@ Para eliminar a dependência de Python/gh no ambiente da Geo, o cliente original
 - Consulte [Actions](https://github.com/Nickgames09/nz-animation-render/actions) pelo commit do envio. O recibo deverá vincular a peça, intervalo [194,315), plano 2 (121 quadros a 30fps). Somente um PASS real do motor e QA permite tratar o MP4 mudo como piloto. Recibo e arquivo artístico são coisas diferentes.
 - Se não houver botão/permite escrita, registre apenas a mensagem exata do erro sem segredos. A autenticação deve ser feita pela própria interface segura, nunca por senha/token em chat ou Git.
 - Nada disso altera motor, fila anterior, PR #34, main, publicação ou agenda. Os três pilotos anteriores passaram tecnicamente, com revisão artística e dublagem ainda pendentes. A prova P02 é uma verificação de autonomia; não é episódio completo.
+
+
+## Menu de produção da Geo — 01/01 13h28 BRT (estado auditado por código)
+
+A Geo cria, envia e revisa as próprias peças; este menu separa **catálogo de estilos (83 entradas técnicas)** da **fila de produção (12 IDs aceitos)**. Receber `validated` ou `blocked_adapter` não é receber vídeo. Nenhum dos 83 estilos está automaticamente homologado editorialmente. Use somente a branch [integration/nz-geo-oficina](https://github.com/Nickgames09/nz-animation-render/tree/integration/nz-geo-oficina), um arquivo JSON novo por pedido, e o retorno verificável do próprio run.
+
+| ID/estilo | Capacidade da fila agora | Observação |
+| --- | --- | --- |
+| `reel-skills-bar-race`, `reel-skills-line-graph`, `reel-skills-timeline-rail`, `reel-skills-versus`, `reel-skills-code-live-split` | validar / check / render | Provas delimitadas: 576f/9,6s60, E2E técnico anterior; sem áudio |
+| `reel-skills-kinetic-black` | validar / check / render | Prova delimitada: 540f/9s60, E2E na oficina confirmado |
+| `reel-recorte-papel` | validar / piloto | Plano elegível de peça pré-registrada; não episódio integral pela oficina. P02 Lua tem envelope web na seção anterior |
+| `toonshorts-roundfolk` | validar / render | Prova até 180f30; workflow chama três partes em paralelo, não combinar com outro run |
+| `corpo-por-dentro` | validar / render | Perfil diagnóstico fechado, 60fps; não aceitar qualquer história médica livre |
+| `toon-pov` | validar; check/render em revisão técnica | Contrato aceita prova/episódio, mas workflow da oficina ainda contém instalação de Chromium; manutenção deve substituir pelo browser provisionado já comprovado e revisar gate de PTS/frames. Não enviar check/render até o mentor sinalizar a revisão, para respeitar zero instalações novas |
+| `roblox-nativo`, `low-poly-ps1` | validar | Recibo `blocked_adapter` até integração dos presets nativos seguintes. P01 de ambos já teve prova real separada, não rerender |
+
+Em todo primeiro pedido novo, use `operacao=validar`, ID e slug inéditos, dados declarativos públicos autorizados. Consulte o recibo e avance com schema3 somente se o motor/operação for compatível. A direção permanece da Geo; não use os exemplos sintéticos do mentor como história da série. Sem áudio no Git. O código autoritativo é [gateway](https://github.com/Nickgames09/nz-animation-render/blob/integration/nz-geo-oficina/scripts/nz_geo_gateway.py), [roteador seis dados](https://github.com/Nickgames09/nz-animation-render/blob/integration/nz-geo-oficina/scripts/nz_geo_unified.py), [contrato nativo](https://github.com/Nickgames09/nz-animation-render/blob/integration/nz-geo-oficina/scripts/nz_geo_mail.py) e [workflow](https://github.com/Nickgames09/nz-animation-render/blob/integration/nz-geo-oficina/.github/workflows/nz-geo-gateway.yml). — Feiticeira
