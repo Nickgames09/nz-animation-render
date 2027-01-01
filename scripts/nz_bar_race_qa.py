@@ -5,7 +5,7 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==576)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
@@ -41,7 +41,20 @@ def main():
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
    require(changed==575)
    roi.append(dict(radius=radius,pixels=len(ids),changed=changed,near=near_roi,pairs=575))
- qa=dict(width=720,height=1280,frames=576,unique=576,fps=60,pts_maxerror=error,near=near,pairs=575,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi)
+ output_roi=None
+ if a.motor=='reel-skills-code-live-split':
+  # Top drawing panel only: excludes editor, caption and application progress.
+  ids=[y*180+x for y in range(35,165) for x in range(9,171)]
+  output_roi=[]
+  for j in range(6):
+   changed=near_roi=0
+   for i in range(j*96+1,(j+1)*96):
+    a0=(i-1)*n;b0=i*n
+    d=[abs(raw[a0+k]-raw[b0+k]) for k in ids]
+    changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
+   require(changed>=15)
+   output_roi.append(dict(stage=j,pixels=len(ids),changed=changed,near=near_roi,pairs=95))
+ qa=dict(width=720,height=1280,frames=576,unique=576,fps=60,pts_maxerror=error,near=near,pairs=575,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
  subprocess.run(['ffmpeg','-v','error','-i',str(v),'-vf','fps=2,scale=180:320,tile=6x4','-frames:v','1',str(o/'folha.jpg')],check=True)
  (o/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
  v.rename(o/'review.mp4')
