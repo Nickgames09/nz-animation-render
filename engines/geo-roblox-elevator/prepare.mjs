@@ -31,6 +31,11 @@ function reachTip(s){
 }
 `;
 let sceneCode=sceneSource.slice(0,sceneSource.indexOf(begin))+wiring+sceneSource.slice(sceneSource.indexOf(end));
+// Keep the pinned base scene intact. The left arm balances the reaching right hand.
+const freeArmAnchor='armL:[5,8,10]',pushAnchor='camera.position.set(c[0],c[1],c[2])';
+for(const a of [freeArmAnchor,pushAnchor])if(sceneCode.split(a).length!==2)throw Error('P01 blocking anchor differs');
+sceneCode=sceneCode.replace(freeArmAnchor,'armL:[s.freeArm,8,10]')
+ .replace(pushAnchor,'camera.position.set(c[0]+.23*s.anticipation,c[1]+.10*s.anticipation,c[2]+.65*s.anticipation)');
 const receiptAnchor='housingPenetration:armHousingPenetration(),pause:s.pause};';
 if(sceneCode.split(receiptAnchor).length!==2)throw Error('Contact receipt anchor differs');
 sceneCode=sceneCode.replace(receiptAnchor,'housingPenetration:armHousingPenetration(),pause:s.pause,panelContactPhysics:contactResolver.receipt};');

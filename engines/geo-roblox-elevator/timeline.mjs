@@ -36,11 +36,16 @@ export function createTimeline(doc,id='P01'){
   const reach=S(0,9,u)*(1-S(99,113,u));
   const pause=S(99,119,u);
   const press=p>.999, completed=CONTACT_FRAMES.filter(c=>u>=c+2).length;
+  // Enter mid-gesture. The glance leads the counter-swing by two frames.
+  // Both ease out before the first contact. The two planted-foot tracks stay unchanged.
+  const anticipation=(1-clamp(u/15))**2;
+  const glance=(1-clamp(u/11))**2;
+  const freeArm=5-24*(1-clamp(u/13))**2;
   const buttonDepression=.065*p;
   return {global_frame:g,frame:u,t:f/FPS,press,pressWeight:p,pressCompleted:completed,
    // Local to the beveled panel. The actuator depresses IN, the tip reaches its moving face.
    buttonDepression,buttonFaceZ:.38-buttonDepression,tipZ:.38-buttonDepression+.22*(1-p),
-   reach,footTap:foot,footDeg:22*foot,headPitch:mix(8,1,pause),headTurn:-6+14*Math.sin(u*.24)*(1-pause)+27*pause,
+   anticipation,freeArm,reach,footTap:foot,footDeg:22*foot,headPitch:mix(8,1,pause)-14*glance,headTurn:18*glance-6+14*Math.sin(u*.24)*(1-pause)+27*pause,
    headTip:mix(-3,5,pause),expression:u<100?'focus':u<129?'worry':'sideeye',
    doorClosed:true,panelLights:[false,false,false,false,false,false],pause};
  };

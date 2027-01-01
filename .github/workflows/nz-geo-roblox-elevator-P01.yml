@@ -1,9 +1,9 @@
-name: NZ Roblox native • Geo elevator P01 pilot
+name: NZ Roblox native • Geo elevador P01 | gesto inicial
 on:
   push:
-    branches: [test/dot-roblox-elevator-panel-ik-20261231]
+    branches: [fix/nz-geo-elevador-gesto-20270101]
     # Intentionally dormant until root explicitly authorizes the run marker.
-    paths: ['engines/geo-roblox-elevator/RUN-PANEL-SOLVER.txt']
+    paths: ['engines/geo-roblox-elevator/RUN-GESTURE.txt']
 permissions:
   contents: read
 jobs:
@@ -26,7 +26,7 @@ jobs:
           import json,pathlib,hashlib
           d=json.loads(pathlib.Path('visual-plan.json').read_text());m=json.loads(pathlib.Path('RUN-P01.json').read_text())
           assert m=={'render_status':'pilot','plan_id':'P01','source_sha256':d['source']['json_sha256']}
-          assert pathlib.Path('RUN-PANEL-SOLVER.txt').read_text().strip()=='run approved generic panel solver QA'
+          assert pathlib.Path('RUN-GESTURE.txt').read_text().strip()=='P01 visual-only | first press acting | 150 frames'
           assert d['motor']=='roblox-nativo' and d['tipo']=='episodio-autonomia' and d['pilot']['start_frame']==0 and d['pilot']['end_frame']==150
           h=hashlib.sha256(json.dumps(d['pilot']['plan'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
           assert h==d['source']['plan_sha256']
@@ -104,12 +104,15 @@ jobs:
           import json,pathlib,re
           p=pathlib.Path('out');m=json.loads((p/'motion.json').read_text());pause=next((q['t'] for q in m if q['pause']>0),5.0)
           hashes=[line.rsplit(',',1)[-1].strip() for line in (p/'decoded-frames.md5').read_text().splitlines() if line and not line.startswith('#')]
-          assert len(hashes)==150
+          assert len(hashes)==len(set(hashes))==150
           log=(p/'quality.log').read_text();starts=[float(x) for x in re.findall(r'freeze_start: ([0-9.]+)',log)]
           rec=json.loads((p/'receipt.json').read_text());rec['pixel_cadence']={'decoded_frames':len(hashes),'unique_decoded_frames':len(set(hashes)),'adjacent_equal':sum(a==b for a,b in zip(hashes,hashes[1:])),'freeze_before_comic_pause':sum(t<pause-1/30 for t in starts),'freeze_during_comic_pause':sum(t>=pause-1/30 for t in starts),'black_detected':'black_start' in log,'visual_QA':'PENDING_ARTISTIC'}
           (p/'receipt.json').write_text(json.dumps(rec,indent=2))
           # Stillness explicitly belonging to the existing comic pause is reported, not faked.
           assert rec['pixel_cadence']['freeze_before_comic_pause']==0
+          import hashlib,os
+          rec.update(qa_tecnico='PASS',qa_artistico='PENDENTE',publicacao=False,git_commit=os.environ['GITHUB_SHA'],render_sha256=hashlib.sha256((p/'nz-geo-elevator-P01-pilot.mp4').read_bytes()).hexdigest())
+          (p/'receipt.json').write_text(json.dumps(rec,indent=2))
           PY
           rm -r out/frames
       - name: Record aggregate geometry outcome (no raw motion or plan data)

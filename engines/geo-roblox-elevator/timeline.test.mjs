@@ -21,3 +21,22 @@ test('right foot lifts while equal hip/knee bend returns sole to the same plante
  for(let f=0;f<150;f++){let q=t.stateAtFrame(f);let lift=1-Math.cos(q.footDeg*Math.PI/180);assert(lift>=0);max=Math.max(max,lift)}
  assert(max>.06);assert.equal(t.stateAtFrame(0).footDeg,0);for(let f of CONTACT_FRAMES)assert.equal(t.stateAtFrame(f).footDeg,0);
 });
+
+test('Nico moves from the door to the first press without disturbing the comic pause',()=>{
+ const t=createTimeline(clone());
+ const shots=Array.from({length:150},(_,i)=>t.stateAtFrame(i));
+ assert.equal(shots[0].anticipation,1);
+ for(let i=1;i<=15;i++){
+   const a=shots[i-1],b=shots[i];
+   assert.ok(b.anticipation<a.anticipation);
+   assert.ok(Math.abs(b.headTurn-a.headTurn)<8);
+   assert.ok(Math.abs(b.freeArm-a.freeArm)<5);
+ }
+ assert.ok(Math.abs(shots[0].headPitch-shots[9].headPitch)>9);
+ assert.ok(Math.abs(shots[0].freeArm-shots[9].freeArm)>18);
+ for(const b of shots.slice(15)){
+   assert.equal(b.anticipation,0);assert.equal(b.freeArm,5);
+   assert.equal(b.headTurn,-6+14*Math.sin(b.frame*.24)*(1-b.pause)+27*b.pause);
+ }
+ for(const f of [6,0,149,34,9,15,0,11])assert.deepEqual(t.stateAt(f/30),shots[f]);
+});
