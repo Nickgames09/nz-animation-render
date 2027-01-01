@@ -40,5 +40,16 @@ export function stateAt(raw){
  const bLeft=track(t,[[0,[3,8,8]],[.65,[15,12,19]],[2.2,[3,7,8]],[5.2,[7,10,12]],[5.95,[25,66,16]],[6.75,[32,53,27]],[7.45,[22,18,22]],[8.2,[9,10,12]],[10.25,[10,12,15]],[10.85,[40,38,32]],[11.5,[18,10,24]],[12.3,[58,28,30]],[12.9,[28,15,50]],[13.5,[64,27,35]],[14.15,[24,15,22]],[14.62,[34,21,25]],[14.95,[3,8,8]],[15,[3,8,8]]]);
  const bRight=track(t,[[0,[2,8,9]],[5,[3,8,8]],[5.7,[19,18,23]],[7,[5,7,9]],[8.2,[21,22,28]],[9,[4,8,10]],[10.45,[28,20,34]],[11.1,[52,27,28]],[11.75,[12,10,15]],[12.4,[25,19,30]],[13.0,[58,25,32]],[13.6,[25,15,40]],[14.2,[34,20,26]],[14.8,[2,8,9]],[15,[2,8,9]]]);
  const bLean=scalar(t,[[0,0],[.65,3],[5.15,1],[5.75,5],[6.45,-3],[7.5,3],[8.25,5],[9.6,1],[10.3,5],[11,-4],[11.6,4],[12.2,-3],[12.8,5],[13.4,-3],[14,3],[14.8,0],[15,0]]);
- return {t,gait,turn,notice,grip,pictureAngle,laugh,point,camera,aHead,aLean,aRoll,aFree,bHead,bLeft,bRight,bLean,wrong:t<10.35,solved:t>=10.35};
+ // Directed "ah, está de cabeça para baixo!" reaction only. The near hand of A
+ // opens in disbelief; B answers with its free hand and a nod. No grip/foot/camera
+ // changes, and all offsets return analytically to zero before the reach is established.
+ const ap=S(6.12,6.44,t)*(1-S(6.53,6.94,t));
+ const at=S(6.12,6.43,t)*(1-S(6.50,6.84,t));
+ const bp=S(6.25,6.60,t)*(1-S(6.69,7.04,t));
+ const delta=(a,d,w)=>w===0?a:a.map((x,i)=>x+d[i]*w);
+ const reactionAHead=delta(aHead,[9,-24,-9],ap);
+ const reactionAFree=delta(aFree,[54,9,38],ap);
+ const reactionBHead=delta(bHead,[15,13,-8],bp);
+ const reactionBRight=delta(bRight,[42,7,35],bp);
+ return {t,gait,turn,notice,grip,pictureAngle,laugh,point,camera,aHead:reactionAHead,aLean:aLean+4*at,aRoll:aRoll-5*at,aFree:reactionAFree,bHead:reactionBHead,bLeft,bRight:reactionBRight,bLean:bLean+4*bp,wrong:t<10.35,solved:t>=10.35};
 }
