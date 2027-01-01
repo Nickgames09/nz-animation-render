@@ -8,6 +8,7 @@ import nz_line_graph_fixture as graph
 import nz_timeline_rail_fixture as timeline
 import nz_versus_fixture as versus
 import nz_code_live_fixture as code_live
+import nz_paper_object_fixture as paper_object
 REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live}
 ROOT=Path(__file__).resolve().parents[1]
 INBOX="geo/gateway/inbox"
@@ -88,6 +89,8 @@ def proposal(p):
  return offset
 def decode(raw):
  x=read(raw)
+ if paper_object.matches(x):
+  clean(x);return paper_object.decode(raw)
  if isinstance(x,dict) and isinstance(x.get('pedido'),dict) and x['pedido'].get('motor') in REEL_DATA:
   clean(x);return REEL_DATA[x['pedido']['motor']].decode(raw)
  fields(x,{"schema","destino","pedido","peca"},{"schema","destino","pedido","peca","operacao","origem_sha256"})
@@ -123,6 +126,7 @@ def changed_request(diff):
  m=re.fullmatch(r"A\t(geo/gateway/inbox/[a-z][a-z0-9_-]{0,45}\.json)",rows[0]);require(m,"Intake deve acrescentar um JSON, sem edição de código/arquivo existente")
  return m.group(1)
 def history_gate(x,previous):
+ if paper_object.matches(x):return paper_object.history_gate(x,previous)
  r=x["pedido"];h=digest(canonical(x["peca"]))
  for old in previous:
   q=old["pedido"];oldh=digest(canonical(old["peca"]))
@@ -154,7 +158,8 @@ def receipt(x):
   y["motivo"]="Proposta textual válida, adaptador/piloto e QA visual pendentes; sem exportação"
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
-def stage(x,root,out):
+def stage(x,root,out,previous=()):
+ if paper_object.matches(x):return paper_object.stage(x,root,out,previous)
  r=x['pedido'];m=r['motor'];op=x['operacao']
  if m in REEL_DATA:return REEL_DATA[m].stage(x,root,out)
  rec=receipt(x)
@@ -178,7 +183,7 @@ def stage(x,root,out):
    rec.update(validate_request(root,r))
  return rec
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(set(REEL_DATA)|{paper_object.MOTOR}));ap.add_argument("--only-profile",choices=[paper_object.PROFILE]);ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
  if a.normalize:
   print(canonical(normalize_proposal(a.normalize.read_bytes(),a.id,a.slug)).decode(),end="");return
  out=a.out;out.mkdir(parents=True,exist_ok=True);target=out/"receipt.json"
@@ -192,6 +197,7 @@ def main():
   file=changed_request(diff);p=ROOT/file;require(p.is_file() and not p.is_symlink() and p.stat().st_size<=272*1024,"JSON regular de até 272 KiB obrigatório")
   x=decode(p.read_bytes());require(p.stem==x["pedido"]["id"],"Nome do arquivo deve coincidir com ID")
   require(a.only_motor is None or x["pedido"]["motor"]==a.only_motor,"Motor fora da rota isolada")
+  require(a.only_profile is None or paper_object.matches(x),"Perfil fora da rota isolada")
   def past_records():
    for path in sorted(p.parent.glob("*.json")):
     if path==p:continue
@@ -208,7 +214,7 @@ def main():
    original=runpy.run_path(str(ROOT/"pipeline/scripts/nz_originalidade.py"))
    refs=[y["peca"] for y in previous if y["pedido"]["motor"]==m and y["pedido"]["peca"]!=x["pedido"]["peca"] and y["operacao"]!="check-regressao"]
    if refs:require(not original["comparar"](x["peca"],refs)["alertas"],"Revisar originalidade no histórico da entrada única")
-  rec=stage(x,ROOT,out);rec.update(request_sha256=digest(p.read_bytes()),git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),history_entries=len(previous),invalid_history_entries=invalid_history)
+  rec=stage(x,ROOT,out,previous);rec.update(request_sha256=digest(p.read_bytes()),git_commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),history_entries=len(previous),invalid_history_entries=invalid_history)
   target.write_bytes(canonical(rec))
   print("Estado:",rec["estado"],"; motor:",m,"; QA artístico: PENDENTE")
  except (ValueError, OSError, TypeError, KeyError, subprocess.CalledProcessError, RecursionError):
