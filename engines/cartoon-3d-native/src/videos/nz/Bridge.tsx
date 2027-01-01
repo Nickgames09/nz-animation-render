@@ -46,7 +46,8 @@ const useKit = () => {
   return kit;
 };
 
-const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
+const contextIds = new WeakMap<object, string>();
+const Inner: React.FC<{ id: number; kit: Kit; probeOuter?: number }> = ({ id, kit, probeOuter }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const isRendering = useRemotionEnvironment().isRendering;
@@ -94,7 +95,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     let a = 0, b = 0, settled = false;
     const finish = () => { if (!settled) { settled = true; continueRender(handle); } };
     a = requestAnimationFrame(() => {
-      b = requestAnimationFrame(() => {
+      b = requestAnimationFrame(async () => {
         try {
           const composer = composerRef.current;
           if (!composer) throw new Error("Native EffectComposer ref not mounted");
@@ -108,6 +109,25 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
             composer.render(0); // exact final snapshot for this frame with no clock delta
             gl.getContext().finish();
           } finally { gl.autoClear = old; }
+          // Optional diagnostic-only exact GPU framebuffer read before Chromium screenshot.
+          // No pixel is modified, no effect toggled, no screenshot quantized.
+          if (probeOuter !== undefined) {
+            const c = gl.getContext();
+            if (gl.getRenderTarget() !== null || c.isContextLost()) throw new Error("Default framebuffer unavailable");
+            const sz = gl.getDrawingBufferSize(new THREE.Vector2());
+            const w = sz.x, h = sz.y;
+            if (w !== 720 || h !== 1280) throw new Error("Diagnostic drawing buffer size mismatch");
+            const rgba = new Uint8Array(w*h*4);
+            c.readPixels(0,0,w,h,c.RGBA,c.UNSIGNED_BYTE,rgba);
+            const err = c.getError();
+            if (err !== c.NO_ERROR) throw new Error("GPU readPixels error " + err);
+            let cid = contextIds.get(c);
+            if (!cid) { cid = crypto.randomUUID(); contextIds.set(c,cid); }
+            const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",rgba)), x=>x.toString(16).padStart(2,"0")).join("");
+            // The context ID is only instrumentation; never enters any shader/state.
+            const trace = {ctx:cid,outer:probeOuter,target:f,gpu_sha256:sha,size:[w,h],glSamples:c.getParameter(c.SAMPLES),composerMSAA:composer.multisampling,dither:c.isEnabled(c.DITHER),attributes:c.getContextAttributes(),renderer:c.getParameter(c.RENDERER),version:c.getParameter(c.VERSION)};
+            console.info("NZ_GPU_TRACE:" + JSON.stringify(trace));
+          }
           console.info("NZ_NATIVE_SETTLED:" + f);
           finish();
         } catch (err) {
@@ -117,7 +137,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
       });
     });
     return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); finish(); };
-  }, [f, gl, isRendering]);
+  }, [f, gl, isRendering, probeOuter]);
   return (
     <>
       <primitive object={world.root} dispose={null} />
@@ -128,23 +148,23 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) => (
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; probeOuter?: number }> = ({ id, kit, alpha, probeOuter }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={720} height={1280} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}>
-      <Inner id={id} kit={kit} />
+      <Inner id={id} kit={kit} probeOuter={probeOuter} />
     </ThreeCanvas>
   </AbsoluteFill>
 );
 
-export const BridgeShort: React.FC = () => {
+export const BridgeShort: React.FC<{probeOuter?:number}> = ({probeOuter}) => {
   const f = useCurrentFrame();
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
-      {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
+      {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} probeOuter={probeOuter} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
     </AbsoluteFill>
   );

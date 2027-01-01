@@ -1,0 +1,64 @@
+name: NZ Animated Shorts isolated GPU versus PNG diagnostic
+on:
+  push:
+    branches: ['test/dot-cartoon-context-diagnostic-20270101']
+    paths: ['engines/cartoon-3d-native/.probe-once']
+permissions:
+  contents: read
+concurrency:
+  group: nz-cartoon-native-context-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engines/cartoon-3d-native
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check existing provisioned runtime (no new programs)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "NZ_CHROME=$CHROME" >> "$GITHUB_ENV"
+          mkdir -p out-probe
+          node probe-map.test.mjs | tee out-probe/map.json
+          node test-pixel-regression.mjs
+          node --check probe-render.mjs
+          sha256sum src/videos/nz/Bridge.tsx src/probe-root.tsx probe-map.mjs probe-render.mjs pixel-diff.mjs > out-probe/source.sha256
+      - name: Verify existing exact lock; no new library or lock resolution
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '65f48aa96428853cc0649bf6638b5f987e789a928ebcc2c5bd3c7452dd93db0a  package-lock.json' | sha256sum -c -
+          node audit-lock.mjs > out-probe/lock-audit.json
+          sha256sum package-lock.json > out-probe/lock.sha256
+          npm ci --ignore-scripts --no-audit --no-fund
+          sha256sum -c out-probe/lock.sha256
+      - name: Native two-context diagnostic only (70 PNG captures max; no MP4)
+        timeout-minutes: 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          node probe-render.mjs out-probe 2>&1 | tee out-probe/probe.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cartoon-native-context-diagnostic-evidence
+          path: |
+            engines/cartoon-3d-native/out-probe/map.json
+            engines/cartoon-3d-native/out-probe/lock-audit.json
+            engines/cartoon-3d-native/out-probe/lock.sha256
+            engines/cartoon-3d-native/out-probe/source.sha256
+            engines/cartoon-3d-native/out-probe/ctx*-traces.json
+            engines/cartoon-3d-native/out-probe/probe-receipt.json
+            engines/cartoon-3d-native/out-probe/probe.log
+            engines/cartoon-3d-native/out-probe/ctx*-outer*-target*-forward.png
+            engines/cartoon-3d-native/out-probe/ctx*-outer*-target*-reverse.png
+          if-no-files-found: warn
+          retention-days: 7
