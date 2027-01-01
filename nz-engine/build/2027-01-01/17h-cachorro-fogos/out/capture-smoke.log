@@ -1,4 +1,4 @@
 captura: 2s a 30fps = 60 frames -> frames-smoke
 frame 1/60 (0.1s)
-frame 60/60 (6.9s)
-captura pronta: 60 frames em 6.9s
+frame 60/60 (5.4s)
+captura pronta: 60 frames em 5.4s
