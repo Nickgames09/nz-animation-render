@@ -189,6 +189,51 @@
         "lag_frames": 30,
         "min_roi_mad": 1
       }
+    },
+    "reel-skills-variety-captions": {
+      "mode": "rs-manual-direct-caption",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 576,
+      "state_hook": "nzStateAt",
+      "source_blob": "c3051bc19b45c69aa351582cb680ed357e116076",
+      "source_sha256": "a640fc1cf258a83832699fc0397e7b61589770fc997648d830a0d754ebc000d6",
+      "hashes": {
+        "plan.js": "51de9ca7db8d22416c203bc9275d892c5e213a428188e6fe0639931cee69ff76",
+        "scene.js": "5537357a7667e227a9cba072cd0b0f6d7bafbc6ecf58de907aacfcbe78f641be",
+        "piece.json": "d2dc03203398c507b144c6b7013e030dfb7dfba85c4b63ec762a6fa950b1541d",
+        "plan.test.mjs": "d93baac192e9225465050c177624e8d73d39d1899cb1f62d154f1fd7d63a421b"
+      },
+      "manual": {
+        "beat_frames": 96,
+        "beat_count": 6,
+        "caption": "def-direct",
+        "adapter_sha256": "5ed4187a8708ccca7b84e29148012f7278f943ce9bb6d95ac068b32b18498448",
+        "painter_context": "variety-absolute-cap-join"
+      },
+      "qa": {
+        "roi180": [
+          18,
+          60,
+          171,
+          225
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1,
+        "seek_frames": [
+          0,
+          71,
+          95,
+          96,
+          192,
+          288,
+          384,
+          480,
+          552,
+          575
+        ]
+      }
     }
   }
 }

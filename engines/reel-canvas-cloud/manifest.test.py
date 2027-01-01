@@ -36,6 +36,13 @@ class SelectorTests(unittest.TestCase):
     if effect is None:q.pop('glitch_luma',None)
     else:q['glitch_luma']=effect
     select(n,style)
+ def test_manual_route(self):
+  key='reel-skills-variety-captions'
+  good=MANIFEST['fixtures'][key];self.assertEqual(select(MANIFEST,key)['frames'],576)
+  verify(ROOT/'manual-variety.js',good['manual']['adapter_sha256'])
+  for style,field,value in [('reel-skills-cyber-hud','mode','rs-manual-direct-caption'),('reel-skills-ui-launch','manual',good['manual']),(key,'mode','rs-native'),(key,'frames',540),(key,'manual',{**good['manual'],'caption':'RS.caption'}),(key,'manual',{**good['manual'],'adapter_sha256':'0'*64}),(key,'manual',{**good['manual'],'painter_context':'arbitrary'}),(key,'hashes',{k:v for k,v in good['hashes'].items() if k!='piece.json'})]:
+   with self.subTest(style=style,field=field),self.assertRaises(ValueError):
+    m=copy.deepcopy(MANIFEST);m['fixtures'][style][field]=value;select(m,style)
  def test_wrong_hash(self):
   with self.assertRaises(ValueError):verify(ROOT/'story-kit.js','0'*64)
 if __name__=='__main__':unittest.main()

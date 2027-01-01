@@ -2,11 +2,11 @@
 import hashlib,json,pathlib,statistics,subprocess,sys
 d=pathlib.Path(sys.argv[1]);spec=json.loads((d/'spec.json').read_text());out=d/'out';n=spec['frames'];fps=spec['fps']
 native=json.loads((out/'frames.json').read_text());seek=json.loads((out/'qa.json').read_text())
-assert native['style_id']==spec['id'] and native['source_blob']==spec['source_blob']
+assert native['style_id']==spec['id'] and native['source_blob']==spec['source_blob'] and native['mode']==spec['mode']
 assert native['native']==native['unique']==n and native['adjacentDuplicates']==0
 assert len(seek)==10 and all(x['same'] and x['stateEqual'] for x in seek)
 if 'seek_frames' in spec['qa']:assert [x['f'] for x in seek]==spec['qa']['seek_frames']
-rep={'style_id':spec['id'],'source_blob':spec['source_blob'],'source_sha256':spec['source_sha256'],'source_hashes':spec['hashes'],'native':n,'unique_native':native['unique'],'seconds':native['seconds'],'frames':n,'fps':fps,'duration':n/fps,'proof_only':True,'gateway_ready':False,'publication':False}
+rep={'style_id':spec['id'],'source_blob':spec['source_blob'],'source_sha256':spec['source_sha256'],'source_hashes':spec['hashes'],'native':n,'unique_native':native['unique'],'seconds':native['seconds'],'frames':n,'fps':fps,'duration':n/fps,'mode':spec['mode'],'manual_t_to_k':spec['mode']=='rs-manual-direct-caption','direct_RS_renderAt':spec['mode']=='rs-native','proof_only':True,'gateway_ready':False,'publication':False}
 for name in ['master','review']:
  p=out/f'{name}.mp4'
  j=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))

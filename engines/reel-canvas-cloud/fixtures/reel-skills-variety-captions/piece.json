@@ -1,0 +1,83 @@
+{
+  "titulo": "O lápis e a estrela",
+  "tema": "Mini-história original de um lápis que se aproxima, traça o contorno de uma estrela geométrica e se afasta. Frases sincronizadas ao acontecimento, sem fala, música, citação ou efeito sonoro.",
+  "estilo": "reel-skills-variety-captions",
+  "direcao": "lapisestrela",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "chegar",
+      "acao": "lapis_se_aproxima",
+      "texto": "Um lápis",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "tracar",
+      "acao": "lapis_comeca_contorno",
+      "texto": "Vai traçar",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "pontas",
+      "acao": "lapis_traca_pontas",
+      "texto": "Ponta a ponta",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "continuar",
+      "acao": "lapis_continua_contorno",
+      "texto": "Mais pontas",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "fechar",
+      "acao": "lapis_fecha_contorno",
+      "texto": "Fecha tudo",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "estrela",
+      "acao": "lapis_levanta_estrela_pronta",
+      "texto": "Uma estrela",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "cartao-pastel",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}
