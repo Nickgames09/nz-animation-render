@@ -10,8 +10,9 @@ fs.mkdirSync(out,{recursive:true});
 const chromiumOptions={gl:'swangle',disableWebSecurity:false};
 const serveUrl=await bundle({entryPoint:path.resolve('src/probe-root.tsx')});
 const browser=await openBrowser('chrome',{browserExecutable,chromiumOptions});
-const errors=[],traces=[];
-const onBrowserLog=l=>{const msg=String(l.text),i=msg.indexOf('NZ_GPU_TRACE:');if(i>=0){try{traces.push(JSON.parse(msg.slice(i+'NZ_GPU_TRACE:'.length)))}catch(e){errors.push('Trace parse '+msg.slice(0,500))}}
+const errors=[],traces=[],paving=[],pavingByEpoch=[];
+const onBrowserLog=l=>{const msg=String(l.text),i=msg.indexOf('NZ_GPU_TRACE:');const k=msg.indexOf("NZ_PAVING:");if(k>=0){try{paving.push(JSON.parse(msg.slice(k+"NZ_PAVING:".length)));}catch{errors.push("Bad paving trace")}}
+ if(i>=0){try{traces.push(JSON.parse(msg.slice(i+'NZ_GPU_TRACE:'.length)))}catch(e){errors.push('Trace parse '+msg.slice(0,500))}}
  if(l.type==='error')errors.push(msg.slice(0,1200));};
 const common={serveUrl,puppeteerInstance:browser,browserExecutable,chromiumOptions,inputProps:{},onBrowserLog,timeoutInMilliseconds:180000};
 const pngByEpoch=[],traceByEpoch=[],allTraces=[];
@@ -20,7 +21,7 @@ try{
  const composition=await selectComposition({...common,id:'NzCartoonSeekProbe'});
  if(composition.fps!==60||composition.durationInFrames!==540||composition.width!==720||composition.height!==1280)fail('Probe composition mismatch');
  for(let epoch=0;epoch<2;epoch++){
-  traces.length=0;
+  traces.length=0;paving.length=0;
   const seen=new Set(),png={};
   await renderFrames({...common,composition,outputDir:null,frameRange:[0,34],imageFormat:'png',muted:true,concurrency:1,onStart:()=>{},onFrameUpdate:()=>{},onFrameBuffer:(buf,f)=>{
    if(!Number.isInteger(f)||f<0||f>=35||seen.has(f))fail('Unexpected outer capture '+f);
@@ -30,6 +31,9 @@ try{
     fs.writeFileSync(name,buf,{flag:'wx'});png[f]=name;
    }
   }});
+  const floor=paving[0];
+  if(!floor || !/^[0-9a-f]{64}$/.test(floor.sha256) || paving.some(x=>x.sha256!==floor.sha256 || !x.readback))fail('Paving source trace missing or unstable');
+  pavingByEpoch.push(floor);
   const snapshot=JSON.parse(JSON.stringify(traces));allTraces.push(snapshot);fs.writeFileSync(path.join(out,'ctx'+epoch+'-traces.json'),JSON.stringify(snapshot,null,2));
   if(seen.size!==35)fail('Probe capture grid mismatch');
   const byOuter={},ids=new Set();
@@ -56,8 +60,10 @@ try{
  }
  const allExact=comparisons.every(c=>c.gpu_exact&&c.png_pixels.exact);
  const whiteOK=comparisons.every(c=>c.whiteA.fraction<=.01&&c.whiteB.fraction<=.01);
- const summary={captureCount:70,contexts:2,allExact,whiteOK,errors,comparisons,interpretation:'GPU exact + PNG mismatch => investigate browser capture/compositing. GPU mismatch => investigate GPU stage boundaries. Same-context exact does not waive cross-context exact.'};
+ const pavingExact=pavingByEpoch[0].sha256===pavingByEpoch[1].sha256;
+ const uniqueTargets=new Set(comparisons.filter(c=>c.label==='cross-context-forward').map(c=>c.png_pixels.sha256_a)).size;
+ const summary={pavingByEpoch,pavingExact,uniqueTargets,captureCount:70,contexts:2,allExact,whiteOK,errors,comparisons,interpretation:'GPU exact + PNG mismatch => investigate browser capture/compositing. GPU mismatch => investigate GPU stage boundaries. Same-context exact does not waive cross-context exact.'};
  fs.writeFileSync(path.join(out,'probe-receipt.json'),JSON.stringify(summary,null,2));
- if(!allExact||!whiteOK||errors.length)fail('Strict probe failed; evidence retained; no full render');
+ if(!pavingExact||uniqueTargets!==8||!allExact||!whiteOK||errors.length)fail('Strict probe failed; evidence retained; no full render');
  console.log('Diagnostic exact on both contexts; not full animation QA');
 }finally{await browser.close({silent:true})}

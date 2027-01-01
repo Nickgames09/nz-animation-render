@@ -12,7 +12,11 @@ export const ctex = (key: string, w: number, h: number, draw: (g: CanvasRenderin
   if (!t) {
     const cv = document.createElement("canvas");
     cv.width = w; cv.height = h;
-    draw(cv.getContext("2d")!, rng(key.length * 131 + key.charCodeAt(0)));
+    // Keep the original drawing commands and seed. Only the tiled 2K floor requests
+    // a CPU-backed canvas so its rasterization path stays stable across WebGL contexts.
+    const ctx = key === "cobbleHD" ? cv.getContext("2d", { willReadFrequently: true }) : cv.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D unavailable for " + key);
+    draw(ctx, rng(key.length * 131 + key.charCodeAt(0)));
     t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
