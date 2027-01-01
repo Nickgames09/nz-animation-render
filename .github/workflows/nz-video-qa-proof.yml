@@ -1,0 +1,59 @@
+name: NZ • prova do gate comum de vídeo
+on:
+  push:
+    branches: [fix/codex-video-qa-20270101]
+    paths: ['.github/workflows/nz-video-qa-proof.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Testes unitários e provas do arquivo codificado
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          python3 -m unittest discover -s scripts -p test_nz_video_qa.py
+          mkdir qa-proof
+          # Test signals, silent. No production content, no external engines.
+          for fps in 30 60; do
+            ffmpeg -v error -f lavfi -i "testsrc2=size=720x1280:rate=$fps:duration=1" -an -c:v libx264 -threads 2 -pix_fmt yuv420p "qa-proof/moving-$fps.mp4"
+            python3 scripts/nz-video-qa.py "qa-proof/moving-$fps.mp4" --size 720x1280 --fps "$fps" --frames "$fps" --report "qa-proof/moving-$fps.json"
+          done
+          ffmpeg -v error -f lavfi -i "testsrc2=size=720x1280:rate=15:duration=1.2" -vf fps=30 -an -c:v libx264 -threads 2 -pix_fmt yuv420p qa-proof/clay.mp4
+          python3 scripts/nz-video-qa.py qa-proof/clay.mp4 --size 720x1280 --fps 30 --frames 36 --native-fps 15 --report qa-proof/clay.json
+          ffmpeg -v error -f lavfi -i "color=black:size=720x1280:rate=30:duration=1.2" -an -c:v libx264 -threads 2 -pix_fmt yuv420p qa-proof/black.mp4
+          if python3 scripts/nz-video-qa.py qa-proof/black.mp4 --fps 30 --report qa-proof/black.json; then exit 1; fi
+          ffmpeg -v error -f lavfi -i "testsrc2=size=720x1280:rate=30:duration=0.1" -vf "tpad=stop_mode=clone:stop_duration=1.2" -an -c:v libx264 -threads 2 -pix_fmt yuv420p qa-proof/freeze.mp4
+          if python3 scripts/nz-video-qa.py qa-proof/freeze.mp4 --fps 30 --report qa-proof/freeze.json; then exit 1; fi
+          if python3 scripts/nz-video-qa.py qa-proof/moving-30.mp4 --frames 31 --report qa-proof/wrong-count.json; then exit 1; fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for p in Path("qa-proof").glob("*.json"):
+              d=json.loads(p.read_text())
+              assert d["publicacao"] is False and d["qa_artistico"]=="PENDENTE"
+              if p.stem in {"black","freeze","wrong-count"}:
+                  assert d["qa_tecnico"]=="FAIL",p
+                  assert ("Intervalo escuro" if p.stem!="wrong-count" else "Quadros ausentes") in d["erro"],d
+              else:
+                  assert d["qa_tecnico"]=="PASS",d
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-video-qa-proof
+          path: |
+            qa-proof/*.json
+            qa-proof/*.log
+          retention-days: 3
+          if-no-files-found: warn

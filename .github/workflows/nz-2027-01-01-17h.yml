@@ -23,12 +23,14 @@ jobs:
         with:
           node-version: 22
       - name: ffmpeg
+        shell: bash
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           ffmpeg -version | head -1
       - name: Instalar ply2d 0.1.1 (MIT) + Playwright
         working-directory: ${{ env.PIECE_DIR }}
+        shell: bash
         run: |
           npm install --no-audit --no-fund --loglevel=error
           node -e "const v=require('./node_modules/ply2d/package.json').version; console.log('ply2d', v); if (v !== '0.1.1') process.exit(1);"
@@ -41,15 +43,18 @@ jobs:
         working-directory: ${{ env.PIECE_DIR }}
         env:
           SMOKE_SECONDS: "2"
+        shell: bash
         run: |
           node capture.mjs frames-smoke 2>&1 | tee capture-smoke.log
           ffprobe -v error -show_entries stream=width,height -of csv=p=0 frames-smoke/f0000.png
       - name: Captura completa (36.4s, 30fps)
         working-directory: ${{ env.PIECE_DIR }}
+        shell: bash
         run: |
           node capture.mjs frames 2>&1 | tee capture.log
           ls frames/ | wc -l
       - name: Montar mp4 bruto + contact sheet + chunks
+        shell: bash
         run: |
           mkdir -p "$OUT_DIR"
           ffmpeg -hide_banner -y -framerate 30 -i "$PIECE_DIR/frames/f%04d.png" \
@@ -66,6 +71,7 @@ jobs:
             -vf "fps=1,scale=270:480,tile=6x7:margin=4:padding=4" \
             -frames:v 1 "$OUT_DIR/contact-sheet.jpg"
           cp "$PIECE_DIR/capture.log" "$PIECE_DIR/capture-smoke.log" "$OUT_DIR/" || true
+          python3 scripts/nz-video-qa.py "$OUT_DIR/bruto.mp4" --size 1080x1920 --fps 30 --frames 1092 --native-fps 30 --bt709 --report "$OUT_DIR/video-qa.json"
           split -b 3M -d -a 2 "$OUT_DIR/bruto.mp4" "$OUT_DIR/bruto.mp4.part"
           sha256sum "$OUT_DIR/bruto.mp4" | tee "$OUT_DIR/sha256.txt"
           ls -la "$OUT_DIR"
@@ -78,6 +84,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Commit-back da saida (chunks + sheet + logs)
+        if: success() && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
           git config user.name "nz-render-bot"
           git config user.email "nz-render-bot@users.noreply.github.com"

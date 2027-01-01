@@ -7,3 +7,5 @@
 - Testes desta revisão: 10 testes Python OK; 12 YAML/contratos/shell OK; 2 logs reais rejeitados mesmo com comando exit 0; falha original reproduzida. Sem novo render ou validação artística.
 - Economia preservada: protocolo AGENTS.md, compactador; medição histórica 2.290 → 567 bytes (75,2%, não mede tokens); RTK/Distill não instalados.
 - Pendências: aprovação/integração deste gate, correção visual das legendas reprovadas e nova revisão; gate de outros motores e autonomia/voz oficial da Geo, QA artístico e licenças. Não agendar/publicar sem aceite.
+
+- fix/codex-video-qa-20270101 | Gate compartilhado de MP4 para três rotas da grade 01/01 (sprite-stacking, massinha e cut-paper). Verifica resolução, contagem declarada, PTS, codec, decodificação, pausas/escuro e duração de áudio quando presente. Sem render histórico ou publicação automática. 7 testes Python locais e quatro workflows YAML validados. Prova sintética isolada no runner público; revisão e integração pendentes.
