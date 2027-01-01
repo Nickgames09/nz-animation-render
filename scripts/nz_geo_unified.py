@@ -1,4 +1,4 @@
-"""Closed six-motor dispatch for the unified public-review gateway.
+"""Closed eleven-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -16,6 +16,8 @@ class Route:
     fixture: str
     stage: str
     ready: str
+    check_script: str = ""
+    render_script: str = ""
 
 ROUTES = MappingProxyType({
     'reel-skills-bar-race': Route('data-and-charts/bar-race', 'nz_bar_race_fixture.py', 'bar-race-stage', 'bar_ready'),
@@ -24,10 +26,21 @@ ROUTES = MappingProxyType({
     'reel-skills-versus': Route('data-and-charts/versus', 'nz_versus_fixture.py', 'versus-stage', 'versus_ready'),
     'reel-skills-code-live-split': Route('pixel-dot-ascii/code-live-split', 'nz_code_live_fixture.py', 'code-live-stage', 'code_live_ready'),
     'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
+    'reel-skills-map-route': Route('data-and-charts/map-route', 'nz_map_route_fixture.py', 'map-route-stage', 'map_route_ready'),
+    'reel-skills-logo-reveal': Route('ui-type-abstract/logo-reveal','nz_logo_reveal_fixture.py','logo-reveal-stage','logo_ready'),
+    'reel-skills-stat-reveal': Route('data-and-charts/stat-reveal','nz_stat_reveal_fixture.py','stat-reveal-stage','stat_reveal_ready','scripts/nz_stat_office_check.sh','scripts/nz_stat_office_render.sh'),
+    'reel-skills-kinetic-quote': Route('ui-type-abstract/kinetic-quote','nz_kinetic_quote_fixture.py','kinetic-quote-stage','kinetic_quote_ready','scripts/nz_kinetic_quote_office_check.sh','scripts/nz_kinetic_quote_office_render.sh'),
+    'reel-skills-ascii-art': Route('pixel-dot-ascii/ascii-art','nz_ascii_fixture.py','ascii-art-stage','ascii_ready','scripts/nz_ascii_office_check.sh','scripts/nz_ascii_office_render.sh'),
 })
 KINETIC='reel-skills-kinetic-black'
+MAP_ROUTE='reel-skills-map-route'
+LOGO='reel-skills-logo-reveal'
+STAT='reel-skills-stat-reveal'
+QUOTE='reel-skills-kinetic-quote'
+ASCII='reel-skills-ascii-art'
+MANUAL=(STAT,QUOTE,ASCII)
 def frames_for(motor):
-    return 540 if motor==KINETIC else 576
+    return 540 if motor in (KINETIC,LOGO,ASCII) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -54,8 +67,8 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor']==KINETIC:
-        require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':540,'shot_id':None} if r['operacao']=='render' else None))
+    if r['motor'] in (KINETIC,LOGO,*MANUAL):
+        require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
 def dispatch(r):
@@ -63,15 +76,62 @@ def dispatch(r):
     native=r['operacao'] in ('check','render')
     require(r.get('estado') == (route.ready if native else 'validated'))
     # Values are constants or closed enums, never client's free text, a path, or shell syntax.
-    return {'NZ_NATIVE': '1' if native else '0', 'NZ_MOTOR': r['motor'],
+    env={'NZ_NATIVE': '1' if native else '0', 'NZ_MOTOR': r['motor'],
             'NZ_OPERATION': r['operacao'], 'NZ_STYLE': route.style,
             'NZ_FIXTURE': route.fixture, 'NZ_STAGE': route.stage}
+    if route.check_script: env.update(NZ_CHECK_SCRIPT=route.check_script,NZ_RENDER_SCRIPT=route.render_script)
+    return env
 
 def native_evidence(r):
     receipt_route(r)
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==LOGO:
+        require(all(type(checks.get(k)) is int and checks[k]==540 for k in ('state_unique','reverse_seeks')))
+        require(type(checks.get('lag_mean_min')) in (int,float) and math.isfinite(checks['lag_mean_min']) and checks['lag_mean_min']>17 and checks.get('pixel_qa') is False)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',10),('seek_pass',10),('physical_samples',34))))
+        require(type(browser.get('physics_min')) in (int,float) and math.isfinite(browser['physics_min']) and browser['physics_min']>=5)
+        require(type(browser.get('raw_evidence_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['raw_evidence_sha256']))
+        for key,field in (('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and browser.get(key)==r[field])
+            if key in ('source_sha256','brief_sha256'):require(checks.get(key)==r[field])
+    if r['motor'] in MANUAL:
+        motor=r['motor']; n=frames_for(motor)
+        require(all(type(checks.get(k)) is int and checks[k]==n for k in ('state_unique','reverse_seeks')) and checks.get('pixel_qa') is False)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict)
+        def exact(obj,key,value):require(type(obj.get(key)) is type(value) and obj[key]==value)
+        def finite(obj,key):
+            value=obj.get(key);require(type(value) in (int,float) and math.isfinite(value));return value
+        def hexstr(value):return type(value) is str and re.fullmatch(r'[0-9a-f]{64}',value)
+        require(hexstr(browser.get('raw_evidence_sha256')))
+        for key,field in (('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+            require(hexstr(r.get(field)) and browser.get(key)==r[field])
+            if key in ('source_sha256','brief_sha256'):require(checks.get(key)==r[field])
+        if motor==STAT:
+            require(checks.get('origin_sha256')==r['origem_sha256_declarado']==r['sha256_peca_canonica'])
+            for k,v in (('samples',8),('seek_pass',8),('physical_samples',576)):exact(browser,k,v)
+            require(type(checks.get('pair_checks')) is int and checks['pair_checks']>0 and finite(checks,'min_axis')>=47 and 0<finite(checks,'max_step')<10 and hexstr(checks.get('state_sha256')))
+            require(finite(browser,'physics_min')==checks['min_axis'] and finite(browser,'max_step')==checks['max_step'])
+            for b,l in [('pair_checks','pair_checks'),('state_sha256','state_sha256')]:exact(browser,b,checks[l])
+        elif motor==QUOTE:
+            require(checks.get('renderer_sha256')==r['sha256_renderer_adaptado'] and checks.get('origin_sha256')==r['sha256_peca_canonica'])
+            for k,v in (('samples',9),('seek_pass',9),('glyph_metrics',12),('roi_windows',24)):exact(browser,k,v)
+            require(checks.get('geometry') is True and checks.get('reverseSeeking') is True and 0<finite(checks,'maxStep')<3 and 0<=finite(checks,'maxRotationStep')<.004)
+            require(.004<finite(browser,'min_ratio')<=1 and type(browser.get('min_yellow_delta')) is int and 0<browser['min_yellow_delta']<=29520 and hexstr(r.get('sha256_assembled')) and browser.get('assembled_sha256')==r['sha256_assembled'])
+        else:
+            for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
+            require(finite(checks,'minimum_hud_gap')>=28-1e-6 and finite(browser,'physical_min')>=1 and finite(browser,'glyph_min')>=1)
+    if r['motor']==MAP_ROUTE:
+        require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('reverseChecks',576),('cornerChecks',2304),('clearanceChecks',5184),('boundary_cases',5))))
+        require(all(type(checks.get(k)) in (int,float) and math.isfinite(checks[k]) for k in ('minClear','maxRoad','minStep')) and checks['minClear']>=55 and checks['maxRoad']<=55 and checks['minStep']>0)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('map_changed',575),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==KINETIC:
         browser=r.get('check_nativo_browser')
         require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',540),('unique',540),('seek_pass',10))))
