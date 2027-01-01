@@ -1,0 +1,96 @@
+name: NZ mentoria | prova técnica Map export
+on:
+  push:
+    branches: [test/dot-nz-map-office-export-proof-20270101]
+    paths: [mentor-check/RUN-MAP-EXPORT-PROOF.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-map-office-export-20270101
+  cancel-in-progress: false
+jobs:
+  technical-check-only:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Conferir escopo check-only
+        id: scope
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-map-office-export-proof-20270101
+          test "$(cat mentor-check/RUN-MAP-EXPORT-PROOF.txt)" = 'approved generic map export technical proof'
+          mkdir -p mentor-result
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: 22
+      - name: Contratos locais e regressões (sem arquivo Library)
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_nz_geo_unified.py > mentor-result/unified-tests.log 2>&1
+          python3 -B scripts/test_nz_bar_gateway.py > mentor-result/bar-tests.log 2>&1
+          python3 -B scripts/test_nz_map_route_gateway.py > mentor-result/map-contract-tests.log 2>&1
+      - name: Map Route check nativo (fixture técnica, sem inbox)
+        if: steps.scope.outcome == 'success' && steps.node.outcome == 'success'
+        run: |
+          set -euo pipefail
+          mkdir gateway-out
+          python3 -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts')
+          import nz_geo_gateway as gw
+          import nz_geo_unified as u
+          p={'motor':'reel-skills-map-route','tipo':'prova','fps':60,'parametros':{'inicio_y':909,'fim_y':422,'rampa_frames':38,'origem':'mercado','destino':'museu'}}
+          e={'schema':2,'destino':'github-public-review','operacao':'render','pedido':{'schema':1,'id':'technical-map-export','motor':p['motor'],'peca':'technical-map-export','modo':'prova'},'peca':p,'origem_sha256':gw.digest(gw.canonical(p))}
+          x=u.admit(gw.decode(gw.canonical(e)))
+          out=Path('gateway-out'); receipt=gw.stage(x,Path.cwd(),out)
+          assert receipt['estado']=='map_route_ready' and receipt['render_executado'] is False and receipt['publicacao'] is False
+          (out/'receipt.json').write_bytes(gw.canonical(receipt))
+          PY
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/data-and-charts/map-route/SKILL.md /styles/data-and-charts/map-route/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          python3 scripts/nz_map_route_fixture.py --kit kit --stage map-route-stage --receipt gateway-out/receipt.json | tee mentor-result/map-state-check.log
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/reel/map-route-gateway/browser-check.mjs | tee mentor-result/map-browser-check.log
+          python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
+          cp gateway-out/receipt.json mentor-result/map-check-receipt.json
+      - name: Export técnico genérico após gate real
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir unified-work
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee mentor-result/map-render.log
+          python3 scripts/nz_bar_race_qa.py --motor reel-skills-map-route --candidate unified-work/candidate.mp4 --out gateway-out
+          cp gateway-out/receipt.json gateway-out/qa.json gateway-out/folha.jpg gateway-out/review.mp4 gateway-out/gate.log mentor-result/
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scope.outcome == 'success'
+        with:
+          name: nz-map-export-technical-proof
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
