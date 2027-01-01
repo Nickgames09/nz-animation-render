@@ -78,7 +78,7 @@ def native_evidence(r):
         require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('reverseChecks',576),('cornerChecks',2304),('clearanceChecks',5184),('boundary_cases',5))))
         require(all(type(checks.get(k)) in (int,float) and math.isfinite(checks[k]) for k in ('minClear','maxRoad','minStep')) and checks['minClear']>=55 and checks['maxRoad']<=55 and checks['minStep']>0)
         browser=r.get('check_nativo_browser')
-        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('map_changed',575))))
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('map_changed',575),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
         require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
         for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
             require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
