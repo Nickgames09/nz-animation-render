@@ -1,7 +1,7 @@
 // "The Bridge That Fell for a Song": our original 67 s short in the flat-characters-in-a-3D-toon-world style.
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain (look-match pass):
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
-//   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.
+//   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), then spatial FXAA without multisample resolve.
 // Ink runs before the DOF so lines blur with what they belong to; bloom after the DOF so glows defocus with their
 // source; the grade is display-referred, so it comes after tone mapping. Every pixel-sized parameter is specified at
 // 1080x1920 and scaled with the output size, so stills at --scale 0.5 and the 1440x2560 final match.
@@ -12,7 +12,7 @@ import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFra
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
-import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, EffectComposer as NativeComposer } from "postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, FXAAEffect, EffectComposer as NativeComposer } from "postprocessing";
 import { World, loadKit } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
@@ -60,11 +60,12 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
+    aa: new FXAAEffect(), // spatial anti-aliasing; avoid driver-dependent multisample resolves
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default (inputProps post.grain): the reference measures no grain and it quadruples the file size
   }), [camera, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
   const post = useMemo(() => (
-    <EffectComposer ref={composerRef} enabled={!isRendering} multisampling={4}>
+    <EffectComposer ref={composerRef} enabled={!isRendering} multisampling={0}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
       {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}
@@ -72,6 +73,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
       <primitive object={fx.tone} dispose={null} />
       {on.grade ? <primitive object={fx.grade} dispose={null} /> : null}
       {on.grain ? <primitive object={fx.grain} dispose={null} /> : null}
+      <primitive object={fx.aa} dispose={null} />
     </EffectComposer>
   ), [fx, on, isRendering]);
   const cam = camera as THREE.PerspectiveCamera;

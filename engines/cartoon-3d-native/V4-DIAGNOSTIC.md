@@ -1,0 +1,3 @@
+# Jardim native v4 — diagnostic candidate
+
+V3 run 53092623699: stable=true, whiteOK=true, uniqueSeeks=8, errors=0, pixelExact=false. Frame 66: 33 differing pixels, max RGB delta 2; frame 480: 30, delta 3. Frame 410 exact. Hypothesis: hardware/SwANGLE multisample resolve or rasterization. Test spatial FXAA from the existing pinned postprocessing dependency with composer MSAA disabled. Preserve every original scene, animation, camera, post effect and exact gate; no new dependency and no threshold relaxation. A successful run alone does not authorize main merge or publication. If v4 fails, inspect evidence before further changes.
