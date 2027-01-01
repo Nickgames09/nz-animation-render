@@ -36,6 +36,31 @@
         "lag_frames": 30,
         "min_roi_mad": 1
       }
+    },
+    "reel-skills-ui-launch": {
+      "mode": "rs-native",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 540,
+      "state_hook": "nzStateAt",
+      "source_blob": "d6d994652d342436f945905781de16cf08d4ff99",
+      "source_sha256": "34d3ad358bf7a07f9b0cae73f00dc8047b00452fb6442289778b9fc7adc8097f",
+      "hashes": {
+        "plan.js": "4b268dc0808a55b86860e084914eb0adcd52552d59ca29bdad009038b09a3196",
+        "scene.js": "5eb8ecab4b526926b8249060d83df9e7a34ccb186d2f5c040ace6a32034be66d",
+        "plan.test.mjs": "2de5687a62d6d36e3c271b74b8becfe4df1c20c52008cc9bd0741ecce2eab608"
+      },
+      "qa": {
+        "roi180": [
+          23,
+          75,
+          157,
+          272
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1
+      }
     }
   }
 }

@@ -1,0 +1,1 @@
+globalThis.STORY={title:'Atelie de cores',duration:9,fps:60,beats:[{t:0,seconds:3,line:'Tom',words:[]},{t:3,seconds:3,line:'Amostra',words:[]},{t:6,seconds:3,line:'Montagem',words:[]}]};

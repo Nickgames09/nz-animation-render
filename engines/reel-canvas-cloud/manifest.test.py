@@ -13,8 +13,9 @@ class SelectorTests(unittest.TestCase):
    with self.subTest(k=k),self.assertRaises(ValueError):
     n=copy.deepcopy(MANIFEST);n['fixtures'][ID][k]=v;select(n,ID)
  def test_exact_pins(self):
-  c=select(MANIFEST,ID)
-  for f,h in c['hashes'].items():verify(ROOT/'fixtures'/ID/f,h)
+  for style in MANIFEST['fixtures']:
+   c=select(MANIFEST,style)
+   for f,h in c['hashes'].items():verify(ROOT/'fixtures'/style/f,h)
   verify(ROOT/'story-kit.js',MANIFEST['kit']['sha256'])
   verify(ROOT/'LICENSE',MANIFEST['kit']['license_sha256'])
  def test_wrong_hash(self):

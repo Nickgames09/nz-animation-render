@@ -1,7 +1,7 @@
 name: NZ reusable Reel Canvas proof
 on:
   push:
-    branches: [test/nz-reel-canvas-cloud-promotion-20270101]
+    branches: [test/nz-reel-canvas-cloud-ui-launch-20270101]
     paths: ['.github/workflows/nz-reel-canvas-cloud-proof.yml']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       run:
         working-directory: engines/reel-canvas-cloud
     env:
-      STYLE_ID: reel-skills-cyber-hud
+      STYLE_ID: reel-skills-ui-launch
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
@@ -73,12 +73,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-reel-canvas-promotion-cyber-hud
+          name: nz-reel-canvas-promotion-ui-launch
           path: |
-            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/review.mp4
-            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.json
-            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.txt
-            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.log
-            engines/reel-canvas-cloud/work/reel-skills-cyber-hud/out/*.jpg
+            engines/reel-canvas-cloud/work/reel-skills-ui-launch/out/review.mp4
+            engines/reel-canvas-cloud/work/reel-skills-ui-launch/out/*.json
+            engines/reel-canvas-cloud/work/reel-skills-ui-launch/out/*.txt
+            engines/reel-canvas-cloud/work/reel-skills-ui-launch/out/*.log
+            engines/reel-canvas-cloud/work/reel-skills-ui-launch/out/*.jpg
           retention-days: 3
           if-no-files-found: warn
