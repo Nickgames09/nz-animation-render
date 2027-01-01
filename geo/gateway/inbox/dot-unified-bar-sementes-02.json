@@ -1,0 +1,81 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-unified-bar-sementes-02",
+    "peca": "dot-unified-sementes-crescimento-02",
+    "motor": "reel-skills-bar-race",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-bar-race",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "sementes",
+    "series": [
+      {
+        "id": "manga",
+        "valores": [
+          520,
+          1060,
+          1390,
+          1730,
+          2060,
+          2450,
+          2860
+        ]
+      },
+      {
+        "id": "ceu",
+        "valores": [
+          320,
+          960,
+          1470,
+          1790,
+          2190,
+          2640,
+          3060
+        ]
+      },
+      {
+        "id": "lilas",
+        "valores": [
+          180,
+          990,
+          1510,
+          1870,
+          2220,
+          2500,
+          2930
+        ]
+      },
+      {
+        "id": "menta",
+        "valores": [
+          420,
+          880,
+          1420,
+          1820,
+          2260,
+          2720,
+          3150
+        ]
+      },
+      {
+        "id": "coral",
+        "valores": [
+          110,
+          750,
+          1300,
+          1770,
+          2300,
+          2760,
+          3200
+        ]
+      }
+    ]
+  },
+  "origem_sha256": "d92ead2cb4ee795c8d2a1e697750666bbd0d06302d5765178ffd8f95fde36315"
+}
