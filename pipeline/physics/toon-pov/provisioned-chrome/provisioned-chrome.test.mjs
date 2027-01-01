@@ -1,7 +1,23 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {probeFixedStandardChrome} from './provisioned-chrome.mjs';import {patchRaw} from './patch-kit.mjs';
-const direct='/opt/google/chrome/chrome',ok={realpath:p=>{if(p!==direct)throw Error('missing');return p},stat:()=>({isFile:()=>true,uid:0,mode:0o100755}),executable:()=>true,elf:()=>true,version:()=>({status:0,stdout:'Google Chrome 143.0.7499.1\n'})};
-test('valid fixed standard binary is selected; no arbitrary argument path',()=>assert.deepEqual(probeFixedStandardChrome(ok,'linux'),{executablePath:direct,version:'Google Chrome 143.0.7499.1'}));
-for(const [name,override] of [['missing',{realpath:()=>{throw Error('missing')}}],['symlink escape',{realpath:()=>'/tmp/evil'}],['nonroot',{stat:()=>({isFile:()=>true,uid:1000,mode:0o100755})}],['writable',{stat:()=>({isFile:()=>true,uid:0,mode:0o100777})}],['wrapper',{elf:()=>false}],['not executable',{executable:()=>false}],['failed probe',{version:()=>({status:127,stdout:''})}],['unexpected binary',{version:()=>({status:0,stdout:'not chrome'})}]])test(name+' fails closed',()=>assert.throws(()=>probeFixedStandardChrome({...ok,...override},'linux'),/No allowed provisioned/));
+const direct='/usr/local/share/chromium/chrome-linux/chrome',sha='87c0f8fc4446775e03d1156b2ae18817887684509a18f2d71b018fb0c4d938ee';
+const parents=new Set(['/usr/local/share/chromium/chrome-linux','/usr/local/share/chromium','/usr/local/share','/usr/local','/usr','/']);
+const ok={realpath:p=>{if(p!==direct&&!parents.has(p))throw Error('missing');return p},stat:p=>({isFile:()=>p===direct,isDirectory:()=>parents.has(p),uid:0,gid:0,mode:p===direct?0o100755:0o40755}),executable:()=>true,elf:()=>true,hash:()=>sha,version:()=>({status:0,stdout:'Chromium 158.0.8127.0\n'})};
+test('valid fixed documented direct binary + root owned canonical parents + exact digest',()=>assert.deepEqual(probeFixedStandardChrome(ok,'linux'),{executablePath:direct,version:'Chromium 158.0.8127.0',sha256:sha,parentChain:'canonical root:root nonwritable'}));
+for(const [name,override] of [
+ ['missing',{realpath:()=>{throw Error('missing')}}],
+ ['symlink escape',{realpath:()=>'/tmp/evil'}],
+ ['nonroot',{stat:p=>({...ok.stat(p),uid:1000})}],
+ ['writable payload',{stat:p=>({...ok.stat(p),mode:0o100777})}],
+ ['root-owned writable parent',{stat:p=>({...ok.stat(p),mode:p==='/usr/local/share/chromium'?0o40777:ok.stat(p).mode})}],
+ ['noncanonical parent',{realpath:p=>p==='/usr/local/share'?'/tmp/escape':ok.realpath(p)}],
+ ['nonroot parent group',{stat:p=>({...ok.stat(p),gid:p==='/usr/local'?1000:0})}],
+ ['wrapper',{elf:()=>false}],
+ ['not executable',{executable:()=>false}],
+ ['hash mismatch',{hash:()=> '0'.repeat(64)}],
+ ['failed probe',{version:()=>({status:127,stdout:''})}],
+ ['unexpected binary',{version:()=>({status:0,stdout:'not chrome'})}],
+ ['different image browser version',{version:()=>({status:0,stdout:'Chromium 159.0.1.2'})}]
+])test(name+' fails closed',()=>assert.throws(()=>probeFixedStandardChrome({...ok,...override},'linux'),/No allowed provisioned/));
 test('non-linux rejected',()=>assert.throws(()=>probeFixedStandardChrome(ok,'win32'),/standard Linux/));
 if(!process.env.NZ_TOON_SOURCE_ROOT)throw Error('Set NZ_TOON_SOURCE_ROOT to the existing audited kit checkout');
 const root=path.resolve(process.env.NZ_TOON_SOURCE_ROOT),raw=fs.readFileSync(path.join(root,'tools/render.mjs')),lock=fs.readFileSync(path.join(root,'package-lock.json'));

@@ -2,8 +2,8 @@
 name: NZ Toon-POV native provisioned Chrome check
 on:
   push:
-    branches: [test/dot-toon-provisioned-chrome-20261231]
-    paths: ['pipeline/physics/toon-pov/provisioned-chrome/RUN-TOON-CHECK.txt']
+    branches: [test/dot-toon-provisioned-chrome-v2-20261231]
+    paths: ['pipeline/physics/toon-pov/provisioned-chrome/RUN-TOON-CHECK-V2.txt']
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
-          test "$(cat "$ADAPTER/RUN-TOON-CHECK.txt")" = 'run approved neutral native check'
+          test "$(cat "$ADAPTER/RUN-TOON-CHECK-V2.txt")" = 'run approved exact Chromium native check'
           test ! -f "$ADAPTER/fixture/voice/voice.wav"
           test -f "$ADAPTER/fixture/story.js"
       - name: Restore existing pinned native kit and lock, no Chromium download
