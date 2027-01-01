@@ -10,7 +10,8 @@ import nz_versus_fixture as versus
 import nz_code_live_fixture as code_live
 import nz_kinetic_black_fixture as kinetic
 import nz_map_route_fixture as map_route
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route}
+import nz_logo_reveal_fixture as logo
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -157,6 +158,8 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
+  if q["motor"]==r["motor"]==logo.MOTOR and oldh!=h:
+   require((old["peca"]["forma"],old["peca"]["paleta"])!=(x["peca"]["forma"],x["peca"]["paleta"]),"Revisar originalidade: preset geométrico e paleta Logo já recebidos; mudar número não basta")
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
    require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
@@ -235,6 +238,8 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
+ if x["pedido"]["motor"]==logo.MOTOR:
+  return logo.stage(x,root/"engines/reel/logo-reveal-gateway/pinned",out)
  if x["pedido"]["motor"] in REEL_DATA:
   return REEL_DATA[x["pedido"]["motor"]].stage(x,root,out)
  rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
