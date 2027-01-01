@@ -5,9 +5,9 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
- require(r['motor']=='reel-skills-bar-race' and r['estado']=='checked' and r['operacao']=='render' and r['frames']==576)
+ require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==576)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
  ss=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(v)]))['streams']
  require(len(ss)==1);s=ss[0]
