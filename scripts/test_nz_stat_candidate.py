@@ -16,6 +16,19 @@ class Candidate(unittest.TestCase):
   with self.assertRaises(ValueError):s.decode(s.canonical(x))
  def test_compile(self):
   raw=(PIN/"scene.js").read_bytes();out=s.compile_scene(raw,req()["peca"]);self.assertNotEqual(raw,out);self.assertIn(b'[3,4,5,6]',out)
+ def test_check_clock_matches_native_at_every_frame(self):
+  import subprocess
+  src=s.compile_renderer((PIN/'render.mjs').read_bytes()).decode()
+  import re
+  expr=re.search(r'beat:(Math.min\(5,Math.floor\(.*?\)\)),state:',src).group(1)
+  subprocess.run(['node','-e',f"const assert=require('node:assert/strict');for(let i=0;i<576;i++){{const t=i/60;assert.equal({expr},Math.min(5,Math.floor(t/1.6)),String(i));}}"],check=True)
+ def test_opening_tray_settles_without_losing_tile_contact(self):
+  import subprocess
+  scene=s.compile_scene((PIN/'scene.js').read_bytes(),req()['peca']).decode()
+  code="""const vm=require('node:vm'),a=require('node:assert/strict'),scene=JSON.parse(process.argv[1]),scope={RS:{clamp:x=>Math.max(0,Math.min(1,x)),lerp:(x,y,t)=>x+(y-x)*t,define:()=>{}},NZ_STAT_TEST:true};vm.createContext(scope);vm.runInContext(scene,scope);const pose=scope.NZ_STAT_TEST.pose;let prev=-Infinity;
+  for(let i=0;i<=48;i++){const p=pose(i/60),y=p.groups[0].dy;a.ok(y>=prev);a.ok(p.groups.every(g=>g.dy===y));a.ok(p.items.every(q=>q.y-y>470&&q.y-y<1100));prev=y}
+  a.equal(pose(0).groups[0].dy,-60);a.ok(Math.abs(pose(.8).groups[0].dy)<1e-9);a.ok(pose(.4).groups[0].dy>=-30);"""
+  subprocess.run(['node','-e',code,json.dumps(scene)],check=True)
  def test_derivation_and_tamper(self):
   import tempfile
   root=PIN

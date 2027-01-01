@@ -62,6 +62,7 @@ def compile_scene(raw,p):
  validate_piece(p);src=raw.decode('utf-8');g=p['grupos']
  edits=[
  ('END=575/60;', 'END=575/60;\nconst CAPS='+json.dumps(g,separators=(',',':'))+',TOTAL=CAPS.reduce((s,n)=>s+n,0);'),
+ ('dy:(i<2?-120:170)*shiftY,count:0','dy:(i<2?-120:170)*shiftY-60*(1-ph(t,0,.8)),count:0'),
  ('const lane=g*2+col,at=row*1.85+lane*.18,','if(row*2+col>=CAPS[g])continue;const lane=g*2+col,at=items.length*4.96/(TOTAL-1),'),
  ("'CONTAR É AGRUPAR'","'SOMAR É AGRUPAR'"),
  ('p.count<24','p.count<TOTAL'),
@@ -91,7 +92,7 @@ def compile_renderer(raw):
  edits=[
  ("const folder=path.resolve('out')","const checkOnly=process.argv.includes('--check-only'),caps=JSON.parse(fs.readFileSync('brief-input.json')).grupos,total=caps.reduce((a,b)=>a+b,0);\nconst folder=path.resolve('out')"),
  ("fs.mkdirSync(path.join(folder,'frames'),{recursive:true})","fs.mkdirSync(checkOnly?folder:path.join(folder,'frames'),{recursive:true})"),
- ("const a=await seek(i),p=a.state;","const a=checkOnly?await page.evaluate(i=>({frame:i,t:i/60,beat:Math.min(5,Math.floor(i/96)),state:window.NZ_STAT_TEST.pose(i/60)}),i):await seek(i),p=a.state;"),
+ ("const a=await seek(i),p=a.state;","const a=checkOnly?await page.evaluate(i=>({frame:i,t:i/60,beat:Math.min(5,Math.floor((i/60)/1.6)),state:window.NZ_STAT_TEST.pose(i/60)}),i):await seek(i),p=a.state;"),
  ("p.items.length,24","p.items.length,total"),("x=>x.id)).size,24","x=>x.id)).size,total"),("p.count<=24","p.count<=total"),
  ("j<24","j<total"),("hashes.push(hash(a.pixels));fs.writeFileSync","if(!checkOnly){hashes.push(hash(a.pixels));fs.writeFileSync"),
  ("a.pixels);if(i%60","a.pixels);}if(i%60"),
