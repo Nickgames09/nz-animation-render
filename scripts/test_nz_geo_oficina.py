@@ -76,10 +76,15 @@ class Oficina(unittest.TestCase):
         self.assertEqual((grid['fps'],grid['fps_origem'],grid['quadros']),(60,30,388))
         self.assertIn('00:00:06,467',srt)
 
-    def test_six_native_routes(self):
+    def test_all_registered_data_routes(self):
+        from test_nz_map_route_gateway import env as map_envelope
         done=set()
-        for path in sorted(INBOX.glob('dot-unified-*.json')):
-            x=g.decode(path.read_bytes())
+        # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
+        # Never create an inbox request merely to make unit tests pass.
+        fixtures=[path.read_bytes() for path in sorted(INBOX.glob('dot-unified-*.json'))]
+        fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
+        for raw in fixtures:
+            x=g.decode(raw)
             motor=x['pedido']['motor']
             if motor not in ROUTES or motor in done: continue
             done.add(motor)
@@ -94,6 +99,29 @@ class Oficina(unittest.TestCase):
                 grid,_,_=edit_grid(x['peca'],r)
                 self.assertEqual(grid['planos'][-1]['ate_exclusivo'],r['frames'])
         self.assertEqual(done,set(ROUTES))
+
+    def test_map_receipt_hash_and_edit_kit(self):
+        from test_nz_map_route_gateway import env as map_envelope
+        x=g.decode(g.canonical(map_envelope(op='render',id='unit-map-receipt',slug='unit-map-receipt')))
+        raw=g.canonical(x)
+        with tempfile.TemporaryDirectory() as td:
+            receipt=g.stage(x,ROOT,Path(td)/'gateway-out')
+            receipt.update(git_commit='1'*40,request_sha256=g.digest(raw))
+            write_edit_kit(self.out,x,receipt)
+            video=self.out/'review.mp4'
+            video.write_bytes(b'synthetic byte-only receipt test, not a media render')
+            receipt.update(estado='rendered',qa_tecnico='PASS',review_mp4_sha256=g.digest(video.read_bytes()),publicacao=False)
+            (self.out/'receipt.json').write_bytes(g.canonical(receipt))
+            client=cli.local_receipt(x,raw,receipt['git_commit'])
+            self.assertEqual(cli.verify_bundle(client,self.out)['videos'],['review.mp4'])
+            video.write_bytes(b'changed bytes')
+            with self.assertRaises(ValueError):
+                cli.verify_bundle(client,self.out)
+            video.write_bytes(b'synthetic byte-only receipt test, not a media render')
+            receipt['qa_tecnico']='FAIL'
+            (self.out/'receipt.json').write_bytes(g.canonical(receipt))
+            with self.assertRaises(ValueError):
+                cli.verify_bundle(client,self.out)
 
     def test_native_corpo(self):
         data={'schema':2,'destino':'github-public-review','operacao':'render',
