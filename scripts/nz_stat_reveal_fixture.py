@@ -91,7 +91,7 @@ def compile_renderer(raw):
  edits=[
  ("const folder=path.resolve('out')","const checkOnly=process.argv.includes('--check-only'),caps=JSON.parse(fs.readFileSync('brief-input.json')).grupos,total=caps.reduce((a,b)=>a+b,0);\nconst folder=path.resolve('out')"),
  ("fs.mkdirSync(path.join(folder,'frames'),{recursive:true})","fs.mkdirSync(checkOnly?folder:path.join(folder,'frames'),{recursive:true})"),
- ("const a=await seek(i),p=a.state;","const a=checkOnly?await page.evaluate(i=>({frame:i,t:i/60,beat:Math.min(5,Math.floor(i/96)),state:window.NZ_STAT_TEST.pose(i/60)}),i):await seek(i),p=a.state;"),
+ ("const a=await seek(i),p=a.state;","const a=checkOnly?await page.evaluate(i=>({frame:i,t:i/60,beat:Math.min(5,Math.floor((i/60)/1.6)),state:window.NZ_STAT_TEST.pose(i/60)}),i):await seek(i),p=a.state;"),
  ("p.items.length,24","p.items.length,total"),("x=>x.id)).size,24","x=>x.id)).size,total"),("p.count<=24","p.count<=total"),
  ("j<24","j<total"),("hashes.push(hash(a.pixels));fs.writeFileSync","if(!checkOnly){hashes.push(hash(a.pixels));fs.writeFileSync"),
  ("a.pixels);if(i%60","a.pixels);}if(i%60"),

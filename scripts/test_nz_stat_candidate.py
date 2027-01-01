@@ -16,6 +16,12 @@ class Candidate(unittest.TestCase):
   with self.assertRaises(ValueError):s.decode(s.canonical(x))
  def test_compile(self):
   raw=(PIN/"scene.js").read_bytes();out=s.compile_scene(raw,req()["peca"]);self.assertNotEqual(raw,out);self.assertIn(b'[3,4,5,6]',out)
+ def test_check_clock_matches_native_at_every_frame(self):
+  import subprocess
+  src=s.compile_renderer((PIN/'render.mjs').read_bytes()).decode()
+  import re
+  expr=re.search(r'beat:(Math.min\(5,Math.floor\(.*?\)\)),state:',src).group(1)
+  subprocess.run(['node','-e',f"const assert=require('node:assert/strict');for(let i=0;i<576;i++){{const t=i/60;assert.equal({expr},Math.min(5,Math.floor(t/1.6)),String(i));}}"],check=True)
  def test_derivation_and_tamper(self):
   import tempfile
   root=PIN
