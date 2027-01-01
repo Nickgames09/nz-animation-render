@@ -12,9 +12,10 @@ class Integration(unittest.TestCase):
  stage_name='bar-race-stage'
  fixture_script='scripts/nz_bar_race_fixture.py'
  check_script='engines/reel/bar-race-gateway/check.cjs'
+ only_profile=None
  def setUp(self):
   self.t=tempfile.TemporaryDirectory();self.root=Path(self.t.name)
-  for f in ['scripts/nz_geo_gateway.py','scripts/nz_geo_mail.py','scripts/nz_geo_request.py','scripts/nz_bar_race_fixture.py','scripts/nz_line_graph_fixture.py','scripts/nz_timeline_rail_fixture.py','scripts/nz_versus_fixture.py','scripts/nz_code_live_fixture.py','engines/reel/code-live-split-gateway/scene-original.js','engines/reel/code-live-split-gateway/check.cjs','engines/reel/versus-gateway/scene-original.js','engines/reel/versus-gateway/check.cjs','engines/reel/timeline-rail-gateway/scene-original.js','engines/reel/timeline-rail-gateway/check.cjs','engines/reel/line-graph-gateway/scene-original.js','engines/reel/line-graph-gateway/check.cjs','engines/reel/bar-race-gateway/scene-original.js','engines/reel/bar-race-gateway/check.cjs']:
+  for f in ['scripts/nz_geo_gateway.py','scripts/nz_geo_mail.py','scripts/nz_geo_request.py','scripts/nz_bar_race_fixture.py','scripts/nz_line_graph_fixture.py','scripts/nz_timeline_rail_fixture.py','scripts/nz_versus_fixture.py','scripts/nz_code_live_fixture.py','scripts/nz_paper_object_fixture.py','scripts/paper_object_planner.py','engines/reel/code-live-split-gateway/scene-original.js','engines/reel/code-live-split-gateway/check.cjs','engines/reel/versus-gateway/scene-original.js','engines/reel/versus-gateway/check.cjs','engines/reel/timeline-rail-gateway/scene-original.js','engines/reel/timeline-rail-gateway/check.cjs','engines/reel/line-graph-gateway/scene-original.js','engines/reel/line-graph-gateway/check.cjs','engines/reel/bar-race-gateway/scene-original.js','engines/reel/bar-race-gateway/check.cjs']:
    dst=self.root/f;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/f,dst)
   self.inbox=self.root/'geo/gateway/inbox';self.inbox.mkdir(parents=True)
   self.git('init','-q');self.git('config','user.name','NZ Local Test');self.git('config','user.email','nz-test@example.invalid');self.git('add','.');self.git('commit','-qm','generic base')
@@ -28,7 +29,9 @@ class Integration(unittest.TestCase):
   if out.exists():shutil.rmtree(out)
   if stage.exists():shutil.rmtree(stage)
   env=os.environ.copy();env['GITHUB_RUN_ATTEMPT']=attempt;env['PYTHONDONTWRITEBYTECODE']='1'
-  r=subprocess.run([sys.executable,'scripts/nz_geo_gateway.py','--before',before,'--out',str(out),'--only-motor',self.route_motor],cwd=self.root,env=env,capture_output=True,text=True)
+  args=[sys.executable,'scripts/nz_geo_gateway.py','--before',before,'--out',str(out),'--only-motor',self.route_motor]
+  if self.only_profile:args+=['--only-profile',self.only_profile]
+  r=subprocess.run(args,cwd=self.root,env=env,capture_output=True,text=True)
   self.assertEqual(r.returncode==0,success,r.stdout+r.stderr)
   receipt=json.loads((out/'receipt.json').read_text());self.assertFalse(receipt['publicacao'])
   self.assertEqual(receipt['qa_artistico'],'PENDENTE')
