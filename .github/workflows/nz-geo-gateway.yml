@@ -71,7 +71,7 @@ jobs:
         if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das oito rotas declarativas
+      - name: Provas das onze rotas declarativas
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
@@ -86,8 +86,16 @@ jobs:
           python3 scripts/test_nz_logo_office.py
           python3 scripts/test_office_compat.py
           python3 scripts/test_nz_logo_reveal_fixture.py
+          python3 scripts/test_nz_manual_batch.py
+          python3 scripts/test_nz_stat_candidate.py
+          python3 scripts/test_nz_stat_office.py
+          python3 scripts/test_quote.py
+          python3 scripts/test_office_kinetic_quote.py
+          python3 scripts/test_ascii.py
+          PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
+          python3 scripts/test_office_ascii.py
       - name: Existing pinned runtime and mandatory native state/Chrome check
-        if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal'
+        if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
           set -euo pipefail
           git init -q kit
@@ -117,7 +125,7 @@ jobs:
           fi
           python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
       - name: Render only explicit render operation after check
-        if: env.NZ_NATIVE == '1' && env.NZ_OPERATION == 'render' && env.NZ_MOTOR != 'reel-skills-logo-reveal'
+        if: env.NZ_NATIVE == '1' && env.NZ_OPERATION == 'render' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
           set -euo pipefail
           python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
@@ -149,6 +157,26 @@ jobs:
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR == 'reel-skills-logo-reveal' && env.NZ_OPERATION == 'render'
         run: |
           bash scripts/nz_logo_office_render.sh
+      - name: Manual renderers - state and browser gates
+        if: env.NZ_NATIVE == '1' && env.NZ_CHECK_SCRIPT != ''
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          case "$NZ_CHECK_SCRIPT" in
+            scripts/nz_stat_office_check.sh|scripts/nz_kinetic_quote_office_check.sh|scripts/nz_ascii_office_check.sh) bash "$NZ_CHECK_SCRIPT";;
+            *) exit 1;;
+          esac
+      - name: Manual renderers - explicit render and full export QA
+        if: env.NZ_NATIVE == '1' && env.NZ_OPERATION == 'render' && env.NZ_RENDER_SCRIPT != ''
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          case "$NZ_RENDER_SCRIPT" in
+            scripts/nz_stat_office_render.sh|scripts/nz_kinetic_quote_office_render.sh|scripts/nz_ascii_office_render.sh) bash "$NZ_RENDER_SCRIPT";;
+            *) exit 1;;
+          esac
       - name: Preparar exatamente a peça validada
         if: env.NATIVE_TOON == '1'
         run: |

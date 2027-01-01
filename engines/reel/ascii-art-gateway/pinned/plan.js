@@ -1,0 +1,1 @@
+globalThis.STORY={title:'Ponte do vale',duration:9,fps:60,beats:[{t:0,seconds:3,line:'Voo',words:[]},{t:3,seconds:3,line:'Travessia',words:[]},{t:6,seconds:3,line:'Pouso',words:[]}]};

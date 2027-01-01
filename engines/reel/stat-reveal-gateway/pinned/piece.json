@@ -1,0 +1,83 @@
+{
+  "titulo": "Contar é agrupar",
+  "tema": "Ilustração matemática original de 24 peças gráficas que entram em quatro grupos com seis itens cada; contagem derivada dos itens efetivamente encaixados. Sem alegar dados reais.",
+  "estilo": "reel-skills-stat-reveal",
+  "direcao": "agrupar24",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "fps": 60,
+  "planos": [
+    {
+      "id": "comecar",
+      "acao": "pecas_entram_nas_faixas",
+      "texto": "As peças chegam",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "contar",
+      "acao": "contador_soma_pecas_encaixadas",
+      "texto": "Conte cada peça",
+      "destaque": 1,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "encher",
+      "acao": "preencher_bandejas",
+      "texto": "Os grupos crescem",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "completar",
+      "acao": "terminar_vinte_e_quatro",
+      "texto": "Os últimos se encaixam",
+      "destaque": 3,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "organizar",
+      "acao": "separar_quatro_grupos",
+      "texto": "Quatro grupos iguais",
+      "destaque": 0,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    },
+    {
+      "id": "resultado",
+      "acao": "arranjar_e_mostrar_multiplicacao",
+      "texto": "Quatro vezes seis",
+      "destaque": 2,
+      "frames": 96,
+      "fundo": "contagem-geometrica",
+      "camera": {
+        "plano": "fixo",
+        "move": "static"
+      }
+    }
+  ]
+}

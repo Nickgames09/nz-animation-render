@@ -1,0 +1,14 @@
+import fs from 'node:fs';import vm from 'node:vm';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+const digest=x=>createHash('sha256').update(x).digest('hex');
+const files={'scene.js':'30adca59424a5a4f0301e20127755060365f10db57a08d531d6322ce9f34f204','test.cjs':'3386690507ec73e7714da24457766d2117f2939edc9982e84e2708e96c58d90e','piece.json':'1f21db66f969d87f33ab2a32f483fab4e5d159d97ce2de6544e02af333788704','story-kit.js':'c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71','recovered-render.cjs':'11e6176045d53e497550d6384c05b2e6985073fc8b2ef5f0dbb2dc0bd8daae81'};
+const read=n=>{const s=fs.readFileSync(n,'utf8');if(files[n])assert.equal(digest(s),files[n],n);return s};
+const original=read('scene.js'),test=read('test.cjs'),historical=read('recovered-render.cjs'),p=JSON.parse(read('piece.json')),kit=read('story-kit.js'),native=read('native-story.js');
+const h=s=>s.split('\n').filter(x=>/const (word|set) =/.test(x)).map(x=>x.trim());const helpers=h(native),recover=h(original);
+assert.equal(helpers.length,2);assert.equal(helpers[0],recover[0]);assert.equal(helpers[1].replaceAll('`400 ','`700 ').replace('rgba(246,236,214,.2)','rgba(246,236,214,.58)'),recover[1]);
+const inline=/vm.runInContext\(("(?:[^"\\]|\\.)*"),sb\)/;const m=historical.match(inline);assert.ok(m);assert.equal(JSON.parse(m[1]),original);
+assert.equal(p.estilo,'reel-skills-kinetic-quote');assert.equal(p.fps,60);assert.equal(p.planos.length,6);assert.ok(p.planos.every(b=>b.frames===96));
+const a='Math.floor(t/1.6)',b='Math.floor((t+1e-9)/1.6)';assert.equal(original.split(a).length,2);assert.equal(test.split(a).length,2);const scene=original.replace(a,b);
+const correctedTest=test.replace(a,b)+'\nfor(let f=0;f<576;f++){const r=pose(f/60);assert.equal(r.i,Math.floor(f/96));assert.ok(Math.abs(r.fill-(f%96)/95)<1e-12);}console.log("Exact 96-frame boundaries PASS");\n';
+const story={duration:9.6,fps:60,beats:p.planos.map((b,i)=>({id:b.id,seconds:1.6,line:b.texto,words:b.texto.split(' ').map((word,j)=>({word,key:j===b.destaque,start:i*1.6+j*.48*1.6/b.texto.split(' ').length,end:i*1.6+(j+1)*.48*1.6/b.texto.split(' ').length}))}))};
+const script='globalThis.STORY='+JSON.stringify(story)+';\nif(document.readyState!=="loading")throw Error("manual load expected");\n(()=>{const addEventListener=(name,fn)=>{if(name!=="load")throw Error("unexpected native setup");};\n'+kit+'\n})();\nwindow.RS.define=d=>window.nzDef=d; window.NZ_QUOTE_TEST=true;\n'+scene+'\n'+read('manual.js');
+new vm.Script(script,{filename:'assembled.js'});new vm.Script(correctedTest,{filename:'test-corrected.cjs'});if(process.argv.includes('--check-only'))console.log('PASS recovered manual route, helper provenance and boundary correction; assembled syntax');else{fs.writeFileSync('assembled.js',script);fs.writeFileSync('test-corrected.cjs',correctedTest);}

@@ -11,7 +11,10 @@ import nz_code_live_fixture as code_live
 import nz_kinetic_black_fixture as kinetic
 import nz_map_route_fixture as map_route
 import nz_logo_reveal_fixture as logo
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo}
+import nz_stat_reveal_fixture as stat
+import nz_kinetic_quote_fixture as quote
+import nz_ascii_fixture as ascii_route
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -238,6 +241,9 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
+ for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art')):
+  if x["pedido"]["motor"]==mod.MOTOR:
+   return mod.stage(x,root/"engines/reel"/(slug+"-gateway")/"pinned",out)
  if x["pedido"]["motor"]==logo.MOTOR:
   return logo.stage(x,root/"engines/reel/logo-reveal-gateway/pinned",out)
  if x["pedido"]["motor"] in REEL_DATA:

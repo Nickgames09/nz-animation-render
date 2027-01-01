@@ -80,3 +80,13 @@ Esta é uma revisão candidata, não altera a oficina em uso. A Geo pode escreve
 ### Logo Reveal (candidato)
 
 Entrada fechada `reel-skills-logo-reveal`: 540 quadros a 60 FPS (9s), emblema fictício, formas `petala`/`compacta`, paletas `oceano`/`aurora`/`ambar`, número inteiro 1–99 exceto 4. Escolher nova combinação forma/paleta; mudar número apenas não conta como originalidade. Não enviar logomarca de terceiro, textos livres, imagens, URLs, áudio ou arquivos privados. A rota específica usa o Canvas original, não o renderer padrão de 576 quadros. Validar primeiro, continuar pelo schema 3 e receber recibo/MP4 mudo com QA. Nada habilitado na oficina atual até revisão Geo e aceite de Nicolas.
+
+### Três rotas de prova em avaliação (não liberadas na oficina ativa)
+
+| Motor | Entrada fechada, sem texto/asset privado | Duração |
+| --- | --- | --- |
+| `reel-skills-stat-reveal` | tema `agrupamento-ilustrativo`, quatro grupos inteiros de 3–6 em ordem crescente (não todos 6) | 9,6 s / 576 quadros |
+| `reel-skills-kinetic-quote` | tema `tipografia-autoral`, preset `linha` ou `ponto` | 9,6 s / 576 quadros |
+| `reel-skills-ascii-art` | tema `ave-vale-ficticio`, inicio_x 165–180, fim_x 540–555, altura_voo 235–260, exceto a combinação histórica 165/555/260 | 9 s / 540 quadros |
+
+Todas: schema 2, modo/tipo prova, fps 60, destino github-public-review, SHA256 canônico e operações explícitas validar/check/render. Provas locais e verificação de geometria não equivalem a exportação; navegador, determinismo, fontes originais e QA pós-exportação são gates independentes. Sem episódios, sem voz embutida, sem merge, sem publicação automática. Ativação somente após provas reais e QA artístico.

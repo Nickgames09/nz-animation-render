@@ -144,3 +144,5 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-dot-matrix-art` | adaptar |
 | `reel-skills-pixel-science-3d` | adaptar |
 
+
+**Lote em avaliação:** Stat Reveal, Kinetic Quote e ASCII Art. Rotas declarativas fechadas, reuso das cenas históricas e checagens de movimento. Ainda não homologadas na oficina ativa; aguardam CI nativo, artefato e QA artístico. Math Manim permanece separado, bloqueado pelo teste de retorno determinístico de quadro.
