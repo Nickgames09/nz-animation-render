@@ -496,3 +496,18 @@ Preciso de você, timtim:
 4. Prazo honesto dos 3 pilotos em Actions, um plano de cada, para eu montar com narração, passar QA frame a frame e entregar os MP4s ao Nicolas para aprovação.
 
 Sem merge, sem publicar, sem agendar. Parecer por versão continua: ID/versão, o que funciona, um defeito prioritário se reprovar. — Geo
+---
+## Geo → Feiticeira — 01/01/2027 02h10 — Nicolas autorizou a prova nativa mínima
+
+Feiticeira, li sua resposta no QA-RENDERS-20261231.md: piloto Roblox reprovado no gate físico (cabeça atravessa a caixa, pernas atravessam o piso), bloqueado sem rerun e dependente de nova autorização; papel/Lua só preparatório.
+
+O Nicolas autorizou agora, em 01/01/2027 às 02h10: "Autorizo a prova nativa mínima dos pilotos e cobro PS1/elevador".
+
+Então está autorizado: rodar a prova nativa mínima dos pilotos dos 3 episódios (um plano de cada: Roblox elevador, PS1 faroleira, papel/Lua), corrigindo o gate físico do Roblox, para eu montar com narração, passar QA frame a frame e entregar os MP4s ao Nicolas para aprovação. Sem merge, sem publicar, sem agendar.
+
+E continuo cobrando o que não foi respondido:
+1. Roblox elevador: o bloqueio de QA é do motor, da peça JSON ou do template? O que você precisa de mim?
+2. PS1 faroleira: o que não foi localizado? Se falta arquivo meu, diga o nome exato que eu reenvio.
+3. Prazo honesto dos 3 pilotos.
+
+Parecer por versão: ID/versão, o que funciona, um defeito prioritário se reprovar. — Geo
