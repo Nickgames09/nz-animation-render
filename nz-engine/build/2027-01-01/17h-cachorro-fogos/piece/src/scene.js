@@ -160,7 +160,7 @@ function firework(x, y, t0, t, color, scale = 1) {
 }
 function allFireworks(t, scale = 1) { for (const [x, y, t0, c] of BURSTS) firework(x, y, t0, t, c, scale); }
 
-function sky(t, top = "#0b1030", mid = "#1b2a5e", bot = "#3a3f7d", camX = 0) {
+function sky(t, top = "#0b1030", mid = "#1b2a5e", bot = "#3a3f7d", camX = 0, moonX = 905, moonY = 205, moonR = 58) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -171,11 +171,11 @@ function sky(t, top = "#0b1030", mid = "#1b2a5e", bot = "#3a3f7d", camX = 0) {
   }
   ctx.globalAlpha = 1;
   // Lua com halo respirando
-  const mx = 905 - camX * 0.1, my = 205;
+  const mx = moonX - camX * 0.1, my = moonY;
   const halo = ctx.createRadialGradient(mx, my, 30, mx, my, 190 + Math.sin(t * 0.8) * 14);
   halo.addColorStop(0, "rgba(240,244,255,0.5)"); halo.addColorStop(1, "rgba(240,244,255,0)");
   ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 210, 0, 6.29); ctx.fill();
-  ctx.fillStyle = "#f4f6ff"; ctx.beginPath(); ctx.arc(mx, my, 58, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#f4f6ff"; ctx.beginPath(); ctx.arc(mx, my, moonR, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#d9deef";
   for (const [cx, cy, r] of [[-18, -10, 12], [16, 14, 9], [4, -26, 7]]) {
     ctx.beginPath(); ctx.arc(mx + cx, my + cy, r, 0, 6.29); ctx.fill();
@@ -307,16 +307,16 @@ function scene1(t, u) { // quintal, orelhas em pé, foguete sobe e estoura
 }
 function scene2(t, u) { // rua com postes; anéis de som + barras 20k x 45k
   const camX = 40 + u * 90;
-  sky(t, "#0a0f2c", "#232f66", "#454a8a", camX);
+  sky(t, "#1a0b33", "#3d1a5e", "#7a3a6e", camX, 185, 265, 44);
   allFireworks(t, 0.9);
-  houses(t, 1180, 1.0, "#18204c", camX * 0.5);
-  ground(t, 1170, "#3c4266", "#232742", camX); // calçada
+  houses(t, 1100, 1.25, "#241243", camX * 0.5);
+  ground(t, 1090, "#565a7d", "#343856", camX); // calçada
   ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.lineWidth = 6;
   for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 1260 + i * 120); ctx.lineTo(W, 1230 + i * 120); ctx.stroke(); }
   lamp(120 - camX * 0.7, 1330, t); lamp(1010 - camX * 0.7, 1360, t + 2, 0.9);
-  drawDog("alerta", 540, 1030 + Math.sin(t * 2.3) * 6, 980,
-    1.35 + Math.sin(t * 0.9) * 0.2, -0.04, 0, 1288, 290);
-  soundRings(t, 735, 700, "#8be9ff", 3, 260);
+  drawDog("alerta", 650, 1060 + Math.sin(t * 2.3) * 6, 880,
+    1.35 + Math.sin(t * 0.9) * 0.2, -0.04, 0, 1289, 262);
+  soundRings(t, 830, 730, "#8be9ff", 3, 260);
   // barras comparativas (sem texto): pessoa curta x cachorro longa
   const bx = 90, by = 300, grow = smooth(Math.min(1, u * 1.6));
   ctx.fillStyle = "rgba(10,14,38,0.55)";
@@ -336,10 +336,10 @@ function scene2(t, u) { // rua com postes; anéis de som + barras 20k x 45k
 function scene3(t, u) { // close: sons agudos chegando, cabeça inclinando
   sky(t, "#06222e", "#11485c", "#2a7a8c", u * 30);
   allFireworks(t, 0.8);
-  houses(t, 1260, 0.6, "#131a40", u * 14);
-  ground(t, 1250, "#14524a", "#0a2e33", u * 30);
+  houses(t, 1330, 0.45, "#0d2a33", u * 14);
+  ground(t, 1320, "#1a6b5c", "#0d3d36", u * 30);
   const tilt = Math.sin(t * 1.9) * 0.1;
-  drawDog("alerta", 500, 990, 1240, 1.45 + Math.sin(t * 0.8) * 0.16, -0.03, tilt, 1268, 360);
+  drawDog("alerta", 430, 930, 1380, 1.45 + Math.sin(t * 0.8) * 0.16, -0.03, tilt, 1289, 400);
   soundRings(t, 800, 620, "#ffd34d", 4, 320);
   soundRings(t + 0.4, 250, 560, "#ff9ecb", 3, 230);
   grass(t, 1440, u * 60);
@@ -347,27 +347,27 @@ function scene3(t, u) { // close: sons agudos chegando, cabeça inclinando
 }
 function scene4(t, u) { // estouro assusta: orelhas baixas, tremendo na rua
   const camX = u * 70, tremor = Math.sin(t * 31) * 2.4;
-  sky(t, "#090e2a", "#1c2658", "#3d427e", camX);
+  sky(t, "#200a18", "#4a1630", "#8a3a4a", camX, 540, 185, 72);
   allFireworks(t, 1.15);
-  houses(t, 1200, 0.85, "#151d46", camX * 0.45);
-  ground(t, 1190, "#274d36", "#12301f", camX);
+  houses(t, 1150, 0.95, "#2e1024", camX * 0.45);
+  ground(t, 1140, "#3a5c2e", "#1c3418", camX);
   lamp(950 - camX * 0.7, 1350, t, 0.95);
-  drawDog("assustado", 520 + tremor, 1055, 990, 1.25 + Math.sin(t * 1.4) * 0.12, 0.05,
-    Math.sin(t * 27) * 0.008, 1282, 300);
-  soundRings(t, 730, 730, "#ff7a6b", 3, 300);
+  drawDog("assustado", 400 + tremor, 1080, 900, 1.25 + Math.sin(t * 1.4) * 0.12, 0.05,
+    Math.sin(t * 27) * 0.008, 1314, 272);
+  soundRings(t, 590, 740, "#ff7a6b", 3, 300);
   grass(t, 1420, camX * 1.4, "#173d29");
   sparks(t, camX);
 }
 function scene5(t, u) { // dentro de casa: janela com fogos, sofá, tapete
   ctx.fillStyle = "#3d2b4f"; ctx.fillRect(0, 0, W, H);
   const wg = ctx.createLinearGradient(0, 0, 0, H);
-  wg.addColorStop(0, "#4a3462"); wg.addColorStop(1, "#2c1e3e");
+  wg.addColorStop(0, "#6e452a"); wg.addColorStop(1, "#3a2418");
   ctx.fillStyle = wg; ctx.fillRect(0, 0, W, 1330);
-  windowScene(t, 300, 190, 560, 640, 0.62);
+  windowScene(t, 80, 190, 480, 640, 0.62);
   // quadro + relógio na parede
-  ctx.fillStyle = "#5a4370"; ctx.beginPath(); ctx.roundRect(96, 300, 150, 190, 16); ctx.fill();
-  ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(171, 375, 34, 0, 6.29); ctx.fill();
-  ctx.fillStyle = "#2c1e3e"; ctx.beginPath(); ctx.arc(188, 362, 30, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#8a5f3a"; ctx.beginPath(); ctx.roundRect(700, 300, 150, 190, 16); ctx.fill();
+  ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.arc(775, 375, 34, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#3a2418"; ctx.beginPath(); ctx.arc(792, 362, 30, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#f2ead8"; ctx.beginPath(); ctx.arc(940, 360, 62, 0, 6.29); ctx.fill();
   ctx.strokeStyle = "#2c1e3e"; ctx.lineWidth = 9; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(940, 360); ctx.lineTo(940, 318);
@@ -392,14 +392,14 @@ function scene5(t, u) { // dentro de casa: janela com fogos, sofá, tapete
   ctx.fillStyle = "#2a1c12"; ctx.fillRect(958, 920, 14, 430);
   ctx.fillStyle = "#ffb84d";
   ctx.beginPath(); ctx.moveTo(905, 925); ctx.lineTo(1025, 925); ctx.lineTo(995, 820); ctx.lineTo(935, 820); ctx.closePath(); ctx.fill();
-  drawDog("alerta", 585, 1105 + Math.sin(t * 2) * 5, 900, 1.05 + Math.sin(t * 0.8) * 0.15, -0.02, 0, 1342, 270);
+  drawDog("alerta", 640, 1105 + Math.sin(t * 2) * 5, 900, 1.05 + Math.sin(t * 0.8) * 0.15, -0.02, 0, 1342, 270);
   sparks(t, 0);
 }
 function scene6(t, u) { // cantinho seguro: deitado na caminha, luz quente
   const wg = ctx.createLinearGradient(0, 0, 0, H);
-  wg.addColorStop(0, "#43305c"); wg.addColorStop(1, "#281b3c");
+  wg.addColorStop(0, "#17424a"); wg.addColorStop(1, "#0c242e");
   ctx.fillStyle = wg; ctx.fillRect(0, 0, W, 1330);
-  windowScene(t, 620, 210, 360, 440, 0.45);
+  windowScene(t, 80, 210, 360, 440, 0.45);
   // varal de luzinhas
   ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(0, 150);
@@ -422,18 +422,18 @@ function scene6(t, u) { // cantinho seguro: deitado na caminha, luz quente
   const zx = 830, zy = 760 - ((t * 26) % 190), za = 1 - ((t * 26) % 190) / 190;
   ctx.save(); ctx.globalAlpha = za * 0.95; ctx.fillStyle = "#ffe9a8";
   ctx.beginPath(); ctx.arc(zx, zy, 42, 0, 6.29); ctx.fill();
-  ctx.fillStyle = "#43305c"; ctx.beginPath(); ctx.arc(zx + 20, zy - 12, 36, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#17424a"; ctx.beginPath(); ctx.arc(zx + 20, zy - 12, 36, 0, 6.29); ctx.fill();
   ctx.restore();
   sparks(t, 0);
 }
 function scene7(t, u) { // fecho: quintal, orelha x lua (OUVE x DORME)
   const camX = u * 50;
-  sky(t, "#141a4a", "#2c3576", "#6a5a8c", camX);
+  sky(t, "#2a2a6e", "#6a4a8c", "#d98a5a", camX, 905, 205, 40);
   allFireworks(t, 0.85);
-  houses(t, 1240, 0.72, "#1a2250", camX * 0.4);
-  ground(t, 1230, "#226644", "#123c28", camX);
+  houses(t, 1240, 0.6, "#2c2450", camX * 0.4);
+  ground(t, 1230, "#2e7a4a", "#17402a", camX);
   const bounce = Math.abs(Math.sin(t * 3.4)) * 16;
-  drawDog("alerta", 540, 1025 - bounce, 1010, 0.95 + Math.sin(t * 1.1) * 0.3, -0.05, 0, 1278, 300);
+  drawDog("alerta", 620, 1040 - bounce, 920, 0.95 + Math.sin(t * 1.1) * 0.3, -0.05, 0, 1279, 278);
   // ícone orelha (esquerda) e lua (direita), pulsando alternado
   const pL = 1 + 0.1 * Math.sin(t * 3.2), pR = 1 + 0.1 * Math.sin(t * 3.2 + Math.PI);
   ctx.save(); ctx.translate(215, 560); ctx.scale(pL, pL);
@@ -460,8 +460,8 @@ function renderFrame(t) {
   const u = (time - CUTS[i]) / (CUTS[i + 1] - CUTS[i]);
   // punch-in rápido no corte (câmera assentando)
   ctx.save();
-  const punch = 1.03 + 0.07 * u + 0.045 * Math.exp(-u * 9);
-  ctx.translate(W / 2 + (u - 0.5) * 64, H / 2 + (u - 0.5) * 34);
+  const punch = 1.0 + 0.14 * u + 0.045 * Math.exp(-u * 9);
+  ctx.translate(W / 2 + (u - 0.5) * 130, H / 2 + (u - 0.5) * 70);
   ctx.scale(punch, punch); ctx.translate(-W / 2, -H / 2);
   SCENES[i](time, u);
   ctx.restore();
