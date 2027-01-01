@@ -1,0 +1,151 @@
+name: NZ mentoria | Toon oficina export técnico
+on:
+  push:
+    branches: [test/dot-nz-toon-office-export-proof-20270101]
+    paths: [geo/gateway/inbox/mentor-toon-office-export.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-toon-mentor-export-20270101
+  cancel-in-progress: false
+jobs:
+  technical-proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NZ: engines/toon-pov/nz
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PREVIOUS: ${{ github.event.before }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Conferir escopo da prova isolada
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-toon-office-export-proof-20270101
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('geo/gateway/inbox/mentor-toon-office-export.json').read_text())
+          assert p['pedido']=={'schema':1,'id':'mentor-toon-office-export','motor':'toon-pov','peca':'mentor-toon-office-export','modo':'prova'}
+          assert p['operacao']=='render' and p['peca']['tema']=='diagnostico neutro de grade e camera'
+          assert sum(s['frames'] for s in p['peca']['planos'])==270
+          assert not any(s.get('fala') or s.get('boca') for s in p['peca']['planos'])
+          PY
+      - name: Validar entrada pelo gateway original (fixture, sem produção)
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('gateway-out/receipt.json'))
+          assert r['estado']=='validated' and r['motor']=='toon-pov' and r['operacao']=='render' and r['peca']=='mentor-toon-office-export' and r['frames']==270 and r['publicacao'] is False
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('NATIVE_TOON=1\nPECA=mentor-toon-office-export\nOPERACAO=render\n')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar exatamente a peça validada
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
+          python3 pipeline/scripts/test_nz_direcao.py
+          node "$NZ/test-direction.mjs"
+          python3 "$NZ/test-rpg-ui.py"
+          node "$NZ/test-rpg-ui.mjs"
+          python3 "$NZ/test-rpg-locais.py"
+          args=(--historico-publico)
+          if [[ "$OPERACAO" == check-regressao ]]; then args=(); fi
+          python3 "$NZ/preparar.py" "$NZ/$PECA.json" provas/peca "${args[@]}"
+          PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_nz_toon_office_qa.py
+          python3 scripts/nz_toon_office_qa.py stage provas/peca gateway-out/receipt.json > gateway-out/native-stage.json
+      - name: Motor original pinado, sem download de Chromium
+        if: env.NATIVE_TOON == '1'
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          python3 "$NZ/test-figurino.py" kit
+          python3 "$NZ/figurino.py" kit
+          node --check kit/engine/kit/char.js
+          printf '%s  %s\n' '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4' 'kit/package-lock.json' | sha256sum -c -
+          (cd kit && npm ci --ignore-scripts --no-audit --no-fund)
+          ADAPTER=pipeline/physics/toon-pov/provisioned-chrome
+          NZ_TOON_SOURCE_ROOT="$PWD/kit" node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" scripts/test_toon_office_clock.mjs | tee gateway-out/native-source-tests.log
+          node "$ADAPTER/patch-kit.mjs" kit | tee gateway-out/native-browser-patch.json
+          node "$ADAPTER/resource-patch.mjs" kit | tee gateway-out/native-resource-patch.json
+          node scripts/office-clock.mjs kit | tee gateway-out/native-clock-patch.json
+          node --check kit/tools/render.mjs
+          node --check kit/engine/runtime.js
+          node kit/tools/nz-provisioned-chrome.mjs | tee gateway-out/native-browser.json
+      - name: Check nativo obrigatório antes de qualquer exportação
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check provas/peca 2>&1 | tee gateway-out/check.log
+          grep -Eq '^text: PASS' gateway-out/check.log
+          grep -Eq '^layout: PASS' gateway-out/check.log
+          grep -Eq '^deterministic: true' gateway-out/check.log
+          if grep -Fq '[page error]' gateway-out/check.log || grep -Fq '[page warning] toon-pov: no ' gateway-out/check.log || grep -Fq '[local http failure]' gateway-out/check.log; then exit 1; fi
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text());r.update(estado='checked',check_nativo=True,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Exportar só se pedido explícito de render e check passou
+        if: env.NATIVE_TOON == '1' && env.OPERACAO == 'render'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/test_nz_geo_color.py
+          python3 scripts/nz_toon_office_qa.py stage provas/peca gateway-out/receipt.json > gateway-out/native-stage.json
+          test ! -e provas/peca/voice
+          mkdir toon-native-work
+          node kit/bin/toon-pov.mjs export provas/peca toon-native-work/fonte.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee gateway-out/render.log
+          if grep -Fq '[page error]' gateway-out/render.log || grep -Fq '[local http failure]' gateway-out/render.log || grep -Fq '[page warning] toon-pov: no ' gateway-out/render.log; then exit 1; fi
+          python3 scripts/nz_geo_color.py toon-native-work/fonte.mp4 gateway-out/master.mp4
+          frames=$(python3 -c 'import json; print(json.load(open("gateway-out/receipt.json"))["frames"])')
+          rate=3500
+          if (( frames > 900 )); then rate=1100; fi
+          ffmpeg -v error -nostdin -xerror -i gateway-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart gateway-out/review.mp4
+          ffmpeg -v error -i gateway-out/master.mp4 -f null -
+          ffmpeg -v error -i gateway-out/review.mp4 -f null -
+          python3 pipeline/scripts/nz_editorial.py freeze gateway-out/master.mp4 > gateway-out/movimento.json
+          ffmpeg -v error -i gateway-out/review.mp4 -vf 'fps=2,scale=180:320,tile=6x4' gateway-out/folha-%02d.jpg
+          python3 scripts/nz_toon_office_qa.py export provas/peca toon-native-work/fonte.mp4 gateway-out
+      - name: Recibo de falha sem eco de payload
+        if: failure()
+        run: |
+          mkdir -p gateway-out
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          if r.get('estado')!='failed_validation':
+              r.update(estado='failed',publicacao=False,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-toon-mentor-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
