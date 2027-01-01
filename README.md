@@ -1,7 +1,7 @@
 # NZ Animation Studio
 
 <p align="center">
-  <img src="assets/nz-logo.png" alt="NZ animações" width="220">
+  <img src="assets/nz-logo.jpg" alt="NZ animações" width="220">
 </p>
 
 <p align="center"><strong>Animações originais por código, renderizadas na nuvem.</strong></p>
