@@ -1,0 +1,109 @@
+name: NZ Geo gateway — Timeline Rail declarativo
+on:
+  push:
+    branches: [test/nz-geo-gateway-timeline-rail-20270101]
+    paths: [geo/gateway/inbox/*.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-gateway-timeline-rail-20270101
+  cancel-in-progress: false
+jobs:
+  gateway:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contrato, histórico global e testes de entrada
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_mail.py
+          python3 scripts/test_nz_geo_request.py
+          python3 scripts/test_nz_bar_gateway.py
+          python3 scripts/test_nz_line_gateway.py
+          python3 scripts/test_nz_timeline_gateway.py
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out --only-motor reel-skills-timeline-rail
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('gateway-out/receipt.json'))
+          assert r['motor']=='reel-skills-timeline-rail'
+          if r['estado']=='timeline_ready' and r['operacao'] in ('check','render'):
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  f.write('TIMELINE_NATIVE=1\nTIMELINE_OP='+r['operacao']+'\n')
+          else:
+              assert r['estado']=='validated' and r['operacao']=='validar'
+          PY
+      - name: Runtime pinado e check nativo obrigatório
+        if: env.TIMELINE_NATIVE == '1'
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/data-and-charts/timeline-rail/SKILL.md /styles/data-and-charts/timeline-rail/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_timeline_rail_fixture.py --kit kit --stage timeline-rail-stage --receipt gateway-out/receipt.json
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node --input-type=module <<'JS'
+          import {openPage} from './kit/scripts/lib/chrome.mjs';
+          const page=await openPage('./kit/nz/index.html',{size:[720,1280],query:'scale=1'});
+          try {
+            const ok=await page.evaluate('document.readyState === "complete" && typeof RS === "object" && RS.story.beats.length === 6 && RS.story.fps === 60');
+            if(!ok)throw Error('Chrome check: runtime/brief inválido');
+            console.log('Chrome health check OK');
+          } finally {await page.close();}
+          JS
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json');r=json.loads(p.read_text())
+          assert r['estado']=='state_checked' and r['kit_checkout'] and r['check_nativo_estados']['samples']==576
+          r.update(estado='checked',check_nativo=True)
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Exportar somente render explícito depois do check
+        if: env.TIMELINE_NATIVE == '1' && env.TIMELINE_OP == 'render'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir timeline-work
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out timeline-work/candidate.mp4 2>&1 | tee gateway-out/render.log
+          python3 scripts/nz_bar_race_qa.py --motor reel-skills-timeline-rail --candidate timeline-work/candidate.mp4 --out gateway-out
+      - name: Recibo de falha sem eco do payload
+        if: failure()
+        run: |
+          mkdir -p gateway-out
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          if r.get('estado')!='failed_validation':
+              r.update(estado='failed',publicacao=False,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-timeline-rail-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
