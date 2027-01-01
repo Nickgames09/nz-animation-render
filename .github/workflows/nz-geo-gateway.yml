@@ -71,7 +71,7 @@ jobs:
         if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das oito rotas declarativas
+      - name: Provas das nove rotas declarativas
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
@@ -86,6 +86,8 @@ jobs:
           python3 scripts/test_nz_logo_office.py
           python3 scripts/test_office_compat.py
           python3 scripts/test_nz_logo_reveal_fixture.py
+          python3 scripts/test_nz_math_manim_fixture.py
+          python3 scripts/test_nz_math_office.py
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal'
         run: |
@@ -104,6 +106,8 @@ jobs:
             node engines/reel/kinetic-black-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-map-route' ]]; then
             node engines/reel/map-route-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-math-manim' ]]; then
+            node engines/reel/math-manim-gateway/browser-check.mjs
           else
           node --input-type=module <<'JS'
           import {openPage} from './kit/scripts/lib/chrome.mjs';
