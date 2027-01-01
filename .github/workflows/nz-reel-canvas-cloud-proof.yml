@@ -1,7 +1,7 @@
 name: NZ reusable Reel Canvas proof
 on:
   push:
-    branches: [test/nz-reel-canvas-cloud-glitch-cut-20270101]
+    branches: [test/nz-reel-canvas-cloud-dot-matrix-v1-20270101]
     paths: ['.github/workflows/nz-reel-canvas-cloud-proof.yml']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       run:
         working-directory: engines/reel-canvas-cloud
     env:
-      STYLE_ID: reel-skills-glitch-cut
+      STYLE_ID: reel-skills-dot-matrix-art
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
@@ -74,12 +74,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-reel-canvas-promotion-glitch-cut
+          name: nz-reel-canvas-promotion-dot-matrix-v1
           path: |
-            engines/reel-canvas-cloud/work/reel-skills-glitch-cut/out/review.mp4
-            engines/reel-canvas-cloud/work/reel-skills-glitch-cut/out/*.json
-            engines/reel-canvas-cloud/work/reel-skills-glitch-cut/out/*.txt
-            engines/reel-canvas-cloud/work/reel-skills-glitch-cut/out/*.log
-            engines/reel-canvas-cloud/work/reel-skills-glitch-cut/out/*.jpg
+            engines/reel-canvas-cloud/work/reel-skills-dot-matrix-art/out/review.mp4
+            engines/reel-canvas-cloud/work/reel-skills-dot-matrix-art/out/*.json
+            engines/reel-canvas-cloud/work/reel-skills-dot-matrix-art/out/*.txt
+            engines/reel-canvas-cloud/work/reel-skills-dot-matrix-art/out/*.log
+            engines/reel-canvas-cloud/work/reel-skills-dot-matrix-art/out/*.jpg
           retention-days: 3
           if-no-files-found: warn

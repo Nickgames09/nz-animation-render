@@ -1,0 +1,1 @@
+globalThis.STORY={title:'Aquario de luz',duration:9,fps:60,beats:[{t:0,seconds:3,line:'Mergulho',words:[]},{t:3,seconds:3,line:'Bolhas',words:[]},{t:6,seconds:3,line:'Volta',words:[]}]};

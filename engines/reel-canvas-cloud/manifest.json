@@ -138,6 +138,31 @@
           "max_mean": 10
         }
       }
+    },
+    "reel-skills-dot-matrix-art": {
+      "mode": "rs-native",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 540,
+      "state_hook": "nzStateAt",
+      "source_blob": "0df25758f7125d32fb4d3482aace6036a7c8f302",
+      "source_sha256": "d0df8a0b0b3993360a3499c31f0ae95352ad16b21b5da096b9990b7ff4f82af4",
+      "hashes": {
+        "plan.js": "df929e96b9dbbd2e5d19ef0f9a804fbf34a2950e2f73ccc71f30f9fdf50a26db",
+        "scene.js": "15997e9f827cd1170b64f07508b1399f8104b94d82da52f05538da43cf267ba7",
+        "plan.test.mjs": "951258e2735f3405837210a826182b89e8872be7fc141fd9d55ebf4f88ef1075"
+      },
+      "qa": {
+        "roi180": [
+          0,
+          72,
+          180,
+          238
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1
+      }
     }
   }
 }
