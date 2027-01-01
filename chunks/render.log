@@ -1,0 +1,22 @@
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-0.4.png (1080x1920) at 0.400 s in 6.0 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-6.png (1080x1920) at 6.000 s in 5.4 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-13.png (1080x1920) at 13.000 s in 5.6 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-18.png (1080x1920) at 18.000 s in 5.6 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-26.png (1080x1920) at 26.000 s in 5.5 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+still out/still-30.png (1080x1920) at 30.000 s in 5.8 s
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not dlopen native EGL: libEGL.so.1: cannot open shared object file: No such file or directory
+frame 1/492frame 13/492frame 25/492frame 37/492frame 49/492frame 61/492frame 73/492frame 85/492frame 97/492frame 109/492frame 121/492frame 133/492frame 145/492frame 157/492frame 169/492frame 181/492frame 193/492frame 205/492frame 217/492frame 229/492frame 241/492frame 253/492frame 265/492frame 277/492frame 289/492frame 301/492frame 313/492frame 325/492frame 337/492frame 349/492frame 361/492frame 373/492frame 385/492frame 397/492frame 409/492frame 421/492frame 433/492frame 445/492frame 457/492frame 469/492frame 481/492492 frames (2162.30 s)          
+mp4 out/bruto.mp4
