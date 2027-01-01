@@ -5,6 +5,7 @@ native=json.loads((out/'frames.json').read_text());seek=json.loads((out/'qa.json
 assert native['style_id']==spec['id'] and native['source_blob']==spec['source_blob']
 assert native['native']==native['unique']==n and native['adjacentDuplicates']==0
 assert len(seek)==10 and all(x['same'] and x['stateEqual'] for x in seek)
+if 'seek_frames' in spec['qa']:assert [x['f'] for x in seek]==spec['qa']['seek_frames']
 rep={'style_id':spec['id'],'source_blob':spec['source_blob'],'source_sha256':spec['source_sha256'],'source_hashes':spec['hashes'],'native':n,'unique_native':native['unique'],'seconds':native['seconds'],'frames':n,'fps':fps,'duration':n/fps,'proof_only':True,'gateway_ready':False,'publication':False}
 for name in ['master','review']:
  p=out/f'{name}.mp4'
@@ -46,4 +47,13 @@ if spec['qa'].get('luma_profile')=='black-typography':
  rep['motion']['pendulum_path_lag_min']=min(pathmad);rep['motion']['pendulum_path_lag_median']=statistics.median(pathmad)
  rep['motion']['pendulum_endpoint_lag_min']=min(endpoints)
  assert min(pathmad)>=spec['qa']['path_motion']['min_mad']
+if 'glitch_luma' in spec['qa']:
+ effect=spec['qa']['glitch_luma'];assert spec['id']=='reel-skills-glitch-cut' and effect=={'pixel_delta':50,'max_fraction':.08,'max_mean':10}
+ max_fraction=0.0;max_mean=0.0
+ for i in range(1,n):
+  delta=[abs(a-b) for a,b in zip(raw[i*frame:(i+1)*frame],raw[(i-1)*frame:i*frame])]
+  max_fraction=max(max_fraction,sum(v>=effect['pixel_delta'] for v in delta)/frame)
+  max_mean=max(max_mean,sum(delta)/frame)
+ rep['motion']['glitch_max_broad_luma_fraction_ge50']=max_fraction;rep['motion']['glitch_max_average_luma_delta']=max_mean
+ assert max_fraction<=effect['max_fraction'] and max_mean<=effect['max_mean']
 (out/'receipt.json').write_text(json.dumps(rep,indent=2,sort_keys=True));print(json.dumps(rep,sort_keys=True))

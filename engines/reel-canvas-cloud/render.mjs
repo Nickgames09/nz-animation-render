@@ -19,7 +19,7 @@ try{
   },{t:f/FPS,quality,inspect,hook:spec.state_hook});if(!result.data.startsWith('data:image/jpeg;base64,'))throw Error('bad output');const b=Buffer.from(result.data.split(',')[1],'base64');
   return {b,hash:hash(b),state:result.state,qa:result.qa};
  }
- const qa=[];for(const f of Array.from({length:10},(_,i)=>Math.round(i*(N-1)/9))){
+ const qa=[];for(const f of (spec.qa?.seek_frames??Array.from({length:10},(_,i)=>Math.round(i*(N-1)/9)))){
   const a=await capture(f,.94,true);await page.evaluate(()=>window.renderAt(0));const b=await capture(f,.94,true);const row={f,same:a.hash===b.hash,stateEqual:JSON.stringify(a.state)===JSON.stringify(b.state),state:a.state,luma:a.qa};qa.push(row);fs.writeFileSync(path.join(out,'qa.json'),JSON.stringify(qa,null,2));fs.writeFileSync(path.join(out,'still-'+String(f).padStart(3,'0')+'.jpg'),a.b);
   if(!row.same||!row.stateEqual)throw Error('non-deterministic seek at '+f);if(!lumaPass(a.qa,luma))throw Error('illegible/near-black shot at '+f+': '+JSON.stringify(a.qa));
  }

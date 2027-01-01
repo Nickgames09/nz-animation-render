@@ -26,6 +26,16 @@ class SelectorTests(unittest.TestCase):
     if path is None:qa.pop('path_motion',None)
     else:qa['path_motion']=path
     select(n,style)
+ def test_glitch_cut_profiles(self):
+  k='reel-skills-glitch-cut'
+  for style,seek,effect in [('reel-skills-ui-launch',[0,1,163,165,170,270,367,369,374,539],None),(k,[0,1,2,3,4,5,6,7,8,539],{'pixel_delta':50,'max_fraction':.08,'max_mean':10}),(k,[0,1,163,165,170,270,367,369,374,539],{'pixel_delta':50,'max_fraction':.9,'max_mean':100}),(k,None,None)]:
+   with self.subTest(style=style,seek=seek),self.assertRaises(ValueError):
+    n=copy.deepcopy(MANIFEST);q=n['fixtures'][style]['qa']
+    if seek is None:q.pop('seek_frames',None)
+    else:q['seek_frames']=seek
+    if effect is None:q.pop('glitch_luma',None)
+    else:q['glitch_luma']=effect
+    select(n,style)
  def test_wrong_hash(self):
   with self.assertRaises(ValueError):verify(ROOT/'story-kit.js','0'*64)
 if __name__=='__main__':unittest.main()

@@ -16,6 +16,10 @@ def select(manifest,style):
  if style=='reel-skills-kinetic-black':
   if profile!='black-typography' or pathqa!={'roi180':[0,62,180,225],'min_mad':8}: raise ValueError('Kinetic physical-path gate required')
  elif pathqa is not None: raise ValueError('unapproved physical-path profile')
+ cutseek=qa.get('seek_frames');effect=qa.get('glitch_luma')
+ if style=='reel-skills-glitch-cut':
+  if cutseek!=[0,1,163,165,170,270,367,369,374,539] or effect!={'pixel_delta':50,'max_fraction':.08,'max_mean':10}: raise ValueError('Glitch cut-specific QA required')
+ elif cutseek is not None or effect is not None: raise ValueError('unapproved cut-specific QA')
  return c
 def verify(path,sha):
  b=path.read_bytes()
