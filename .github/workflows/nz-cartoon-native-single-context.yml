@@ -1,12 +1,12 @@
-name: NZ Jardim 3D | native 540 with exact independent references
+name: NZ Jardim 3D | foreground grip, 540 frames and two-context anchors
 on:
   push:
-    branches: ['test/codex-jardim-nativo-final-20270101']
+    branches: ['fix/codex-jardim-3d-qa-20270101']
     paths: ['engines/cartoon-3d-native/.serial-once']
 permissions:
   contents: read
 concurrency:
-  group: nz-cartoon-native-paving-exact
+  group: nz-cartoon-native-sleeve-exact
   cancel-in-progress: false
 jobs:
   serial-proof:
@@ -42,7 +42,7 @@ jobs:
           node --test verify-paving.test.mjs verify-serial-evidence.test.mjs
           node --experimental-strip-types src/videos/nz/test-motion.ts | tee out-serial/physical.json
           node --experimental-strip-types src/videos/nz/projection-check.ts | tee out-serial/projection.json
-          sha256sum src/videos/nz/* src/production-root.tsx src/paving-proof.ts paving-anchors.json verify-paving.mjs verify-serial-evidence.mjs production-map.mjs render-serial.mjs pixel-diff.mjs qa-serial.py encode-serial.sh > out-serial/source.sha256
+          sha256sum src/videos/nz/* src/production-root.tsx src/paving-proof.ts paving-anchors.json verify-paving.mjs verify-serial-evidence.mjs arm-samples.mjs production-map.mjs render-serial.mjs pixel-diff.mjs qa-serial.py encode-serial.sh > out-serial/source.sha256
       - name: Verify existing exact lock; no new libraries or lock resolution
         shell: bash
         run: |
@@ -59,7 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node render-serial.mjs out-serial 2>&1 | tee out-serial/render.log
+          node --experimental-strip-types render-serial.mjs out-serial 2>&1 | tee out-serial/render.log
       - name: Encode ONLY verified 540 native frames and strict QA (historical cross-context FAIL separate)
         env:
           NZ_ACCEPT_SINGLE_CONTEXT: '1'
@@ -71,8 +71,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-jardim-native-exact-evidence
+          name: nz-jardim-native-sleeve-exact
           path: |
+            engines/cartoon-3d-native/out-serial/arm-visibility.json
             engines/cartoon-3d-native/out-serial/paving-match.json
             engines/cartoon-3d-native/out-serial/independent-review.json
             engines/cartoon-3d-native/out-serial/map.json

@@ -122,6 +122,24 @@ export function verify(dir) {
   assert.equal(controls, 32);
   checkPairs(seek.checks, records, ctx);
   assert.deepEqual(progress.checks, seek.checks, 'conflicting progress report');
+  const samples = json('arm-visibility.json');
+  assert.equal(samples.length,540,'sleeve report length');
+  assert.ok(samples.every((row,i)=>row.f===i && row.interior>=2000 && Number.isInteger(row.dark) &&
+    row.dark>=0 && row.dark<=row.interior), 'sleeve sample grid');
+  const proof = json('paving-match.json');
+  const pin = JSON.parse(readFileSync(new URL('./paving-anchors.json',import.meta.url),'utf8'));
+  assert.equal(proof.reference_run, pin.run);
+  assert.equal(proof.reference_commit, pin.commit);
+  assert.equal(proof.texture, pin.texture);
+  assert.equal(proof.results.length,16);
+  for (const {target,forward,reverse} of prePairs) {
+    assert.equal(samples[target].dark,0,'foreground sleeve');
+    for (const index of [forward,reverse]) {
+      const ref=pin.frames[target];
+      assert.deepEqual(records.get(index),ref,'independent reference drift');
+      assert.deepEqual(proof.results.find(r=>r.index===index),{target,index,...ref});
+    }
+  }
   const video = sha(readFileSync(join(dir, 'nz-cartoon-native.mp4')));
   assert.equal(video, receipt.render_sha256, 'MP4 differs from receipt');
   assert.deepEqual([receipt.frames, receipt.fps, receipt.decoded_unique, receipt.black_or_freeze],
@@ -129,7 +147,9 @@ export function verify(dir) {
   assert.deepEqual(receipt.size, [W, H]);
   assert.ok(Math.abs(receipt.duration - 9) < 0.002 && receipt.max_pts_error <= 1e-5);
   return {scope:contract, captures:byOuter.size, controls, exactPairs:seek.checks.length,
-    sourceFingerprints:pixels.size, video, crossContext:receipt.qa_cross_context,
+    sourceFingerprints:pixels.size, video, historicalCrossContext:receipt.qa_cross_context,
+    referenceRun:pin.run, independentMatches:proof.results.length, sleeveFrames:samples.length,
+    sleeveFramesWithDarkPixels:samples.filter(r=>r.dark>0).length,
     art:receipt.qa_artistico, publish:receipt.publicacao};
 }
 

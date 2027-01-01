@@ -6,7 +6,8 @@ import {bundle} from '@remotion/bundler';
 import {selectComposition,renderFrames,openBrowser,makeCancelSignal} from '@remotion/renderer';
 import {decodeRGBA,groundWhite} from './pixel-diff.mjs';
 import {validatePaving} from './verify-paving.mjs';
-const flooring=[];
+import {sleeve} from './arm-samples.mjs';
+const flooring=[], arm=[];
 import {production,prePairs,postPairs,episodeOffset,needsGpu,keepPng} from './production-map.mjs';
 if(process.env.NZ_ACCEPT_SINGLE_CONTEXT!=='1')throw Error('Single-context contract not approved; no capture');
 const out=path.resolve(process.argv[2]),browserExecutable=process.env.NZ_CHROME;
@@ -54,6 +55,7 @@ try{
    evidence[outer]={rgba_sha256:h,png_sha256:sha(buf),gpu_sha256:t.gpu_sha256,ctx:t.ctx,phase:row.phase,target:row.target};
    if(row.phase==='episode'){
     if(source[row.target])fail('Duplicate episode frame '+row.target);
+    arm.push(sleeve(row.target,rgba));
     source[row.target]=evidence[outer];
     fs.writeFileSync(path.join(frames,'frame-'+String(row.target).padStart(4,'0')+'.png'),buf,{flag:'wx'});
    } else fs.writeFileSync(path.join(seek,outer+'-'+row.phase+'-'+row.target+'.png'),buf,{flag:'wx'});
@@ -65,6 +67,9 @@ try{
  }});
  if(next!==594||!preflight||!postflight||errors.length||new Set(traces.map(t=>t.ctx)).size!==1||byOuter.size!==594)fail('Incomplete/native context gate');
  if(Object.keys(source).length!==540||new Set(Object.values(source).map(e=>e.rgba_sha256)).size!==540||new Set(Object.values(source).map(e=>e.png_sha256)).size!==540)fail('Source decoded RGBA or PNG unique gate');
+ fs.writeFileSync(path.join(out,'arm-visibility.json'),JSON.stringify(arm));
+ if(arm.length!==540 || arm.some((r,i)=>r.f!==i || r.interior<2000))fail('Incomplete sleeve coverage');
+ if(prePairs.some(p=>arm[p.target].dark!==0))fail('Foreground sleeve check failed');
  const receipt={contract:'single_persistent_context_only',historical_cross_context_exact:false,historical_cross_context_run:53095623095,frames:540,fps:60,episode_duration:9,captures:594,ctx_count:1,native_trace_count:byOuter.size,native_trace_events:traces.length,preflight_exact_pairs:8,postflight_exact_pairs:8,pre_post_exact_pairs:8,source_anchor_exact_pairs:16,all_same_context_exact:true,source_png_unique:540,source_rgba_unique:540,max_contact_white_fraction:maxWhite,render_seconds:(Date.now()-start)/1000,source,checks,publication:false,qa_artistico:'PENDENTE'};
  fs.writeFileSync(path.join(out,'serial-seek.json'),JSON.stringify(receipt,null,2));
  console.log('Single-context candidate source complete, independent-context equivalence still FALSE; encode/QA separate.');
