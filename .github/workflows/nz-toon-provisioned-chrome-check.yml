@@ -1,0 +1,63 @@
+# Proposal only: isolated native Chrome compatibility check. Do not commit/run without review.
+name: NZ Toon-POV native provisioned Chrome check
+on:
+  push:
+    branches: [test/dot-toon-provisioned-chrome-20261231]
+    paths: ['pipeline/physics/toon-pov/provisioned-chrome/RUN-TOON-CHECK.txt']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      ADAPTER: pipeline/physics/toon-pov/provisioned-chrome
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate technical marker and neutral fixture
+        run: |
+          set -euo pipefail
+          node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
+          test "$(cat "$ADAPTER/RUN-TOON-CHECK.txt")" = 'run approved neutral native check'
+          test ! -f "$ADAPTER/fixture/voice/voice.wav"
+          test -f "$ADAPTER/fixture/story.js"
+      - name: Restore existing pinned native kit and lock, no Chromium download
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          cd kit
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Source-pinned executable-path adapter and fixed browser probe
+        run: |
+          set -euo pipefail
+          mkdir -p native-check-out
+          NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" | tee native-check-out/source-tests.log
+          node "$ADAPTER/patch-kit.mjs" kit | tee native-check-out/patch.json
+          node --check kit/tools/render.mjs
+          node kit/tools/nz-provisioned-chrome.mjs | tee native-check-out/browser.json
+      - name: Strict original native check (no audio or export)
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check "$ADAPTER/fixture" 2>&1 | tee native-check-out/check.log
+          grep -Eq '^text: PASS' native-check-out/check.log
+          grep -Eq '^layout: PASS' native-check-out/check.log
+          grep -Eq '^deterministic: true' native-check-out/check.log
+          if grep -Fq '[page error]' native-check-out/check.log || grep -Fq '[page warning] toon-pov: no ' native-check-out/check.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toon-provisioned-chrome-native-check
+          path: |
+            native-check-out/source-tests.log
+            native-check-out/patch.json
+            native-check-out/browser.json
+            native-check-out/check.log
+          retention-days: 7
+          if-no-files-found: warn
