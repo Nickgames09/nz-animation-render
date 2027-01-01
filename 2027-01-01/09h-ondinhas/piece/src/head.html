@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Se você pular as sete ondinhas, o que acontece? — NZ animações</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2a52; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// NZ 2027-01-01 09h SE_VOCE animate cut-paper (cth9191/animate MIT
+// 7e5eb56). 7 ondinhas: tradição umbandista em homenagem a Iemanjá
+// (BBC News Brasil 29/12/2023; G1 31/12/2021 — ver fontes), sem
+// promessa mágica; corpo na água fria; fecho na praia + voto PULA x
+// FICA. Contador de ondas 1/7 -> 7/7. Voz oficial pt-BR speed 105
+// entra depois; tempos reais em TIMELINE.narration. Nada pago.
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 120, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;
+const DURATION = 34.324;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Comic Neue", cursive';
+const CX = 470;
+const ERA_LIST = [
+  [0, 8.083, () => eraPraia()],
+  [8.083, 16.656, () => eraTradicao()],
+  [16.656, 25.648, () => eraCorpo()],
+  [25.648, 34.324, () => eraFecho()],
+];
+const SHOTS = [
+  ['onda1', 0, 0.0, 3.74, 'pessoa de branco já pulando a 1ª onda, fogos, 7 ONDINHAS?!'],
+  ['magica', 0, 3.74, 8.083, 'varinha riscada: não é mágica, é tradição, flor no mar'],
+  ['iemanja', 1, 8.083, 12.579, 'flores brancas e velas, reverência, rainha do mar'],
+  ['pedidos', 1, 12.579, 16.656, 'pedidos de papel subindo das mãos'],
+  ['frio', 2, 16.656, 21.571, 'água fria nos pés, coração acelerado pulsando'],
+  ['equilibrio', 2, 21.571, 25.648, 'pulo alto de equilíbrio, gotas voando'],
+  ['passo', 3, 25.648, 29.649, 'volta à praia da abertura, pegadas, um passo de cada vez'],
+  ['voto', 3, 29.649, 34.324, 'braços pra cima, PULA ou FICA?'],
+];
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'morph-chain',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: [3.74, 12.579, 21.571, 29.649],
+  morphs: [8.083, 16.656, 25.648],
+  cues: { gancho: 0.45, tradicao: 6.2, iemanja: 9.6, pedido: 14.2, frio: 18.4,
+          molhado: 23.4, passo: 27.2, voto: 31.4 },
+  acts: [
+    { name: '1 Pula a onda, não é mágica', role: 'build', t0: 0.0, t1: 8.083 },
+    { name: '2 Tradição: Iemanjá e pedidos', role: 'build', t0: 8.083, t1: 16.656 },
+    { name: '3 Corpo: frio e equilíbrio', role: 'turn', t0: 16.656, t1: 25.648 },
+    { name: '4 Passo e voto', role: 'gift', t0: 25.648, t1: 34.324 },
+  ],
+  board: [
+    { t: 1.8, title: 'pulando a 1ª onda com fogos', sound: 'splash de papel, plucks', next: 'varinha riscada' },
+    { t: 5.8, title: 'não é mágica, é tradição', sound: 'risco seco, chime', next: 'flor vira oferenda' },
+    { t: 10.3, title: 'flores e velas para Iemanjá', sound: 'pad do mar', next: 'pedidos sobem' },
+    { t: 14.6, title: 'pedidos de papel subindo', sound: 'plucks subindo', next: 'coração acelera' },
+    { t: 19.0, title: 'água fria, coração pulsando', sound: 'batimento baixo', next: 'pulo de equilíbrio' },
+    { t: 23.6, title: 'equilíbrio e todo molhado', sound: 'splash grande', next: 'pegadas na areia' },
+    { t: 27.6, title: 'um passo de cada vez', sound: 'acorde quente', next: 'voto' },
+    { t: 32.0, title: 'PULA ou FICA?', sound: 'chime final + fogos', next: 'loop para a onda 1' },
+  ],
+  narration: [
+    { t0: 0.12, t1: 3.6, text: 'Se você pular as sete ondinhas, o que acontece?' },
+    { t0: 3.74, t1: 7.943, text: 'Não é mágica garantida: é tradição, e bem bonita!' },
+    { t0: 8.083, t1: 12.439, text: 'Vem da umbanda, em homenagem a Iemanjá, rainha do mar.' },
+    { t0: 12.579, t1: 16.516, text: 'A cada onda, um pedido ou um agradecimento.' },
+    { t0: 16.656, t1: 21.431, text: 'E o corpo sente: água fria nos pés, coração acelerado!' },
+    { t0: 21.571, t1: 25.508, text: 'Você mexe pernas, equilíbrio e sai todo molhado!' },
+    { t0: 25.648, t1: 29.509, text: 'Quem muda o ano é você, um passo de cada vez.' },
+    { t0: 29.649, t1: 33.624, text: 'E aí, pula ou fica? Comenta: PULA ou FICA!' },
+  ],
+};
+window.TIMELINE = TIMELINE;
+</script>
