@@ -1,0 +1,160 @@
+name: NZ mentoria | Logo Reveal export técnico
+on:
+  push:
+    branches: [test/dot-nz-logo-office-export-20270101]
+    paths: [mentor-check/RUN-LOGO-EXPORT.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-mentor-logo-export-20270101
+  cancel-in-progress: false
+jobs:
+  technical-check:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Limitar escopo
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-office-check-20270101
+          test "$(cat mentor-check/RUN-LOGO-EXPORT.txt)" = 'approved generic Logo native export proof'
+          mkdir -p mentor-result
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fonte original auditada da prova V3, sem roteiro externo
+        run: |
+          set -euo pipefail
+          ADAPTER=engines/reel/logo-reveal-gateway
+          git init -q original-logo
+          git -C original-logo remote add origin https://github.com/Nickgames09/nz-animation-render.git
+          git -C original-logo sparse-checkout init --no-cone
+          git -C original-logo sparse-checkout set --no-cone /engines/reel-logo-reveal-v3-proof/ /engines/claude-lowpoly-proof/package.json /engines/claude-lowpoly-proof/package-lock.json
+          git -C original-logo fetch -q --filter=blob:none --depth=1 origin ac2bf859466808d97df74b047f4f0e51f7a3c877
+          git -C original-logo checkout -q --detach FETCH_HEAD
+          test "$(git -C original-logo rev-parse HEAD)" = ac2bf859466808d97df74b047f4f0e51f7a3c877
+          mkdir "$ADAPTER/pinned"
+          for f in plan.js plan.test.mjs scene.js story-kit.js render.mjs LICENSE; do
+            cp "original-logo/engines/reel-logo-reveal-v3-proof/$f" "$ADAPTER/pinned/$f"
+          done
+          (
+            cd "$ADAPTER"
+            python3 -B -m unittest -v test_office_compat 2>&1
+            python3 -B - <<'PY'
+          import unittest,test_nz_logo_reveal_fixture as t
+          suite=unittest.defaultTestLoader.loadTestsFromTestCase(t.FixtureTests)
+          selected=unittest.TestSuite(x for x in suite if x._testMethodName!='test_reference_kit_archive_hashes')
+          r=unittest.TextTestRunner(verbosity=2).run(selected)
+          if not r.wasSuccessful():raise SystemExit(1)
+          print('Arquivo local original opcional; pins de código conferidos nesta execução.')
+          PY
+            node --test pinned/plan.test.mjs
+          ) | tee mentor-result/tests.log
+      - name: Preparação declarativa e estado nativo, sem inbox
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import sys,json,pathlib
+          sys.path.insert(0,'engines/reel/logo-reveal-gateway')
+          import nz_logo_reveal_fixture as m
+          root=pathlib.Path.cwd()
+          p={'motor':m.MOTOR,'tipo':'prova','fps':60,'tema':'emblema-ficticio','forma':'compacta','paleta':'aurora','numero':21}
+          x={'schema':2,'destino':'github-public-review','operacao':'render','pedido':{'schema':1,'id':'mentor-logo-office-export','motor':m.MOTOR,'peca':'mentor-logo-office-export','modo':'prova'},'peca':p,'origem_sha256':m.digest(m.canonical(p))}
+          pin=root/'engines/reel/logo-reveal-gateway/pinned'
+          rec=m.stage(x,pin,root/'gateway-out')
+          local=m.check_local(root/m.STAGE,rec,pin)
+          assert local['estado']=='state_checked_local' and local['can_export'] is False and local['check_nativo'] is False
+          (root/'mentor-result/stage-receipt.json').write_bytes(m.canonical(rec))
+          (root/'mentor-result/local-state.json').write_bytes(m.canonical(local))
+          PY
+          node --check logo-reveal-stage/render.mjs
+      - name: Render nativo e QA estrito, nenhum áudio
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp original-logo/engines/claude-lowpoly-proof/package.json original-logo/engines/claude-lowpoly-proof/package-lock.json logo-reveal-stage/
+          printf '%s  %s\n' 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f logo-reveal-stage/package-lock.json | sha256sum -c -
+          (cd logo-reveal-stage && npm ci --ignore-scripts --no-audit --no-fund)
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          export CHROME="$(command -v google-chrome)"
+          cd logo-reveal-stage
+          CHROME="$(command -v google-chrome)" node render.mjs | tee out/render.log
+          test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 540
+          ffmpeg -hide_banner -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - 2>out/source-quality.log
+          if grep -qE 'freeze_start|black_start' out/source-quality.log; then exit 1; fi
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -an -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -preset fast -crf 21 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/master.mp4
+          ffmpeg -v error -y -i out/master.mp4 -an -c:v libx264 -preset fast -crf 23 -maxrate 2700k -bufsize 2700k -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
+          test "$(stat -c %s out/review.mp4)" -le 5242880
+          for f in master review; do
+            ffprobe -v error -show_streams -show_format -of json "out/$f.mp4" > "out/$f-probe.json"
+            ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of json "out/$f.mp4" > "out/$f-pts.json"
+            ffmpeg -v error -i "out/$f.mp4" -map 0:v -an -f framemd5 "out/$f-decoded.md5"
+          done
+          python3 - <<'PY'
+          import json
+          n=json.load(open('out/frames.json'));qa=json.load(open('out/qa.json'));assert n['native']==n['unique']==540 and n['adjacentDuplicates']==0
+          assert len(qa)==10 and all(a['same'] and a['stateEqual'] for a in qa)
+          rep={'native':n['native'],'unique_native':n['unique'],'native_adjacent_duplicates':n['adjacentDuplicates'],'seconds':n['seconds'],'duration':9.0}
+          for name in ['master','review']:
+            d=json.load(open(f'out/{name}-probe.json'));v=d['streams'][0]
+            assert len(d['streams'])==1 and v['codec_type']=='video'
+            assert (v['width'],v['height'],v['r_frame_rate'],v['avg_frame_rate'],int(v['nb_frames']))==(720,1280,'60/1','60/1',540)
+            assert abs(float(d['format']['duration'])-9.0)<.002 and v['color_space']==v['color_transfer']==v['color_primaries']=='bt709' and v['color_range']=='tv'
+            pts=[float(f['best_effort_timestamp_time']) for f in json.load(open(f'out/{name}-pts.json'))['frames']]
+            assert len(pts)==540 and all(abs(x-n/60)<.000002 for n,x in enumerate(pts)) and all(abs(b-a-1/60)<.000002 for a,b in zip(pts,pts[1:]))
+            hashes=[l.split(',')[-1].strip() for l in open(f'out/{name}-decoded.md5') if not l.startswith('#')]
+            assert len(hashes)==len(set(hashes))==540
+            rep[name]={'unique_decoded':len(set(hashes)),'adjacent_duplicates':sum(a==b for a,b in zip(hashes,hashes[1:])),'pts_valid':True,'frame_count':540}
+          print(rep);json.dump(rep,open('out/cadence.json','w'),indent=2)
+          PY
+          ffmpeg -v error -y -i out/review.mp4 -vf "fps=1,scale=192:341,tile=4x3" -frames:v 1 out/sheet.jpg
+          ffmpeg -hide_banner -i out/master.mp4 -vf "freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - 2>out/master-quality.log
+          if grep -qE 'freeze_start|black_start' out/master-quality.log; then exit 1; fi
+          ffmpeg -hide_banner -i out/review.mp4 -vf "freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - 2>out/quality.log
+          if grep -qE 'freeze_start|black_start' out/quality.log; then exit 1; fi
+          sha256sum out/master.mp4 out/review.mp4 > out/video.sha256
+          ffmpeg -v error -nostdin -xerror -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p" -an -fps_mode passthrough -f framemd5 out/source-decoded.md5
+          python3 -B - <<'PY'
+          import os,json,pathlib,hashlib,math
+          h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          d=pathlib.Path('out');m=pathlib.Path('../mentor-result')
+          r=json.loads((m/'stage-receipt.json').read_text())
+          assert r['operacao']=='render' and r['frames']==540 and r['render_executado'] is False and r['publicacao'] is False
+          assert h(pathlib.Path('scene.js'))==r['sha256_fonte_adaptada']
+          assert h(pathlib.Path('brief.json'))==r['sha256_brief_canonica']
+          assert h(pathlib.Path('render.mjs'))==r['sha256_renderer_adaptado']
+          q=json.loads((d/'qa.json').read_text());p=json.loads((d/'qa-physical.json').read_text())
+          assert [v['f'] for v in q]==[0,66,114,147,204,270,315,390,480,539]
+          assert all(v['same'] is True and v['stateEqual'] is True and v['luma']['mean']>=20 and v['luma']['max']-v['luma']['min']>=60 and v['luma']['bright']>=.15 for v in q)
+          assert len(p['lag'])==34 and all(math.isfinite(x['m']) and x['m']>=5 for x in p['lag']) and len(p['windows'])==3 and all(w and all(x['m']>=5 for x in w) for w in p['windows'])
+          source=[x.split(',')[-1].strip() for x in (d/'source-decoded.md5').read_text().splitlines() if not x.startswith('#')]
+          assert len(source)==len(set(source))==540
+          hashes=json.loads((d/'frames.json').read_text())['hashes']
+          assert len(hashes)==540 and hashes==[h(d/'frames'/f'f{i:04d}.jpg') for i in range(540)]
+          for f in ('source-quality.log','master-quality.log','quality.log'):
+           s=(d/f).read_text();assert 'freeze_start' not in s and 'black_start' not in s
+          r.update(estado='rendered',qa_tecnico='PASS',qa_artistico='PENDENTE',publicacao=False,render_executado=True,can_export=False,git_commit=os.environ['GITHUB_SHA'],master_mp4_sha256=h(d/'master.mp4'),review_mp4_sha256=h(d/'review.mp4'),source_decoded_unique=540,physics_min=p['min'])
+          (m/'receipt.json').write_text(json.dumps(r,indent=2))
+          print('Logo native EXPORT PASS: all 540 source/master/review unique, no freezes or black, BT709 CFR60; not Geo production.')
+          PY
+          cp out/review.mp4 out/qa.json out/qa-physical.json out/frames.json out/cadence.json out/*-probe.json out/*-pts.json out/*-decoded.md5 out/*quality.log out/sheet.jpg out/video.sha256 ../mentor-result/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-logo-office-native-export
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
