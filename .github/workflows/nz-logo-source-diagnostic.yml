@@ -1,0 +1,69 @@
+name: NZ mentoria | diagnosticar filtro Logo sem render
+on:
+  push:
+    branches: [test/dot-nz-logo-source-diagnostic-20270101]
+    paths: [mentor-check/RUN-LOGO-SOURCE-DIAGNOSTIC.txt]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-diagnostic:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Conferir escopo de diagnóstico
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-source-diagnostic-20270101
+          test "$(cat mentor-check/RUN-LOGO-SOURCE-DIAGNOSTIC.txt)" = 'diagnostic only; reuse exact check samples; no render'
+          mkdir -p mentor-result samples
+      - uses: actions/download-artifact@v4
+        with:
+          name: nz-logo-office-native-check
+          path: check-evidence
+          github-token: ${{ github.token }}
+          repository: Nickgames09/nz-animation-render
+          run-id: 53191303306
+      - name: Confirmar amostras nativas existentes, sem fabricar cadência
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib,shutil
+          d=pathlib.Path('check-evidence');q=json.loads((d/'qa.json').read_text())
+          assert [x['f'] for x in q]==[0,66,114,147,204,270,315,390,480,539]
+          assert all(x['same'] is True and x['stateEqual'] is True for x in q)
+          for i,x in enumerate(q):
+           src=d/f"still-{x['f']:03d}.jpg";assert src.is_file() and not src.is_symlink()
+           shutil.copyfile(src,pathlib.Path('samples')/f'f{i:04d}.jpg')
+          print('Reutilizadas 10 amostras esparsas; não é prova de cadência.')
+          PY
+      - name: Reproduzir exclusivamente comando de filtro que ocultou stderr
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -2 | tee mentor-result/version.txt
+          set +e
+          ffmpeg -hide_banner -framerate 60 -i samples/f%04d.jpg -frames:v 10 -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p,freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" -an -f null - >mentor-result/source-stdout.log 2>mentor-result/source-stderr.log
+          status=$?
+          set -e
+          echo "ffmpeg_exit=$status" | tee mentor-result/exit.txt
+          tail -45 mentor-result/source-stderr.log
+          test "$status" -eq 0
+          echo 'Filtro sintaticamente executável em amostras esparsas; não conclui gate temporal.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-logo-source-diagnostic
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
