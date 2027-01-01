@@ -301,7 +301,7 @@ function scene1(t, u) { // quintal, orelhas em pé, foguete sobe e estoura
   ctx.fillRect(0, 1218, W, 20); ctx.fillRect(0, 1306, W, 20);
   const zoom = lerp(0.92, 1.04, smooth(u));
   drawDog("alerta", 520, 1010 + Math.sin(t * 2.1) * 7, 1010 * zoom,
-    1.12 + Math.sin(t * 0.7) * 0.14, -0.06, Math.sin(t * 2.1) * 0.012, 1425, 330 * zoom);
+    1.12 + Math.sin(t * 0.7) * 0.14, -0.06, Math.sin(t * 2.1) * 0.012, 1272, 300 * zoom);
   grass(t, 1400, camX * 1.5);
   sparks(t, camX);
 }
@@ -315,7 +315,7 @@ function scene2(t, u) { // rua com postes; anéis de som + barras 20k x 45k
   for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 1260 + i * 120); ctx.lineTo(W, 1230 + i * 120); ctx.stroke(); }
   lamp(120 - camX * 0.7, 1330, t); lamp(1010 - camX * 0.7, 1360, t + 2, 0.9);
   drawDog("alerta", 540, 1030 + Math.sin(t * 2.3) * 6, 980,
-    1.35 + Math.sin(t * 0.9) * 0.2, -0.04, 0, 1440, 320);
+    1.35 + Math.sin(t * 0.9) * 0.2, -0.04, 0, 1288, 290);
   soundRings(t, 735, 700, "#8be9ff", 3, 260);
   // barras comparativas (sem texto): pessoa curta x cachorro longa
   const bx = 90, by = 300, grow = smooth(Math.min(1, u * 1.6));
@@ -334,12 +334,12 @@ function scene2(t, u) { // rua com postes; anéis de som + barras 20k x 45k
   sparks(t, camX);
 }
 function scene3(t, u) { // close: sons agudos chegando, cabeça inclinando
-  sky(t, "#0d1238", "#27336e", "#4a4f92", u * 30);
+  sky(t, "#06222e", "#11485c", "#2a7a8c", u * 30);
   allFireworks(t, 0.8);
   houses(t, 1260, 0.6, "#131a40", u * 14);
-  ground(t, 1250, "#1e5c3a", "#0f3524", u * 30);
+  ground(t, 1250, "#14524a", "#0a2e33", u * 30);
   const tilt = Math.sin(t * 1.9) * 0.1;
-  drawDog("alerta", 500, 990, 1240, 1.45 + Math.sin(t * 0.8) * 0.16, -0.03, tilt, 1480, 400);
+  drawDog("alerta", 500, 990, 1240, 1.45 + Math.sin(t * 0.8) * 0.16, -0.03, tilt, 1268, 360);
   soundRings(t, 800, 620, "#ffd34d", 4, 320);
   soundRings(t + 0.4, 250, 560, "#ff9ecb", 3, 230);
   grass(t, 1440, u * 60);
@@ -353,7 +353,7 @@ function scene4(t, u) { // estouro assusta: orelhas baixas, tremendo na rua
   ground(t, 1190, "#274d36", "#12301f", camX);
   lamp(950 - camX * 0.7, 1350, t, 0.95);
   drawDog("assustado", 520 + tremor, 1055, 990, 1.25 + Math.sin(t * 1.4) * 0.12, 0.05,
-    Math.sin(t * 27) * 0.008, 1455, 330);
+    Math.sin(t * 27) * 0.008, 1282, 300);
   soundRings(t, 730, 730, "#ff7a6b", 3, 300);
   grass(t, 1420, camX * 1.4, "#173d29");
   sparks(t, camX);
@@ -392,7 +392,7 @@ function scene5(t, u) { // dentro de casa: janela com fogos, sofá, tapete
   ctx.fillStyle = "#2a1c12"; ctx.fillRect(958, 920, 14, 430);
   ctx.fillStyle = "#ffb84d";
   ctx.beginPath(); ctx.moveTo(905, 925); ctx.lineTo(1025, 925); ctx.lineTo(995, 820); ctx.lineTo(935, 820); ctx.closePath(); ctx.fill();
-  drawDog("alerta", 585, 1105 + Math.sin(t * 2) * 5, 900, 1.05 + Math.sin(t * 0.8) * 0.15, -0.02, 0, 1485, 300);
+  drawDog("alerta", 585, 1105 + Math.sin(t * 2) * 5, 900, 1.05 + Math.sin(t * 0.8) * 0.15, -0.02, 0, 1342, 270);
   sparks(t, 0);
 }
 function scene6(t, u) { // cantinho seguro: deitado na caminha, luz quente
@@ -416,8 +416,8 @@ function scene6(t, u) { // cantinho seguro: deitado na caminha, luz quente
   ctx.fillStyle = "#7a4a8c"; ctx.beginPath(); ctx.ellipse(540, 1470, 460, 130, 0, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#9668ad"; ctx.beginPath(); ctx.ellipse(540, 1445, 410, 108, 0, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#c96a7d"; ctx.beginPath(); ctx.ellipse(430, 1468, 250, 74, 0, 0, 6.29); ctx.fill();
-  const breathe = Math.sin(t * 1.5) * 5;
-  drawDog("deitado", 545, 1175 + breathe * 0.4, 980, 1.3 + Math.sin(t * 0.5) * 0.08, 0.02, 0, 1500, 360);
+  const breathe = Math.sin(t * 1.5) * 10;
+  drawDog("deitado", 545 + Math.sin(t * 0.9) * 12, 1175 + breathe, 980 * (1 + 0.022 * Math.sin(t * 1.5)), 1.3 + Math.sin(t * 0.5) * 0.14, 0.02, 0, 1472, 330);
   // lua sonolenta subindo devagar
   const zx = 830, zy = 760 - ((t * 26) % 190), za = 1 - ((t * 26) % 190) / 190;
   ctx.save(); ctx.globalAlpha = za * 0.95; ctx.fillStyle = "#ffe9a8";
@@ -433,7 +433,7 @@ function scene7(t, u) { // fecho: quintal, orelha x lua (OUVE x DORME)
   houses(t, 1240, 0.72, "#1a2250", camX * 0.4);
   ground(t, 1230, "#226644", "#123c28", camX);
   const bounce = Math.abs(Math.sin(t * 3.4)) * 16;
-  drawDog("alerta", 540, 1025 - bounce, 1010, 0.95 + Math.sin(t * 1.1) * 0.3, -0.05, 0, 1435, 330);
+  drawDog("alerta", 540, 1025 - bounce, 1010, 0.95 + Math.sin(t * 1.1) * 0.3, -0.05, 0, 1278, 300);
   // ícone orelha (esquerda) e lua (direita), pulsando alternado
   const pL = 1 + 0.1 * Math.sin(t * 3.2), pR = 1 + 0.1 * Math.sin(t * 3.2 + Math.PI);
   ctx.save(); ctx.translate(215, 560); ctx.scale(pL, pL);
@@ -460,8 +460,9 @@ function renderFrame(t) {
   const u = (time - CUTS[i]) / (CUTS[i + 1] - CUTS[i]);
   // punch-in rápido no corte (câmera assentando)
   ctx.save();
-  const punch = 1 + 0.045 * Math.exp(-u * 9);
-  ctx.translate(W / 2, H / 2); ctx.scale(punch, punch); ctx.translate(-W / 2, -H / 2);
+  const punch = 1.03 + 0.07 * u + 0.045 * Math.exp(-u * 9);
+  ctx.translate(W / 2 + (u - 0.5) * 64, H / 2 + (u - 0.5) * 34);
+  ctx.scale(punch, punch); ctx.translate(-W / 2, -H / 2);
   SCENES[i](time, u);
   ctx.restore();
   vignette(0.38);
