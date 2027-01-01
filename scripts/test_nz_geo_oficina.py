@@ -78,11 +78,13 @@ class Oficina(unittest.TestCase):
 
     def test_all_registered_data_routes(self):
         from test_nz_map_route_gateway import env as map_envelope
+        from test_nz_logo_office import envelope as logo_envelope
         done=set()
         # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
         # Never create an inbox request merely to make unit tests pass.
         fixtures=[path.read_bytes() for path in sorted(INBOX.glob('dot-unified-*.json'))]
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
+        fixtures.append(g.canonical(logo_envelope()))
         for raw in fixtures:
             x=g.decode(raw)
             motor=x['pedido']['motor']
