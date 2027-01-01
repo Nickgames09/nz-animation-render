@@ -67,7 +67,8 @@
             "reel-skills-code-live-split",
             "reel-skills-kinetic-black",
             "reel-skills-map-route",
-            "reel-skills-logo-reveal"
+            "reel-skills-logo-reveal",
+            "reel-skills-math-manim"
           ]
         },
         "modo": {
@@ -775,6 +776,70 @@
                 "maximum": 99,
                 "not": {
                   "const": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base",
+                  "altura",
+                  "inclinacao"
+                ],
+                "properties": {
+                  "base": {
+                    "type": "integer",
+                    "minimum": 350,
+                    "maximum": 390
+                  },
+                  "altura": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 270
+                  },
+                  "inclinacao": {
+                    "type": "integer",
+                    "minimum": 120,
+                    "maximum": 145
+                  }
                 }
               }
             }
