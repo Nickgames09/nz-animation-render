@@ -1,0 +1,81 @@
+name: NZ native Roblox — galeria V3 60fps final
+on:
+  push:
+    branches: [test/dot-native-roblox-gallery-v3-60fps-20261231]
+    paths: ['engines/claude-roblox-gallery/.render-v3-once']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    defaults:
+      run:
+        working-directory: engines/claude-roblox-gallery
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run only the previously audited free runner setup
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe; google-chrome --version
+      - name: Restore exact existing native lock, without install scripts or browser downloads
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify pin, tests and exact native style kit
+        run: |
+          set -euo pipefail
+          exec > >(tee out/preflight.log) 2>&1
+          curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o upstream-template.html
+          node --test timeline.test.mjs motion-proxy.test.mjs
+          node --check scene.mjs
+          node --check render.mjs
+          python -m py_compile qa.py
+          node prepare.mjs
+          python - <<'PY'
+          import pathlib,re
+          s=pathlib.Path('scene.html').read_text()
+          m=re.search(r'<script type="module">(.*?)</script>',s,re.S)
+          assert m
+          pathlib.Path('assembled-check.mjs').write_text(m[1])
+          PY
+          node --check assembled-check.mjs
+      - name: Render 900 native independent f/60 states and actual rig QA
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome)" node render.mjs out 2>&1 | tee out/render.log
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out'); fs=sorted((p/'frames').glob('f*.jpg'))
+          assert len(fs)==900 and [x.name for x in fs]==[f'f{i:04d}.jpg' for i in range(900)]
+          assert len(set(hashlib.sha256(x.read_bytes()).hexdigest() for x in fs))==900
+          rows=json.loads((p/'motion.json').read_text());assert len(rows)==900 and rows[-1]['solved']
+          assert all(abs(r['t']-i/60)<1e-10 for i,r in enumerate(rows))
+          PY
+      - name: Encode silent BT709 60fps and gate decoded frames, PTS and motion
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 22 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/galeria.mp4
+          ffmpeg -v error -y -i out/galeria.mp4 -vf 'fps=1,scale=216:384,tile=5x3' -frames:v 1 out/contact.jpg
+          python3 qa.py out/galeria.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-roblox-gallery-v3-60fps
+          path: |
+            engines/claude-roblox-gallery/out/*.mp4
+            engines/claude-roblox-gallery/out/*.jpg
+            engines/claude-roblox-gallery/out/*.json
+            engines/claude-roblox-gallery/out/*.log
+          retention-days: 7
+          if-no-files-found: warn
