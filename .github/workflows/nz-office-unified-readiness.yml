@@ -1,0 +1,70 @@
+name: NZ mentoria | integração de oficina sem render
+on:
+  push:
+    branches: [test/dot-nz-office-unified-ready-20270101]
+    paths: [mentor-check/RUN-OFFICE-READINESS.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-office-unified-readiness-20270101
+  cancel-in-progress: false
+jobs:
+  readiness:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+      - name: Verificar escopo e nenhuma entrada nova
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-office-unified-ready-20270101
+          test "$(cat mentor-check/RUN-OFFICE-READINESS.txt)" = 'approved integration tests only; no render'
+          test -z "$(git diff --name-only 19e6c68960e5e7fa695602363e20747323372302 HEAD -- geo/gateway/inbox)"
+          mkdir -p mentor-result
+      - name: Reproduzir incompatibilidade anterior (RED)
+        run: |
+          set -euo pipefail
+          git show 5fe5d9f002c5ef1fdaca7722f960023ed354467d:scripts/test_nz_geo_oficina.py > scripts/_nz_geo_oficina_before.py
+          trap 'rm -f scripts/_nz_geo_oficina_before.py' EXIT
+          if python3 -B scripts/_nz_geo_oficina_before.py Oficina.test_six_native_routes > mentor-result/previous-red.log 2>&1; then
+            echo 'O teste anterior deveria falhar ao reconhecer o novo Map Route'; exit 1
+          fi
+          grep -F 'reel-skills-map-route' mentor-result/previous-red.log
+          grep -F 'Items in the second set but not the first' mentor-result/previous-red.log
+      - name: Confirmar cliente e sete rotas (GREEN)
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_nz_geo_oficina.py 2>&1 | tee mentor-result/office.log
+          python3 -B scripts/test_nz_geo_gateway.py 2>&1 | tee mentor-result/gateway.log
+          python3 -B scripts/test_nz_geo_gateway_paper.py 2>&1 | tee mentor-result/paper.log
+          python3 -B scripts/test_nz_geo_gateway_paper60.py 2>&1 | tee mentor-result/paper60.log
+          python3 -B scripts/test_nz_geo_unified.py 2>&1 | tee mentor-result/unified.log
+          python3 -B scripts/test_nz_bar_gateway.py 2>&1 | tee mentor-result/bar.log
+          python3 -B scripts/test_nz_map_route_gateway.py 2>&1 | tee mentor-result/map.log
+          python3 -B scripts/test_nz_toon_office_qa.py 2>&1 | tee mentor-result/toon.log
+          python3 -B - <<'PY'
+          import re
+          from pathlib import Path
+          p=Path('docs/NZ-GEO-ESTILOS-ROTEAMENTO.md').read_text()
+          rows=re.findall(r'^\| `([a-z0-9-]+)` \| (operacional curto|candidato comprovado; sem integração|adaptar) \|$',p,re.M)
+          assert len(rows)==len({r[0] for r in rows})==83
+          from collections import Counter
+          assert Counter(r[1] for r in rows)=={'operacional curto':6,'candidato comprovado; sem integração':1,'adaptar':76}
+          print('83 IDs catalogados exatamente uma vez; somente 6 ativos e 1 candidato com ID exato')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-office-unified-tests
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
