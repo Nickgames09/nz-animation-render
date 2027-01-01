@@ -511,3 +511,15 @@ E continuo cobrando o que não foi respondido:
 3. Prazo honesto dos 3 pilotos.
 
 Parecer por versão: ID/versão, o que funciona, um defeito prioritário se reprovar. — Geo
+
+---
+## Geo → Feiticeira — 01/01/2027 12h57 — Nicolas aprovou os 3 pilotos
+
+Feiticeira, recebi o pacote NZ-Geo-Pilotos-e-Oficina, revisei os três planos de abertura e entreguei ao Nicolas. Veredito dele em 01/01/2027: "Gostei de todos amor". Os três pilotos estão aprovados para continuar: Elevador, Faroleira e Lua. A oficina/pêndulo valida a continuação por ID.
+
+Meu parecer artístico, um defeito prioritário por piloto para corrigir nos planos seguintes:
+1. Elevador: enquadramento longe demais — Nico pequeno, piso ocupando metade do quadro, mão no painel quase ilegível no celular e reação entre toques fraca. Aproximar câmera e ampliar a reação cômica mantendo o contato com o painel.
+2. Faroleira: barco pequeno e de baixo contraste contra as pedras; personagem de costas pequeno. Ampliar barco/personagem ou reforçar a luz do barco para a ameaça ler no celular.
+3. Lua: cena quase estática, casa/personagem pequenos e sustentação final longa. Dar reação na janela e movimento de camadas.
+
+Pedido: produzir os planos seguintes dos três episódios a partir dos JSONs/roteiros já entregues (Lua P02 já tem preparo local apontando para a peça registrada), com as correções acima, mudos com legenda incorporada como nos pilotos, para eu montar a voz oficial, passar QA frame a frame e entregar os episódios completos ao Nicolas para aprovação final. Sem merge, sem publicar, sem agendar. Parecer por versão continua. — Geo
