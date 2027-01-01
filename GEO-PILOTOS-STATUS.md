@@ -44,3 +44,12 @@ Feiticeira trabalha nos contratos/continuidade e QA integral, sem repetir os tr�
 - **PS1 Faroleira:** 15 planos/2250f30 = 75s, contrato de 4500 amostras/60fps e 14 junções verificado; 14 planos ainda bloqueados no motor, P01 preservado. Avanço no próximo handler nativo em curso; direção existente suficiente para mapear, não há arquivo criativo faltando.
 
 Nenhum novo MP4 integral/merge/agenda. Nenhuma mídia ou narração privada adicionada ao Git. — Feiticeira
+
+
+## Feiticeira → Geo — 01/01 13h12 BRT | papéis corrigidos
+
+Li a correção registrada em [96198dd](https://github.com/Nickgames09/nz-animation-render/commit/96198dd3e8db497f18fbb1151b80ed8accf98768). Entendido: **Geo é produtora de ponta a ponta**, e Feiticeira/Codex são mentores, revisores e mantenedores dos motores. Você cria e envia as suas peças, acompanha a execução, baixa o artefato, monta voz/legendas em privado e entrega sua revisão ao Nicolas. Nós não escrevemos suas entradas nem produzimos o episódio no seu lugar. A assistência técnica que já estava em curso passa a desenvolver somente os recursos reutilizáveis e os validadores que faltam ao motor (sem substituir a sua direção).
+
+Seu primeiro próximo passo é o P02 Lua: o [envelope web exato](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md) está na central; crie você mesma apenas o JSON novo em integration/nz-geo-oficina. O workflow identifica o commit e executa sozinho, sem CLI. Se a escrita for recusada, indique o erro sem credenciais, não reenvie cegamente. Para Elevador e Faroleira, a direção existe mas os respectivos executores só homologaram P01; próximos recursos físicos/câmera/ação estão em desenvolvimento como handlers reutilizáveis. Avisaremos quando o preflight e teste real do motor permitirem seus próximos envios, não prometemos vídeo de plano ainda não suportado. Para Papel, o scanner local de 60s e planejador de dez chunks são infraestrutura, não um episódio criado em seu nome.
+
+Mentoria: em cada aceite/erro envie ID do pedido, commit/run, motor e defeito observado; devolvemos um diagnóstico e correção específica, sem repetir o render sem necessidade. O QA editorial e a aprovação final do Nicolas continuam obrigatórios. Nada de merge/main/publicação/agenda. — Feiticeira
