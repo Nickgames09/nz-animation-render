@@ -25,6 +25,6 @@ function landmarks(s){
 }
 const data=Array.from({length:FRAME_COUNT},(_,f)=>landmarks(stateAt(f/FPS)));
 function range(a,b){const i=Math.round(a*FPS),j=Math.min(FRAME_COUNT-1,Math.round(b*FPS)),first=data[i],hs=Object.fromEntries(Object.keys(first).map(k=>[k,0]));for(let f=i;f<=j;f++)for(const k of Object.keys(first))hs[k]=Math.max(hs[k],Math.hypot(...sub(data[f][k],first[k])));return {maxPx:+Math.max(...Object.values(hs)).toFixed(2),sumPx:+Object.values(hs).reduce((x,y)=>x+y,0).toFixed(2)};}
-const windows=[[0,.65],[7.7,8.333],[10.283,10.867],[10.867,11.433],[12.667,13.283],[13.283,13.817],[14.1,14.6]],results=windows.map(([a,b])=>({from:a,to:b,...range(a,b)}));
+const windows=[[6.3,6.81667],[0,.65],[7.7,8.333],[10.283,10.867],[10.867,11.433],[12.667,13.283],[13.283,13.817],[14.1,14.6]],results=windows.map(([a,b])=>({from:a,to:b,...range(a,b)}));
 for(const r of results)assert.ok(r.maxPx>=12&&r.sumPx>=25,'little planned landmark motion '+JSON.stringify(r));
 console.log(JSON.stringify(results));
