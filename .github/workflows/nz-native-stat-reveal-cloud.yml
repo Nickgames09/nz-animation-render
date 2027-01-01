@@ -1,0 +1,85 @@
+name: NZ native Stat Reveal — Contar é agrupar 60fps
+on:
+  push:
+    branches: [test/dot-native-stat-reveal-cloud-20270101]
+    paths: [engines/reel-stat-reveal-cloud/.render-once]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    defaults:
+      run:
+        working-directory: engines/reel-stat-reveal-cloud
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /engines/reel-stat-reveal-cloud/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installed Chrome and conditionally authorized FFmpeg
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg; command -v ffprobe
+      - name: Verify exact native kit/style and recovered manual route, existing runtime
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/satyaxbt/reel-skills/abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          runtime=https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a
+          curl -fsSL "$base/LICENSE" -o LICENSE-upstream.txt
+          curl -fsSL "$base/kit/story-kit.js" -o story-kit.js
+          curl -fsSL "$base/styles/data-and-charts/stat-reveal/story.js" -o native-story.js
+          curl -fsSL "$runtime/kit/package.json" -o package.json
+          curl -fsSL "$runtime/kit/package-lock.json" -o package-lock.json
+          test "$(git hash-object LICENSE-upstream.txt)" = bb58862b3ee49d80d51ec8b054cbd23a9f619087
+          test "$(git hash-object story-kit.js)" = 46bb1c28b030a2e64519baba570974a88b7042e7
+          test "$(git hash-object native-story.js)" = 88659b3b751fd8e900ab2f64ebc2ff8122c531d3
+          test "$(git hash-object package.json)" = baff2aaf783c9781f01fc330210eba260af616d9
+          test "$(git hash-object package-lock.json)" = 0f5504a0218bc70074cc3972368cebf1f3eb6447
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p out
+          cp LICENSE-upstream.txt out/
+          node test.cjs | tee out/preflight.json
+          node prepare.mjs
+          node --check assembled.js; node --check render.mjs
+      - name: Verify manual native deterministic seeks and 576 physical poses
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          CHROME="$(command -v google-chrome)" node render.mjs 2>&1 | tee out/render.log
+          echo "render_seconds=$(( $(date +%s) - start ))" > out/time.log
+      - name: Strict decoded cadence, BT709, item ROI, black and freeze
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.png -vf "scale=720:1280:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 19 -maxrate 2800k -bufsize 5600k -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4
+          ffprobe -v error -show_streams -show_format -of json out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4 > out/ffprobe.json
+          ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4 >out/pts.json
+          ffmpeg -v error -i out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4 -an -f framemd5 out/decoded.md5
+          ffmpeg -v error -y -i out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4 -vf "fps=1,scale=180:320,tile=5x2" -frames:v 1 out/contact.jpg
+          ffmpeg -hide_banner -i out/NZ-Contar-Agrupar-Stat-Reveal-Cloud.mp4 -vf "scale=180:320,freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10:pic_th=0.98" -an -f null - 2>out/quality.log
+          python3 qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-native-stat-reveal-cloud
+          path: |
+            engines/reel-stat-reveal-cloud/out/*.mp4
+            engines/reel-stat-reveal-cloud/out/*.png
+            engines/reel-stat-reveal-cloud/out/*.jpg
+            engines/reel-stat-reveal-cloud/out/*.json
+            engines/reel-stat-reveal-cloud/out/*.log
+            engines/reel-stat-reveal-cloud/out/*.txt
+            engines/reel-stat-reveal-cloud/out/*.md5
+          retention-days: 3
+          if-no-files-found: warn
