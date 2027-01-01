@@ -12,7 +12,7 @@ O modo terminal é opcional: use Python 3.11 ou superior, Git e um checkout limp
 | Roundfolk e Corpo por Dentro | Validar ou renderizar uma prova |
 | Papel/Lua | Validar o roteiro. Gerar um piloto de um plano elegível da peça já registrada |
 | PS1 e Roblox | Validar a proposta. O render desses pilotos tem rota própria |
-| Bar Race, Line Graph, Timeline Rail, Versus, Code Live Split, Kinetic Black e Map Route | Validar, usar `check` ou renderizar uma prova (Map Route candidato nesta revisão) |
+| Bar Race, Line Graph, Timeline Rail, Versus, Code Live Split, Kinetic Black, Map Route e Logo Reveal | Validar, usar `check` ou renderizar uma prova (Map Route e Logo Reveal candidatos nesta revisão) |
 
 Para uma peça nova, use o formato do motor, um ID inédito e um nome de peça exclusivo. O comando abaixo só cria o pedido local.
 
@@ -76,3 +76,7 @@ Confira a cópia original antes de editar. O cliente confere o pedido e o commit
 Esta é uma revisão candidata, não altera a oficina em uso. A Geo pode escrever seu próprio JSON schema 3 direto pela interface web do GitHub, sem Python, gh ou instalação. Confira antes o ID e o arquivo, depois adicione apenas `geo/gateway/inbox/<id>.json` à branch de produção de revisão com um único commit. A interface Actions mostra o run associado ao commit; baixe o ZIP do recibo e confira localmente antes de editar. Nunca envie voz ou arquivo privado ao Git público. Se não houver permissão de escrita, registre a mensagem de erro, sem credencial. 
 
 [Mapa de encaminhamento dos 83 estilos](NZ-GEO-ESTILOS-ROTEAMENTO.md): separar disponibilidade de prova, adaptação declarativa e render de episódio. Não executar templates arbitrários nem marcar estilo disponível enquanto seu contrato de entrada e prova nativa não passarem.
+
+### Logo Reveal (candidato)
+
+Entrada fechada `reel-skills-logo-reveal`: 540 quadros a 60 FPS (9s), emblema fictício, formas `petala`/`compacta`, paletas `oceano`/`aurora`/`ambar`, número inteiro 1–99 exceto 4. Escolher nova combinação forma/paleta; mudar número apenas não conta como originalidade. Não enviar logomarca de terceiro, textos livres, imagens, URLs, áudio ou arquivos privados. A rota específica usa o Canvas original, não o renderer padrão de 576 quadros. Validar primeiro, continuar pelo schema 3 e receber recibo/MP4 mudo com QA. Nada habilitado na oficina atual até revisão Geo e aceite de Nicolas.
