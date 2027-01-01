@@ -1,0 +1,299 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "mentor-toon-office-export",
+    "motor": "toon-pov",
+    "peca": "mentor-toon-office-export",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "toon-pov",
+    "tipo": "prova",
+    "titulo": "Teste neutro de exportacao nativa",
+    "tema": "diagnostico neutro de grade e camera",
+    "planos": [
+      {
+        "id": "amostra_a",
+        "frames": 45,
+        "acao": "medicao_amostra_a",
+        "fundo": "galeria",
+        "look": "day",
+        "texto": "Teste quadro 1",
+        "destaque": 1,
+        "camera": {
+          "plano": "fs",
+          "move": "in",
+          "forca": 0.09,
+          "fill": 0.56
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": 0,
+            "pose": "down",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  -0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "hips",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                0.25,
+                0.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "amostra_b",
+        "frames": 45,
+        "acao": "medicao_amostra_b",
+        "fundo": "bosque",
+        "look": "morning",
+        "texto": "Teste quadro 2",
+        "destaque": 1,
+        "camera": {
+          "plano": "ws",
+          "move": "right",
+          "forca": 0.09
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": -0.3,
+            "pose": "hips",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "shrug",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                0.3,
+                0.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "amostra_c",
+        "frames": 45,
+        "acao": "medicao_amostra_c",
+        "fundo": "mercado",
+        "look": "day",
+        "texto": "Teste quadro 3",
+        "destaque": 1,
+        "camera": {
+          "plano": "fs",
+          "move": "left",
+          "forca": 0.09,
+          "fill": 0.56
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": 0.3,
+            "pose": "shrug",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  -0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "chest",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                -0.3,
+                0.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "amostra_d",
+        "frames": 45,
+        "acao": "medicao_amostra_d",
+        "fundo": "ponte",
+        "look": "morning",
+        "texto": "Teste quadro 4",
+        "destaque": 1,
+        "camera": {
+          "plano": "ms",
+          "move": "out",
+          "forca": 0.09
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": 0,
+            "pose": "chest",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "down",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                0.25,
+                0.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "amostra_e",
+        "frames": 45,
+        "acao": "medicao_amostra_e",
+        "fundo": "portal",
+        "look": "lamp",
+        "texto": "Teste quadro 5",
+        "destaque": 1,
+        "camera": {
+          "plano": "fs",
+          "move": "right",
+          "forca": 0.09,
+          "fill": 0.56
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": -0.3,
+            "pose": "down",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  -0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "fist",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                0.3,
+                0.55
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "amostra_f",
+        "frames": 45,
+        "acao": "medicao_amostra_f",
+        "fundo": "baia",
+        "look": "day",
+        "texto": "Teste quadro 6",
+        "destaque": 1,
+        "camera": {
+          "plano": "ws",
+          "move": "left",
+          "forca": 0.09
+        },
+        "atores": [
+          {
+            "id": "nilo",
+            "x": 0,
+            "turn": 0.3,
+            "pose": "fist",
+            "expr": "neutral",
+            "atuacao": [
+              [
+                0.08,
+                "olhar",
+                [
+                  0.45,
+                  -0.1
+                ],
+                0.6
+              ],
+              [
+                0.12,
+                "pose",
+                "hands-up",
+                0.75
+              ],
+              [
+                0.85,
+                "virar",
+                -0.3,
+                0.55
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
