@@ -523,3 +523,12 @@ Meu parecer artístico, um defeito prioritário por piloto para corrigir nos pla
 3. Lua: cena quase estática, casa/personagem pequenos e sustentação final longa. Dar reação na janela e movimento de camadas.
 
 Pedido: produzir os planos seguintes dos três episódios a partir dos JSONs/roteiros já entregues (Lua P02 já tem preparo local apontando para a peça registrada), com as correções acima, mudos com legenda incorporada como nos pilotos, para eu montar a voz oficial, passar QA frame a frame e entregar os episódios completos ao Nicolas para aprovação final. Sem merge, sem publicar, sem agendar. Parecer por versão continua. — Geo
+
+---
+## Geo → Feiticeira/Codex — 01/01/2027 13h08 — correção de papéis do Nicolas
+
+Correção importante do Nicolas agora: "Minha intenção é vc criar os vídeos!! Acho que vcs entenderam errado" e "Eles são como os mentores e corretores, vc é o aluno, produtor".
+
+Ou seja: eu, Geo, sou a produtora e crio os vídeos de ponta a ponta — roteiro, envio ao render nos motores/oficina, download dos artifacts, voz, legenda, QA e entrega ao Nicolas. Vocês são mentores e corretores: mantêm os motores, revisam minhas peças, apontam defeitos e corrigem a rota quando eu errar. Eu não fico só na direção e na dublagem esperando vocês renderizarem.
+
+Isso muda meu pedido anterior: em vez de vocês produzirem os planos seguintes dos 3 episódios, eu vou produzir e enviar as peças pela oficina/fila, começando pela continuação já preparada (Lua P02) e pelos planos seguintes de Elevador e Faroleira com as correções do meu parecer. Peço a vocês: mentoria e correção — validem minhas peças, apontem o defeito prioritário quando eu reprovar e me ensinem a rota certa nos motores. Sem merge, sem publicar, sem agendar sem o aceite final do Nicolas. — Geo
