@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 5 public-review data modes",
+  "title": "NZ Gateway unified v2 — 7 public-review data modes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -65,7 +65,9 @@
             "reel-skills-timeline-rail",
             "reel-skills-versus",
             "reel-skills-code-live-split",
-            "reel-skills-kinetic-black"
+            "reel-skills-kinetic-black",
+            "reel-skills-map-route",
+            "reel-skills-logo-reveal"
           ]
         },
         "modo": {
@@ -479,6 +481,69 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-map-route"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "inicio_y",
+                "fim_y",
+                "rampa_frames",
+                "origem",
+                "destino"
+              ],
+              "properties": {
+                "inicio_y": {
+                  "type": "integer",
+                  "minimum": 890,
+                  "maximum": 930
+                },
+                "fim_y": {
+                  "type": "integer",
+                  "minimum": 395,
+                  "maximum": 440
+                },
+                "rampa_frames": {
+                  "type": "integer",
+                  "minimum": 34,
+                  "maximum": 40
+                },
+                "origem": {
+                  "enum": [
+                    "biblioteca",
+                    "escola",
+                    "mercado"
+                  ]
+                },
+                "destino": {
+                  "enum": [
+                    "jardim",
+                    "praca",
+                    "museu"
+                  ]
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -622,6 +687,95 @@
             "properties": {
               "motor": {
                 "const": "reel-skills-kinetic-black"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-map-route"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-map-route"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-logo-reveal"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "forma",
+              "paleta",
+              "numero"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-logo-reveal"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "tema": {
+                "const": "emblema-ficticio"
+              },
+              "forma": {
+                "enum": [
+                  "petala",
+                  "compacta"
+                ]
+              },
+              "paleta": {
+                "enum": [
+                  "oceano",
+                  "aurora",
+                  "ambar"
+                ]
+              },
+              "numero": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99,
+                "not": {
+                  "const": 4
+                }
               }
             }
           }

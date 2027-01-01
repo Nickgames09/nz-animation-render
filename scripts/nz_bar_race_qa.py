@@ -5,7 +5,7 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
  frames=540 if a.motor=='reel-skills-kinetic-black' else 576
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)
@@ -42,6 +42,21 @@ def main():
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
    require(changed==575)
    roi.append(dict(radius=radius,pixels=len(ids),changed=changed,near=near_roi,pairs=575))
+ map_roi=None
+ if a.motor=='reel-skills-map-route':
+  from nz_geo_unified import require_render
+  require_render(r)
+  map_roi={}
+  # Exact Map Route V3 historical decoded ROI gate: map changed every pair.
+  for key,(x0,y0,x1,y1) in {'global':(0,0,180,320),'map':(18,70,162,206),'wheel':(18,220,70,275)}.items():
+   ids=[y*180+x for y in range(y0,y1) for x in range(x0,x1)]
+   changed=near_roi=0
+   for i in range(1,frames):
+    a0=(i-1)*n;b0=i*n
+    d=[abs(raw[a0+j]-raw[b0+j]) for j in ids]
+    changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
+   map_roi[key]={'changed':changed,'near':near_roi,'pairs':frames-1}
+  require(map_roi['map']['changed']==575)
  output_roi=None
  if a.motor=='reel-skills-code-live-split':
   # Top drawing panel only: excludes editor, caption and application progress.
@@ -73,6 +88,7 @@ def main():
   require(min(path)>=8 and min(endpoint)>=1)
   kinetic_roi={'physical_path_min':min(path),'physical_path_median':statistics.median(path),'full_state_endpoint_min':min(endpoint),'full_state_endpoint_median':statistics.median(endpoint)}
  qa=dict(width=720,height=1280,frames=frames,unique=frames,fps=60,pts_maxerror=error,near=near,pairs=frames-1,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
+ if map_roi is not None:qa.update(map_roi=map_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if kinetic_roi is not None:qa.update(kinetic_roi=kinetic_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  subprocess.run(['ffmpeg','-v','error','-i',str(v),'-vf','fps=2,scale=180:320,tile=6x4','-frames:v','1',str(o/'folha.jpg')],check=True)
  (o/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
