@@ -1,5 +1,5 @@
 """Experimental code-only Bar Race adapter: preparation, never publication/render."""
-import argparse, hashlib,json,re,sys,subprocess,tempfile,zipfile
+import argparse, hashlib,json,re,sys,subprocess,tempfile,zipfile,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -94,6 +94,14 @@ def stage(x,root,out):
   (dest/'story.js').write_text(source)
  return rec
 
+def materialize_kit(kit,src,brief):
+ # Called only after verified pin, allowlist, all hashes and state check.
+ dest=kit/'nz';dest.mkdir()
+ shutil.copyfile(kit/'template/index.html',dest/'index.html')
+ shutil.copyfile(kit/'LICENSE',dest/'LICENSE')
+ (dest/'story.js').write_bytes(src)
+ (dest/'brief.js').write_text('globalThis.STORY = '+json.dumps(json.loads(brief),ensure_ascii=False)+';\n')
+
 def check_kit(kit,archive,stage,receipt):
  # archive only offline local regression; workflow uses verified Git checkout and exact allowlist.
  r=json.loads(receipt.read_bytes());require(r['motor']==MOTOR and r['estado']=='bar_ready' and r['operacao'] in {'check','render'})
@@ -112,12 +120,7 @@ def check_kit(kit,archive,stage,receipt):
  rank=next(l.strip() for l in native.splitlines() if l.startswith('  const rank = '));require(rank in src.decode())
  cp=subprocess.run(['node',str(ROOT/'engines/reel/bar-race-gateway/check.cjs'),str(stage/'story.js'),str(stage/'brief.json')],capture_output=True,text=True,timeout=15)
  require(cp.returncode==0);checks=json.loads(cp.stdout)
- if kit:
-  dest=kit/'nz';dest.mkdir()
-  shutil.copyfile(kit/'template/index.html',dest/'index.html')
-  shutil.copyfile(kit/'LICENSE',dest/'LICENSE')
-  (dest/'story.js').write_bytes(src)
-  (dest/'brief.js').write_text('globalThis.STORY = '+json.dumps(json.loads(brief),ensure_ascii=False)+';\n')
+ if kit:materialize_kit(kit,src,brief)
  r.update(estado='state_checked',check_nativo_estados=checks,kit_lock='PASS',kit_checkout=bool(kit),render_executado=False)
  receipt.write_bytes(canonical(r))
  return checks
