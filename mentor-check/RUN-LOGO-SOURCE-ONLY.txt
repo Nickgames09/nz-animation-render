@@ -1,0 +1,1 @@
+diagnostic source only; preserve gate stderr; no encode
