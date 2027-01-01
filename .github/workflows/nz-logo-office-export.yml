@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$RUNNER_OS" = Linux
-          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-office-check-20270101
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-office-export-20270101
           test "$(cat mentor-check/RUN-LOGO-EXPORT.txt)" = 'approved generic Logo native export proof'
           mkdir -p mentor-result
       - uses: actions/setup-node@v4
