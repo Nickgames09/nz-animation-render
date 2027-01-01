@@ -1,0 +1,89 @@
+name: NZ standard runner browser trust metadata only
+on:
+  push:
+    branches: [test/dot-toon-browser-trust-diagnostic-20261231]
+    paths: ['pipeline/physics/toon-pov/provisioned-chrome/RUN-BROWSER-TRUST-DIAGNOSTIC.txt']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Fixed browser metadata only (no checkout, launch or installation)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runner-browser-diagnostic
+          (
+            #!/usr/bin/env bash
+            # Proposal only. Read-only metadata for a fixed standard Ubuntu runner; never execute/modify/install a browser.
+            set -u
+            export LC_ALL=C
+            export PATH=/usr/bin:/bin
+            fixed=(
+             /opt/google/chrome/chrome
+             /opt/google/chrome/google-chrome
+             /usr/bin/google-chrome
+             /usr/bin/google-chrome-stable
+             /etc/alternatives/google-chrome
+             /usr/bin/chromium
+             /usr/bin/chromium-browser
+             /usr/local/share/chromium/chrome-linux/chrome
+            )
+            payloads=(/opt/google/chrome/chrome /usr/local/share/chromium/chrome-linux/chrome)
+            printf 'Fixed browser metadata (no launch)\n'
+            printf 'image_os=%s image_version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            for p in "${fixed[@]}"; do
+             printf '\nPATH %s\n' "$p"
+             if [[ ! -e "$p" && ! -L "$p" ]]; then printf 'absent\n';continue;fi
+             /usr/bin/stat -c 'lstat uid=%u gid=%g mode=%a type=%F' -- "$p" || true
+             /usr/bin/stat -Lc 'follow uid=%u gid=%g mode=%a type=%F' -- "$p" || true
+             /usr/bin/realpath -e -- "$p" || true
+            done
+            printf '\nInstalled package metadata (no installation)\n'
+            for name in google-chrome-stable chromium chromium-browser;do
+             /usr/bin/dpkg-query -W -f='${Package}\t${Version}\t${Status}\n' "$name" 2>/dev/null || printf '%s not in dpkg database\n' "$name"
+            done
+            printf '\nDirect documented payload trust check\n'
+            for bin in "${payloads[@]}";do
+             printf '\nPAYLOAD %s\n' "$bin"
+             if [[ ! -f "$bin" || -L "$bin" ]];then printf 'blocked: missing regular direct payload\n';continue;fi
+             real=$(/usr/bin/realpath -e -- "$bin") || { printf 'blocked: unresolved\n';continue; }
+             if [[ "$real" != "$bin" ]];then printf 'blocked: canonical direct path differs\n';continue;fi
+             # Inspect only the exact two fixed payloads, never an arbitrary symlink target.
+             header=$(/usr/bin/od -An -tx1 -N4 -- "$bin" | /usr/bin/tr -d '[:space:]')
+             printf 'ELF header %s\n' "$header"
+             if [[ -x "$bin" ]];then printf 'executable=yes\n';else printf 'executable=no\n';fi
+             /usr/bin/dpkg-query -S "$bin" 2>/dev/null || printf 'not dpkg-owned (official archive path may be expected)\n'
+             trust=1
+             [[ "$header" == 7f454c46 && -x "$bin" ]] || trust=0
+             entry="$bin"
+             while :;do
+              info=$(/usr/bin/stat -Lc '%u %g %a %F' -- "$entry") || { trust=0;break; }
+              canon=$(/usr/bin/realpath -e -- "$entry") || { trust=0;break; }
+              printf 'CHAIN %s canonical=%s => %s\n' "$entry" "$canon" "$info"
+              [[ "$canon" == "$entry" ]] || trust=0
+              read -r uid gid mode type <<< "$info"
+              if [[ "$uid" != 0 || ! "$mode" =~ ^[0-7]{3,4}$ ]];then trust=0
+              elif (( (8#$mode & 022) != 0 ));then trust=0
+              fi
+              if [[ "$entry" == "$bin" ]];then [[ "$type" == 'regular file' ]] || trust=0
+              else [[ "$type" == 'directory' ]] || trust=0;fi
+              [[ "$entry" == '/' ]] && break
+              entry=$(/usr/bin/dirname -- "$entry")
+             done
+             if (( trust ));then
+              printf 'TRUST CANDIDATE (metadata only; no native check)\n'
+              /usr/bin/sha256sum -- "$bin"
+             else printf 'BLOCKED: payload or immutable parent-chain predicate failed\n';fi
+            done
+          ) | tee runner-browser-diagnostic/metadata.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runner-browser-trust-metadata
+          path: runner-browser-diagnostic/metadata.txt
+          retention-days: 7
+          if-no-files-found: warn
