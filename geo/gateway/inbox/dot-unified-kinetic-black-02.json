@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-unified-kinetic-black-02",
+    "peca": "dot-unified-pendulo-02",
+    "motor": "reel-skills-kinetic-black",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-kinetic-black",
+    "tipo": "prova",
+    "fps": 60,
+    "parametros": {
+      "angle0": 0.54,
+      "damping": 0.1,
+      "length": 410
+    }
+  },
+  "origem_sha256": "0503a7bbf84cfcd2521faad9fa887ccfc3f79cd259ec58a923b8402dacad010a"
+}
