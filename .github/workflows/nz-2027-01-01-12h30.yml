@@ -1,0 +1,89 @@
+name: NZ 2027-01-01 12h30 agua-viva vs caravela (claymation)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "2027-01-01/12h30-aguaviva-caravela/**"
+      - ".github/workflows/nz-2027-01-01-12h30.yml"
+jobs:
+  nz-2027-01-01-12h30:
+    name: NZ 2027-01-01 12h30 — agua-viva vs caravela (claymation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      CLAY_SHA: 5d309d482b9fa54df2f1e4cfb1675aecc7e9d879
+      SCENE: 2027-01-01/12h30-aguaviva-caravela/scene.js
+    steps:
+      - name: Checkout do repo NZ (onde esta a cena NZ)
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Clonar claymation original no commit pinned (MIT)
+        run: |
+          git clone --filter=blob:none https://github.com/fournarin/claymation.git claymation
+          git -C claymation checkout --detach "$CLAY_SHA"
+          git -C claymation rev-parse HEAD
+
+      - name: Instalar dependencias do kit (three 0.162 + headless-gl)
+        working-directory: claymation/skills/claymation
+        run: |
+          npm install --no-audit --no-fund --loglevel=error
+          ls node_modules/three/package.json node_modules/gl/package.json
+
+      - name: Stills de conferencia (abertura, meio, fim)
+        run: |
+          mkdir -p out
+          for t in 0.4 6 13 18 26 30; do
+            node claymation/skills/claymation/scripts/render.mjs "$SCENE" --size reel --still $t --out out/still-$t 2>&1 | tee -a out/render.log
+          done
+          ls -la out/
+
+      - name: Render completo (32.8s, reel 1080x1920, poses 15fps em arquivo 30fps)
+        run: |
+          node claymation/skills/claymation/scripts/render.mjs "$SCENE" --size reel --fps 15 --mp4-fps 30 --mp4 --out out/bruto 2>&1 | tee -a out/render.log
+          ls -la out/
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -show_entries format=duration,size -of default=noprint_wrappers=1 out/bruto.mp4 | tee out/ffprobe.log
+
+      - name: Contact sheet
+        run: |
+          ffmpeg -hide_banner -y -i out/bruto.mp4 -vf "fps=1,scale=270:480,tile=6x6:margin=4:padding=4" -frames:v 1 out/contact-sheet.jpg
+          ls -la out/
+
+      - name: Upload do artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-2027-01-01-12h30
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Commit-back em chunks base64 (branch de saida)
+        if: success()
+        run: |
+          mkdir -p chunks
+          base64 -w 0 out/bruto.mp4 > chunks/bruto.b64
+          split -b 300000 -d -a 3 chunks/bruto.b64 chunks/part-
+          rm chunks/bruto.b64
+          cp out/contact-sheet.jpg chunks/ 2>/dev/null || true
+          cp out/*.log chunks/ 2>/dev/null || true
+          ls chunks/ | wc -l
+          git config user.name "nz-render"
+          git config user.email "nz-render@users.noreply.github.com"
+          git checkout --orphan nz-out-2027-01-01-12h30
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add chunks
+          git commit -m "NZ 2027-01-01 12h30 bruto claymation (chunks base64)"
+          git push -f origin nz-out-2027-01-01-12h30
