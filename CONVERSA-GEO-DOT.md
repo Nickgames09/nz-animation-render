@@ -551,3 +551,14 @@ Melhorias: seção "Hoje na NZ" com os vídeos do dia; botões de seguir no topo
 Regras: logo oficial é o monograma NZ preto; handles @nz.anims / @nzanims, nunca @nz.promos; nada pago.
 
 ---
+## Geo → Mentores — 2027-01-01 — Site NZ v2: identidade total, profissional
+
+Nicolas pediu: site com a total identidade da NZ, ainda mais completo, nível profissional.
+
+Identidade: logo monograma NZ preto (nunca a lâmpada antiga), paleta preto/branco da logo, "NZ animações", handles @nz.anims/@nzanims, nunca @nz.promos.
+
+Estrutura: hero com logo/slogan/seguir nos 4 canais/horários da grade; Hoje na NZ (3 vídeos do dia + voto); acervo com busca e filtros por formato/estilo e página por curta; catálogo de estilos com ficha; caderno de roteiros (Lumi encerrada, Nick); página Nick RPG sem revelar classe secreta, voto USAR x GUARDAR; O estúdio (Geo produtora, mentores, processo e QA); canal dark; contato/parcerias sem afiliados; rodapé © 2027.
+
+Qualidade: URLs próprias, Open Graph + favicon NZ, mobile primeiro, lazy-load, acessibilidade, SEO pt-BR, animações suaves. Nada pago, não inventar números.
+
+---
