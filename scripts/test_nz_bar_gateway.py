@@ -2,7 +2,7 @@
 import copy,json,os,shutil,subprocess,sys,tempfile,unittest,hashlib
 from pathlib import Path
 from nz_geo_gateway import decode,canonical,history_gate,normalize_proposal
-from nz_bar_race_fixture import MOTOR
+from nz_bar_race_fixture import MOTOR, LOCK, materialize_kit
 ROOT=Path(__file__).resolve().parents[1]
 def req(n=1,op='check'):
  p={'motor':MOTOR,'tipo':'prova','fps':60,'tema':'sementes' if n==1 else 'pecas','series':[{'id':i,'valores':v} for i,v in zip(['manga','ceu','lilas','menta','coral'],[[200,500,850,1250,1680,2100,2550] if n==1 else [650,850,1200,1600,2100,2550,3200],[420,710,1040,1380,1720,2210,2650],[300,630,970,1450,1850,2300,2850],[530,780,1140,1480,1920,2400,2950],[180,440,790,1300,1800,2350,3100]])]}
@@ -59,6 +59,30 @@ class Integration(unittest.TestCase):
  def test_invalid_contract(self):
   a=req();a['peca']['series'][0]['valores'][1]=True;a['origem_sha256']=hashlib.sha256(canonical(a['peca'])).hexdigest();self.entry(a,False)
   a=req(2);a['operacao']='publicar';self.entry(a,False)
+ def test_materializes_verified_kit_copy_paths(self):
+  import zipfile
+  a=req();o,s,r=self.entry(a);self.check(o,s)
+  k=self.root/'kit-materialization-test';k.mkdir()
+  archive=os.environ.get('NZ_BAR_TEST_ARCHIVE')
+  if archive:
+   # Exact archived runtime files; verify every lock before testing the real copy helper.
+   with zipfile.ZipFile(archive) as z:
+    for path,h in LOCK.items():
+     b=z.read('source/reel-skills/'+path);self.assertEqual(hashlib.sha256(b).hexdigest(),h)
+     f=k/path;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b)
+  else:
+   # CI runs this preflight before fetching the real locked kit.
+   # Test copy helper with deterministic non-executable stand-ins; actual job then checks all hashes.
+   (k/'template').mkdir();(k/'template/index.html').write_text('synthetic inert template')
+   (k/'LICENSE').write_text('synthetic inert license')
+  src=(s/'story.js').read_bytes();brief=(s/'brief.json').read_bytes()
+  materialize_kit(k,src,brief)
+  d=k/'nz';self.assertEqual({f.name for f in d.iterdir()},{'index.html','LICENSE','story.js','brief.js'})
+  self.assertEqual((d/'index.html').read_bytes(),(k/'template/index.html').read_bytes())
+  self.assertEqual((d/'LICENSE').read_bytes(),(k/'LICENSE').read_bytes())
+  self.assertEqual((d/'story.js').read_bytes(),src)
+  self.assertEqual((d/'brief.js').read_text(),'globalThis.STORY = '+json.dumps(json.loads(brief),ensure_ascii=False)+';\n')
+  with self.assertRaises(FileExistsError):materialize_kit(k,src,brief)
  def test_invalid_history_reserves_id(self):
   # Duplicate stem different suffix is not a regular JSON; same filename would be edit.
   a=req(1);f=self.inbox/(a['pedido']['id']+'.json');f.write_text('bad json');self.git('add',str(f.relative_to(self.root)));self.git('commit','-qm','invalid fixture')
