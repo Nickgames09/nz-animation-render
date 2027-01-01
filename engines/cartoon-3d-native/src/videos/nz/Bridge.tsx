@@ -77,6 +77,7 @@ const Inner: React.FC<{ id: number; kit: Kit; probeOuter?: number; probeGPU?: bo
   ), [fx, on, isRendering]);
   const cam = camera as THREE.PerspectiveCamera;
   target.copy(world.update(id, f, cam, scene));
+  fx.ink.foregroundCard = world.actor.mesh;
   noInkFallback(world.root);
   // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
   const d = dofAt(f);

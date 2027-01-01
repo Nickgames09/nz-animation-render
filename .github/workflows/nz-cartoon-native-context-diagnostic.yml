@@ -1,7 +1,7 @@
-name: NZ Jardim | check original floor texture and independent WebGL contexts
+name: NZ Jardim | sleeve occlusion in two independent contexts
 on:
   push:
-    branches: ['test/codex-jardim-piso-estavel-20270101']
+    branches: ['test/codex-jardim-oclusao-20270101']
     paths: ['engines/cartoon-3d-native/.probe-once']
 permissions:
   contents: read
@@ -17,6 +17,8 @@ jobs:
         working-directory: engines/cartoon-3d-native
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check existing provisioned runtime (no new programs)
         shell: bash
         run: |
@@ -30,7 +32,7 @@ jobs:
           node probe-map.test.mjs | tee out-probe/map.json
           node test-pixel-regression.mjs
           node --check probe-render.mjs
-          sha256sum src/videos/nz/paint.ts src/videos/nz/Bridge.tsx src/probe-root.tsx probe-map.mjs probe-render.mjs pixel-diff.mjs > out-probe/source.sha256
+          sha256sum src/videos/nz/ink.ts arm-samples.mjs src/paving-proof.ts src/videos/nz/paint.ts src/videos/nz/Bridge.tsx src/probe-root.tsx probe-map.mjs probe-render.mjs pixel-diff.mjs > out-probe/source.sha256
       - name: Verify existing exact lock; no new library or lock resolution
         shell: bash
         run: |
@@ -46,11 +48,13 @@ jobs:
         run: |
           set -euo pipefail
           node probe-render.mjs out-probe 2>&1 | tee out-probe/probe.log
+          node --experimental-strip-types arm-probe.mjs out-probe | tee out-probe/sleeve.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nz-jardim-texture-two-contexts
+          name: nz-jardim-sleeve-two-contexts
           path: |
+            engines/cartoon-3d-native/out-probe/sleeve.json
             engines/cartoon-3d-native/out-probe/map.json
             engines/cartoon-3d-native/out-probe/lock-audit.json
             engines/cartoon-3d-native/out-probe/lock.sha256

@@ -95,6 +95,12 @@ const MASK_FRAG = /* glsl */ `
 uniform sampler2D tNormal;
 uniform sampler2D tDepth;
 uniform sampler2D tMainDepth;
+// Optional alpha-tested actor in the current shot. Test the actual sprite coverage,
+// not a rectangle or a global reduction of the main-depth rejection threshold.
+uniform sampler2D tForegroundCard;
+uniform mat4 viewToCard;
+uniform vec4 cardBounds;
+uniform float cardCutoff;
 uniform vec2 texel;
 uniform float cNear;
 uniform float cFar;
@@ -142,6 +148,25 @@ void main() {
   vec4 nc = textureLod(tNormal, vUv, 0.0);
   if (nc.a < 0.5) { gl_FragColor = vec4(0.0); return; }          // sky / empty: ink lives on the near object only
   float zc = dist(tDepth, vUv);
+
+  // A wheel can sit closer to the sleeve than the general depth bias. Shoot the
+  // camera ray through the actor's own local XY plane. Only the opaque foreground
+  // hides world ink. A knob in front of the hand still keeps its outline.
+  if (cardCutoff > 0.0) {
+    vec3 origin = viewToCard[3].xyz;
+    vec3 ray = mat3(viewToCard) * viewPos(vUv, 1.0);
+    if (abs(ray.z) > 1e-6) {
+      float zCard = -origin.z / ray.z;
+      if (zCard > 0.0 && zCard < zc - 0.0005) {
+        vec2 uvCard = (origin.xy + ray.xy * zCard - cardBounds.xy) * cardBounds.zw;
+        if (all(greaterThanEqual(uvCard, vec2(0.0))) && all(lessThanEqual(uvCard, vec2(1.0))) &&
+            textureLod(tForegroundCard, uvCard, 0.0).a >= cardCutoff) {
+          gl_FragColor = vec4(0.0);
+          return;
+        }
+      }
+    }
+  }
 
   // characters, cards etc. (not in the world buffer) in front of this pixel: no world ink over them
   if (useMain > 0.5) {
@@ -234,6 +259,8 @@ export class InkPass extends Pass {
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;
   private clearCol = new THREE.Color();
+  // The actor owns the mesh and texture. Other scenes keep their existing depth test.
+  foregroundCard: THREE.Mesh | null = null;
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, options: InkOptions = {}) {
     super("InkPass");
@@ -278,6 +305,8 @@ export class InkPass extends Pass {
     const texel = new THREE.Vector2(1, 1);
     this.maskMat = fs(MASK_FRAG, {
       tNormal: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, tMainDepth: { value: null },
+      tForegroundCard: { value: null }, viewToCard: { value: new THREE.Matrix4() },
+      cardBounds: { value: new THREE.Vector4() }, cardCutoff: { value: 0 },
       texel: { value: texel }, cNear: { value: 0.2 }, cFar: { value: 1500 }, p00: { value: 1 }, p11: { value: 1 },
       wNear: { value: o.widthNear }, wFar: { value: o.widthFar }, dNear: { value: o.distNear }, dFar: { value: o.distFar },
       creaseScale: { value: o.creaseScale }, depthLo: { value: o.depthLo }, depthHi: { value: o.depthHi },
@@ -346,6 +375,20 @@ export class InkPass extends Pass {
 
     // 2) edge mask
     const u = this.maskMat.uniforms, e = cam.projectionMatrix.elements;
+    const card = this.foregroundCard;
+    u.cardCutoff.value = 0;
+    u.tForegroundCard.value = null;
+    if (card?.visible && !Array.isArray(card.material)) {
+      const material = card.material as THREE.MeshLambertMaterial;
+      if (material.map && material.alphaTest > 0) {
+        if (!card.geometry.boundingBox) card.geometry.computeBoundingBox();
+        const { min, max } = card.geometry.boundingBox!;
+        (u.viewToCard.value as THREE.Matrix4).copy(card.matrixWorld).invert().multiply(cam.matrixWorld);
+        (u.cardBounds.value as THREE.Vector4).set(min.x, min.y, 1 / (max.x - min.x), 1 / (max.y - min.y));
+        u.tForegroundCard.value = material.map;
+        u.cardCutoff.value = material.alphaTest;
+      }
+    }
     u.cNear.value = cam.near; u.cFar.value = cam.far; u.p00.value = e[0]; u.p11.value = e[5];
     const fog = scene.fog as THREE.Fog | null;
     if (fog && (fog as THREE.Fog).isFog) { (u.fogRange.value as THREE.Vector2).set(fog.near, fog.far); (this.compMat.uniforms.fogColor.value as THREE.Color).copy(fog.color); }
