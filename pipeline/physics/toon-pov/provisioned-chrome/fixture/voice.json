@@ -1,0 +1,29 @@
+{
+  "duration": 2.2375,
+  "lines": [
+    {
+      "id": "fixture",
+      "text": "Teste visual neutro.",
+      "t0": 0.3,
+      "t1": 1.2375,
+      "words": [
+        {
+          "w": "Teste",
+          "t0": 0.3,
+          "t1": 0.6125
+        },
+        {
+          "w": "visual",
+          "t0": 0.6125,
+          "t1": 0.925
+        },
+        {
+          "w": "neutro.",
+          "t0": 0.925,
+          "t1": 1.2375
+        }
+      ]
+    }
+  ],
+  "estimated": true
+}
