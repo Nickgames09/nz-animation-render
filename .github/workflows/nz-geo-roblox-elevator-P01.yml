@@ -1,9 +1,9 @@
 name: NZ Roblox native • Geo elevator P01 pilot
 on:
   push:
-    branches: [test/dot-roblox-elevator-p01-20261231]
+    branches: [test/dot-roblox-elevator-panel-ik-20261231]
     # Intentionally dormant until root explicitly authorizes the run marker.
-    paths: ['engines/geo-roblox-elevator/RUN-P01.json']
+    paths: ['engines/geo-roblox-elevator/RUN-PANEL-SOLVER.txt']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,7 @@ jobs:
           import json,pathlib,hashlib
           d=json.loads(pathlib.Path('visual-plan.json').read_text());m=json.loads(pathlib.Path('RUN-P01.json').read_text())
           assert m=={'render_status':'pilot','plan_id':'P01','source_sha256':d['source']['json_sha256']}
+          assert pathlib.Path('RUN-PANEL-SOLVER.txt').read_text().strip()=='run approved generic panel solver QA'
           assert d['motor']=='roblox-nativo' and d['tipo']=='episodio-autonomia' and d['pilot']['start_frame']==0 and d['pilot']['end_frame']==150
           h=hashlib.sha256(json.dumps(d['pilot']['plan'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
           assert h==d['source']['plan_sha256']
@@ -74,6 +75,8 @@ jobs:
           assert max(x['plantDrift'] for x in m)<=.005
           assert max(x['contactError'] for x in m)<=.025 and max(x['housingPenetration'] for x in m)<=.015
           assert all(x['doorClosed'] and not any(x['panelLights']) for x in m)
+          pqa=m[0].get('panelContactPhysics');assert pqa and all(x.get('panelContactPhysics')==pqa for x in m)
+          assert pqa['frames']==150 and pqa['maxHousing']<=.015 and pqa['maxTip']<=.065 and pqa['maxContact']<=.025 and pqa['maxElbowStep']<=.075 and pqa['maxArmAngleStep']<=.15 and pqa['maxElbowAngleStep']<=.15
           onsets=[i for i,x in enumerate(m) if x['press'] and (i==0 or not m[i-1]['press'])]
           assert onsets==[15,34,53,72,91] and m[-1]['pressCompleted']==5 and m[-1]['pause']>.99
           hashes=[hashlib.sha256(f.read_bytes()).hexdigest() for f in frames]
@@ -90,22 +93,46 @@ jobs:
           pts=[float(x['best_effort_timestamp_time']) for x in json.loads((p/'pts.json').read_text())['frames']];assert len(pts)==150 and all(abs((b-a)-1/30)<.000002 for a,b in zip(pts,pts[1:]))
           v=json.loads(pathlib.Path('visual-plan.json').read_text());m=json.loads((p/'motion.json').read_text())
           rece={'schema':'nz-roblox-native-pilot-receipt/1','motor':v['motor'],'render_status':'pilot','template_git_blob':'b2cc58b0ddff32bf39087e473e6dd9e41be960e4','source_sha256':v['source']['json_sha256'],'source_plan_sha256':v['source']['plan_sha256'],'visual_sha256':hashlib.sha256(pathlib.Path('visual-plan.json').read_bytes()).hexdigest(),'global_interval':[0,150],'frames':150,'fps':30,'duration':5,'total_episode_frames':2250,'unsupported_plans':[q['id'] for q in v['intervals'] if q['status']!='supported_pilot'],'contacts':5,'max_contact_error':max(q['contactError'] for q in m),'max_planted_drift':max(q['plantDrift'] for q in m),'visual_QA':'PENDING','publication':False,'sound':False,'sha256':hashlib.sha256((p/'nz-geo-elevator-P01-pilot.mp4').read_bytes()).hexdigest()}
+          rece['panel_contact_physics']=m[0]['panelContactPhysics']
           (p/'receipt.json').write_text(json.dumps(rece,indent=2))
           PY
           ffmpeg -v error -y -i out/nz-geo-elevator-P01-pilot.mp4 -vf "fps=2,scale=216:384,tile=5x2" -frames:v 1 out/contact.jpg
           ffmpeg -hide_banner -i out/nz-geo-elevator-P01-pilot.mp4 -vf "freezedetect=n=-50dB:d=0.25,blackdetect=d=0.25:pix_th=0.10" -an -f null - 2>out/quality.log
           if grep -q black_start out/quality.log; then exit 1; fi
-          # The last moment is an explicit comic pause; report quiet holds for human review, do not inject jitter.
+          ffmpeg -v error -i out/nz-geo-elevator-P01-pilot.mp4 -f framemd5 out/decoded-frames.md5
+          python - <<'PY'
+          import json,pathlib,re
+          p=pathlib.Path('out');m=json.loads((p/'motion.json').read_text());pause=next((q['t'] for q in m if q['pause']>0),5.0)
+          hashes=[line.rsplit(',',1)[-1].strip() for line in (p/'decoded-frames.md5').read_text().splitlines() if line and not line.startswith('#')]
+          assert len(hashes)==150
+          log=(p/'quality.log').read_text();starts=[float(x) for x in re.findall(r'freeze_start: ([0-9.]+)',log)]
+          rec=json.loads((p/'receipt.json').read_text());rec['pixel_cadence']={'decoded_frames':len(hashes),'unique_decoded_frames':len(set(hashes)),'adjacent_equal':sum(a==b for a,b in zip(hashes,hashes[1:])),'freeze_before_comic_pause':sum(t<pause-1/30 for t in starts),'freeze_during_comic_pause':sum(t>=pause-1/30 for t in starts),'black_detected':'black_start' in log,'visual_QA':'PENDING_ARTISTIC'}
+          (p/'receipt.json').write_text(json.dumps(rec,indent=2))
+          # Stillness explicitly belonging to the existing comic pause is reported, not faked.
+          assert rec['pixel_cadence']['freeze_before_comic_pause']==0
+          PY
           rm -r out/frames
+      - name: Record aggregate geometry outcome (no raw motion or plan data)
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('out');p.mkdir(exist_ok=True)
+          motion=p/'motion.json';pre=p/'preflight.json'
+          rows=json.loads(motion.read_text()) if motion.exists() else []
+          state=json.loads(pre.read_text()) if pre.exists() else {}
+          out={'frames':len(rows),'gate_failures':len(state.get('failures',[])) if pre.exists() else None,'geometry_measured':motion.exists(),'max_housing':max((x['housingPenetration'] for x in rows),default=None),'max_tip':max((x['tipError'] for x in rows),default=None),'max_contact':max((x['contactError'] for x in rows),default=None),'publication':False}
+          (p/'preflight-summary.json').write_text(json.dumps(out,indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nz-geo-roblox-P01-pilot
           path: |
-            engines/geo-roblox-elevator/out/*.mp4
-            engines/geo-roblox-elevator/out/*.jpg
-            engines/geo-roblox-elevator/out/*.json
-            engines/geo-roblox-elevator/out/*.log
-            engines/geo-roblox-elevator/out/*.txt
+            engines/geo-roblox-elevator/out/nz-geo-elevator-P01-pilot.mp4
+            engines/geo-roblox-elevator/out/contact.jpg
+            engines/geo-roblox-elevator/out/receipt.json
+            engines/geo-roblox-elevator/out/quality.log
+            engines/geo-roblox-elevator/out/preflight-summary.json
           retention-days: 7
           if-no-files-found: warn

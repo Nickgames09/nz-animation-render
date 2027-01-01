@@ -17,4 +17,21 @@ kit=kit.replace('__DURATION__',String(tl.DURATION)).replace('__SPEC__','{}')
 .replace('samples: 4','samples: 2')
 .replace('</style>','html,body{width:720px;height:1280px} #root{transform:scale(.6666666666667);transform-origin:0 0}\n</style>');
 if(!kit.includes('makeKid')||!kit.includes('POSES')||!kit.includes('hopPath')||kit.includes('The floor is lava'))throw Error('Incomplete or copied example');
-fs.writeFileSync('scene.html',kit+'\n'+fs.readFileSync('scene.mjs','utf8')+'\n</script>\n</div>\n</body></html>\n');
+// Apply only the generic contact solver to the generated local HTML. Original scene/data remain untouched.
+const rawScene=fs.readFileSync('scene.mjs'),sceneBlob=createHash('sha1').update(Buffer.from('blob '+rawScene.length+'\0')).update(rawScene).digest('hex');
+if(sceneBlob!=='f1012bb28e50f391b9ddd1ccca4405015350ca7b')throw Error('Scene source pin differs; review solver wiring before rendering');
+const sceneSource=rawScene.toString('utf8'),begin='function reachTip(s){',end='function boundsOf(o,relative=null){';
+if(sceneSource.split(begin).length!==2||sceneSource.split(end).length!==2||sceneSource.indexOf(begin)>=sceneSource.indexOf(end))throw Error('Contact solver anchors differ');
+const wiring=`
+import { preparePanelContact } from './panel-contact-resolver-generic.mjs';
+let contactResolver;
+function reachTip(s){
+ contactResolver ??= preparePanelContact({THREE,states:Array.from({length:pilot.FRAME_COUNT},(_,i)=>pilot.stateAtFrame(pilot.START+i)),resetPose:groundNico,arm:n.armR,elbow:n.elbowR,tipLength:TIP,upperLength:.68,desiredTarget:k=>panel.localToWorld(V(0,3.38,k.tipZ)),contactTarget:k=>panel.localToWorld(V(0,3.38,k.buttonFaceZ)),measureHousing:armHousingPenetration});
+ return contactResolver.apply(s);
+}
+`;
+let sceneCode=sceneSource.slice(0,sceneSource.indexOf(begin))+wiring+sceneSource.slice(sceneSource.indexOf(end));
+const receiptAnchor='housingPenetration:armHousingPenetration(),pause:s.pause};';
+if(sceneCode.split(receiptAnchor).length!==2)throw Error('Contact receipt anchor differs');
+sceneCode=sceneCode.replace(receiptAnchor,'housingPenetration:armHousingPenetration(),pause:s.pause,panelContactPhysics:contactResolver.receipt};');
+fs.writeFileSync('scene.html',kit+'\n'+sceneCode+'\n</script>\n</div>\n</body></html>\n');
