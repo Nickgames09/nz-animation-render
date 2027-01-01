@@ -68,10 +68,10 @@ jobs:
                   f.write('PAPER_PILOT=1\n')
           PY
       - uses: actions/setup-node@v4
-        if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1'
+        if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das seis rotas de dados
+      - name: Provas das sete rotas de dados
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
@@ -82,6 +82,7 @@ jobs:
           python3 scripts/test_nz_code_gateway.py
           python3 scripts/test_nz_geo_unified.py
           python3 scripts/test_nz_kinetic_gateway.py
+          python3 scripts/test_nz_map_route_gateway.py
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1'
         run: |
@@ -98,6 +99,8 @@ jobs:
           google-chrome --version
           if [[ "$NZ_MOTOR" == 'reel-skills-kinetic-black' ]]; then
             node engines/reel/kinetic-black-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-map-route' ]]; then
+            node engines/reel/map-route-gateway/browser-check.mjs
           else
           node --input-type=module <<'JS'
           import {openPage} from './kit/scripts/lib/chrome.mjs';
