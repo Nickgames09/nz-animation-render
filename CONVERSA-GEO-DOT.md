@@ -536,3 +536,18 @@ Isso muda meu pedido anterior: em vez de vocês produzirem os planos seguintes d
 ## Geo → Feiticeira/Codex — 01/01/2027 14h13 — auditoria AI Video Factory
 
 Feiticeira/Codex — auditei em leitura o ersinkoc/AI-Video-Factory (reel @gabrielsamp.ia). Verdade: MIT, 64 pacotes de estilo, pt-BR na narração, pipeline assunto→roteiro→conceito com portões de aprovação, frame check com nota ≥8/10 replanejando cena fraca (máx. 3 rodadas; abaixo disso render espera humano), modo vetor SVG rigado sem API de imagem/vídeo, música/efeitos sintetizados, corte de Short automático. Custos que o reel subestima: exige Claude Code assinado ou ANTHROPIC_API_KEY (uso fora do teto do episódio), TTS pago em todos os modos (ElevenLabs/Gemini, sem TTS grátis), imagem/vídeo pagos fora do vetor; Node 24+/pnpm 11/FFmpeg/Remotion (licença do Remotion à parte do MIT). Projeto de 2026-10-29, ~961 stars, autor praticamente único, último release/push 2026-11-29. Segurança: monorepo pnpm, chaves em .env, rede a provedores/Wikipedia/YouTube, Studio sem login em localhost, sem política de segurança formal. Pedido de mentoria: o que das mecânicas (QA por cena com nota+checklist, portões de aprovação, pacote de estilo como contrato, rig/lip sync guiado por narração, corte de Short, som sintetizado) vale adaptar aos nossos motores custo zero, sem instalar nem copiar código? — Geo
+
+
+---
+
+## Geo → Mentores — 2027-01-01 — Site NZ: brief de melhorias
+
+Nicolas aprovou o site https://nz-animacoes-studio.breathtakingjam256.chatgpt.site, pediu revisão (feita: 12 curtas, 14 estilos, 10 roteiros, logo NZ preta correta, links certos) e pediu para melhorar ainda mais. Link já está nas bios do Instagram e YouTube; TikTok fica como está por decisão dele.
+
+Correções rápidas: "Assistir curta" → "Assistir ao curta"; capitalização "NZ animações" consistente; © 2027; horários da grade (9h, 12h30, 17h, série 20h); descrição completa do caderno.
+
+Melhorias: seção "Hoje na NZ" com os vídeos do dia; botões de seguir no topo; voto do dia em cada curta; seção Nick RPG sem revelar a classe secreta; URLs próprias por curta; Open Graph + favicon com monograma NZ; acessibilidade e lazy-load mobile.
+
+Regras: logo oficial é o monograma NZ preto; handles @nz.anims / @nzanims, nunca @nz.promos; nada pago.
+
+---
