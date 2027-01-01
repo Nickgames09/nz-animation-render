@@ -1,0 +1,62 @@
+name: NZ native Audio Viz — new silent sensor fixture
+on:
+  push:
+    branches: ['test/dot-native-audio-viz-sensor-20270101']
+    paths: ['engines/reel-audio-viz-sensor/.render-once']
+permissions:
+  contents: read
+concurrency:
+  group: nz-audio-viz-sensor-only
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify runtime, pin and prepare original nonmusical data fixture
+        run: |
+          set -euo pipefail
+          mkdir out
+          node --version
+          node -e 'if(Number(process.versions.node.split(".")[0])<22)throw Error("Provisioned Node22+ required")'
+          python3 --version
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          printf '%s\n' '/LICENSE' '/kit/**' '/scripts/**' '/template/index.html' '/styles/ui-type-abstract/audio-viz/SKILL.md' '/styles/ui-type-abstract/audio-viz/story.js' | git -C kit sparse-checkout set --stdin --no-cone
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test ! -e kit/styles/ui-type-abstract/audio-viz/spectrum.js
+          python3 engines/reel-audio-viz-sensor/prepare.py kit kit/nz-audio-viz-sensor
+          cp kit/nz-audio-viz-sensor/{prepare.json,analysis.json,LICENSE} out/
+          node --check kit/nz-audio-viz-sensor/story.js
+      - name: Actual native source data/geometry/seek gates and silent 360-frame render
+        run: |
+          set -euo pipefail
+          node kit/scripts/render-video.mjs kit/nz-audio-viz-sensor/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel-audio-viz-sensor/seek.js)" > out/seek.json
+          node kit/scripts/render-video.mjs kit/nz-audio-viz-sensor/index.html --size 720x1280 --query scale=1 --fps 60 --png --crf 20 --no-audio --out out/nz-audio-viz-sensor.mp4 2>&1 | tee out/render.log
+          python3 engines/reel-audio-viz-sensor/qa.py out | tee out/qa.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-audio-viz-sensor-evidence
+          path: |
+            out/*.json
+            out/*.log
+            out/*.jpg
+            out/*.mp4
+            out/LICENSE
+          retention-days: 3
+          if-no-files-found: warn
