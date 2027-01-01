@@ -178,7 +178,8 @@ def stage(x,root,out):
    rec.update(validate_request(root,r))
  return rec
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--unified",action="store_true");ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ if a.unified and (a.only_motor is not None or a.normalize):ap.error("--unified is exclusive")
  if a.normalize:
   print(canonical(normalize_proposal(a.normalize.read_bytes(),a.id,a.slug)).decode(),end="");return
  out=a.out;out.mkdir(parents=True,exist_ok=True);target=out/"receipt.json"
@@ -192,6 +193,9 @@ def main():
   file=changed_request(diff);p=ROOT/file;require(p.is_file() and not p.is_symlink() and p.stat().st_size<=272*1024,"JSON regular de até 272 KiB obrigatório")
   x=decode(p.read_bytes());require(p.stem==x["pedido"]["id"],"Nome do arquivo deve coincidir com ID")
   require(a.only_motor is None or x["pedido"]["motor"]==a.only_motor,"Motor fora da rota isolada")
+  if a.unified:
+   from nz_geo_unified import admit
+   admit(x)
   def past_records():
    for path in sorted(p.parent.glob("*.json")):
     if path==p:continue
