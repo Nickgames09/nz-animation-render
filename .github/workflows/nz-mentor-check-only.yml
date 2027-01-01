@@ -1,0 +1,118 @@
+name: NZ mentoria | preflight isolado dos motores
+on:
+  push:
+    branches: [test/dot-nz-office-mentor-check-20270101]
+    paths: [mentor-check/RUN-CHECK-ONLY.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-mentor-check-only-20270101
+  cancel-in-progress: false
+jobs:
+  technical-check-only:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Conferir escopo check-only
+        id: scope
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-office-mentor-check-20270101
+          test "$(cat mentor-check/RUN-CHECK-ONLY.txt)" = 'approved generic mentor check only'
+          mkdir -p mentor-result
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: 22
+      - name: Contratos locais e regressões (sem arquivo Library)
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_nz_geo_unified.py > mentor-result/unified-tests.log 2>&1
+          python3 -B scripts/test_nz_bar_gateway.py > mentor-result/bar-tests.log 2>&1
+          python3 -B scripts/test_nz_map_route_gateway.py > mentor-result/map-contract-tests.log 2>&1
+          python3 -B scripts/test_nz_toon_office_qa.py > mentor-result/toon-qa-tests.log 2>&1
+      - name: Map Route check nativo (fixture técnica, sem inbox)
+        if: steps.scope.outcome == 'success' && steps.node.outcome == 'success'
+        run: |
+          set -euo pipefail
+          mkdir gateway-out
+          python3 -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts')
+          import nz_geo_gateway as gw
+          import nz_geo_unified as u
+          p={'motor':'reel-skills-map-route','tipo':'prova','fps':60,'parametros':{'inicio_y':909,'fim_y':422,'rampa_frames':38,'origem':'mercado','destino':'museu'}}
+          e={'schema':2,'destino':'github-public-review','operacao':'check','pedido':{'schema':1,'id':'technical-map-check','motor':p['motor'],'peca':'technical-map-check','modo':'prova'},'peca':p,'origem_sha256':gw.digest(gw.canonical(p))}
+          x=u.admit(gw.decode(gw.canonical(e)))
+          out=Path('gateway-out'); receipt=gw.stage(x,Path.cwd(),out)
+          assert receipt['estado']=='map_route_ready' and receipt['render_executado'] is False and receipt['publicacao'] is False
+          (out/'receipt.json').write_bytes(gw.canonical(receipt))
+          PY
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/data-and-charts/map-route/SKILL.md /styles/data-and-charts/map-route/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          python3 scripts/nz_map_route_fixture.py --kit kit --stage map-route-stage --receipt gateway-out/receipt.json | tee mentor-result/map-state-check.log
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/reel/map-route-gateway/browser-check.mjs | tee mentor-result/map-browser-check.log
+          python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
+          cp gateway-out/receipt.json mentor-result/map-check-receipt.json
+      - name: Toon-POV browser provisionado e clock (sem export)
+        if: always() && steps.scope.outcome == 'success' && steps.node.outcome == 'success'
+        run: |
+          set -euo pipefail
+          ADAPTER=pipeline/physics/toon-pov/provisioned-chrome
+          git init -q toon-kit
+          git -C toon-kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+          git -C toon-kit checkout -q --detach FETCH_HEAD
+          test "$(git -C toon-kit rev-parse HEAD)" = 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+          printf '%s  %s\n' 9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4 toon-kit/package-lock.json | sha256sum -c -
+          (cd toon-kit && npm ci --ignore-scripts --no-audit --no-fund)
+          NZ_TOON_SOURCE_ROOT="$PWD/toon-kit" node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" scripts/test_toon_office_clock.mjs | tee mentor-result/toon-source-tests.log
+          node "$ADAPTER/patch-kit.mjs" toon-kit | tee mentor-result/toon-browser-patch.json
+          node "$ADAPTER/resource-patch.mjs" toon-kit | tee mentor-result/toon-resource-patch.json
+          node scripts/office-clock.mjs toon-kit | tee mentor-result/toon-clock-patch.json
+          node --check toon-kit/tools/render.mjs
+          node --check toon-kit/engine/runtime.js
+          node toon-kit/tools/nz-provisioned-chrome.mjs | tee mentor-result/toon-browser.json
+          cp -a "$ADAPTER/fixture" toon-neutral-check
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('toon-neutral-check')
+          a=p/'piece.json'; b=p/'voice.json'
+          piece=json.loads(a.read_text()); voice=json.loads(b.read_text())
+          assert piece['fps']==30 and piece['duration']==2.4 and voice['estimated'] is True
+          assert not (p/'voice/voice.wav').exists()
+          voice['duration']=piece.pop('duration')
+          a.write_text(json.dumps(piece)); b.write_text(json.dumps(voice))
+          PY
+          node toon-kit/bin/toon-pov.mjs check toon-neutral-check 2>&1 | tee mentor-result/toon-native-check.log
+          grep -Eq '^text: PASS' mentor-result/toon-native-check.log
+          grep -Eq '^layout: PASS' mentor-result/toon-native-check.log
+          grep -Eq '^deterministic: true' mentor-result/toon-native-check.log
+          if grep -Eq '\[page error\]|\[page warning\] toon-pov: no |\[local http failure\]' mentor-result/toon-native-check.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scope.outcome == 'success'
+        with:
+          name: nz-mentor-check-only-receipts
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
