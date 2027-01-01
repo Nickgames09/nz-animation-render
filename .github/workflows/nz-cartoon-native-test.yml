@@ -1,0 +1,85 @@
+name: NZ Animated Shorts Native 3D (isolated)
+on:
+  push:
+    branches: ['test/dot-cartoon-3d-native-jardim-20261231']
+    paths: ['engines/cartoon-3d-native/.render-once']
+permissions:
+  contents: read
+concurrency:
+  group: nz-cartoon-native-only
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: engines/cartoon-3d-native
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check provisioned runtime and authorized FFmpeg only
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          python --version
+          command -v git
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROME"
+          echo "NZ_CHROME=$CHROME" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+      - name: Verify native timeline and reviewed package baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          test "$(git hash-object baseline-lock.json)" = "fdeb911d92d681f398595c1be848daded3c85769"
+          node --experimental-strip-types src/videos/nz/test-motion.ts | tee out/physical.json
+          node --experimental-strip-types src/videos/nz/projection-check.ts | tee out/projection.json
+          test -f LICENSE
+          sha256sum src/videos/nz/* src/index.tsx > out/source.sha256
+      - name: Resolve and audit exact authorized npm packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp baseline-lock.json package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node audit-lock.mjs > out/lock-audit.json
+          cp package-lock.json out/package-lock.json
+          sha256sum package-lock.json > out/lock.sha256
+          cat out/lock-audit.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          sha256sum -c out/lock.sha256
+          npm ls --depth=0 > out/npm-direct.txt
+      - name: Native ThreeCanvas 540 exact poses and deterministic seeks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node render-native.mjs out 2>&1 | tee out/render.log
+      - name: Encode silent native PNG sequence with real BT709 conversion
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -framerate 60 -i out/frames/frame-%04d.png -vf 'scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:space=bt709:primaries=bt709:trc=bt709:range=tv:format=yuv420p,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709' -an -c:v libx264 -preset veryfast -crf 20 -x264-params 'colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off' -fps_mode passthrough -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart+write_colr out/nz-cartoon-native.mp4
+          python qa.py out | tee out/qa.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cartoon-native-evidence
+          path: |
+            engines/cartoon-3d-native/out/*.json
+            engines/cartoon-3d-native/out/*.log
+            engines/cartoon-3d-native/out/*.sha256
+            engines/cartoon-3d-native/out/*.txt
+            engines/cartoon-3d-native/out/*.jpg
+            engines/cartoon-3d-native/out/*.mp4
+            engines/cartoon-3d-native/out/seek/forward-*.png
+            engines/cartoon-3d-native/LICENSE
+          if-no-files-found: warn
+          retention-days: 7
