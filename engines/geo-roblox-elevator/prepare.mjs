@@ -40,4 +40,11 @@ const headAnchor="const pilot=createTimeline(visual,'P01'),plan=visual.pilot.pla
 if(sceneCode.split(headAnchor).length!==2)throw Error('Head anticipation anchor differs');
 sceneCode=sceneCode.replace(headAnchor,"import { withHeadAnticipation } from './head-anticipation.mjs';\nconst pilot=withHeadAnticipation(createTimeline(visual,'P01')),plan=visual.pilot.plan;");
 
+
+function onceScene(a,b){if(sceneCode.split(a).length!==2)throw Error('Review composition scene anchor differs');sceneCode=sceneCode.replace(a,b)}
+onceScene("import { withHeadAnticipation } from './head-anticipation.mjs';","import { withHeadAnticipation } from './head-anticipation.mjs';\nimport { applyUpperBodyAnticipation,setReviewCamera,reviewComposition } from './body-anticipation.mjs';");
+onceScene('return {leftFoot:l.min.y-floorY,rightFoot:r.min.y-floorY,drift:plantedAnchor?center.distanceTo(plantedAnchor):0,center};','applyUpperBodyAnticipation(n,s);\n return {leftFoot:l.min.y-floorY,rightFoot:r.min.y-floorY,drift:plantedAnchor?center.distanceTo(plantedAnchor):0,center};');
+onceScene('const feet=groundNico(s),contact=reachTip(s),c=track(t,[[0,[4.75,5.76,14.25,-1.91,3.15,-4]],[5,[4.13,5.54,13.1,-1.94,3.05,-4]]]); // Widen and center actual geometry; retain gentle push-in.','const feet=groundNico(s),contact=reachTip(s);');
+onceScene('camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);','setReviewCamera(camera);scene.updateMatrixWorld(true);');
+onceScene('housingPenetration:armHousingPenetration(),pause:s.pause,panelContactPhysics:contactResolver.receipt};','housingPenetration:armHousingPenetration(),pause:s.pause,panelContactPhysics:contactResolver.receipt,reviewComposition:reviewComposition({THREE,rig:n,camera,door,button,screenBounds,state:s})};');
 fs.writeFileSync('scene.html',kit+'\n'+sceneCode+'\n</script>\n</div>\n</body></html>\n');

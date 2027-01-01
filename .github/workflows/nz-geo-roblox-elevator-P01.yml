@@ -1,7 +1,7 @@
 name: NZ Roblox native • Geo elevator P01 pilot
 on:
   push:
-    branches: [test/dot-roblox-elevator-panel-ik-v2-20270101]
+    branches: [test/dot-roblox-elevator-panel-ik-v3-20270101]
     # Intentionally dormant until root explicitly authorizes the run marker.
     paths: ['engines/geo-roblox-elevator/RUN-PANEL-SOLVER.txt']
 permissions:
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o upstream-template.html
-          node --test timeline.test.mjs head-anticipation.test.mjs
+          node --test timeline.test.mjs head-anticipation.test.mjs body-anticipation.test.mjs
           node --check scene.mjs
           node --check render.mjs
           node prepare.mjs
@@ -94,6 +94,9 @@ jobs:
           v=json.loads(pathlib.Path('visual-plan.json').read_text());m=json.loads((p/'motion.json').read_text())
           rece={'schema':'nz-roblox-native-pilot-receipt/1','motor':v['motor'],'render_status':'pilot','template_git_blob':'b2cc58b0ddff32bf39087e473e6dd9e41be960e4','source_sha256':v['source']['json_sha256'],'source_plan_sha256':v['source']['plan_sha256'],'visual_sha256':hashlib.sha256(pathlib.Path('visual-plan.json').read_bytes()).hexdigest(),'global_interval':[0,150],'frames':150,'fps':30,'duration':5,'total_episode_frames':2250,'unsupported_plans':[q['id'] for q in v['intervals'] if q['status']!='supported_pilot'],'contacts':5,'max_contact_error':max(q['contactError'] for q in m),'max_planted_drift':max(q['plantDrift'] for q in m),'visual_QA':'PENDING','publication':False,'sound':False,'sha256':hashlib.sha256((p/'nz-geo-elevator-P01-pilot.mp4').read_bytes()).hexdigest()}
           rece['panel_contact_physics']=m[0]['panelContactPhysics']
+          c=[q['reviewComposition'] for q in m]
+          assert len(c)==150 and all(not x['unexpectedOcclusion'] and x['face']>=.10 and x['doorOverlap']<=.13 and x['headButtonOverlap']<=1e-5 and max(abs(y) for y in x['actorBounds'])<=.96 for x in c)
+          rece['composition']={'fixed_camera':True,'min_actor_height':min(x['actorHeight'] for x in c),'max_actor_width':max(x['actorWidth'] for x in c),'max_actor_bounds':max(abs(y) for x in c for y in x['actorBounds']),'max_actor_door_overlap':max(x['doorOverlap'] for x in c),'max_head_button_overlap':max(x['headButtonOverlap'] for x in c),'min_face_dot':min(x['face'] for x in c),'unexpected_occlusions':sum(x['unexpectedOcclusion'] for x in c)}
           (p/'receipt.json').write_text(json.dumps(rece,indent=2))
           PY
           ffmpeg -v error -y -i out/nz-geo-elevator-P01-pilot.mp4 -vf "fps=2,scale=216:384,tile=5x2" -frames:v 1 out/contact.jpg
@@ -107,6 +110,21 @@ jobs:
           assert len(hashes)==150
           log=(p/'quality.log').read_text();starts=[float(x) for x in re.findall(r'freeze_start: ([0-9.]+)',log)]
           rec=json.loads((p/'receipt.json').read_text());rec['pixel_cadence']={'decoded_frames':len(hashes),'unique_decoded_frames':len(set(hashes)),'adjacent_equal':sum(a==b for a,b in zip(hashes,hashes[1:])),'freeze_before_comic_pause':sum(t<pause-1/30 for t in starts),'freeze_during_comic_pause':sum(t>=pause-1/30 for t in starts),'black_detected':'black_start' in log,'visual_QA':'PENDING_ARTISTIC'}
+          import math,subprocess
+          bounds=[q['reviewComposition']['actorBounds'] for q in m]
+          # Fixed union of the actual projected actor bounds, not a moving crop or artificial motion.
+          x0=max(0,math.floor((min(x[0] for x in bounds)+1)*360)-8)//2*2
+          y0=max(0,math.floor((1-max(x[3] for x in bounds))*640)-8)//2*2
+          x1=min(720,math.ceil((max(x[2] for x in bounds)+1)*360)+8)//2*2
+          y1=min(1280,math.ceil((1-min(x[1] for x in bounds))*640)+8)//2*2
+          assert x1>x0 and y1>y0 and (x1-x0)*(y1-y0)<720*1280
+          crop=f'crop={x1-x0}:{y1-y0}:{x0}:{y0}'
+          filt=crop+',freezedetect=n=-50dB:d=0.25,signalstats,metadata=print:file=out/roi-signalstats.txt'
+          result=subprocess.run(['ffmpeg','-hide_banner','-i',str(p/'nz-geo-elevator-P01-pilot.mp4'),'-vf',filt,'-an','-f','null','-'],capture_output=True,text=True,check=True)
+          vals=[float(x) for x in re.findall(r'lavfi.signalstats.YDIF=([0-9.]+)',(p/'roi-signalstats.txt').read_text())]
+          assert len(vals)==150
+          roi_starts=[float(x) for x in re.findall(r'freeze_start: ([0-9.]+)',result.stderr)]
+          rec['subject_roi']={'fixed_crop':[x0,y0,x1-x0,y1-y0],'decoded_frames':len(vals),'early_mean_luma_difference':sum(vals[1:10])/9,'early_max_luma_difference':max(vals[1:10]),'freeze_before_comic_pause':sum(x<pause-1/30 for x in roi_starts),'freeze_during_comic_pause':sum(x>=pause-1/30 for x in roi_starts),'diagnostic_only':True}
           (p/'receipt.json').write_text(json.dumps(rec,indent=2))
           # Stillness explicitly belonging to the existing comic pause is reported, not faked.
           assert rec['pixel_cadence']['freeze_before_comic_pause']==0
