@@ -1,5 +1,6 @@
 name: NZ Geo corpo-por-dentro — prova nativa (sem áudio)
 on:
+  workflow_call:
   push:
     branches: [integration/nz-geo-bridge]
     paths:
@@ -9,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nz-geo-corpo
+  group: nz-geo-corpo-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +24,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Recuperar fonte validada no mesmo commit
+        if: github.ref == 'refs/heads/integration/nz-geo-oficina'
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: python3 -B scripts/nz_geo_revisao.py preparar corpo-por-dentro
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -49,11 +56,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 engines/corpo/render.py geo/queue/corpo.json corpo-runtime out 2>&1 | tee render-corpo.log
+      - name: Conferir saída, fonte, cadência e recibo
+        if: github.ref == 'refs/heads/integration/nz-geo-oficina'
+        run: python3 -B scripts/nz_geo_revisao.py concluir corpo-por-dentro
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nz-corpo-prova-revisao
-          retention-days: 3
+          retention-days: 7
           path: |
             out/
             render-corpo.log

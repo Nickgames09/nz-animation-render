@@ -1,5 +1,6 @@
 name: NZ • Direção Roundfolk por dados
 on:
+  workflow_call:
   push:
     branches: [integration/nz-geo-bridge]
     paths: [geo/queue/roundfolk.json]
@@ -13,7 +14,7 @@ permissions:
   contents: read
 jobs:
   toonshorts-roundfolk:
-    if: github.repository == 'Nickgames09/nz-animation-render' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/integration/nz-geo-bridge')
+    if: github.repository == 'Nickgames09/nz-animation-render' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/integration/nz-geo-bridge' || github.ref == 'refs/heads/integration/nz-geo-oficina')
     name: Roundfolk • parte ${{ matrix.parte }} (candidato em revisão)
     strategy:
       fail-fast: true
@@ -43,6 +44,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Recuperar fonte validada no mesmo commit
+        if: github.ref == 'refs/heads/integration/nz-geo-oficina'
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: python3 -B scripts/nz_geo_revisao.py preparar toonshorts-roundfolk
 
       - name: Validar pedido Roundfolk (somente prova de 6s)
         if: github.event_name == 'push'
@@ -163,6 +170,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Recuperar fonte validada no mesmo commit
+        if: github.ref == 'refs/heads/integration/nz-geo-oficina'
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: python3 -B scripts/nz_geo_revisao.py preparar toonshorts-roundfolk
       - name: Conferir FFmpeg no runner agregador
         run: |
           if ! command -v ffmpeg || ! command -v ffprobe; then
@@ -195,10 +208,13 @@ jobs:
             cp "engines/roundfolk/$peca.json" out/peca.json
           fi
           for dir in parts/part-*; do cp "$dir/render.log" "out/$(basename "$dir")-render.log"; done
+      - name: Conferir saída, fonte, cadência e recibo
+        if: github.ref == 'refs/heads/integration/nz-geo-oficina'
+        run: python3 -B scripts/nz_geo_revisao.py concluir toonshorts-roundfolk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nz-roundfolk-revisao-${{ github.run_id }}-${{ github.run_attempt }}
           path: out/
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
