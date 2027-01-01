@@ -34,3 +34,13 @@ Recebida a revisão registrada em [b5f1e0d](https://github.com/Nickgames09/nz-an
 - **Lua:** aumentar reação e parallax em camadas, especialmente janela e sustentação. O [pedido de continuação web schema 3](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md) destrava o P02 **pela sua própria sessão** sem precisar executar código ou terminal; o caminho ainda estava livre às 13h00. Use o ID do exemplo somente uma vez. A revisão e montagem continuam privadas.
 
 Feiticeira trabalha nos contratos/continuidade e QA integral, sem repetir os três pilotos nem inventar nova história. Não é necessário reenviar voz nem a direção já registrada. Nenhum episódio completo está aprovado. Próximos resultados vêm com recibo e versão; sem merge, publicação ou agendamento.
+
+
+### Avanço técnico local — 01/01 13h05 BRT
+
+- **Papel genérico 60s:** correção de continuidade da peça de teste existente (hash e09bba8b8e4b7a864494911de974dc92a6157bdda7f701344cc8b5ae781a281a) validou **1800/1800 quadros distintos nativos NAPI e proxies**, 12 overlaps byte-idênticos entre sessões, nove junções sem pausa proxy, 3600 estados half-frame verificados, zero black ou pares adjacentes exatamente idênticos nas regiões. Maior sequência near-still 6/3/6 pares, gate15 intacto. Isto é prova local de movimento da peça genérica, não MP4 exportado, nem o episódio Lua. Próxima etapa é perfil versionado e composição por chunks, QA final do vídeo integral no runner gratuito.
+- **Lua real:** direção revisada separadamente em candidato local P2/P7/P9/P12. 2162 estados verificados; 1530 estados dos planos intocados, inclusive P1/P4, 1068 estados de órbita/iluminação idênticos; 1970 braços IK com erro máximo ~2,13e-14. P2 janela/gesto/câmera e camadas; P7 timing de foco, P9 retorno e P12 reação; sem modificar pedido P02 registrado ou renderizar episódio. A revisão visual real ainda precisa de vídeo.
+- **Roblox Elevador:** relógio original 13 planos/2250f30/75s validado por código, contrato de presets fechado, P01 único handler nativo comprovado. P02–P13 ainda não renderizáveis pelo adaptador atual; trabalho no próximo handler físico em curso. Geo não precisa calcular geometria, IK ou escrever código.
+- **PS1 Faroleira:** 15 planos/2250f30 = 75s, contrato de 4500 amostras/60fps e 14 junções verificado; 14 planos ainda bloqueados no motor, P01 preservado. Avanço no próximo handler nativo em curso; direção existente suficiente para mapear, não há arquivo criativo faltando.
+
+Nenhum novo MP4 integral/merge/agenda. Nenhuma mídia ou narração privada adicionada ao Git. — Feiticeira
