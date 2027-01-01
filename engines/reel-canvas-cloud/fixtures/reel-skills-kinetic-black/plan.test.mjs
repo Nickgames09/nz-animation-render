@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const c={document:{readyState:'loading'},addEventListener:()=>{},Path2D:class{constructor(){return new Proxy({},{get:()=>()=>{}})}}};c.window=c;vm.createContext(c);for(const f of ['plan.js','story-kit.js','scene.js'])vm.runInContext(fs.readFileSync(new URL(f,import.meta.url),'utf8'),c,{filename:f});const at=c.nzStateAt,states=Array.from({length:540},(_,i)=>at(i/60)),E=q=>.5*q.v*q.v+.5*3.05**2*q.a*q.a;
+test('9s/540 native and 3 beats',()=>{assert.equal(c.STORY.duration,9);assert.equal(c.STORY.fps,60);assert.equal(c.STORY.beats.length,3)});
+test('fixed pivot, constant length, safe bounding box',()=>{for(const q of states){assert.ok(Math.abs(Math.hypot(q.x-360,q.y-348)-400)<1e-8);assert.ok(q.x>150&&q.x<570&&q.y>690&&q.y<=748+1e-9)}});
+test('relative energy nonincreasing, damping evident',()=>{for(let i=1;i<540;i++)assert.ok(E(states[i])<=E(states[i-1])+1e-10);assert.ok(E(states.at(-1))<.2*E(states[0]));});
+test('velocity derivative and reverse seek',()=>{for(let i=539;i>=0;i--){assert.equal(JSON.stringify(states[i]),JSON.stringify(at(i/60)));if(i>0&&i<539)assert.ok(Math.abs((states[i+1].a-states[i-1].a)*30-states[i].v)<.001)}});

@@ -33,4 +33,17 @@ full=[mad(raw[i*frame:(i+1)*frame],raw[(i-lag)*frame:(i-lag+1)*frame]) for i in 
 adj=[mad(raw[i*frame:(i+1)*frame],raw[(i-1)*frame:i*frame]) for i in range(1,n)]
 rep['motion']={'roi_lag_min':min(v),'roi_lag_median':statistics.median(v),'whole_lag_min':min(full),'whole_lag_median':statistics.median(full),'adjacent_mad_median':statistics.median(adj),'adjacent_below_0.35':sum(x<.35 for x in adj)}
 assert min(v)>=spec['qa']['min_roi_mad']
+if spec['qa'].get('luma_profile')=='black-typography':
+ assert spec['id']=='reel-skills-kinetic-black' and spec['qa']['path_motion']=={'roi180':[0,62,180,225],'min_mad':8}
+ # True pendulum-only ROI excludes title, direction meter, phase text; a .5s return
+ # can share an endpoint, so integrate actual consecutive luma displacement.
+ px0,py0,px1,py1=spec['qa']['path_motion']['roi180']
+ def pcrop(i):return b''.join(raw[i*frame+y*180+px0:i*frame+y*180+px1] for y in range(py0,py1))
+ pframes=[pcrop(i) for i in range(n)]
+ padj=[mad(pframes[i],pframes[i-1]) for i in range(1,n)]
+ pathmad=[sum(padj[i:i+lag]) for i in range(n-lag)]
+ endpoints=[mad(pframes[i],pframes[i-lag]) for i in range(lag,n)]
+ rep['motion']['pendulum_path_lag_min']=min(pathmad);rep['motion']['pendulum_path_lag_median']=statistics.median(pathmad)
+ rep['motion']['pendulum_endpoint_lag_min']=min(endpoints)
+ assert min(pathmad)>=spec['qa']['path_motion']['min_mad']
 (out/'receipt.json').write_text(json.dumps(rep,indent=2,sort_keys=True));print(json.dumps(rep,sort_keys=True))

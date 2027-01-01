@@ -61,6 +61,41 @@
         "lag_frames": 30,
         "min_roi_mad": 1
       }
+    },
+    "reel-skills-kinetic-black": {
+      "mode": "rs-native",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 540,
+      "state_hook": "nzStateAt",
+      "source_blob": "e8833b008c643d5a0a55a59668d4ae695ff4cab8",
+      "source_sha256": "aa9603fbebd33029b68a4d7dc243834de06af6d3c2465d74d4b7157ae2e1b62a",
+      "hashes": {
+        "plan.js": "4c26cc4165242cbc02bccac960bcfb83672dfd88cae6f4c0530a7ff78c26d6e5",
+        "scene.js": "783bc9c55192d504b0bbf28e58168c66e83bafb23fbde703d5844af06c5f37eb",
+        "plan.test.mjs": "3e08cd6cc61b0cbe5bdb418f6e208db5da28e424a86fd9792948b5dae07003d1"
+      },
+      "qa": {
+        "roi180": [
+          0,
+          62,
+          180,
+          274
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1,
+        "luma_profile": "black-typography",
+        "path_motion": {
+          "roi180": [
+            0,
+            62,
+            180,
+            225
+          ],
+          "min_mad": 8
+        }
+      }
     }
   }
 }

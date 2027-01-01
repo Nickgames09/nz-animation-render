@@ -1,9 +1,9 @@
-import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';import {chromium} from 'playwright';
+import {lumaProfile,lumaPass} from './luma-profile.mjs';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';import {chromium} from 'playwright';
 const base=path.dirname(fileURLToPath(import.meta.url)),id=process.argv[2],m=JSON.parse(fs.readFileSync(path.join(base,'manifest.json'),'utf8'));
 if(!/^reel-skills-[a-z0-9-]+$/.test(id)||!Object.hasOwn(m.fixtures,id))throw Error('unapproved fixture');
 const spec=m.fixtures[id],root=path.join(base,'work',id),prepared=JSON.parse(fs.readFileSync(path.join(root,'spec.json'),'utf8'));const canon=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;if(prepared.id!==id||JSON.stringify(canon(spec))!==JSON.stringify(canon(Object.fromEntries(Object.entries(prepared).filter(([k])=>k!=='id')))))throw Error('prepared manifest mismatch');
 if(spec.mode!=='rs-native'||spec.width!==720||spec.height!==1280||spec.fps!==60||spec.frames<60||spec.frames>1800||!['nzState','nzStateAt'].includes(spec.state_hook))throw Error('unsupported contract');
-const FPS=spec.fps,N=spec.frames,out=path.join(root,'out');fs.mkdirSync(path.join(out,'frames'),{recursive:true});
+const luma=lumaProfile(id,spec.qa?.luma_profile);const FPS=spec.fps,N=spec.frames,out=path.join(root,'out');fs.mkdirSync(path.join(out,'frames'),{recursive:true});
 const chrome=process.env.CHROME;if(!chrome||!fs.existsSync(chrome))throw Error('installed Chrome required');
 const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-networking']});
 const allowed=pathToFileURL(root+'/').href,hash=b=>createHash('sha256').update(b).digest('hex');
@@ -21,7 +21,7 @@ try{
  }
  const qa=[];for(const f of Array.from({length:10},(_,i)=>Math.round(i*(N-1)/9))){
   const a=await capture(f,.94,true);await page.evaluate(()=>window.renderAt(0));const b=await capture(f,.94,true);const row={f,same:a.hash===b.hash,stateEqual:JSON.stringify(a.state)===JSON.stringify(b.state),state:a.state,luma:a.qa};qa.push(row);fs.writeFileSync(path.join(out,'qa.json'),JSON.stringify(qa,null,2));fs.writeFileSync(path.join(out,'still-'+String(f).padStart(3,'0')+'.jpg'),a.b);
-  if(!row.same||!row.stateEqual)throw Error('non-deterministic seek at '+f);if(a.qa.mean<20||a.qa.max-a.qa.min<60||a.qa.bright<.15)throw Error('illegible/near-black shot at '+f+': '+JSON.stringify(a.qa));
+  if(!row.same||!row.stateEqual)throw Error('non-deterministic seek at '+f);if(!lumaPass(a.qa,luma))throw Error('illegible/near-black shot at '+f+': '+JSON.stringify(a.qa));
  }
  const hashes=[],begin=Date.now();for(let f=0;f<N;f++){const a=await capture(f,.93);hashes.push(a.hash);fs.writeFileSync(path.join(out,'frames','f'+String(f).padStart(4,'0')+'.jpg'),a.b);if(f%60===0)console.log('frame',f,'/',N);}
  if(errors.length)throw Error(errors.join('\n'));

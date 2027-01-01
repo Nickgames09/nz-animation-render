@@ -18,6 +18,14 @@ class SelectorTests(unittest.TestCase):
    for f,h in c['hashes'].items():verify(ROOT/'fixtures'/style/f,h)
   verify(ROOT/'story-kit.js',MANIFEST['kit']['sha256'])
   verify(ROOT/'LICENSE',MANIFEST['kit']['license_sha256'])
+ def test_luma_paths(self):
+  k='reel-skills-kinetic-black'
+  for style,profile,path in [('reel-skills-cyber-hud','black-typography',None),('reel-skills-ui-launch','other',None),(k,'standard',None),(k,'black-typography',{'roi180':[0,0,180,320],'min_mad':1}),(k,'black-typography',{'roi180':[0,62,180,225],'min_mad':1}),('reel-skills-ui-launch','standard',{'roi180':[0,62,180,225],'min_mad':8})]:
+   with self.subTest(style=style,profile=profile),self.assertRaises(ValueError):
+    n=copy.deepcopy(MANIFEST);qa=n['fixtures'][style]['qa'];qa['luma_profile']=profile
+    if path is None:qa.pop('path_motion',None)
+    else:qa['path_motion']=path
+    select(n,style)
  def test_wrong_hash(self):
   with self.assertRaises(ValueError):verify(ROOT/'story-kit.js','0'*64)
 if __name__=='__main__':unittest.main()

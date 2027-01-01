@@ -10,6 +10,12 @@ def select(manifest,style):
  if any(not re.fullmatch(r'[0-9a-f]{64}',h) for h in c['hashes'].values()): raise ValueError('invalid digest')
  qa=c.get('qa',{});roi=qa.get('roi180',[])
  if len(roi)!=4 or any(type(x) is not int for x in roi) or not 0<=roi[0]<roi[2]<=180 or not 0<=roi[1]<roi[3]<=320 or qa.get('lag_frames')!=30 or qa.get('min_roi_mad',0)<1: raise ValueError('invalid motion QA contract')
+ profile=qa.get('luma_profile','standard')
+ if profile not in ('standard','black-typography') or (profile=='black-typography' and style!='reel-skills-kinetic-black'): raise ValueError('unapproved luma profile')
+ pathqa=qa.get('path_motion')
+ if style=='reel-skills-kinetic-black':
+  if profile!='black-typography' or pathqa!={'roi180':[0,62,180,225],'min_mad':8}: raise ValueError('Kinetic physical-path gate required')
+ elif pathqa is not None: raise ValueError('unapproved physical-path profile')
  return c
 def verify(path,sha):
  b=path.read_bytes()
