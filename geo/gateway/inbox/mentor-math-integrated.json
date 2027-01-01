@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "mentor-math-integrated",
+    "motor": "reel-skills-math-manim",
+    "peca": "mentor-math-integrated",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-math-manim",
+    "tipo": "prova",
+    "fps": 60,
+    "parametros": {
+      "base": 360,
+      "altura": 250,
+      "inclinacao": 128
+    }
+  },
+  "origem_sha256": "df05cb0f5967e4cff5c55a3030f0bfa8d5a89b80b269e4eda6598b42a78c9b78"
+}
