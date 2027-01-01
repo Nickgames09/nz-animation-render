@@ -74,25 +74,28 @@ def compile_source(src):
  src=src.replace("360,190,{font:F,size:48","360,190,{font:F,size:43",1)
  return src
 
-def stage(x,root,out):
+def stage_data(x,root,out,source_rel,source_sha,compile_source,plan,stage_name,ready_state='bar_ready'):
  # Only trusted fixed original source; all user data stays declarative.
- scene=root/'engines/reel/bar-race-gateway/scene-original.js'
+ scene=root/source_rel
  require(scene.is_file() and not scene.is_symlink())
- src=scene.read_bytes();require(digest(src)==SOURCE_SHA)
+ src=scene.read_bytes();require(digest(src)==source_sha)
  source=compile_source(src.decode());brief,shots=plan(x)
  op=x['operacao'];r=x['pedido']
- rec={**r,'envelope_schema':2,'operacao':op,'estado':'validated' if op=='validar' else 'bar_ready',
+ rec={**r,'envelope_schema':2,'operacao':op,'estado':'validated' if op=='validar' else ready_state,
       'sha256_peca_canonica':digest(canonical(x['peca'])),'origem_sha256_declarado':x['origem_sha256'],
-      'sha256_fonte_historica':SOURCE_SHA,'sha256_fonte_adaptada':digest(source.encode()),'sha256_brief_canonica':digest(canonical(brief)),
+      'sha256_fonte_historica':source_sha,'sha256_fonte_adaptada':digest(source.encode()),'sha256_brief_canonica':digest(canonical(brief)),
       'source_pin':PIN,'layout':[720,1280],'fps':60,'frames':576,'planos':shots,
       'render_interval':{'start_frame':0,'frames':576,'shot_id':None} if op=='render' else None,
       'originalidade':'IDENTIDADE_E_HASH_APENAS_QA_HUMANO_PENDENTE','publicacao':False,'qa_artistico':'PENDENTE',
       'audio':'mudo','render_executado':False,'master':False}
  if op!='validar':
-  dest=out.parent/'bar-race-stage';dest.mkdir(exist_ok=False)
+  dest=out.parent/stage_name;dest.mkdir(exist_ok=False)
   (dest/'brief.json').write_bytes(canonical(brief))
   (dest/'story.js').write_text(source)
  return rec
+
+def stage(x,root,out):
+ return stage_data(x,root,out,'engines/reel/bar-race-gateway/scene-original.js',SOURCE_SHA,compile_source,plan,'bar-race-stage')
 
 def materialize_kit(kit,src,brief):
  # Called only after verified pin, allowlist, all hashes and state check.
@@ -102,28 +105,36 @@ def materialize_kit(kit,src,brief):
  (dest/'story.js').write_bytes(src)
  (dest/'brief.js').write_text('globalThis.STORY = '+json.dumps(json.loads(brief),ensure_ascii=False)+';\n')
 
-def check_kit(kit,archive,stage,receipt):
- # archive only offline local regression; workflow uses verified Git checkout and exact allowlist.
- r=json.loads(receipt.read_bytes());require(r['motor']==MOTOR and r['estado']=='bar_ready' and r['operacao'] in {'check','render'})
- src=(stage/'story.js').read_bytes();brief=(stage/'brief.json').read_bytes()
- require(digest(src)==r['sha256_fonte_adaptada'] and digest(brief)==r['sha256_brief_canonica'])
+def verify_pinned_kit(kit,archive,lock,pin,native_path):
  if kit:
-  require(subprocess.check_output(['git','-C',str(kit),'rev-parse','HEAD'],text=True).strip()==PIN)
+  require(subprocess.check_output(['git','-C',str(kit),'rev-parse','HEAD'],text=True).strip()==pin)
   actual={str(f.relative_to(kit)) for f in kit.rglob('*') if f.is_file() and '.git' not in f.relative_to(kit).parts}
-  require(actual==set(LOCK))
-  for path,h in LOCK.items():require(digest((kit/path).read_bytes())==h)
-  native=(kit/'styles/data-and-charts/bar-race/story.js').read_text()
+  require(actual==set(lock))
+  for path,h in lock.items():require(digest((kit/path).read_bytes())==h)
+  native=(kit/native_path).read_text()
  else:
   with zipfile.ZipFile(archive) as z:
-   for path,h in LOCK.items():require(digest(z.read('source/reel-skills/'+path))==h)
-   native=z.read('source/reel-skills/styles/data-and-charts/bar-race/story.js').decode()
- rank=next(l.strip() for l in native.splitlines() if l.startswith('  const rank = '));require(rank in src.decode())
- cp=subprocess.run(['node',str(ROOT/'engines/reel/bar-race-gateway/check.cjs'),str(stage/'story.js'),str(stage/'brief.json')],capture_output=True,text=True,timeout=15)
+   for path,h in lock.items():require(digest(z.read('source/reel-skills/'+path))==h)
+   native=z.read('source/reel-skills/'+native_path).decode()
+ return native
+
+def check_data_kit(kit,archive,stage,receipt,motor,lock,native_path,helper_keys,check_path,ready_state='bar_ready'):
+ # archive only offline local regression; workflow uses verified Git checkout and exact allowlist.
+ r=json.loads(receipt.read_bytes());require(r['motor']==motor and r['estado']==ready_state and r['operacao'] in {'check','render'})
+ src=(stage/'story.js').read_bytes();brief=(stage/'brief.json').read_bytes()
+ require(digest(src)==r['sha256_fonte_adaptada'] and digest(brief)==r['sha256_brief_canonica'])
+ native=verify_pinned_kit(kit,archive,lock,PIN,native_path)
+ for key in helper_keys:
+  helper=next(l.strip() for l in native.splitlines() if l.startswith('  const '+key+' = '));require(helper in src.decode())
+ cp=subprocess.run(['node',str(ROOT/check_path),str(stage/'story.js'),str(stage/'brief.json')],capture_output=True,text=True,timeout=15)
  require(cp.returncode==0);checks=json.loads(cp.stdout)
  if kit:materialize_kit(kit,src,brief)
  r.update(estado='state_checked',check_nativo_estados=checks,kit_lock='PASS',kit_checkout=bool(kit),render_executado=False)
  receipt.write_bytes(canonical(r))
  return checks
+
+def check_kit(kit,archive,stage,receipt):
+ return check_data_kit(kit,archive,stage,receipt,MOTOR,LOCK,'styles/data-and-charts/bar-race/story.js',('rank',),'engines/reel/bar-race-gateway/check.cjs')
 
 def main():
  ap=argparse.ArgumentParser();g=ap.add_mutually_exclusive_group(required=True);g.add_argument('--kit',type=Path);g.add_argument('--archive',type=Path)
