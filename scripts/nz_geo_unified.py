@@ -1,4 +1,4 @@
-"""Closed eleven-motor dispatch for the unified public-review gateway.
+"""Closed twelve-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -31,10 +31,12 @@ ROUTES = MappingProxyType({
     'reel-skills-stat-reveal': Route('data-and-charts/stat-reveal','nz_stat_reveal_fixture.py','stat-reveal-stage','stat_reveal_ready','scripts/nz_stat_office_check.sh','scripts/nz_stat_office_render.sh'),
     'reel-skills-kinetic-quote': Route('ui-type-abstract/kinetic-quote','nz_kinetic_quote_fixture.py','kinetic-quote-stage','kinetic_quote_ready','scripts/nz_kinetic_quote_office_check.sh','scripts/nz_kinetic_quote_office_render.sh'),
     'reel-skills-ascii-art': Route('pixel-dot-ascii/ascii-art','nz_ascii_fixture.py','ascii-art-stage','ascii_ready','scripts/nz_ascii_office_check.sh','scripts/nz_ascii_office_render.sh'),
+    'reel-skills-math-manim': Route('data-and-charts/math-manim','nz_math_manim_fixture.py','math-manim-stage','math_manim_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
 LOGO='reel-skills-logo-reveal'
+MATH='reel-skills-math-manim'
 STAT='reel-skills-stat-reveal'
 QUOTE='reel-skills-kinetic-quote'
 ASCII='reel-skills-ascii-art'
@@ -67,7 +69,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -87,6 +89,20 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==MATH:
+        require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('areaChecks',576),('reverseChecks',576),('state_unique',576),('collision',0),('boundary_cases',9))))
+        require(type(checks.get('introFrames')) is int and checks['introFrames']==165 and type(checks.get('introDisplacement')) is int and checks['introDisplacement']==120 and type(checks.get('maxIntroStep')) in (int,float) and math.isfinite(checks['maxIntroStep']) and 0<checks['maxIntroStep']<1)
+        require(checks.get('endpoint') is True and type(checks.get('maxStep')) in (int,float) and math.isfinite(checks['maxStep']) and 0<checks['maxStep']<8)
+        q=r.get('parametros_normalizados')
+        require(type(q) is dict and all(type(q.get(k)) is int for k in ('base','altura','inclinacao')))
+        require(checks.get('area')==q['base']*q['altura'] and checks.get('wedge')==q['inclinacao']*q['altura']/2)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(browser.get('geometry_changed')) is int and 240<=browser['geometry_changed']<=300)
+        require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
+        require(browser.get('canvas_readback_context') is True and type(browser.get('canvas_contexts')) is int and browser['canvas_contexts']==3)
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==LOGO:
         require(all(type(checks.get(k)) is int and checks[k]==540 for k in ('state_unique','reverse_seeks')))
         require(type(checks.get('lag_mean_min')) in (int,float) and math.isfinite(checks['lag_mean_min']) and checks['lag_mean_min']>17 and checks.get('pixel_qa') is False)

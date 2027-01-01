@@ -79,6 +79,7 @@ class Oficina(unittest.TestCase):
     def test_all_registered_data_routes(self):
         from test_nz_map_route_gateway import env as map_envelope
         from test_nz_logo_office import envelope as logo_envelope
+        from test_nz_math_manim_fixture import env as math_envelope
         from test_nz_stat_candidate import req as stat_envelope
         from test_quote import envelope as quote_envelope
         from test_ascii import env as ascii_envelope
@@ -88,6 +89,7 @@ class Oficina(unittest.TestCase):
         fixtures=[path.read_bytes() for path in sorted(INBOX.glob('dot-unified-*.json'))]
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
         fixtures.append(g.canonical(logo_envelope()))
+        fixtures.append(g.canonical(math_envelope()))
         fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope))
         for raw in fixtures:
             x=g.decode(raw)

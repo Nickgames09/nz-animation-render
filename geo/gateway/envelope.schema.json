@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 11 public-review proof routes",
+  "title": "NZ Gateway unified v2 — 12 public-review proof routes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -70,7 +70,8 @@
             "reel-skills-logo-reveal",
             "reel-skills-stat-reveal",
             "reel-skills-kinetic-quote",
-            "reel-skills-ascii-art"
+            "reel-skills-ascii-art",
+            "reel-skills-math-manim"
           ]
         },
         "modo": {
@@ -882,6 +883,101 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "forma",
+            "paleta",
+            "numero"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-logo-reveal"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "emblema-ficticio"
+            },
+            "forma": {
+              "enum": [
+                "petala",
+                "compacta"
+              ]
+            },
+            "paleta": {
+              "enum": [
+                "oceano",
+                "aurora",
+                "ambar"
+              ]
+            },
+            "numero": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99,
+              "not": {
+                "const": 4
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-math-manim"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base",
+                "altura",
+                "inclinacao"
+              ],
+              "properties": {
+                "base": {
+                  "type": "integer",
+                  "minimum": 350,
+                  "maximum": 390
+                },
+                "altura": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 270
+                },
+                "inclinacao": {
+                  "type": "integer",
+                  "minimum": 120,
+                  "maximum": 145
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -1499,6 +1595,70 @@
                 },
                 "altura_voo": {
                   "const": 260
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-math-manim"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base",
+                  "altura",
+                  "inclinacao"
+                ],
+                "properties": {
+                  "base": {
+                    "type": "integer",
+                    "minimum": 350,
+                    "maximum": 390
+                  },
+                  "altura": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 270
+                  },
+                  "inclinacao": {
+                    "type": "integer",
+                    "minimum": 120,
+                    "maximum": 145
+                  }
                 }
               }
             }
