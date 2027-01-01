@@ -1,0 +1,113 @@
+name: NZ mentoria | Logo Reveal check declarativo
+on:
+  push:
+    branches: [test/dot-nz-logo-office-check-20270101]
+    paths: [mentor-check/RUN-LOGO-CHECK.txt]
+permissions:
+  contents: read
+concurrency:
+  group: nz-mentor-logo-check-20270101
+  cancel-in-progress: false
+jobs:
+  technical-check:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Limitar escopo
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-logo-office-check-20270101
+          test "$(cat mentor-check/RUN-LOGO-CHECK.txt)" = 'approved generic Logo native check only'
+          mkdir -p mentor-result
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fonte original auditada da prova V3, sem roteiro externo
+        run: |
+          set -euo pipefail
+          ADAPTER=engines/reel/logo-reveal-gateway
+          git init -q original-logo
+          git -C original-logo remote add origin https://github.com/Nickgames09/nz-animation-render.git
+          git -C original-logo sparse-checkout init --no-cone
+          git -C original-logo sparse-checkout set --no-cone /engines/reel-logo-reveal-v3-proof/ /engines/claude-lowpoly-proof/package.json /engines/claude-lowpoly-proof/package-lock.json
+          git -C original-logo fetch -q --filter=blob:none --depth=1 origin ac2bf859466808d97df74b047f4f0e51f7a3c877
+          git -C original-logo checkout -q --detach FETCH_HEAD
+          test "$(git -C original-logo rev-parse HEAD)" = ac2bf859466808d97df74b047f4f0e51f7a3c877
+          mkdir "$ADAPTER/pinned"
+          for f in plan.js plan.test.mjs scene.js story-kit.js render.mjs LICENSE; do
+            cp "original-logo/engines/reel-logo-reveal-v3-proof/$f" "$ADAPTER/pinned/$f"
+          done
+          (
+            cd "$ADAPTER"
+            python3 -B -m unittest -v test_office_compat 2>&1
+            python3 -B - <<'PY'
+          import unittest,test_nz_logo_reveal_fixture as t
+          suite=unittest.defaultTestLoader.loadTestsFromTestCase(t.FixtureTests)
+          selected=unittest.TestSuite(x for x in suite if x._testMethodName!='test_reference_kit_archive_hashes')
+          r=unittest.TextTestRunner(verbosity=2).run(selected)
+          if not r.wasSuccessful():raise SystemExit(1)
+          print('Arquivo local original opcional; pins de código conferidos nesta execução.')
+          PY
+            node --test pinned/plan.test.mjs
+          ) | tee mentor-result/tests.log
+      - name: Preparação declarativa e estado nativo, sem inbox
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import sys,json,pathlib
+          sys.path.insert(0,'engines/reel/logo-reveal-gateway')
+          import nz_logo_reveal_fixture as m
+          root=pathlib.Path.cwd()
+          p={'motor':m.MOTOR,'tipo':'prova','fps':60,'tema':'emblema-ficticio','forma':'compacta','paleta':'aurora','numero':21}
+          x={'schema':2,'destino':'github-public-review','operacao':'check','pedido':{'schema':1,'id':'mentor-logo-office-check','motor':m.MOTOR,'peca':'mentor-logo-office-check','modo':'prova'},'peca':p,'origem_sha256':m.digest(m.canonical(p))}
+          pin=root/'engines/reel/logo-reveal-gateway/pinned'
+          rec=m.stage(x,pin,root/'gateway-out')
+          local=m.check_local(root/m.STAGE,rec,pin)
+          assert local['estado']=='state_checked_local' and local['can_export'] is False and local['check_nativo'] is False
+          (root/'mentor-result/stage-receipt.json').write_bytes(m.canonical(rec))
+          (root/'mentor-result/local-state.json').write_bytes(m.canonical(local))
+          PY
+          node --check logo-reveal-stage/render.mjs
+      - name: Browser provisionado, check-only, nenhum MP4
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          cp original-logo/engines/claude-lowpoly-proof/package.json original-logo/engines/claude-lowpoly-proof/package-lock.json logo-reveal-stage/
+          printf '%s  %s\n' 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f logo-reveal-stage/package-lock.json | sha256sum -c -
+          (cd logo-reveal-stage && npm ci --ignore-scripts --no-audit --no-fund)
+          export CHROME="$(command -v google-chrome)"
+          node logo-reveal-stage/render.mjs --check-only 2>&1 | tee mentor-result/browser.log
+          python3 -B - <<'PY'
+          import json,pathlib,math,hashlib
+          d=pathlib.Path('logo-reveal-stage/out');m=pathlib.Path('mentor-result')
+          r=json.loads((m/'stage-receipt.json').read_text())
+          q=json.loads((d/'qa.json').read_text());p=json.loads((d/'qa-physical.json').read_text());b=json.loads((d/'check-only.json').read_text())
+          expected=[0,66,114,147,204,270,315,390,480,539]
+          assert [v['f'] for v in q]==expected and all(v['same'] is True and v['stateEqual'] is True and v['luma']['mean']>=20 and v['luma']['max']-v['luma']['min']>=60 and v['luma']['bright']>=.15 for v in q)
+          assert len(p['lag'])==34 and all(math.isfinite(x['m']) and x['m']>=5 for x in p['lag']) and len(p['windows'])==3 and all(w and all(x['m']>=5 for x in w) for w in p['windows'])
+          assert b['mode']=='check-only' and b['samples']==10 and b['seek_exact'] is True and b['render_executado'] is False and b['physics_min']==p['min']>=5 and b['physical_samples']==34
+          assert b['source_sha256']==r['sha256_fonte_adaptada'] and b['brief_sha256']==r['sha256_brief_canonica'] and b['renderer_sha256']==r['sha256_renderer_adaptado']
+          assert not (d/'frames').exists() and not list(d.glob('*.mp4'))
+          r.update(estado='browser_check_pass',check_nativo=True,render_executado=False,can_export=False,qa_tecnico='PENDENTE',qa_artistico='PENDENTE',publicacao=False)
+          (m/'check-receipt.json').write_text(json.dumps(r,indent=2))
+          print('Logo native CHECK PASS: 10 exact seeks; physical min',p['min'],'; no render; export not yet approved')
+          PY
+          cp logo-reveal-stage/out/qa.json logo-reveal-stage/out/qa-physical.json logo-reveal-stage/out/check-only.json mentor-result/
+          cp logo-reveal-stage/out/still-*.jpg mentor-result/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-logo-office-native-check
+          path: mentor-result/
+          retention-days: 3
+          if-no-files-found: warn
