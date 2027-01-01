@@ -4,7 +4,7 @@ A fila pública de revisão fica na branch [integration/nz-geo-oficina](https://
 
 ## Preparar um pedido
 
-Use Python 3.11 ou superior, Git e um checkout limpo da branch da fila. Para o acesso remoto pelo terminal, use a sessão autorizada do GitHub CLI (`gh`). Guarde arquivos de trabalho e downloads em uma pasta privada fora do checkout. Os exemplos usam `../revisao`. Rode na raiz do projeto.
+O modo terminal é opcional: use Python 3.11 ou superior, Git e um checkout limpo da branch da fila. Para o acesso remoto pelo terminal, use a sessão autorizada do GitHub CLI (`gh`). Guarde arquivos de trabalho e downloads em uma pasta privada fora do checkout. Os exemplos usam `../revisao`. Rode na raiz do projeto.
 
 | Motor | Operação disponível |
 | --- | --- |
@@ -12,7 +12,7 @@ Use Python 3.11 ou superior, Git e um checkout limpo da branch da fila. Para o a
 | Roundfolk e Corpo por Dentro | Validar ou renderizar uma prova |
 | Papel/Lua | Validar o roteiro. Gerar um piloto de um plano elegível da peça já registrada |
 | PS1 e Roblox | Validar a proposta. O render desses pilotos tem rota própria |
-| Bar Race, Line Graph, Timeline Rail, Versus, Code Live Split e Kinetic Black | Validar, usar `check` ou renderizar uma prova |
+| Bar Race, Line Graph, Timeline Rail, Versus, Code Live Split, Kinetic Black e Map Route | Validar, usar `check` ou renderizar uma prova (Map Route candidato nesta revisão) |
 
 Para uma peça nova, use o formato do motor, um ID inédito e um nome de peça exclusivo. O comando abaixo só cria o pedido local.
 
@@ -70,3 +70,9 @@ Confira a cópia original antes de editar. O cliente confere o pedido e o commit
 ## Prova técnica de 1º de janeiro de 2027
 
 [Validação](https://github.com/Nickgames09/nz-animation-render/actions/runs/53155545244) e [continuação com render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53155679163) do Kinetic Black. O Codex usou dados sintéticos. A segunda execução preservou a peça, produziu 540 quadros únicos em 9 s a 60 fps e entregou três cortes. O envio independente da Geo ainda precisa de um pedido dela.
+
+## Entrada e catálogo sem terminal
+
+Esta é uma revisão candidata, não altera a oficina em uso. A Geo pode escrever seu próprio JSON schema 3 direto pela interface web do GitHub, sem Python, gh ou instalação. Confira antes o ID e o arquivo, depois adicione apenas `geo/gateway/inbox/<id>.json` à branch de produção de revisão com um único commit. A interface Actions mostra o run associado ao commit; baixe o ZIP do recibo e confira localmente antes de editar. Nunca envie voz ou arquivo privado ao Git público. Se não houver permissão de escrita, registre a mensagem de erro, sem credencial. 
+
+[Mapa de encaminhamento dos 83 estilos](NZ-GEO-ESTILOS-ROTEAMENTO.md): separar disponibilidade de prova, adaptação declarativa e render de episódio. Não executar templates arbitrários nem marcar estilo disponível enquanto seu contrato de entrada e prova nativa não passarem.
