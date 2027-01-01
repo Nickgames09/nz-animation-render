@@ -1,0 +1,72 @@
+# Oficina da Geo
+
+A fila pública de revisão fica na branch [integration/nz-geo-oficina](https://github.com/Nickgames09/nz-animation-render/tree/integration/nz-geo-oficina). O envio adiciona um único JSON em `geo/gateway/inbox/`. Vozes, arquivos pessoais, credenciais e instruções privadas ficam fora do repositório. O vídeo de revisão sai mudo. Arte, licenças, dublagem e aceite do Nicolas continuam pendentes.
+
+## Preparar um pedido
+
+Use Python 3.11 ou superior, Git e um checkout limpo da branch da fila. Para o acesso remoto pelo terminal, use a sessão autorizada do GitHub CLI (`gh`). Guarde arquivos de trabalho e downloads em uma pasta privada fora do checkout. Os exemplos usam `../revisao`. Rode na raiz do projeto.
+
+| Motor | Operação disponível |
+| --- | --- |
+| Toon-POV | Validar, conferir no motor com `check` ou renderizar |
+| Roundfolk e Corpo por Dentro | Validar ou renderizar uma prova |
+| Papel/Lua | Validar o roteiro. Gerar um piloto de um plano elegível da peça já registrada |
+| PS1 e Roblox | Validar a proposta. O render desses pilotos tem rota própria |
+| Bar Race, Line Graph, Timeline Rail, Versus, Code Live Split e Kinetic Black | Validar, usar `check` ou renderizar uma prova |
+
+Para uma peça nova, use o formato do motor, um ID inédito e um nome de peça exclusivo. O comando abaixo só cria o pedido local.
+
+```bash
+mkdir -p ../revisao
+python3 -B scripts/nz_geo_oficina.py montar ../revisao/peca.json --id "$ID" --slug "$PECA" --operacao validar --saida ../revisao/pedido.json
+python3 -B scripts/nz_geo_oficina.py enviar ../revisao/pedido.json
+```
+
+Confira o conteúdo exato do JSON que ficará público. Na operação `validar`, espere o kit de edição sem MP4. O estado `blocked_adapter` indica que a proposta textual ainda depende de um adaptador. Para uma peça validada, use `continuar` com o ID da validação e um novo ID. Ele conserva a direção original. Atualize a cópia da fila antes de continuar.
+
+### Próximo piloto independente da Geo
+
+O plano 2 de Lua tem 121 quadros a 30 fps. Ele vai do quadro 194 ao 314 da peça, com início local em zero. Antes de usar este exemplo, verifique se o pedido já entrou na fila. Os planos 1 e 4 têm provas anteriores.
+
+```bash
+python3 -B scripts/nz_geo_oficina.py continuar geo-lua-intake-01 --id geo-lua-pilot-02 --operacao piloto --plano 2 --saida ../revisao/lua-p02.json
+python3 -B scripts/nz_geo_oficina.py enviar ../revisao/lua-p02.json
+```
+
+Ambos os comandos ficam no computador. Para um envio público autorizado, escolha **um** caminho.
+
+- No GitHub, adicione o arquivo com o nome exato `geo/gateway/inbox/geo-lua-pilot-02.json` em um commit exclusivo na branch da fila. Guarde os 40 caracteres do commit.
+- Pelo terminal, no checkout atualizado da fila, use o comando explícito abaixo. Ele cria o recibo privado antes de avançar a branch e recusa sobrescrita.
+
+```bash
+python3 -B scripts/nz_geo_oficina.py enviar ../revisao/lua-p02.json --confirmar-publico --recibo ../revisao/recibo.json
+```
+
+## Consultar ou recuperar um envio
+
+Nesta revisão do cliente, `recuperar` consulta o commit original, a execução da oficina e o conteúdo enviado. Em uma continuação, lê a peça no commit anterior ao envio. Use apenas se faltou o recibo local. O comando só faz leituras no GitHub e cria um arquivo local novo. É possível recuperá-lo mesmo que o render falhe.
+
+```bash
+python3 -B scripts/nz_geo_oficina.py recuperar "$COMMIT" --recibo ../revisao/recibo.json
+python3 -B scripts/nz_geo_oficina.py status ../revisao/recibo.json
+```
+
+Se o status indicar `aguardando_registro`, consulte o commit em [Actions](https://github.com/Nickgames09/nz-animation-render/actions) e aguarde o registro. Em caso de falha, preserve o diagnóstico e o ID. Evite reenviar o pedido. A recuperação exige uma execução original identificável, no fluxo da oficina, com um único JSON novo.
+
+Após o sucesso da primeira tentativa, escolha uma das formas de recebimento.
+
+```bash
+# Download e conferência em uma pasta nova
+python3 -B scripts/nz_geo_oficina.py receber ../revisao/recibo.json ../revisao/entrega
+
+# Conferência sem rede de um ZIP já extraído na pasta que contém receipt.json
+python3 -B scripts/nz_geo_oficina.py conferir ../revisao/recibo.json ../revisao/entrega
+```
+
+Para Corpo por Dentro, a pasta do ZIP manual é `out/`. Para Roundfolk, use o artefato de revisão com o vídeo final. Nos demais casos, procure `nz-geo-gateway-receipt-<run>-1`. O download expira de acordo com a retenção do Actions. Recuperar um recibo não restaura arquivos expirados.
+
+Confira a cópia original antes de editar. O cliente confere o pedido e o commit, os hashes dos arquivos, a grade, as legendas previstas e a ficha pendente. Em uma cópia separada, use `edicao/montagem.json` para sincronizar a voz, `guia.srt` quando existir e `parecer.json` para registrar a revisão. Revise legendas já gravadas no vídeo antes de aplicar outra camada. A conferência local pressupõe que o recibo privado e o pacote venham da origem correta. Ela não substitui a revisão visual nem autentica terceiros.
+
+## Prova técnica de 1º de janeiro de 2027
+
+[Validação](https://github.com/Nickgames09/nz-animation-render/actions/runs/53155545244) e [continuação com render](https://github.com/Nickgames09/nz-animation-render/actions/runs/53155679163) do Kinetic Black. O Codex usou dados sintéticos. A segunda execução preservou a peça, produziu 540 quadros únicos em 9 s a 60 fps e entregou três cortes. O envio independente da Geo ainda precisa de um pedido dela.
