@@ -52,6 +52,19 @@ class Math(unittest.TestCase):
    self.assertEqual(actual.count(b'<script src="context.js"></script>'),1)
    self.assertLess(actual.index(b'context.js'),actual.index(b'brief.js'))
    self.assertLess(actual.index(b'context.js'),actual.index(b'story-kit.js'))
+ def test_intro_camera_tracks_the_whole_geometry(self):
+  import subprocess
+  r,f=m.build(env('check'),m.original(ROOT))
+  code="""const vm=require('node:vm'),a=require('node:assert/strict');
+  const brief=JSON.parse(process.argv[1]),source=JSON.parse(process.argv[2]);
+  const c={RS:{story:brief,clamp:x=>Math.max(0,Math.min(1,x)),lerp:(a,b,t)=>a+(b-a)*t,define:d=>{}},NZ_AREA_TEST:true};vm.createContext(c);vm.runInContext(source,c);
+  const state=c.NZ_AREA_TEST.state;
+  a.equal(state(0).introLift,120);
+  for(let i=1;i<=165;i++){const prior=state((i-1)/60).introLift,v=state(i/60).introLift;a.ok(Number.isFinite(v)&&prior-v>0&&prior-v<1);}
+  for(let i=165;i<576;i++)a.equal(state(i/60).introLift,0);
+  """
+  subprocess.run(['node','-e',code,f['brief.json'].decode(),json.dumps(f['story.js'].decode())],check=True)
+  self.assertIn(b'g.translate(0,introLift(t))',f['story.js'])
  def test_original_source_pin_and_variation(self):
   a=m.original(ROOT);b=m.compile_source(a);self.assertNotEqual(a,b)
   with self.assertRaises(ValueError):m.compile_source(a+b' ')

@@ -26,7 +26,7 @@ class Office(unittest.TestCase):
    good=dict(rr,check_nativo_browser=b);checked=uni.browser_checked(good);uni.require_render(checked)
    for k,v in [('geometry_changed',239),('unique',575),('seek_pass',True),('source_sha256','b'*64),('scaled_roi_rgba_seek_exact',9)]:
     with self.assertRaises(ValueError):uni.browser_checked(dict(good,check_nativo_browser=dict(b,**{k:v})))
-   for k,v in [('boundary_cases',8),('collision',1),('state_unique',575),('endpoint',False)]:
+   for k,v in [('boundary_cases',8),('collision',1),('state_unique',575),('endpoint',False),('introFrames',164),('introDisplacement',119),('maxIntroStep',1)]:
     with self.assertRaises(ValueError):uni.browser_checked(dict(good,check_nativo_estados=dict(c,**{k:v})))
  def test_math_context_is_required_for_native_evidence(self):
   x=env('render')

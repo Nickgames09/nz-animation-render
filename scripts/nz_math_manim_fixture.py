@@ -50,6 +50,11 @@ def compile_source(src):
  ("const B=[[245,402],[615,402],[475,662],[245,662]], W=[[245,402],[245,662],[105,662]], P=[[245,402],[615,402],[475,662],[105,662]];",
   "const G=RS.story.area,BASE=G.base,HEIGHT=G.altura,SLANT=G.inclinacao,XL=245,YT=402,XR=XL+BASE,YB=YT+HEIGHT,X0=XL-SLANT,X1=XR-SLANT,DROP=HEIGHT+10; const B=[[XL,YT],[XR,YT],[X1,YB],[XL,YB]],W=[[XL,YT],[XL,YB],[X0,YB]],P=[[XL,YT],[XR,YT],[X1,YB],[X0,YB]];"),
  ("370*phase(t,4.1,6.05),y=270*","BASE*phase(t,4.1,6.05),y=DROP*"),
+ ("const pose=t=>","const introLift=t=>120*(1-clamp(t/2.75)); const pose=t=>"),
+ (" const p=pose(t),q=phase(t,0,1.45),cut=phase(t,1.65,2.75);",
+  " g.save();g.translate(0,introLift(t)); const p=pose(t),q=phase(t,0,1.45),cut=phase(t,1.65,2.75);"),
+ (" if(t<2.75)eq(g,"," g.restore(); if(t<2.75)eq(g,"),
+
  ("p.x<369.5","p.x<BASE-.5"),
  ("[105,702],[475,702],C.a,d,'b',290,747","[X0,YB+40],[X1,YB+40],C.a,d,'b',(X0+X1)/2,YB+85"),
  ("[648,402],[648,662],C.h,d,'h',674,532","[648,YT],[648,YB],C.h,d,'h',674,YT+HEIGHT/2"),
@@ -67,7 +72,7 @@ def compile_source(src):
  ("[245,702],[615,702],C.a,r,'b',430,752","[XL,YB+40],[XR,YB+40],C.a,r,'b',(XL+XR)/2,YB+90"),
  ("[648,402],[648,662],C.h,r,'h',674,532","[648,YT],[648,YB],C.h,r,'h',674,YT+HEIGHT/2"),
  ("if(globalThis.NZ_AREA_TEST)globalThis.NZ_AREA_TEST={pose,poly,B,W,P};",
-  "const state=t=>({outline:phase(t,0,1.45),cut:phase(t,1.65,2.75),dims:phase(t,1.05,2.25),pose:pose(t),sweep:clamp((t-7.75)/1.84),eq:phase(t,7.75,9.55),rect:phase(t,7.3,8.15)}); globalThis.nzAreaState=state; if(globalThis.NZ_AREA_TEST)globalThis.NZ_AREA_TEST={pose,state,B,W,P};")
+  "const state=t=>({introLift:introLift(t),outline:phase(t,0,1.45),cut:phase(t,1.65,2.75),dims:phase(t,1.05,2.25),pose:pose(t),sweep:clamp((t-7.75)/1.84),eq:phase(t,7.75,9.55),rect:phase(t,7.3,8.15)}); globalThis.nzAreaState=state; if(globalThis.NZ_AREA_TEST)globalThis.NZ_AREA_TEST={pose,state,B,W,P};")
  ]
  for a,b in edits:require(s.count(a)==1);s=s.replace(a,b)
  return s.encode()
@@ -95,7 +100,7 @@ def check_bundle(rec,actual,src):
 def check_states(story,brief):
  cp=subprocess.run(['node',str(ROOT/REL/'check.cjs'),str(story),str(brief)],capture_output=True,text=True,timeout=30)
  require(cp.returncode==0);q=json.loads(cp.stdout)
- require(q['samples']==FRAMES and q['reverseChecks']==FRAMES and q['areaChecks']==FRAMES and q['collision']==0 and q['endpoint'] is True and q['state_unique']==576)
+ require(q['samples']==FRAMES and q['reverseChecks']==FRAMES and q['areaChecks']==FRAMES and q['collision']==0 and q['endpoint'] is True and q['state_unique']==576 and q['introFrames']==165 and q['introDisplacement']==120 and 0<q['maxIntroStep']<1)
  return q
 BOUNDARIES=tuple(itertools.product((350,390),(240,270),(120,145)))+((360,250,128),)
 def check_boundaries(src):

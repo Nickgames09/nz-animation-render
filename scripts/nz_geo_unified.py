@@ -80,6 +80,7 @@ def native_evidence(r):
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
     if r['motor']==MATH:
         require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('areaChecks',576),('reverseChecks',576),('state_unique',576),('collision',0),('boundary_cases',9))))
+        require(type(checks.get('introFrames')) is int and checks['introFrames']==165 and type(checks.get('introDisplacement')) is int and checks['introDisplacement']==120 and type(checks.get('maxIntroStep')) in (int,float) and math.isfinite(checks['maxIntroStep']) and 0<checks['maxIntroStep']<1)
         require(checks.get('endpoint') is True and type(checks.get('maxStep')) in (int,float) and math.isfinite(checks['maxStep']) and 0<checks['maxStep']<8)
         q=r.get('parametros_normalizados')
         require(type(q) is dict and all(type(q.get(k)) is int for k in ('base','altura','inclinacao')))
