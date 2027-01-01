@@ -100,7 +100,23 @@ export function cameraMetric({camera,points,blockers,screenBlockers},c){
  return result(visibleFraction+EPS>=target,metrics);
 }
 function cameraSequence(samples,c){
- if(Array.isArray(samples)&&samples.some(x=>x?.frame!==undefined))frames(samples);
+ // Share coverage option names with the flat physics gate. Coverage is opt-in;
+ // a declared range requires actual indices even if require_frame_index=false.
+ const hasCount=Object.hasOwn(c,'expected_frame_count'),hasFirst=Object.hasOwn(c,'first_frame');
+ if(Object.hasOwn(c,'require_frame_index'))
+  require(typeof c.require_frame_index==='boolean','require_frame_index must be boolean');
+ if(hasCount)
+  require(Number.isSafeInteger(c.expected_frame_count)&&c.expected_frame_count>=1,'invalid expected_frame_count');
+ if(hasFirst)
+  require(Number.isSafeInteger(c.first_frame)&&c.first_frame>=0,'invalid first_frame');
+ if(hasCount||hasFirst||c.require_frame_index===true){
+  require(Array.isArray(samples)&&samples.length>0,'nonempty camera coverage');
+  const first=hasFirst?c.first_frame:0;
+  if(hasCount)require(samples.length===c.expected_frame_count,'camera coverage frame count mismatch');
+  require(Number.isSafeInteger(first+samples.length-1),'camera coverage frame range overflow');
+  frames(samples);
+  require(samples[0].frame===first,'camera coverage first frame mismatch');
+ }else if(Array.isArray(samples)&&samples.some(x=>x?.frame!==undefined))frames(samples);
  return arrayMetric(samples,x=>{
   const m=cameraMetric(x,c);
   if(c.requireScreenBlockers===true&&!m.overlayMeasured&&m.ok)

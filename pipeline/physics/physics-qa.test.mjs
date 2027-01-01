@@ -52,3 +52,72 @@ test('required overlay evidence cannot silently become an empty layer',()=>{
  assert.equal(auditSequence({camera:[subject()]},cfg).status,'incomplete');
  assert.equal(auditSequence({camera:[{...subject(),screenBlockers:[]}]},cfg).status,'measured_pass');
 });
+
+const fullCoverage = {fps:60,require:['camera'],camera:{ndcLimit:.98,minVisibleFraction:1,
+  requireScreenBlockers:true,expected_frame_count:540,first_frame:0,require_frame_index:true}};
+const cleanFrame=frame=>({frame,camera:[0,0,0],points:[{world:[0,0,4],ndc:[0,-.7,.8]}],blockers:[],screenBlockers:[]});
+const fullShot=()=>Array.from({length:540},(_,frame)=>cleanFrame(frame));
+test('camera declared full shot cannot certify a contiguous prefix (occlusion may be outside trace)',()=>{
+ assert.notEqual(auditSequence({camera:fullShot().slice(0,412)},fullCoverage).status,'measured_pass');
+});
+test('camera declared full shot requires indexed samples',()=>{
+ const rows=fullShot();for(const row of rows)delete row.frame;
+ assert.notEqual(auditSequence({camera:rows},fullCoverage).status,'measured_pass');
+});
+test('camera declared full shot rejects full length at wrong offset',()=>{
+ const rows=fullShot().map(row=>({...row,frame:row.frame+1}));
+ assert.notEqual(auditSequence({camera:rows},fullCoverage).status,'measured_pass');
+});
+test('camera full trace detects blocker at 412 and passes clean full trace',()=>{
+ const rows=fullShot();assert.equal(auditSequence({camera:rows},fullCoverage).status,'measured_pass');
+ rows[412].screenBlockers=[{min:[-.8,-.8],max:[.8,-.6]}];
+ assert.equal(auditSequence({camera:rows},fullCoverage).status,'failed');
+});
+test('camera declared full range accepts nonzero global shot start',()=>{
+ const rows=fullShot().map(row=>({...row,frame:row.frame+720}));
+ const cfg={...fullCoverage,camera:{...fullCoverage.camera,first_frame:720}};
+ assert.equal(auditSequence({camera:rows},cfg).status,'measured_pass');
+});
+test('camera declared count cannot be bypassed with require_frame_index false',()=>{
+ const rows=fullShot().map(({frame,...r})=>r);
+ const cfg={...fullCoverage,camera:{...fullCoverage.camera,require_frame_index:false}};
+ assert.notEqual(auditSequence({camera:rows},cfg).status,'measured_pass');
+});
+test('camera rejects malformed coverage configuration',()=>{
+ const bad=[
+  {expected_frame_count:0},{expected_frame_count:-1},{expected_frame_count:1.25},
+  {expected_frame_count:'540'},{expected_frame_count:true},{expected_frame_count:null},
+  {first_frame:-1},{first_frame:1.25},{first_frame:'0'},{first_frame:false},{first_frame:null},
+  {require_frame_index:1},{require_frame_index:'true'},{require_frame_index:null},
+  {first_frame:Number.MAX_SAFE_INTEGER,expected_frame_count:540}
+ ];
+ for(const change of bad){
+  const cfg={...fullCoverage,camera:{...fullCoverage.camera,...change}};
+  assert.equal(auditSequence({camera:fullShot()},cfg).status,'failed',JSON.stringify(change));
+ }
+});
+test('camera coverage requires exact native indices rather than floats, strings, booleans or holes',()=>{
+ for(const tamper of [r=>{r[50].frame=50.5},r=>{r[50].frame='50'},r=>{r[50].frame=true},r=>{delete r[50]}]){
+  const rows=fullShot();tamper(rows);
+  assert.equal(auditSequence({camera:rows},fullCoverage).status,'failed');
+ }
+});
+test('camera explicit index requirement without a count starts at declared first_frame',()=>{
+ const cfg={fps:60,require:['camera'],camera:{ndcLimit:.98,minVisibleFraction:1,requireScreenBlockers:true,require_frame_index:true,first_frame:20}};
+ assert.equal(auditSequence({camera:[cleanFrame(20),cleanFrame(21)]},cfg).status,'measured_pass');
+ assert.equal(auditSequence({camera:[cleanFrame(21),cleanFrame(22)]},cfg).status,'failed');
+});
+test('camera legacy samples-only contract preserves both unlabeled and nonzero indexed samples',()=>{
+ const cfg={fps:60,require:['camera'],camera:{ndcLimit:.98,minVisibleFraction:1,requireScreenBlockers:true}};
+ assert.equal(auditSequence({camera:[cleanFrame(38),cleanFrame(39)]},cfg).status,'measured_pass');
+ const {frame,...unlabelled}=cleanFrame(0);
+ assert.equal(auditSequence({camera:[unlabelled]},cfg).status,'measured_pass');
+ delete unlabelled.screenBlockers;
+ assert.equal(auditSequence({camera:[unlabelled]},cfg).status,'incomplete');
+});
+test('camera complete trace still requires overlay sensors and detects an actual blocker',()=>{
+ const rows=fullShot();delete rows[412].screenBlockers;
+ assert.equal(auditSequence({camera:rows},fullCoverage).status,'incomplete');
+ rows[412].screenBlockers=[{min:[-.8,-.8],max:[.8,-.6]}];
+ assert.equal(auditSequence({camera:rows},fullCoverage).status,'failed');
+});
