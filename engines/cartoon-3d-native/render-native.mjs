@@ -7,7 +7,7 @@ import {selectComposition,renderFrames,renderStill,openBrowser} from '@remotion/
 const out=path.resolve(process.argv[2]),browserExecutable=process.env.NZ_CHROME;
 if(!browserExecutable||!fs.existsSync(browserExecutable))throw new Error('Existing Chrome required; no download');
 const dir=path.join(out,'frames');fs.mkdirSync(dir,{recursive:true});const proof=path.join(out,'seek');fs.mkdirSync(proof,{recursive:true});
-const chromiumOptions={gl:'swiftshader',disableWebSecurity:false};
+const chromiumOptions={gl:'swangle',disableWebSecurity:false};
 const start=Date.now();
 const serveUrl=await bundle({entryPoint:path.resolve('src/index.tsx')});
 const browser=await openBrowser('chrome',{browserExecutable,chromiumOptions});

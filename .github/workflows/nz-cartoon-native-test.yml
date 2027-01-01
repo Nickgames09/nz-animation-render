@@ -1,7 +1,7 @@
 name: NZ Animated Shorts Native 3D (isolated)
 on:
   push:
-    branches: ['test/dot-cartoon-3d-native-jardim-20261231']
+    branches: ['test/dot-cartoon-3d-native-jardim-v2-20261231']
     paths: ['engines/cartoon-3d-native/.render-once']
 permissions:
   contents: read
@@ -44,12 +44,11 @@ jobs:
           node --experimental-strip-types src/videos/nz/projection-check.ts | tee out/projection.json
           test -f LICENSE
           sha256sum src/videos/nz/* src/index.tsx > out/source.sha256
-      - name: Resolve and audit exact authorized npm packages
+      - name: Verify pinned audited lock and install exact authorized npm packages
         shell: bash
         run: |
           set -euo pipefail
-          cp baseline-lock.json package-lock.json
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo '65f48aa96428853cc0649bf6638b5f987e789a928ebcc2c5bd3c7452dd93db0a  package-lock.json' | sha256sum -c -
           node audit-lock.mjs > out/lock-audit.json
           cp package-lock.json out/package-lock.json
           sha256sum package-lock.json > out/lock.sha256
