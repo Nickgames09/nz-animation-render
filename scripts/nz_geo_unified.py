@@ -1,4 +1,4 @@
-"""Closed seven-motor dispatch for the unified public-review gateway.
+"""Closed eight-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -25,11 +25,13 @@ ROUTES = MappingProxyType({
     'reel-skills-code-live-split': Route('pixel-dot-ascii/code-live-split', 'nz_code_live_fixture.py', 'code-live-stage', 'code_live_ready'),
     'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
     'reel-skills-map-route': Route('data-and-charts/map-route', 'nz_map_route_fixture.py', 'map-route-stage', 'map_route_ready'),
+    'reel-skills-logo-reveal': Route('ui-type-abstract/logo-reveal','nz_logo_reveal_fixture.py','logo-reveal-stage','logo_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
+LOGO='reel-skills-logo-reveal'
 def frames_for(motor):
-    return 540 if motor==KINETIC else 576
+    return 540 if motor in (KINETIC,LOGO) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -56,7 +58,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor']==KINETIC:
+    if r['motor'] in (KINETIC,LOGO):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':540,'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -74,6 +76,16 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==LOGO:
+        require(all(type(checks.get(k)) is int and checks[k]==540 for k in ('state_unique','reverse_seeks')))
+        require(type(checks.get('lag_mean_min')) in (int,float) and math.isfinite(checks['lag_mean_min']) and checks['lag_mean_min']>17 and checks.get('pixel_qa') is False)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',10),('seek_pass',10),('physical_samples',34))))
+        require(type(browser.get('physics_min')) in (int,float) and math.isfinite(browser['physics_min']) and browser['physics_min']>=5)
+        require(type(browser.get('raw_evidence_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['raw_evidence_sha256']))
+        for key,field in (('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and browser.get(key)==r[field])
+            if key in ('source_sha256','brief_sha256'):require(checks.get(key)==r[field])
     if r['motor']==MAP_ROUTE:
         require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('reverseChecks',576),('cornerChecks',2304),('clearanceChecks',5184),('boundary_cases',5))))
         require(all(type(checks.get(k)) in (int,float) and math.isfinite(checks[k]) for k in ('minClear','maxRoad','minStep')) and checks['minClear']>=55 and checks['maxRoad']<=55 and checks['minStep']>0)
