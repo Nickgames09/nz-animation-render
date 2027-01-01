@@ -1,0 +1,297 @@
+name: NZ mentoria | Math Manim abertura corrigida pelo gateway real
+on:
+  push:
+    branches: [test/dot-nz-math-intro-fixed-proof-20270101]
+    paths: [geo/gateway/inbox/mentor-math-integrated.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-oficina-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  gateway:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.event.repository.visibility == 'public' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    outputs:
+      native: ${{ steps.route.outputs.native }}
+    env:
+      NZ: engines/toon-pov/nz
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Escopo estrito da prova matemática, sem produção
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REF" = refs/heads/test/dot-nz-math-intro-fixed-proof-20270101
+          python3 - <<'PY'
+          import json
+          p=json.load(open('geo/gateway/inbox/mentor-math-integrated.json'))
+          assert p['pedido']=={'schema':1,'id':'mentor-math-integrated','motor':'reel-skills-math-manim','peca':'mentor-math-integrated','modo':'prova'}
+          assert p['operacao']=='render' and p['peca']=={'motor':'reel-skills-math-manim','tipo':'prova','fps':60,'parametros':{'base':360,'altura':250,'inclinacao':128}}
+          PY
+      - name: Testes do contrato e rotas existentes
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_gateway_paper.py
+          python3 scripts/test_nz_geo_gateway_paper60.py
+          python3 scripts/test_nz_geo_oficina.py
+          python3 engines/reel/test_geo_ep.py
+          node engines/reel/test_geo_ep.cjs
+          python3 scripts/test_nz_geo_mail.py
+          python3 scripts/test_nz_geo_request.py
+      - name: Validar entrada única (sem exportação implícita)
+        id: route
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --out gateway-out
+          python3 - <<'PY'
+          import json,os,re
+          r=json.load(open('gateway-out/receipt.json'))
+          op=r['operacao']
+          import sys
+          sys.path.insert(0,'scripts')
+          from nz_geo_unified import ROUTES, dispatch
+          if r['motor'] in ROUTES:
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  for key, value in dispatch(r).items():
+                      f.write(key+'='+value+'\n')
+          if r['estado']=='native_ready' and op=='render':
+              assert r['motor'] in ('toonshorts-roundfolk','corpo-por-dentro')
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                  f.write('native='+r['motor']+'\n')
+          if r['estado']=='revision_ready_60':
+              raise SystemExit('Revisão P01 existente. Consulte o recibo dessa revisão.')
+          if r['estado']=='validated' and r['motor']=='toon-pov' and op in ('check','render','check-regressao'):
+              assert re.fullmatch(r'[a-z][a-z0-9_-]{0,45}',r['peca'])
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  f.write('NATIVE_TOON=1\nPECA='+r['peca']+'\nOPERACAO='+op+'\n')
+          if r['estado']=='pilot_ready' and r['motor']=='reel-recorte-papel' and op=='piloto':
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  f.write('PAPER_PILOT=1\n')
+          PY
+      - uses: actions/setup-node@v4
+        if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
+        with:
+          node-version: 22
+      - name: Provas das nove rotas declarativas
+        if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_bar_gateway.py
+          python3 scripts/test_nz_line_gateway.py
+          python3 scripts/test_nz_timeline_gateway.py
+          python3 scripts/test_nz_versus_gateway.py
+          python3 scripts/test_nz_code_gateway.py
+          python3 scripts/test_nz_geo_unified.py
+          python3 scripts/test_nz_kinetic_gateway.py
+          python3 scripts/test_nz_map_route_gateway.py
+          python3 scripts/test_nz_logo_office.py
+          python3 scripts/test_office_compat.py
+          python3 scripts/test_nz_logo_reveal_fixture.py
+          python3 scripts/test_nz_math_manim_fixture.py
+          python3 scripts/test_nz_math_office.py
+      - name: Existing pinned runtime and mandatory native state/Chrome check
+        if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal'
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs "/styles/$NZ_STYLE/SKILL.md" "/styles/$NZ_STYLE/story.js"
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 "scripts/$NZ_FIXTURE" --kit kit --stage "$NZ_STAGE" --receipt gateway-out/receipt.json
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          if [[ "$NZ_MOTOR" == 'reel-skills-kinetic-black' ]]; then
+            node engines/reel/kinetic-black-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-map-route' ]]; then
+            node engines/reel/map-route-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-math-manim' ]]; then
+            node engines/reel/math-manim-gateway/browser-check.mjs
+          else
+          node --input-type=module <<'JS'
+          import {openPage} from './kit/scripts/lib/chrome.mjs';
+          const page=await openPage('./kit/nz/index.html',{size:[720,1280],query:'scale=1'});
+          try {
+            const ok=await page.evaluate('document.readyState === "complete" && typeof RS === "object" && RS.story.beats.length === 6 && RS.story.fps === 60');
+            if(!ok)throw Error('Chrome check: runtime/brief inválido');
+            console.log('Chrome health check OK');
+          } finally {await page.close();}
+          JS
+          fi
+          python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
+      - name: Render only explicit render operation after check
+        if: env.NZ_NATIVE == '1' && env.NZ_OPERATION == 'render' && env.NZ_MOTOR != 'reel-skills-logo-reveal'
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir unified-work
+          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee gateway-out/render.log
+          python3 scripts/nz_bar_race_qa.py --motor "$NZ_MOTOR" --candidate unified-work/candidate.mp4 --out gateway-out
+      - name: Logo Reveal - estado, navegador e recibo próprios (540 quadros)
+        if: env.NZ_NATIVE == '1' && env.NZ_MOTOR == 'reel-skills-logo-reveal'
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_logo_office_qa.py state
+          P=engines/reel/logo-reveal-gateway/pinned
+          printf '%s  %s\n' 8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6 "$P/package.json" | sha256sum -c -
+          printf '%s  %s\n' 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f "$P/package-lock.json" | sha256sum -c -
+          cp "$P/package.json" "$P/package-lock.json" logo-reveal-stage/
+          (cd logo-reveal-stage && npm ci --ignore-scripts --no-audit --no-fund)
+          export CHROME="$(command -v google-chrome)"
+          node logo-reveal-stage/render.mjs --check-only 2>&1 | tee gateway-out/logo-check.log
+          python3 scripts/nz_logo_office_qa.py browser
+      - name: Logo Reveal - export original exigindo check e QA integral
+        if: env.NZ_NATIVE == '1' && env.NZ_MOTOR == 'reel-skills-logo-reveal' && env.NZ_OPERATION == 'render'
+        run: |
+          bash scripts/nz_logo_office_render.sh
+      - name: Preparar exatamente a peça validada
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          [[ "$PECA" =~ ^[a-z][a-z0-9_-]{0,45}$ ]]
+          python3 pipeline/scripts/test_nz_direcao.py
+          node "$NZ/test-direction.mjs"
+          python3 "$NZ/test-rpg-ui.py"
+          node "$NZ/test-rpg-ui.mjs"
+          python3 "$NZ/test-rpg-locais.py"
+          args=(--historico-publico)
+          if [[ "$OPERACAO" == check-regressao ]]; then args=(); fi
+          python3 "$NZ/preparar.py" "$NZ/$PECA.json" provas/peca "${args[@]}"
+          PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/test_nz_toon_office_qa.py
+          python3 scripts/nz_toon_office_qa.py stage provas/peca gateway-out/receipt.json > gateway-out/native-stage.json
+      - name: Motor original pinado, sem download de Chromium
+        if: env.NATIVE_TOON == '1'
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          python3 "$NZ/test-figurino.py" kit
+          python3 "$NZ/figurino.py" kit
+          node --check kit/engine/kit/char.js
+          printf '%s  %s\n' '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4' 'kit/package-lock.json' | sha256sum -c -
+          (cd kit && npm ci --ignore-scripts --no-audit --no-fund)
+          ADAPTER=pipeline/physics/toon-pov/provisioned-chrome
+          NZ_TOON_SOURCE_ROOT="$PWD/kit" node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" scripts/test_toon_office_clock.mjs | tee gateway-out/native-source-tests.log
+          node "$ADAPTER/patch-kit.mjs" kit | tee gateway-out/native-browser-patch.json
+          node "$ADAPTER/resource-patch.mjs" kit | tee gateway-out/native-resource-patch.json
+          node scripts/office-clock.mjs kit | tee gateway-out/native-clock-patch.json
+          node --check kit/tools/render.mjs
+          node --check kit/engine/runtime.js
+          node kit/tools/nz-provisioned-chrome.mjs | tee gateway-out/native-browser.json
+      - name: Check nativo obrigatório antes de qualquer exportação
+        if: env.NATIVE_TOON == '1'
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check provas/peca 2>&1 | tee gateway-out/check.log
+          grep -Eq '^text: PASS' gateway-out/check.log
+          grep -Eq '^layout: PASS' gateway-out/check.log
+          grep -Eq '^deterministic: true' gateway-out/check.log
+          if grep -Fq '[page error]' gateway-out/check.log || grep -Fq '[page warning] toon-pov: no ' gateway-out/check.log || grep -Fq '[local http failure]' gateway-out/check.log; then exit 1; fi
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text());r.update(estado='checked',check_nativo=True,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Exportar só se pedido explícito de render e check passou
+        if: env.NATIVE_TOON == '1' && env.OPERACAO == 'render'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/test_nz_geo_color.py
+          python3 scripts/nz_toon_office_qa.py stage provas/peca gateway-out/receipt.json > gateway-out/native-stage.json
+          test ! -e provas/peca/voice
+          mkdir toon-native-work
+          node kit/bin/toon-pov.mjs export provas/peca toon-native-work/fonte.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee gateway-out/render.log
+          if grep -Fq '[page error]' gateway-out/render.log || grep -Fq '[local http failure]' gateway-out/render.log || grep -Fq '[page warning] toon-pov: no ' gateway-out/render.log; then exit 1; fi
+          python3 scripts/nz_geo_color.py toon-native-work/fonte.mp4 gateway-out/master.mp4
+          frames=$(python3 -c 'import json; print(json.load(open("gateway-out/receipt.json"))["frames"])')
+          rate=3500
+          if (( frames > 900 )); then rate=1100; fi
+          ffmpeg -v error -nostdin -xerror -i gateway-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 23 -maxrate "${rate}k" -bufsize "$((rate*2))k" -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart gateway-out/review.mp4
+          ffmpeg -v error -i gateway-out/master.mp4 -f null -
+          ffmpeg -v error -i gateway-out/review.mp4 -f null -
+          python3 pipeline/scripts/nz_editorial.py freeze gateway-out/master.mp4 > gateway-out/movimento.json
+          ffmpeg -v error -i gateway-out/review.mp4 -vf 'fps=2,scale=180:320,tile=6x4' gateway-out/folha-%02d.jpg
+          python3 scripts/nz_toon_office_qa.py export provas/peca toon-native-work/fonte.mp4 gateway-out
+      - name: Preparar o intervalo real da peça integral (sem voz)
+        if: env.PAPER_PILOT == '1'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+          git init -q paper-kit
+          git -C paper-kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C paper-kit sparse-checkout init --cone
+          git -C paper-kit sparse-checkout set kit scripts template styles/paper-and-print/cut-paper
+          git -C paper-kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C paper-kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel/preparar_geo_ep.py prepare gateway-pilot/envelope.json gateway-pilot/intervalo.json paper-kit paper-kit/nz-geo-lua-episode
+          node --check paper-kit/nz-geo-lua-episode/story.js
+          cp paper-kit/nz-geo-lua-episode/interval-receipt.json gateway-out/interval-receipt.json
+      - name: Seek determinístico no Chrome e render nativo exclusivamente deste plano
+        if: env.PAPER_PILOT == '1'
+        run: |
+          set -euo pipefail
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --no-audio --eval "$(cat engines/reel/qa_gateway_seek.js)" > gateway-out/seek.json
+          node paper-kit/scripts/render-video.mjs paper-kit/nz-geo-lua-episode/index.html --size 720x1280 --query scale=1 --crf 20 --no-audio --out gateway-out/geo-paper-pilot.mp4 2>&1 | tee gateway-out/render-paper.log
+          ffmpeg -v error -i gateway-out/geo-paper-pilot.mp4 -vf 'fps=2,scale=180:320,tile=4x4' -frames:v 1 gateway-out/folha-paper.jpg
+          python3 engines/reel/qa_gateway_paper.py gateway-out/geo-paper-pilot.mp4 gateway-out/interval-receipt.json gateway-out/seek.json gateway-pilot/envelope.json gateway-pilot/intervalo.json
+      - name: Recibo de falha sem eco de payload
+        if: failure()
+        run: |
+          mkdir -p gateway-out
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('gateway-out/receipt.json')
+          r=json.loads(p.read_text()) if p.exists() else {}
+          if r.get('estado')!='failed_validation':
+              r.update(estado='failed',publicacao=False,qa_artistico='PENDENTE')
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-geo-gateway-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gateway-out/
+          retention-days: 7
+          if-no-files-found: error
+  roundfolk:
+    needs: gateway
+    if: needs.gateway.outputs.native == 'toonshorts-roundfolk'
+    uses: ./.github/workflows/nz-palco.yml
+  corpo:
+    needs: gateway
+    if: needs.gateway.outputs.native == 'corpo-por-dentro'
+    uses: ./.github/workflows/nz-geo-corpo.yml
