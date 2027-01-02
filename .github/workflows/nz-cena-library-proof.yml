@@ -1,0 +1,75 @@
+name: NZ Cena biblioteca — prova técnica inicial
+on:
+  push:
+    branches: ['test/dot-nz-cena-library-proof-20270102']
+    paths: ['engines/claude-roblox-gallery/.nz-cena-proof-once']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing free runner prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Original native kit lock and regressions
+        working-directory: engines/claude-roblox-gallery
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test timeline.test.mjs motion-proxy.test.mjs reaction-proxy.test.mjs
+          python3 -m unittest discover -s tests -v
+          python3 nz_cena.py preparar example.json --saida prepared
+          curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o prepared/upstream-template.html
+          ln -s ../node_modules prepared/node_modules
+          cp render_cena.mjs prepared/
+          cd prepared
+          node --check scene.mjs
+          node prepare.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('scene.html').read_text()
+          a=s.rindex('<script type="module">')+len('<script type="module">')
+          Path('assembled-check.mjs').write_text(s[a:s.index('</script>',a)])
+          PY
+          node --check assembled-check.mjs
+      - name: Native single context render and contact/box gates
+        working-directory: engines/claude-roblox-gallery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp prepared/recibo.json out/preparacao.json
+          CHROME="$(command -v google-chrome)" node prepared/render_cena.mjs out 2>&1 | tee out/render.log
+      - name: Strict decoded frame, PTS, BT709 and freeze QA
+        working-directory: engines/claude-roblox-gallery
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 17 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-cena.mp4
+          python3 qa_cena.py out/nz-cena.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cena-prova-tecnica
+          path: |
+            engines/claude-roblox-gallery/out/*.json
+            engines/claude-roblox-gallery/out/*.log
+            engines/claude-roblox-gallery/out/nz-cena.mp4
+          if-no-files-found: warn
+          retention-days: 3
