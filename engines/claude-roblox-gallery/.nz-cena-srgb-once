@@ -1,0 +1,1 @@
+Color diagnosis confirmed exact sRGB ICC and no coded primaries/transfer. Convert existing 4s encoded proxy correctly to BT709; no WebGL rerender or publication.
