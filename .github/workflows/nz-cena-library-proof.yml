@@ -1,7 +1,7 @@
 name: NZ Cena biblioteca — prova técnica inicial
 on:
   push:
-    branches: ['test/dot-nz-cena-library-proof-v2-20270102']
+    branches: ['test/dot-nz-cena-library-proof-v3-20270102']
     paths: ['engines/claude-roblox-gallery/.nz-cena-proof-once']
 permissions:
   contents: read
@@ -61,7 +61,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p" -an -c:v libx264 -crf 17 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart out/nz-cena.mp4
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,struct
+          expected='12afb4d9953adee0607d347daee5b78b18d6b3cab2d572b88970703f5edb37bc'
+          frames=sorted(Path('out/frames').glob('f*.jpg')); assert len(frames)==240
+          for frame in frames:
+              b=frame.read_bytes(); assert b[:2]==b'\xff\xd8'
+              i=2; parts={}; total=None
+              while i<len(b):
+                  if b[i]!=255: break
+                  while b[i]==255:i+=1
+                  tag=b[i];i+=1
+                  if tag in (0xda,0xd9):break
+                  n=struct.unpack_from('>H',b,i)[0];p=b[i+2:i+n];i+=n
+                  if tag==0xe2 and p.startswith(b'ICC_PROFILE\0'):
+                      seq,count=p[12],p[13];total=count;assert seq not in parts;parts[seq]=p[14:]
+              assert total and sorted(parts)==list(range(1,total+1)), frame.name
+              assert hashlib.sha256(b''.join(parts[k] for k in sorted(parts))).hexdigest()==expected, frame.name
+          print('240 native JPEGs confirmed exact sRGB ICC before color conversion')
+          PY
+          ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p,colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:space=bt709:primaries=bt709:trc=bt709:range=tv:format=yuv420p,sidedata=mode=delete:type=ICC_PROFILE" -an -c:v libx264 -crf 16 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart+write_colr out/nz-cena.mp4
+          ffmpeg -v error -i out/nz-cena.mp4 -vf "fps=1,scale=180:320,tile=4x1" -frames:v 1 out/review.jpg
           python3 qa_cena.py out/nz-cena.mp4
       - uses: actions/upload-artifact@v4
         if: always()
@@ -71,5 +92,6 @@ jobs:
             engines/claude-roblox-gallery/out/*.json
             engines/claude-roblox-gallery/out/*.log
             engines/claude-roblox-gallery/out/nz-cena.mp4
+            engines/claude-roblox-gallery/out/review.jpg
           if-no-files-found: warn
           retention-days: 3

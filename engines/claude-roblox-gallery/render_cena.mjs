@@ -13,10 +13,10 @@ fs.mkdirSync(path.join(folder,'frames'),{recursive:true});
 const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-networking']});
 try{
  const page=await browser.newPage({viewport:{width:720,height:1280},deviceScaleFactor:1}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}});
  await page.route('**/*',r=>r.request().url().startsWith(root)?r.continue():r.abort());
  await page.goto(pathToFileURL(path.join(base,'scene.html')).href,{waitUntil:'load'});
- await page.waitForFunction(()=>typeof window.seek==='function',null,{timeout:120000});
+ try{await page.waitForFunction(()=>typeof window.seek==='function',null,{timeout:120000});}catch(e){throw Error('Native preflight unavailable: '+errors.join(' | ')+' '+e.message);}
  const hash=x=>createHash('sha256').update(x).digest('hex');
  const seek=async t=>{const m=await page.evaluate(t=>window.seek(t),t);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));if(errors.length)throw Error(errors.join('\n'));
   if(m.atores.length!==2||m.atores.some(a=>a.feet.some(y=>!Number.isFinite(y)||Math.abs(y)>.025))||m.boxes.some(b=>b.length!==4||b.some(x=>!Number.isFinite(x))||b[0]<-.92||b[2]>.92||b[1]<-.90||b[3]>.90))throw Error('Actual native contact/full-box QA failed at '+t+' '+JSON.stringify(m));

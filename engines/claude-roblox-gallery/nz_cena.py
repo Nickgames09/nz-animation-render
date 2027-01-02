@@ -89,15 +89,18 @@ function poseCena(raw,center=false){{
  const t=Math.max(0,Math.min(pedido.duracao_s-1/pedido.fps,raw));
  const report=[];
  for(const [i,a] of cast.entries()){{
-  const K=a.K,base=POSES.stand(t,i*1.4),phase=.5-.5*Math.cos(2*Math.PI*t/3+i*.8);
+  const K=a.K,base=POSES.stand(t,i*1.4),phase=.5-.5*Math.cos(2*Math.PI*t/1.75+i*1.2);
   const samples=ranges[a.gesto],s0=stateAt(samples[0]),s1=stateAt(samples[1]);
-  const weight=a.gesto==='respirar'?0:0.25+0.68*phase;
-  const head=blend(base.head,blend(s0.bHead,s1.bHead,phase),weight);
-  const right=blend(base.armR,blend(s0.bRight,s1.bRight,phase),weight);
-  const left=blend(base.armL,blend(s0.bLeft,s1.bLeft,phase),weight);
+  const weight=a.gesto==='respirar'?0:0.12+0.84*phase;
+  // Native poses, not movement of the camera. Smooth anticipation, clear gesture,
+  // follow-through and retract; stance is planted throughout this fixture.
+  const gesture=a.gesto==='apontar'?POSES.point(t*.6,i):a.gesto==='observar'?POSES.shrug():a.gesto==='reacao'?POSES.cheer(t*.55,i):base;
+  const expressive=mix(base,gesture,weight);
+  const head=blend(expressive.head,blend(s0.bHead,s1.bHead,phase),.5*weight);
+  const right=expressive.armR,left=expressive.armL;
   const x=center?0:(cast.length===1?0:a.lugar==='esquerda'?-spacing:spacing);
   K.elbowL.rotation.set(0,0,0);K.elbowR.rotation.set(0,0,0);
-  pose(K,{{...base,x,y:0,z:0,yaw:a.lugar==='esquerda'?12:-18,sq:1,
+  pose(K,{{...expressive,x,y:0,z:0,yaw:a.lugar==='esquerda'?12:-18,sq:1,
     legL:[0,0,4],legR:[0,0,4],head,armL:left,armR:right,
     face:a.gesto==='reacao'?'happy':'smile'}});
   K.root.updateMatrixWorld(true);
@@ -119,15 +122,17 @@ function fitLayout(){{
   states.push(cast.map(a=>new THREE.Box3().setFromObject(a.K.root)));
  }}
  const candidates=[];
- for(const scale of [1,1.08,1.16,1.24,1.32,1.40])for(const gap of [2.35,2.65,2.95,3.25]){{
-  const c=[baseCamera[0]*scale,baseCamera[1],baseCamera[2]*scale,...baseCamera.slice(3)];setCamera(c);
+ const angles=[8,14,21,0],distance=Math.hypot(baseCamera[0],baseCamera[2]);
+ for(const angle of angles)for(const scale of [.86,.94,1,1.08,1.16,1.24,1.32,1.40])for(const gap of [2.05,2.35,2.65,2.95,3.25]){{
+  const rad=angle*Math.PI/180;
+  const c=[-Math.sin(rad)*distance*scale,baseCamera[1],Math.cos(rad)*distance*scale,...baseCamera.slice(3)];setCamera(c);
   let maxOverlap=0,maxX=0,maxY=0,minHeight=Infinity;
   for(const state of states){{
    const boxes=state.map((b,i)=>projectBox(b,cast.length===1?0:cast[i].lugar==='esquerda'?-gap:gap));
    for(const b of boxes){{maxX=Math.max(maxX,Math.abs(b[0]),Math.abs(b[2]));maxY=Math.max(maxY,Math.abs(b[1]),Math.abs(b[3]));minHeight=Math.min(minHeight,b[3]-b[1]);}}
    if(boxes.length===2)maxOverlap=Math.max(maxOverlap,overlapRatio(...boxes));
   }}
-  candidates.push({{scale,spacing:gap,camera:c,maxOverlap,maxX,maxY,minHeight}});
+  candidates.push({{angle,scale,spacing:gap,camera:c,maxOverlap,maxX,maxY,minHeight}});
  }}
  const valid=candidates.filter(q=>q.maxOverlap<=.025&&q.maxX<=.90&&q.maxY<=.88).sort((a,b)=>b.minHeight-a.minHeight||a.scale-b.scale||a.spacing-b.spacing);
  if(!valid.length)throw Error('Nenhum layout nativo passou: '+JSON.stringify(candidates));
@@ -135,9 +140,31 @@ function fitLayout(){{
  return {{...layout,frames:states.length,candidates:candidates.length}};
 }}
 const layoutProof=fitLayout();
+function landmarkPixels(){{
+ const coord=v=>{{v.project(camera);return [(v.x+1)*360,(1-v.y)*640];}};
+ return cast.flatMap(a=>[coord(a.K.head.getWorldPosition(new THREE.Vector3())),
+  coord(a.K.elbowL.localToWorld(new THREE.Vector3(0,-.38,0))),
+  coord(a.K.elbowR.localToWorld(new THREE.Vector3(0,-.38,0)))]);
+}}
+function motionPreflight(){{
+ const states=[];
+ for(let f=0;f<pedido.duracao_s*pedido.fps;f++){{poseCena(f/pedido.fps);states.push(landmarkPixels());}}
+ let minSum=Infinity,minPeak=Infinity;
+ for(let f=0;f+29<states.length;f++){{
+  const ranges=states[0].map((_,i)=>{{
+   const xy=states.slice(f,f+30).map(q=>q[i]),x=xy.map(v=>v[0]),y=xy.map(v=>v[1]);
+   return Math.hypot(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y));
+  }});
+  minSum=Math.min(minSum,ranges.reduce((a,b)=>a+b,0));minPeak=Math.min(minPeak,Math.max(...ranges));
+ }}
+ // This is an extra geometry gate, not a substitute for decoded freeze QA.
+ return {{minSum,minPeak,windowFrames:30}};
+}}
+const motionProof=motionPreflight();
+if(cast.some(a=>a.gesto!=='respirar')&&(motionProof.minSum<55||motionProof.minPeak<18))throw Error('Gestures insufficient before render: '+JSON.stringify(motionProof));
 function seekCena(raw){{
  const info=poseCena(raw);setCamera(cameraXYZ);
- stage.render();return {{...info,boxes:cast.map(a=>screenBox(a.K)),layout:layoutProof}};
+ stage.render();return {{...info,boxes:cast.map(a=>screenBox(a.K)),layout:layoutProof,motionProof}};
 }}
 window.seek=seekCena;window.addEventListener('hf-seek', e=>seekCena(e.detail.time));seekCena(window.__hfThreeTime||0);
 """.encode()
