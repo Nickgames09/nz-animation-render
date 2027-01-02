@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {actingAt} from '../acting.mjs';
+test('native gesture bounded finite, absolute deterministic seek',()=>{for(const gesture of ['apontar','reacao']){const states=Array.from({length:240},(_,f)=>actingAt(gesture,f/60,4));assert.deepEqual(states[12],actingAt(gesture,12/60,4));for(const p of states){assert.ok(p);for(const a of [p.armL,p.armR,p.head])assert.ok(a.every(Number.isFinite));assert.ok(Math.max(...p.armL.map(Math.abs),...p.armR.map(Math.abs))<=125)}}});
+test('not an idle or both same timing',()=>{let a=actingAt('apontar',.75,4),b=actingAt('reacao',.75,4);assert.notDeepEqual(a,b);assert.notDeepEqual(a,actingAt('apontar',2,4));assert.equal(actingAt('respirar',.75,4),null)});
+test('continuous bounded per-frame shoulder and elbow changes',()=>{for(const g of ['apontar','reacao']){let prev=actingAt(g,0,4);for(let f=1;f<240;f++){let a=actingAt(g,f/60,4);for(const k of ['armL','armR','head'])assert.ok(a[k].every((x,j)=>Math.abs(x-prev[k][j])<6));prev=a}}});
