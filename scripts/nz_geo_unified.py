@@ -37,6 +37,10 @@ ROUTES = MappingProxyType({
     'reel-skills-cyber-hud': Route('ui-type-abstract/cyber-hud','nz_cyber_hud_fixture.py','cyber-hud-stage','cyber_hud_ready','scripts/nz_cyber_hud_office_check.sh','scripts/nz_cyber_hud_office_render.sh'),
     'reel-skills-probability-physics': Route('data-and-charts/probability-physics','nz_probability_physics_fixture.py','probability-physics-stage','probability_physics_ready'),
     'reel-skills-flat-vector': Route('flat-and-sticker/flat-vector','nz_flat_fish_fixture.py','flat-fish-stage','flat_fish_ready'),
+    'reel-skills-ui-launch': Route('ui-type-abstract/ui-launch','nz_ui_launch_fixture.py','ui-launch-stage','ui_launch_ready','scripts/nz_ui_launch_office_check.sh','scripts/nz_ui_launch_office_render.sh'),
+    'reel-skills-glitch-cut': Route('ui-type-abstract/glitch-cut','nz_glitch_cut_fixture.py','glitch-cut-stage','glitch_ready','scripts/nz_glitch_cut_office_check.sh','scripts/nz_glitch_cut_office_render.sh'),
+    'reel-skills-aurora-glass': Route('ui-type-abstract/aurora-glass','nz_aurora_glass_fixture.py','aurora-glass-stage','aurora_glass_ready','scripts/nz_aurora_office_check.sh','scripts/nz_aurora_office_render.sh'),
+    'reel-skills-glow-particles': Route('ui-type-abstract/glow-particles','nz_glow_particles_fixture.py','glow-particles-stage','glow_particles_ready','scripts/nz_glow_particles_office_check.sh','scripts/nz_glow_particles_office_render.sh'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -50,9 +54,13 @@ DOT="reel-skills-dot-matrix-art"
 CYBER="reel-skills-cyber-hud"
 PROB="reel-skills-probability-physics"
 FISH="reel-skills-flat-vector"
-MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER)
+UI='reel-skills-ui-launch'
+GLITCH='reel-skills-glitch-cut'
+AURORA='reel-skills-aurora-glass'
+GLOW='reel-skills-glow-particles'
+MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 570 if motor==PROB else 540 if motor in (KINETIC,LOGO,ASCII,DOT,CYBER) else 576
+    return 570 if motor==PROB else 540 if motor in (KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -214,6 +222,37 @@ def native_evidence(r):
             for key,field in (('plan_sha256','sha256_plan_adaptado'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
                 require(hexstr(r.get(field)) and checks.get(key)==browser.get(key)==r[field])
             require(hexstr(r.get('sha256_scene_compilada')) and browser.get('compiled_sha256')==r['sha256_scene_compilada'])
+        elif motor==UI:
+            for k,v in (('samples',10),('seek_pass',10),('physical_samples',34)):exact(browser,k,v)
+            exact(checks,'historical_physics',5);exact(checks,'geometry',True)
+            require(0<finite(checks,'maxPointerStep')<48 and hexstr(checks.get('state_sha256')) and 1<=finite(browser,'physics_min')<=255)
+            require((checks.get('sequence'),checks.get('reverse')) in (('drag-adjust-assemble',False),('adjust-drag-assemble',True)) and type(checks.get('reverse')) is bool)
+            require(all(type(checks.get(k)) is int and checks[k]>0 for k in ('dragContacts','sliderContacts','buttonContacts')))
+            require(r.get('historical_byte_match_certified') is False)
+            for key,field in (('plan_sha256','sha256_plan_adaptado'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+                require(hexstr(r.get(field)) and checks.get(key)==browser.get(key)==r[field])
+            require(hexstr(r.get('sha256_scene_compilada')) and browser.get('compiled_sha256')==r['sha256_scene_compilada'])
+        elif motor==GLITCH:
+            for k,v in (('samples',10),('seek_pass',10),('roi_samples',35),('flash_samples',18)):exact(browser,k,v)
+            exact(checks,'bursts',16)
+            require(type(checks.get('contact_frames')) is int and checks['contact_frames']>=4)
+            require(0<=finite(checks,'max_alpha')<=.31 and 0<=finite(checks,'max_stamp_gap')<1e-8 and finite(checks,'phase_travel_min')>150 and finite(checks,'window_travel_min')>80 and finite(checks,'window_step_min')>.20)
+            require(finite(browser,'physical_min')>=1 and finite(browser,'final_min')>=1 and 0<=finite(browser,'flash_fraction_max')<=.08 and 0<=finite(browser,'flash_mean_max')<=10)
+        elif motor==GLOW:
+            for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
+            for k,v in (('particles',2280),('landings',2280)):exact(checks,k,v)
+            require(type(checks.get('minimum_live')) is int and checks['minimum_live']>250 and type(checks.get('moving_min')) is int and checks['moving_min']>=100)
+            require(0<=finite(checks,'max_contact_gap')<1e-6 and finite(browser,'physical_min')>=1 and finite(browser,'final_min')>=1)
+        elif motor==AURORA:
+            for k,v in (('samples',540),('unique',540),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10)):exact(browser,k,v)
+            for k,v in (('frames',540),('contacts',1620),('path_checks',54000)):exact(checks,k,v)
+            require(type(checks.get('drop_checks')) is int and checks['drop_checks']>0)
+            require(0<=finite(checks,'max_volume_error')<1e-9 and 0<finite(checks,'max_surface_step')<3)
+            require(finite(checks,'final_upper')>=0 and finite(checks,'final_lower')>=0 and abs(checks['final_upper']+checks['final_lower']-.98)<1e-9 and abs(finite(checks,'final_transit'))<1e-9)
+            require(hexstr(checks.get('state_sha256')) and hexstr(checks.get('physical_sha256')) and browser.get('state_sha256')==checks['state_sha256'] and hexstr(browser.get('source_frame_list_sha256')))
+            require(type(browser.get('roi_moved')) is int and 450<=browser['roi_moved']<=539 and type(browser.get('max_static_frames')) is int and 0<=browser['max_static_frames']<=29 and .002<finite(browser,'roi_min_ratio')<=1)
+            for key,field in (('plan_sha256','sha256_plan_adaptado'),('origin_sha256','sha256_peca_canonica')):
+                require(hexstr(r.get(field)) and checks.get(key)==browser.get(key)==r[field])
         else:
             for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
             require(finite(checks,'minimum_hud_gap')>=28-1e-6 and finite(browser,'physical_min')>=1 and finite(browser,'glyph_min')>=1)
