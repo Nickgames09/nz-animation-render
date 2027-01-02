@@ -46,12 +46,12 @@ class VarietyOffice(unittest.TestCase):
    self.assertEqual((q['states'],q['unique'],q['reverse'],q['contacts'],q['captionChecks']),(576,576,576,482,576))
    cases.append(dict(preset=p,**q))
   r.update(estado='state_checked',kit_lock='PASS',kit_checkout=True,index_sha256='1'*64,runtime_script_sha256='2'*64)
-  bind={'config_sha256':r['config_sha256'],'origin_sha256':r['origem_sha256_declarado'],'source_sha256':r['sha256_fonte_adaptada'],'brief_sha256':r['sha256_brief_canonica'],'manual_sha256':r['manual_sha256'],'index_sha256':r['index_sha256'],'runtime_script_sha256':r['runtime_script_sha256']}
+  bind={'config_sha256':r['config_sha256'],'origin_sha256':r['origem_sha256_declarado'],'source_sha256':r['sha256_fonte_adaptada'],'brief_sha256':r['sha256_brief_canonica'],'manual_sha256':r['manual_sha256'],'context_sha256':r['context_sha256'],'index_sha256':r['index_sha256'],'runtime_script_sha256':r['runtime_script_sha256']}
   r['check_nativo_estados']=dict(samples=576,boundary_cases=2,cases=cases,selected=cases[0],**bind)
   # Synthetic receipt only exercises the exact validator; never claims Chrome ran.
-  r['check_nativo_browser']=dict(samples=576,unique=576,native_seek_exact=10,caption_bounds_checks=576,contact_checks=482,roi_lag_samples=546,roi_lag_min=1.3,manual_t_to_k=True,source_frame_list_sha256='3'*64,state_sha256=cases[0]['state_sha256'],luma=[dict(f=f,mean=35,min=0,max=150,bright=.17) for f in (0,71,95,96,192,288,384,480,552,575)],**bind)
+  r['check_nativo_browser']=dict(samples=576,unique=576,native_seek_exact=10,native_rgba_seek_exact=10,canvas_readback_context=True,canvas_srgb=True,canvas_probe_pixel=[17,31,47,255],rgba_seek_list_sha256='4'*64,caption_bounds_checks=576,contact_checks=482,roi_lag_samples=546,roi_lag_min=1.3,manual_t_to_k=True,source_frame_list_sha256='3'*64,state_sha256=cases[0]['state_sha256'],luma=[dict(f=f,mean=35,min=0,max=150,bright=.17) for f in (0,71,95,96,192,288,384,480,552,575)],**bind)
   U.require_render(U.browser_checked(r))
-  for key,val in [('caption_bounds_checks',575),('contact_checks',481),('roi_lag_min',.99),('native_seek_exact',9),('manual_t_to_k',False),('state_sha256','0'*64)]:
+  for key,val in [('caption_bounds_checks',575),('contact_checks',481),('roi_lag_min',.99),('native_seek_exact',9),('native_rgba_seek_exact',9),('canvas_readback_context',False),('canvas_srgb',False),('canvas_probe_pixel',[17,31,46,255]),('context_sha256','0'*64),('manual_t_to_k',False),('state_sha256','0'*64)]:
    bad=copy.deepcopy(r);bad['check_nativo_browser'][key]=val
    with self.assertRaises(ValueError):U.browser_checked(bad)
  def test_generic_qa_delegates_before_media(self):
