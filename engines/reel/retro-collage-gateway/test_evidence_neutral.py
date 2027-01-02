@@ -47,9 +47,9 @@ class Evidence(unittest.TestCase):
   root=pathlib.Path(__file__).resolve().parents[3]
   workflow=(root/'.github/workflows/nz-retro-collage-isolated-proof.yml').read_text()
   encoder=pathlib.Path(__file__).with_name('encode-neutral.sh').read_text()
-  branch='test/dot-retro-collage-office-proof-v3-20270102'
-  request='geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json'
-  raw_sha='5a72c8d99b0b4891c4bbe5ed60f050641ba831cb11836ca5464cc2810783b0e3'
+  branch='test/dot-retro-collage-office-proof-v4-20270102'
+  request='geo/gateway/inbox/unit-retro-collage-proof-v4-20270102.json'
+  raw_sha='603f234ffd48e94daf55a4436bcc1764c72900b374d3d702f2b839a4dabb029c'
   pattern=r'test/dot-retro-collage-office-proof(?:-v[0-9]+)?-20270102'
   self.assertEqual(re.findall(pattern,workflow),[branch]*3)
   self.assertEqual(re.findall(pattern,encoder),[branch])

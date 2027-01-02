@@ -1,12 +1,12 @@
 (()=>{
 // EXACT_RETRO_NATIVE
-let st,bb={};
+let st,bb={},renderedTitle;
 const alphaBounds=c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[4*(y*c.width+x)+3]>0){minX=Math.min(minX,x-c.width/2);minY=Math.min(minY,y-c.height/2);maxX=Math.max(maxX,x+1-c.width/2);maxY=Math.max(maxY,y+1-c.height/2);}return[minX,minY,maxX,maxY];};
 // Neutral abstract newsprint columns, same historical native cached paper/gradient construction,
 // no original story text, imagery, photographs or old newspaper headings.
 const news=()=>RS.cache('neutralRetroNews',(g,w,h)=>{
  g.fillStyle=C.paper;g.fillRect(0,0,w,h);const r=rng(59);
- text(g,'PRANCHA TÉCNICA',w/2,116,{font:S,size:43,align:'center',color:C.ink,ls:1});g.fillStyle=C.ink;g.fillRect(30,138,w-60,4);g.fillRect(30,146,w-60,1.5);
+ renderedTitle='PRANCHA TÉCNICA';text(g,renderedTitle,w/2,116,{font:S,size:43,align:'center',color:C.ink,ls:1});g.fillStyle=C.ink;g.fillRect(30,138,w-60,4);g.fillRect(30,146,w-60,1.5);
  for(let c=0;c<4;c++)for(let y=194;y<h-20;y+=17){let x=32+c*168;while(x<164+c*168){const l=12+r()*32;g.fillStyle='rgba(40,34,28,.20)';g.fillRect(x,y,l,3+r()*2);x+=l+7;}}
  RS.grain(g,.25,0,{blend:'multiply',scale:2});const l=g.createLinearGradient(0,0,w,h);l.addColorStop(0,'rgba(150,110,50,.16)');l.addColorStop(.5,'rgba(255,250,230,.12)');l.addColorStop(1,'rgba(120,80,40,.18)');g.fillStyle=l;g.fillRect(0,0,w,h);
 });
@@ -43,5 +43,5 @@ function draw(g,k){
  st={q,contacts,roi,crankLength:dist(o,p),rodLength:dist(p,s),sliderBounds:[q.s[0]+bb.slider[0],q.s[0]+bb.slider[2]],pinBounds:v,bedContacts,bedTravel,matrices:{stationary:[fixedM.a,fixedM.b,fixedM.c,fixedM.d,fixedM.e,fixedM.f],carrier:[M.a,M.b,M.c,M.d,M.e,M.f]},bedGuideMargins:[q.feed-150+205,205-q.feed-150],projected:[...p,...s,...left,...right]};g.restore();
 }
 RS.cues=()=>[];RS.define({scenes:[draw],step:60,transition:'cut',init,caption(){}});
-window.nzState=()=>st;
+window.nzState=()=>st;window.nzTitle=()=>renderedTitle;
 })();

@@ -4,7 +4,7 @@ test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "${RUNNER_OS:-}" = Linux
 test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render
-test "${GITHUB_REF:-}" = refs/heads/test/dot-retro-collage-office-proof-v3-20270102
+test "${GITHUB_REF:-}" = refs/heads/test/dot-retro-collage-office-proof-v4-20270102
 cd "$(dirname "$0")"
 test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 540
 python3 evidence-neutral.py out pre > out/native-bound.json
