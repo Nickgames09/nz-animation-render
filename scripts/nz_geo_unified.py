@@ -1,4 +1,4 @@
-"""Closed thirteen-motor dispatch for the unified public-review gateway.
+"""Closed 25-Reel-route candidate dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -42,9 +42,7 @@ ROUTES = MappingProxyType({
     'reel-skills-aurora-glass': Route('ui-type-abstract/aurora-glass','nz_aurora_glass_fixture.py','aurora-glass-stage','aurora_glass_ready','scripts/nz_aurora_office_check.sh','scripts/nz_aurora_office_render.sh'),
     'reel-skills-glow-particles': Route('ui-type-abstract/glow-particles','nz_glow_particles_fixture.py','glow-particles-stage','glow_particles_ready','scripts/nz_glow_particles_office_check.sh','scripts/nz_glow_particles_office_render.sh'),
     'reel-skills-sticker-explainer': Route('flat-and-sticker/sticker-explainer','nz_sticker_fixture.py','sticker-explainer-stage','sticker_ready'),
-    'reel-skills-isometric-2-5d': Route('flat-and-sticker/isometric-2-5d','nz_isometric_fixture.py','isometric-stage','isometric_ready','scripts/nz_isometric_office_check.sh','scripts/nz_isometric_office_render.sh'),
     'reel-skills-liquid-motion': Route('ui-type-abstract/liquid-motion','nz_liquid_motion_fixture.py','liquid-motion-stage','liquid_motion_ready'),
-    'reel-skills-pixel-16bit': Route('game-and-retro/pixel-16bit','nz_pixel16_fixture.py','pixel-16bit-stage','pixel16_ready'),
     'reel-skills-single-line-art': Route('paper-and-print/single-line-art','nz_single_line_fixture.py','single-line-stage','single_line_ready'),
     'reel-skills-cartoon-explainer': Route('flat-and-sticker/cartoon-explainer','nz_cartoon_explainer_fixture.py','cartoon-explainer-stage','cartoon_explainer_ready'),
 })
@@ -70,7 +68,7 @@ LIQUID='reel-skills-liquid-motion'
 PIXEL16='reel-skills-pixel-16bit'
 SINGLE_LINE='reel-skills-single-line-art'
 CARTOON='reel-skills-cartoon-explainer'
-MANUAL=(ISO,STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
+MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
     return 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
@@ -99,7 +97,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,PIXEL16,SINGLE_LINE,CARTOON,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 

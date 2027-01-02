@@ -30,7 +30,9 @@ import nz_liquid_motion_fixture as liquid
 import nz_pixel16_fixture as pixel16
 import nz_single_line_fixture as single_line
 import nz_cartoon_explainer_fixture as cartoon
-REEL_DATA={cartoon.MOTOR:cartoon,single_line.MOTOR:single_line,pixel16.MOTOR:pixel16,liquid.MOTOR:liquid,iso.MOTOR:iso,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
+REEL_DATA={cartoon.MOTOR:cartoon,single_line.MOTOR:single_line,liquid.MOTOR:liquid,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
+# Archived failed routes remain parseable only for immutable history/dedup.
+_ARCHIVED_REEL_DATA={iso.MOTOR:iso,pixel16.MOTOR:pixel16}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -128,6 +130,9 @@ def pilot_inputs(x):
  raise ValueError("Plano não localizado")
 def decode(raw):
  x=read(raw)
+ if isinstance(x,dict) and isinstance(x.get("pedido"),dict):
+  m=x["pedido"].get("motor")
+  require(not isinstance(m,str) or m not in _ARCHIVED_REEL_DATA,"Motor bloqueado após QA técnico")
  if isinstance(x,dict) and isinstance(x.get('pedido'),dict) and isinstance(x['pedido'].get('motor'),str) and x['pedido']['motor'] in REEL_DATA:
   clean(x)
   from nz_geo_unified import admit
@@ -177,7 +182,7 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
-  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR,pixel16.MOTOR,single_line.MOTOR,cartoon.MOTOR) and oldh!=h:
+  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR,single_line.MOTOR,cartoon.MOTOR) and oldh!=h:
    mod=REEL_DATA[r["motor"]];require(mod.signature(old)!=mod.signature(x),"Revisar originalidade: mesma trajetória")
   if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
    require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
@@ -201,9 +206,19 @@ def history_gate(x,previous):
   require(any(y["operacao"]=="validar" and y["pedido"]["peca"]==r["peca"] and digest(canonical(y["peca"]))==h and y.get("origem_sha256")==x.get("origem_sha256") for y in previous),"Piloto exige intake anterior idêntico")
  return h
 def resolve_request(raw, previous):
+ return _resolve_request(raw,previous,history=False)
+def _decode_history(raw):
+ x=read(raw)
+ if isinstance(x,dict) and isinstance(x.get("pedido"),dict):
+  m=x["pedido"].get("motor")
+  if isinstance(m,str) and m in _ARCHIVED_REEL_DATA:
+   clean(x)
+   return _ARCHIVED_REEL_DATA[m].decode(raw)
+ return decode(raw)
+def _resolve_request(raw, previous, *, history):
  """A short follow-up can reuse one full, immutable direction already in the inbox."""
  x=read(raw)
- if not isinstance(x,dict) or x.get("schema")!=3:return decode(raw)
+ if not isinstance(x,dict) or x.get("schema")!=3:return (_decode_history if history else decode)(raw)
  clean(x)
  op=x.get("operacao")
  require(type(x["schema"]) is int and x.get("destino")=="github-public-review","Destino explícito obrigatório")
@@ -215,12 +230,13 @@ def resolve_request(raw, previous):
  refs=[p for p in previous if p["pedido"]["id"]==x["base"] and p["operacao"]=="validar"]
  require(len(refs)==1 and x["id"]!=x["base"],"Entrada completa anterior não localizada")
  seed=refs[0]
+ permitted=set(REEL_DATA)|(_ARCHIVED_REEL_DATA.keys() if history else set())
  require((op=="piloto" and seed["pedido"]["motor"]=="reel-recorte-papel") or
-         (op=="check" and seed["pedido"]["motor"] in {"toon-pov"}|REEL_DATA.keys()) or
-         (op=="render" and seed["pedido"]["motor"] in NATIVE|REEL_DATA.keys()),"Operação sem executor")
+         (op=="check" and seed["pedido"]["motor"] in {"toon-pov"}|permitted) or
+         (op=="render" and seed["pedido"]["motor"] in NATIVE|permitted),"Operação sem executor")
  target={**seed,"operacao":op,"pedido":{**seed["pedido"],"id":x["id"]}}
  if op=="piloto":target["plano_id"]=x["plano_id"]
- return decode(canonical(target))
+ return (_decode_history if history else decode)(canonical(target))
 
 def parse_history(entries):
  good=[];rejected=0;short=[]
@@ -229,7 +245,7 @@ def parse_history(entries):
    require(isinstance(raw,bytes),"Histórico não regular")
    if isinstance((obj:=read(raw)),dict) and obj.get("schema")==3:
     short.append((stem,raw));continue
-   prior=decode(raw)
+   prior=_decode_history(raw)
    require(stem==prior["pedido"]["id"],"ID histórico divergente")
    good.append(prior)
   except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
@@ -237,13 +253,14 @@ def parse_history(entries):
  # Resolve after the full requests, independently of the alphabetical order of IDs.
  for stem,raw in short:
   try:
-   prior=resolve_request(raw,good)
+   prior=_resolve_request(raw,good,history=True)
    require(stem==prior["pedido"]["id"],"ID histórico divergente")
    good.append(prior)
   except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
    rejected+=1
  return good,rejected
 def receipt(x):
+ require(x["pedido"]["motor"] not in _ARCHIVED_REEL_DATA,"Motor bloqueado após QA técnico")
  r=x["pedido"];p=x["peca"];m=r["motor"];op=x["operacao"]
  blocked=m in PROPOSALS or (op=="check" and m!="toon-pov")
  y={**r,"envelope_schema":2,"operacao":op,"sha256_peca_canonica":digest(canonical(p)),"estado":"blocked_adapter" if blocked else "validating","publicacao":False,"qa_artistico":"PENDENTE","audio":"aguarda_voz_privada","render_interval":None}
@@ -261,7 +278,8 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
- for mod,slug in ((iso,'isometric'),(stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud'),(ui_launch,'ui-launch'),(glitch,'glitch-cut'),(aurora,'aurora-glass'),(glow,'glow-particles')):
+ require(x["pedido"]["motor"] not in _ARCHIVED_REEL_DATA,"Motor bloqueado após QA técnico")
+ for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud'),(ui_launch,'ui-launch'),(glitch,'glitch-cut'),(aurora,'aurora-glass'),(glow,'glow-particles')):
   if x["pedido"]["motor"]==mod.MOTOR:
    return mod.stage(x,root/"engines/reel"/(slug+"-gateway")/"pinned",out)
  if x["pedido"]["motor"]==logo.MOTOR:

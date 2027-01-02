@@ -82,9 +82,7 @@
             "reel-skills-aurora-glass",
             "reel-skills-glow-particles",
             "reel-skills-sticker-explainer",
-            "reel-skills-isometric-2-5d",
             "reel-skills-liquid-motion",
-            "reel-skills-pixel-16bit",
             "reel-skills-single-line-art",
             "reel-skills-cartoon-explainer"
           ]
@@ -1363,38 +1361,6 @@
             "motor",
             "tipo",
             "fps",
-            "tema",
-            "preset"
-          ],
-          "properties": {
-            "motor": {
-              "const": "reel-skills-isometric-2-5d"
-            },
-            "tipo": {
-              "const": "prova"
-            },
-            "fps": {
-              "const": 60,
-              "type": "integer"
-            },
-            "tema": {
-              "const": "praca-isometrica"
-            },
-            "preset": {
-              "enum": [
-                "caminho",
-                "jardim"
-              ]
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "motor",
-            "tipo",
-            "fps",
             "parametros"
           ],
           "properties": {
@@ -1419,44 +1385,6 @@
                   "enum": [
                     "fita-arqueada",
                     "fita-diagonal"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "motor",
-            "tipo",
-            "fps",
-            "parametros"
-          ],
-          "properties": {
-            "motor": {
-              "const": "reel-skills-pixel-16bit"
-            },
-            "tipo": {
-              "const": "prova"
-            },
-            "fps": {
-              "const": 60,
-              "type": "integer"
-            },
-            "parametros": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "trajeto"
-              ],
-              "properties": {
-                "trajeto": {
-                  "enum": [
-                    "trilha-media",
-                    "trilha-distante",
-                    "trilha-curta"
                   ]
                 }
               }
@@ -2758,55 +2686,6 @@
           "pedido": {
             "properties": {
               "motor": {
-                "const": "reel-skills-isometric-2-5d"
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "peca": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "motor",
-              "tipo",
-              "fps",
-              "tema",
-              "preset"
-            ],
-            "properties": {
-              "motor": {
-                "const": "reel-skills-isometric-2-5d"
-              },
-              "tipo": {
-                "const": "prova"
-              },
-              "fps": {
-                "const": 60,
-                "type": "integer"
-              },
-              "tema": {
-                "const": "praca-isometrica"
-              },
-              "preset": {
-                "enum": [
-                  "caminho",
-                  "jardim"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "pedido": {
-            "properties": {
-              "motor": {
                 "const": "reel-skills-liquid-motion"
               }
             }
@@ -2846,61 +2725,6 @@
                     "enum": [
                       "fita-arqueada",
                       "fita-diagonal"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "pedido": {
-            "properties": {
-              "motor": {
-                "const": "reel-skills-pixel-16bit"
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "peca": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "motor",
-              "tipo",
-              "fps",
-              "parametros"
-            ],
-            "properties": {
-              "motor": {
-                "const": "reel-skills-pixel-16bit"
-              },
-              "tipo": {
-                "const": "prova"
-              },
-              "fps": {
-                "const": 60,
-                "type": "integer"
-              },
-              "parametros": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "trajeto"
-                ],
-                "properties": {
-                  "trajeto": {
-                    "enum": [
-                      "trilha-media",
-                      "trilha-distante",
-                      "trilha-curta"
                     ]
                   }
                 }

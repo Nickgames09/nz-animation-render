@@ -8,18 +8,20 @@ import test_iso_office as it
 ROOT=Path(__file__).resolve().parents[1]
 class Wave3(unittest.TestCase):
  def test_closed_routes(self):
-  for maker,n in ((sticker,576),(isometric,540)):
+  for maker,n in ((sticker,576),):
    x=maker();x['operacao']='render';x=G.decode(G.canonical(x))
    with tempfile.TemporaryDirectory() as td:
     out=Path(td)/'gateway-out';out.mkdir();r=G.stage(x,ROOT,out)
     self.assertEqual((r['frames'],U.dispatch(r)['NZ_NATIVE']),(n,'1'))
     self.assertEqual(r['render_interval']['frames'],n);self.assertFalse(r['publicacao'])
     with self.assertRaises(ValueError):U.require_render(r)
- def test_iso_evidence(self):
+ def test_iso_evidence_archived_receipt_blocked(self):
   t=it.Office();t.setUp()
   try:
    r=dict(t.r,operacao='render',render_interval={'start_frame':0,'frames':540,'shot_id':None},estado='state_checked',kit_lock='PASS',kit_checkout=True,check_nativo_estados=t.s,check_nativo_browser=IQ.browser_evidence(t.r,t.native,t.seek,t.physical,t.gate,t.physical['sha256']))
-   U.require_render(U.browser_checked(r))
+   # The original isolated native tests remain in test_iso_office; public dispatch stays blocked even with matching evidence.
+   with self.assertRaises(ValueError):U.browser_checked(r)
+   with self.assertRaises(ValueError):U.require_render(r)
    with self.assertRaises(ValueError):U.browser_checked(r|{'check_nativo_browser':r['check_nativo_browser']|{'contactSamples':1}})
   finally:t.doCleanups()
  def test_sticker_evidence(self):
