@@ -85,7 +85,8 @@
             "reel-skills-liquid-motion",
             "reel-skills-single-line-art",
             "reel-skills-cartoon-explainer",
-            "reel-skills-blueprint"
+            "reel-skills-blueprint",
+            "reel-skills-boil-line"
           ]
         },
         "modo": {
@@ -1490,6 +1491,38 @@
               "enum": [
                 "ritmo",
                 "relacao"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-boil-line"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "cadencia-elastica"
+            },
+            "preset": {
+              "enum": [
+                "leve",
+                "denso"
               ]
             }
           }
@@ -2913,6 +2946,55 @@
                 "enum": [
                   "ritmo",
                   "relacao"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-boil-line"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-boil-line"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "cadencia-elastica"
+              },
+              "preset": {
+                "enum": [
+                  "leve",
+                  "denso"
                 ]
               }
             }
