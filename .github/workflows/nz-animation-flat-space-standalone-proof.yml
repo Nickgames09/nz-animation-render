@@ -1,0 +1,75 @@
+name: NZ generic Flat Space helper isolated neutral proof
+on:
+  push:
+    branches: [test/dot-animation-flat-space-standalone-20270102]
+    paths: [geo/proofs/standalone/unit-animation-flat-space-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact isolated request and preserved gates
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-animation-flat-space-standalone-20270102
+          test "${GITHUB_RUN_ATTEMPT:-1}" = 1
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          P=geo/proofs/standalone/unit-animation-flat-space-20270102.json
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$P")"
+          printf '%s  %s\n' 3b7933e5038616ad51fa5bf2a583c3eaed0469275e71f01a14c0297747188f4b "$P" | sha256sum -c -
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          test "$(git hash-object scripts/nz_geo_gateway.py)" = e479995b3bb4e60bc9c077d7f49f3925543b3092
+          test "$(git hash-object scripts/nz_geo_unified.py)" = 722cd252acff19b56eadadb915844c2a81685dd6
+          test "$(git hash-object geo/gateway/envelope.schema.json)" = 72800c3328bf26ba7841df123bfa54c69c6ba202
+      - name: Verify native original generic helper and existing audited lock
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/artemnovitckii/claude-animation-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /skills/kurzgesagt/template.html /kit/package.json /kit/package-lock.json
+          git -C kit fetch -q --filter=blob:none --depth=1 origin e225238a715e5533c0c8f1579eb159a2b849760a
+          git -C kit checkout -q --detach FETCH_HEAD
+          cd engines/standalone/animation-flat-space-calibration
+          python3 verify.py ../../../kit
+          node test.mjs
+          python3 -m unittest test_qa
+          npm ci --ignore-scripts --no-audit --no-fund
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update; sudo apt-get install -y --no-install-recommends ffmpeg; fi
+      - name: Original generic SVG helper Canvas render and mandatory physical QA
+        working-directory: engines/standalone/animation-flat-space-calibration
+        run: |
+          set -euo pipefail
+          node render.mjs
+          bash encode.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: animation-flat-space-isolated-proof
+          path: |
+            engines/standalone/animation-flat-space-calibration/out/*.json
+            engines/standalone/animation-flat-space-calibration/out/*.txt
+            engines/standalone/animation-flat-space-calibration/out/*.md5
+            engines/standalone/animation-flat-space-calibration/out/*.log
+            engines/standalone/animation-flat-space-calibration/out/folha.jpg
+            engines/standalone/animation-flat-space-calibration/out/review.mp4
+          if-no-files-found: warn
