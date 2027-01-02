@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-cartoon-export-v3-20270102",
+    "motor": "reel-skills-cartoon-explainer",
+    "peca": "dot-wave3-cartoon-export-v3",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-cartoon-explainer",
+    "tipo": "prova",
+    "fps": 60,
+    "parametros": {
+      "acao": "guardar"
+    }
+  },
+  "origem_sha256": "6cd07fcb8f165a4de951899166d9edceaedd9786ac257438aafdc903a1758d60"
+}
