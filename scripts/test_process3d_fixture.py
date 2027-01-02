@@ -20,7 +20,7 @@ class Process3D(unittest.TestCase):
   x=envelope();r,f=m.build(x);q=m.local_check(x)
   self.assertEqual(r['frames'],540);self.assertEqual(r['duration'],9);self.assertEqual(r['qa_artistico'],'PENDENTE');self.assertFalse(r['publicacao'])
   self.assertEqual({c['reverse_seeks'] for c in q},{540});self.assertEqual({c['state_unique'] for c in q},{540});self.assertEqual(len({c['state_sha256'] for c in q}),2)
-  for c in q:self.assertLess(c['maxR'],3.05);self.assertLess(c['maxArmError'],1e-8);self.assertLess(c['dock'],c['clamp']);self.assertLess(c['clamp'],c['spin']);self.assertGreater(c['final_angle'],10)
+  for c in q:self.assertLess(c['maxR'],3.05);self.assertLess(c['maxArmError'],1e-8);self.assertGreaterEqual(c['minAlignmentClearance'],.20);self.assertLess(c['dock'],c['clamp']);self.assertLess(c['clamp'],c['spin']);self.assertGreater(c['final_angle'],10)
   self.assertNotIn(b'catavento',f['story.js'].lower());self.assertNotIn(b'rocket',f['story.js'].lower())
  def test_historical_warmup_shape(self):
   # Execute the exact historical warmup source with a non-rendering VM stub.
@@ -32,6 +32,17 @@ class Process3D(unittest.TestCase):
   self.assertEqual(q,{'warmup':{'count':16,'order':order,'fps':60},'calls':order,'ready':True})
   src=(m.ROOT/m.REL/'browser-check.mjs').read_text()
   self.assertIn("assert.deepEqual(await page.evaluate('window.NZ_PROCESS_PREWARM'),{count:16,order,fps:60});",src)
+ def test_projected_physical_motion(self):
+  # Exact generated source pose and analytical AABB projection only, never a pixel substitute.
+  p=m.ROOT/m.REL
+  rows=[json.loads(l) for l in subprocess.check_output(['node',str(p/'projection-audit.cjs'),str(p)],text=True).splitlines()]
+  baseline={'serial':[162.44310268865095,178.5236284173622,92.86615625031843,67.52379945318916],'opostos':[168.1975936454958,117.22506601073516,109.88268338558646,95.35095989287197]}
+  self.assertEqual({q['perfil'] for q in rows},set(m.PRESETS))
+  for q in rows:
+   a=q['crop'];self.assertTrue(14<=a[0]<=a[2]<=706 and 265<=a[1]<=a[3]<=1035)
+   self.assertEqual(q['over'],0);self.assertLess(q['maxR'],3.05)
+   self.assertEqual(len(q['metrics']),4)
+   for v,b in zip(q['metrics'],baseline[q['perfil']]):self.assertGreaterEqual(v['min'],2.5*b)
  def test_exact_fragments(self):m.originals(m.ROOT);self.assertEqual(m.HASHES['LICENSE-upstream.txt'],m.LOCK['LICENSE'])
  def test_guard_actual_temporary_git(self):
   with tempfile.TemporaryDirectory() as t:
@@ -53,9 +64,9 @@ class Process3D(unittest.TestCase):
   r.update(kit_lock='PASS',kit_checkout=True,index_sha256='a'*64,runtime_brief_sha256='b'*64)
   bind={k:r[f] for k,f in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('warmup_sha256','warmup_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]}
   r['check_nativo_estados']={**bind,'samples':540,'boundary_cases':2,'cases':cases}
-  b={**bind,'samples':540,'unique':540,'exact_rounds':2,'warmup_frames':16,'unique_seeks':8,'reverse_rgba_exact':8,'reverse_roi_exact':8,'geometry_contacts':2160,'host_overlap':0,'max_model_radius':2.9,'glass_radius':3.05,'min_cap_gap':0.0,'max_gap_error':1e-12,'max_arm_error':1e-12,'first_docked':c['dock'],'first_cap':c['clamp'],'first_spin':c['spin'],'final_angle':c['final_angle'],'screen_bounds':[20,270,700,1000],'geometry_changed':539,'physical_lag_samples':510,'physical_lag_min':.4,'canvas_readback_context':True,'chrome_backend':'swiftshader','chrome_product':'synthetic','source_frame_list_sha256':'c'*64}
+  b={**bind,'samples':540,'unique':540,'exact_rounds':2,'warmup_frames':16,'unique_seeks':8,'reverse_rgba_exact':8,'reverse_roi_exact':8,'geometry_contacts':2160,'cap_alignment_checks':540,'host_overlap':0,'max_model_radius':2.9,'glass_radius':3.05,'min_cap_gap':0.0,'max_gap_error':1e-12,'max_arm_error':1e-12,'min_block_pair_gap':.19,'max_cap_lateral_error':1e-12,'min_alignment_clearance':c['minAlignmentClearance'],'first_docked':c['dock'],'first_cap':c['clamp'],'first_spin':c['spin'],'final_angle':c['final_angle'],'screen_bounds':[20,270,700,1000],'geometry_changed':539,'physical_lag_samples':510,'physical_lag_min':.4,'canvas_readback_context':True,'chrome_backend':'swiftshader','chrome_product':'synthetic','source_frame_list_sha256':'c'*64}
   r['check_nativo_browser']=b;m.native_evidence(r) # synthetic contract regression only
-  for k,v in [('unique',539),('warmup_frames',15),('reverse_rgba_exact',7),('geometry_contacts',2159),('host_overlap',1),('max_model_radius',3.05),('max_gap_error',1e-6),('first_spin',c['dock']),('physical_lag_min',.05),('source_sha256','d'*64)]:
+  for k,v in [('unique',539),('warmup_frames',15),('reverse_rgba_exact',7),('geometry_contacts',2159),('cap_alignment_checks',539),('min_block_pair_gap',.18),('max_cap_lateral_error',1e-6),('min_alignment_clearance',.19),('host_overlap',1),('max_model_radius',3.05),('max_gap_error',1e-6),('first_spin',c['dock']),('physical_lag_min',.05),('source_sha256','d'*64)]:
    y=copy.deepcopy(r);y['check_nativo_browser'][k]=v
    with self.assertRaises(ValueError):m.native_evidence(y)
 if __name__=='__main__':unittest.main()

@@ -4,8 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 REL=Path('engines/reel/process-3d-host-gateway');MOTOR='reel-skills-process-3d-host';STAGE='process-3d-host-stage';FRAMES=540;FPS=60;DURATION=9
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079';PROOF='4934c2a2991c3742e4671e061674e6b77234431a'
-BRANCH='refs/heads/test/dot-process-3d-host-office-proof-v3-20270102';REQUEST=Path('geo/gateway/inbox/unit-process3d-proof-v3-20270102.json')
-REQUEST_SHA='0ecb8b3148e761efacd59c7e681a366a6a15eec9052c703ed5576bbf5d945f10';PIECE_SHA='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
+BRANCH='refs/heads/test/dot-process-3d-host-office-proof-v4-20270102';REQUEST=Path('geo/gateway/inbox/unit-process3d-proof-v4-20270102.json')
+REQUEST_SHA='9d7cd301a00f85e360633c05bdaeb9048f20c4cea5f8d2d3870d3e8b8727483b';PIECE_SHA='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
 STYLE='styles/3d-and-cinematic/process-3d-host/'
 LOCK={
  'LICENSE':'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79',
@@ -47,7 +47,7 @@ def signature(x):return (decode(canonical(x))['peca']['parametros']['perfil'],)
 def plan(x):
  x=decode(canonical(x));p=x['peca'];beats=[];shots=[]
  # Closed neutral stage durations match each calibration interlock.
- offsets=(183,288,540) if p['parametros']['perfil']=='serial' else (167,273,540);start=0
+ offsets=(126,288,540) if p['parametros']['perfil']=='serial' else (114,273,540);start=0
  for i,end in enumerate(offsets):
   name='fase-'+str(i+1);line='Fase '+str(i+1);t=start/60
   beats.append(dict(id=name,line=line,seconds=(end-start)/60,words=[dict(word='Fase',key=False,start=t,end=t+.3),dict(word=str(i+1),key=True,start=t+.3,end=t+.7)]))
@@ -117,12 +117,12 @@ def native_evidence(r):
  a,b=r['check_nativo_estados'],r['check_nativo_browser'];require(a['samples']==540 and a['boundary_cases']==2 and len(a['cases'])==2 and {q['perfil'] for q in a['cases']}==set(PRESETS),'native_local')
  def num(v):require(type(v) in (int,float) and math.isfinite(v),'native_numeric');return v
  for q in a['cases']:
-  require(q['samples']==q['state_unique']==q['reverse_seeks']==540 and q['pixel_qa'] is False and 0<=num(q['maxR'])<3.05 and num(q['minGap'])>=-1e-9 and num(q['maxStep'])<.1 and num(q['maxArmError'])<1e-8 and q['dock']<q['clamp']<q['spin'] and num(q['final_angle'])>10 and HEX.fullmatch(q['state_sha256']),'local_geometry')
+  require(q['samples']==q['state_unique']==q['reverse_seeks']==540 and q['pixel_qa'] is False and 0<=num(q['maxR'])<3.05 and num(q['minGap'])>=-1e-9 and num(q['minAlignmentClearance'])>=.20 and num(q['maxStep'])<.1 and num(q['maxArmError'])<1e-8 and q['dock']<q['clamp']<q['spin'] and num(q['final_angle'])>10 and HEX.fullmatch(q['state_sha256']),'local_geometry')
  require(len({q['state_sha256'] for q in a['cases']})==2,'local_profiles')
  selected=next(q for q in a['cases'] if q['perfil']==r['parametros_normalizados']['perfil'])
  require(selected['source_sha256']==r['sha256_fonte_adaptada'] and selected['brief_sha256']==r['sha256_brief_canonica'],'selected_binding')
- for k,v in [('samples',540),('unique',540),('exact_rounds',2),('warmup_frames',16),('unique_seeks',8),('reverse_rgba_exact',8),('reverse_roi_exact',8),('geometry_contacts',2160),('host_overlap',0),('glass_radius',3.05),('physical_lag_samples',510),('canvas_readback_context',True)]:require(type(b[k])is type(v) and b[k]==v,'browser_count')
- require(0<num(b['max_model_radius'])<3.05 and num(b['min_cap_gap'])>=-1e-6 and 0<=num(b['max_gap_error'])<1e-8 and 0<=num(b['max_arm_error'])<1e-8 and b['first_docked']==selected['dock'] and b['first_cap']==selected['clamp'] and b['first_spin']==selected['spin'] and abs(num(b['final_angle'])-selected['final_angle'])<1e-8,'browser_geometry')
+ for k,v in [('samples',540),('unique',540),('exact_rounds',2),('warmup_frames',16),('unique_seeks',8),('reverse_rgba_exact',8),('reverse_roi_exact',8),('geometry_contacts',2160),('cap_alignment_checks',540),('host_overlap',0),('glass_radius',3.05),('physical_lag_samples',510),('canvas_readback_context',True)]:require(type(b[k])is type(v) and b[k]==v,'browser_count')
+ require(0<num(b['max_model_radius'])<3.05 and num(b['min_cap_gap'])>=-1e-6 and 0<=num(b['max_gap_error'])<1e-8 and 0<=num(b['max_arm_error'])<1e-8 and num(b['min_block_pair_gap'])>=.19-1e-8 and 0<=num(b['max_cap_lateral_error'])<1e-8 and num(b['min_alignment_clearance'])>=.20 and abs(b['min_alignment_clearance']-selected['minAlignmentClearance'])<1e-8 and b['first_docked']==selected['dock'] and b['first_cap']==selected['clamp'] and b['first_spin']==selected['spin'] and abs(num(b['final_angle'])-selected['final_angle'])<1e-8,'browser_geometry')
  s=b['screen_bounds'];require(type(s)is list and len(s)==4 and 14<=num(s[0])<=num(s[2])<=706 and 265<=num(s[1])<=num(s[3])<=1035,'screen_bounds')
  require(type(b['geometry_changed'])is int and 450<=b['geometry_changed']<=539 and .05<num(b['physical_lag_min'])<=255 and HEX.fullmatch(b['source_frame_list_sha256']) and b['chrome_backend'] in ('swiftshader','default-angle') and type(b['chrome_product'])is str and b['chrome_product'],'browser_motion')
  for k,fld in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('warmup_sha256','warmup_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]:require(HEX.fullmatch(r[fld]) and a[k]==b[k]==r[fld],'browser_binding')
