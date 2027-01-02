@@ -1,4 +1,4 @@
-=== deps 1798862762
+=== deps 1798863587
 Selecting previously unselected package libva2:amd64.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214915 files and directories currently installed.)
 Preparing to unpack .../00-libva2_2.23.0-1ubuntu1.1_amd64v3.deb ...
@@ -375,10 +375,10 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 uv exit 0
 v22.24.0
 ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
-=== clone-pinned 1798862779
+=== clone-pinned 1798863603
 Cloning into 'skill-17h'...
 02c6325 Skill reel-corpo-por-dentro: Reels em pixel art sobre o corpo por dentro
-=== novo-projeto 1798862779
+=== novo-projeto 1798863604
 projeto em /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio 
 próximo: escreva roteiro.md, edite hf/src/tema.js e rode scripts/ver.py
 novo exit 0
@@ -386,45 +386,45 @@ novo exit 0
 Downloading numpy (16.1MiB)
  Downloaded pillow
  Downloaded numpy
-Installed 2 packages in 8ms
+Installed 2 packages in 15ms
 ../out-17h/geral.png (1644, 1936) 22 quadros
 ver-geral exit 0
 ../out-17h/gancho.png (1644, 1452) 13 quadros
 ver-gancho exit 0
-index.html 160048
+index.html 162800
 trilha pronta: -13.8 LUFS, pico -3.5 dBTP
 ok     evento do gancho em 0.13 s (≤ 0,30)
 ok     duração 1980 quadros = quadros.fim 1980
 ok     duração 33.0 s (20–45)
-ok     loop: 80% do último quadro igual ao quadro 0 (o resto é o agressor)
+ok     loop: 97% do último quadro igual ao quadro 0 (o resto é o agressor)
 ok     maior trecho parado 0.00 s (perto do q0; ≤ 1,5)
 ok     sem pixel magenta de erro (máx 0)
 ok     9 rótulos (8–13)
-FALHA  rótulo MILHÕES DE PELOS q10–260: fora da zona x 12–258, y 46–420 (x 92–183, y 38)
+ok     rótulo MILHÕES DE PELOS q10–260
 ok     rótulo MÚSCULO NA PELE q300–540
 ok     rótulo PUXA O PELO q575–760
 ok     rótulo AR PRESO AQUI q785–900
 ok     rótulo PARECE MAIOR q905–1012
 ok     rótulo HERANÇA ANTIGA q1040–1265
-ok     rótulo MESMO BOTÃO q1300–1545
-FALHA  rótulo FRIO PUXA SOBE q1585–1770: rótulo cobre o próprio alvo
+ok     rótulo MESMO BOTÃO q1350–1545
+ok     rótulo FRIO PUXA SOBE q1585–1770
 ok     rótulo COMENTA ARREPIO q1785–1965
 ok     HUD 1 FRIO (q560–699) tem rótulo
 ok     HUD 2 PUXA (q700–839) tem rótulo
 ok     HUD 3 SOBE (q840–1339) tem rótulo
-FALHA  HUD MÚSICA (q1340–1563) tem rótulo
+ok     HUD MÚSICA (q1340–1563) tem rótulo
 ok     HUD ARREPIO TOTAL (q1577–1645) tem rótulo
 ok     áudio -13.8 LUFS (−14 ±1,2)
 ok     pico -3.5 dBTP (≤ −2,8; acima disso o render abaixa tudo)
 
-3 falha(s), 0 aviso(s)
+0 falha(s), 0 aviso(s)
 
 --- hyperframes check ---
 s, 0 warnings
 Snapshots
   ◇ disabled
 ◇  Check passed
-Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/hf/.hyperframes/artifacts/checks/ce39054b-4c93-4898-b985-f0136c5a38b4.json
+Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/hf/.hyperframes/artifacts/checks/3218e7ee-1b10-44d6-9f3f-ed51747e796e.json
 Revision: none (unversioned)
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
@@ -436,17 +436,32 @@ Chrome is still starting...
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
 (Or set HYPERFRAMES_BROWSER_PATH to point at an existing chrome-headless-shell binary.)
-corrija as falhas acima antes de renderizar
-montar exit 1
-=== coletar 1798862843
-SEM MP4 - ver log acima
+
+stream|codec_type=video|width=1080|height=1920|duration=33.000000|nb_frames=1980
+stream|codec_type=audio|duration=33.000000|nb_frames=1548
+áudio do MP4: -13.9 LUFS, pico -2.6 dBTP
+vídeo: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/nz-arrepio-bruto.mp4
+montar exit 0
+=== coletar 1798863830
+-rw-r--r-- 1 runner runner 4957496 Jan  2 04:23 nz-arrepio/nz-arrepio-bruto.mp4
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=60/1
+codec_name=aac
+r_frame_rate=0/0
+duration=33.000000
+size=4957496
+sheet exit 0
 out-17h:
-total 348
-drwxr-xr-x  2 runner runner   4096 Jan  2 04:06 .
-drwxr-xr-x 38 runner runner   4096 Jan  2 04:06 ..
--rw-r--r--  1 runner runner   1071 Jan  2 04:06 LICENSE-reel-corpo-por-dentro.txt
--rw-r--r--  1 runner runner  25339 Jan  2 04:07 arrepio.log
--rw-r--r--  1 runner runner  87128 Jan  2 04:06 gancho.png
--rw-r--r--  1 runner runner 219207 Jan  2 04:06 geral.png
--rw-r--r--  1 runner runner   3309 Jan  2 04:06 roteiro.md
-=== fim 1798862843
+total 5340
+drwxr-xr-x  2 runner runner    4096 Jan  2 04:23 .
+drwxr-xr-x 38 runner runner    4096 Jan  2 04:20 ..
+-rw-r--r--  1 runner runner    1071 Jan  2 04:20 LICENSE-reel-corpo-por-dentro.txt
+-rw-r--r--  1 runner runner   25679 Jan  2 04:23 arrepio.log
+-rw-r--r--  1 runner runner  146445 Jan  2 04:23 contact-sheet.jpg
+-rw-r--r--  1 runner runner   90086 Jan  2 04:20 gancho.png
+-rw-r--r--  1 runner runner  224180 Jan  2 04:20 geral.png
+-rw-r--r--  1 runner runner 4957496 Jan  2 04:23 nz-arrepio-bruto.mp4
+-rw-r--r--  1 runner runner    3309 Jan  2 04:20 roteiro.md
+=== fim 1798863833
