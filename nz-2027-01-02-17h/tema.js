@@ -49,6 +49,26 @@
 //    bracos) encolhe p/ faixa estreita no pescoco.
 // d) Maos bola/toco -> palma com 4 dedos grossos separados por
 //    sulcos escuros + polegar, segurando os ombros.
+//
+// REDESENHO-V3 (QA visual do redesenho-v2: 2 ALTO + 3 MEDIO;
+// microcenas/rotulos/HUD/voz iguais, validacao 0 falhas mantida):
+// a) Checklist cortado no zoom da volta: caixa visivel medida nos
+//    frames do v2 (26,7-32,4s) = x105-199, y153-320 do mundo.
+//    Selos saem do cabelo e viram faixa inferior escura
+//    x108-184/y250-286 com 3 selos r11 em x122/146/170, cy268:
+//    inteiros durante TODO o zoom, acima da legenda (que desce
+//    p/ MarginV 300 no finalizar.py) e longe do rotulo CTA
+//    "COMENTA ARREPIO" (pos80,104). Cachecol vira faixa fina
+//    x114-156/y200-209, sem ponta (era bloco gigante no zoom).
+// b) Legenda alta (MarginV 430) -> 300 no finalizar.py (padrao
+//    NZ aprovado); tema nao muda.
+// c) Polegar circulo solto -> polegar conectado a palma por
+//    ponte de pele com contorno; pontas dos bracos arredondadas
+//    com discos nos cotovelos. Gato ganha patas com dedos, chao
+//    de neve com horizonte e sombra de contato. Flashes 2,0-2,8s:
+//    o mergulho/rebobina do motor mostra o estado "depois"
+//    (tau1440=cena6 botao) e rebobina pelas cenas 5/3; guarda de
+//    salto de tau desenha a cena2 (foliculo) no preview/rebobina.
 const NZAR = {
   pele: [C(244, 196, 160), C(232, 172, 134), C(214, 148, 112)],
   fundoIn: C(30, 58, 70), fundoInL: C(44, 80, 94),
@@ -158,20 +178,35 @@ function NZcena4(wx, wy, tau, p) {
                 NZseg(wx, wy, 22, 238 + Math.sin(tau / 18) * 10, 38, 196 + Math.sin(tau / 18) * 14) < 11;
   const perna = (Math.abs(wx - 74) < 13 || Math.abs(wx - 112) < 13 ||
                  Math.abs(wx - 168) < 13 || Math.abs(wx - 202) < 13) && wy > 338 && wy < 404;
-  const gato = eb < serr * serr || cab < 40 || orelha || cauda || perna;
+  // patas: elipses largas no pe de cada perna, apoiadas no chao
+  // (y404-412), com sulcos de dedos na frente
+  let pata = false, dedo = false;
+  for (const lx of [74, 112, 168, 202]) {
+    if (((wx - lx) / 17) ** 2 + ((wy - 405) / 8) ** 2 < 1) pata = true;
+    if (wy > 402 && wy < 412 && (Math.abs(wx - lx + 6) < 1.6 || Math.abs(wx - lx - 6) < 1.6)) dedo = true;
+  }
+  const gato = eb < serr * serr || cab < 40 || orelha || cauda || perna || pata;
   if (gato) {
     if (Math.hypot(wx - 230, wy - 234) < 5) return NZAR.sinal; // olho
     if (Math.hypot(wx - 250, wy - 252) < 4) return C(196, 110, 110); // focinho
+    if (dedo) return C(30, 25, 30); // sulco entre dedos da pata
     const n = NZhash(Math.floor(wx / 5), Math.floor(wy / 5), 31); // pelagem
     return n > 0.62 ? C(74, 62, 66) : n > 0.3 ? C(58, 48, 54) : C(44, 37, 44);
   }
+  // sombra de contato no chao, sob o corpo e as patas
+  if (((wx - 132) / 112) ** 2 + ((wy - 412) / 13) ** 2 < 1 && wy > 400)
+    return C(168, 196, 214);
   // contorno fantasma menor atras = "parece maior"
   const eg = ((wx - 128) / 78) ** 2 + ((wy - 310) / 48) ** 2;
   if (eg > 0.92 && eg < 1.04 && wy < 330) return C(120, 150, 170);
   // halo de ar preso sobre o dorso eriçado
   if (eb > serr * serr && eb < (serr + 0.16 * grow) ** 2 && wy < 300 &&
       NZhash(Math.floor(wx / 6), Math.floor(wy / 6), 23) > 0.45) return NZAR.ar;
-  if (wy > 398) return NZhash(Math.floor(wx / 7), Math.floor(wy / 7), 8) > 0.6 ? C(240, 248, 252) : C(224, 238, 246); // neve
+  if (wy > 404) { // chao de neve com horizonte visivel (nao flutua)
+    if (wy < 409) return C(196, 222, 238); // linha do horizonte
+    const n = NZhash(Math.floor(wx / 7), Math.floor(wy / 7), 8);
+    return n > 0.6 ? C(232, 244, 250) : n > 0.3 ? C(214, 234, 246) : C(198, 226, 242);
+  }
   if (Math.hypot(wx - 52, wy - 84) < 30) return C(252, 244, 214); // lua palida
   const floco = NZhash(Math.floor(wx / 6), Math.floor((wy - tau * 1.3) / 6), 7) > 0.95;
   if (floco) return C(255, 255, 255);
@@ -236,6 +271,14 @@ function NZcena6(wx, wy, tau, p) {
   if (estrela) return C(226, 210, 250);
   return wy < 240 ? C(44, 32, 74) : C(56, 40, 88); // roxo escuro
 }
+// guarda anti-flash: o mergulho do motor salta p/ tau=depois
+// (1440, cena6) e a rebobina volta tau 1440->175 atravessando as
+// cenas 5/3 (flashes 2,0-2,8s no v2). Salto brusco de tau (p/ frente
+// vindo da abertura, ou p/ tras na rebobina) = preview: desenha a
+// cena2 (foliculo, coerente com a fala) ate tau voltar ao fluxo
+// normal (<200 no lento). Na cena6 real tau chega continuo de
+// 1279, sem salto, e desenha normal.
+let NZprevTau = -1, NZpreview = false;
 const TEMA = {
   nome: "nz-arrepio-musculo-erector-redesenho",
   quadros: { impacto: 8, mira: 60, mergulho: 94, corte: 124, rebobina: 150, lento: 175, lapso: 330, depois: 1440, volta: 1560, curativo: 1561, fim: 1980 },
@@ -250,9 +293,14 @@ const TEMA = {
     contato: 2100, amassa: { prof: 0 },
     ponta: [[175, -40], [205, 60], [222, 110], [246, 150], [270, 180], [300, 196], [340, 200], [400, 200]],
     corte(cam, tau) { // interior QUADRO CHEIO, corte duro por frase
+      if (tau < 200) NZpreview = false;
+      else if (NZprevTau >= 0 && NZprevTau < 300 && tau > 900) NZpreview = true;
+      else if (NZprevTau > 0 && tau < NZprevTau - 50) NZpreview = true;
+      NZprevTau = tau;
       if (tau < 110) return;
       const p = NZpuxa(tau);
-      const cena = tau < 560 ? NZcena2 : tau < 770 ? NZcena3 :
+      const cena = NZpreview ? NZcena2 :
+                   tau < 560 ? NZcena2 : tau < 770 ? NZcena3 :
                    tau < 1020 ? NZcena4 : tau < 1280 ? NZcena5 : NZcena6;
       for (let y = 0; y < LH; y++) {
         for (let x = 0; x < 270; x++) {
@@ -314,6 +362,11 @@ const TEMA = {
       pinta(B, () => { // mangas teal nos cotovelos + maos com dedos
         fillPoly([[28, 268], [62, 256], [72, 300], [34, 312]], ...NZAR.camisa);
         fillPoly([[242, 268], [208, 256], [198, 300], [236, 312]], ...NZAR.camisa);
+        // cotovelos arredondados (antes bracos terminavam em ponta)
+        disc(46, 294, 13, C(120, 76, 58));
+        disc(46, 294, 11, C(238, 182, 144));
+        disc(224, 294, 13, C(120, 76, 58));
+        disc(224, 294, 11, C(238, 182, 144));
         // mao fechada segurando cada ombro: palma larga com contorno,
         // 4 dedos grossos (segmentos claros separados por sulcos
         // escuros, pontas arredondadas) + polegar na lateral interna.
@@ -338,8 +391,15 @@ const TEMA = {
                    146, 92, 70);
           }
           line(cx - s * 14, 243, cx + s * 12, 243, 196, 140, 110); // dobra
-          disc(cx - s * 17, 242, 7.5, C(120, 76, 58)); // polegar contorno
-          disc(cx - s * 17, 242, 5.8, C(238, 182, 144)); // polegar
+          // polegar CONECTADO: ponte de pele da palma ate o polegar
+          // (antes circulo solto ao lado do punho no zoom)
+          fillPoly([P(-16, 234), P(-23, 238), P(-23, 248), P(-14, 250)],
+                   120, 76, 58); // ponte contorno
+          fillPoly([P(-15, 236), P(-21, 239), P(-21, 247), P(-14, 248)],
+                   238, 182, 144); // ponte pele
+          disc(cx - s * 20, 243, 7, C(120, 76, 58)); // polegar contorno
+          disc(cx - s * 20, 243, 5.4, C(238, 182, 144)); // polegar
+          line(cx - s * 24, 240, cx - s * 17, 246, 196, 140, 110); // unha/dobra
         }
       });
       pinta(B, () => { // pelos JA em pe: nuca + antebracos (frame 1)
@@ -363,36 +423,38 @@ const TEMA = {
       // vir do motor -> sem f, os 3 selos ja nascem acesos.
       const ff = (typeof f === "number") ? f : 9999;
       pinta(B, () => {
-        // SEM faixa no topo: no zoom da volta (q1585-1770) o topo
-        // do mundo fica fora do quadro e os selos so apareciam no
-        // frame final. Selos agora em arco sobre o cabelo, dentro
-        // da regiao visivel da volta do inicio ao fim do fecho.
-        // cachecol ESTREITO no pescoco = "agora quentinho" (o
-        // anterior, 104-176 x 192-272, virava bloco amarelo gigante
-        // cobrindo pescoco/bracos no zoom da volta)
-        fillPoly([[110, 198], [160, 198], [162, 214], [108, 214]], 255, 184, 64);
-        fillPoly([[110, 198], [160, 198], [161, 205], [109, 205]], 255, 226, 140);
-        fillPoly([[148, 214], [160, 214], [163, 240], [151, 240]], 255, 184, 64);
-        line(153, 240, 153, 247, 255, 184, 64);
-        line(158, 240, 158, 247, 255, 184, 64);
-        line(162, 240, 162, 247, 255, 184, 64);
-        // 3 selos GRANDES FRIO -> PUXA -> SOBE em arco sobre o
-        // cabelo (x108/135/162, y138-146, r15): visiveis e legiveis
-        // ja em q1585-1770 (zoom da volta) e no quadro final, sem
-        // cobrir pescoco, bracos nem maos. Todos acesos ate q1582.
-        const selos = [[108, 146, 1562], [135, 138, 1572], [162, 146, 1582]];
+        // Caixa visivel durante TODO o zoom da volta, medida nos
+        // frames do v2 (26,7-32,4s): x105-199, y153-320 do mundo.
+        // Selos sobre o cabelo (y138-146) ficavam cortados ate
+        // ~29s; agora faixa inferior escura x108-184/y250-286,
+        // dentro da caixa do inicio ao fim, acima da legenda
+        // (MarginV 300) e longe do CTA "COMENTA ARREPIO" (80,104).
+        // cachecol FINO no pescoco, sem ponta = "agora quentinho"
+        // (o anterior virava bloco amarelo gigante no zoom)
+        fillPoly([[114, 200], [156, 200], [157, 209], [113, 209]], 255, 184, 64);
+        fillPoly([[114, 200], [156, 200], [156, 203], [114, 203]], 255, 226, 140);
+        // faixa do checklist sobre os antebracos cruzados
+        fillPoly([[108, 250], [184, 250], [186, 268], [184, 286],
+                  [108, 286], [106, 268]], 26, 40, 48);
+        fillPoly([[110, 252], [182, 252], [184, 268], [182, 284],
+                  [110, 284], [108, 268]], 16, 84, 94);
+        // 3 selos GRANDES FRIO -> PUXA -> SOBE na faixa
+        // (x122/146/170, cy268, r11): inteiros ja no zoom fechado
+        // (diametro ~250px em 26,7s, ~100px no quadro final).
+        // Todos acesos ate q1582, antes da fala do checklist.
+        const selos = [[122, 268, 1562], [146, 268, 1572], [170, 268, 1582]];
         for (const [sx, sy, sf] of selos) {
           if (ff < sf) { // ainda nao acendeu: contorno apagado
-            fillPoly(NZcirc(sx, sy, 15, 20), 120, 128, 132);
-            fillPoly(NZcirc(sx, sy, 11, 20), 168, 174, 178);
+            fillPoly(NZcirc(sx, sy, 11, 20), 120, 128, 132);
+            fillPoly(NZcirc(sx, sy, 8, 20), 168, 174, 178);
             continue;
           }
-          fillPoly(NZcirc(sx, sy, 16, 20), 26, 40, 48);
-          fillPoly(NZcirc(sx, sy, 14, 20), 255, 184, 64);
-          fillPoly(NZcirc(sx, sy, 10, 20), 255, 226, 140);
+          fillPoly(NZcirc(sx, sy, 12, 20), 26, 40, 48);
+          fillPoly(NZcirc(sx, sy, 10.5, 20), 255, 184, 64);
+          fillPoly(NZcirc(sx, sy, 7.5, 20), 255, 226, 140);
           for (const o of [-1, 0, 1]) { // check grosso
-            line(sx - 7 + o, sy, sx - 2 + o, sy + 6, 26, 40, 48);
-            line(sx - 2 + o, sy + 6, sx + 8 + o, sy - 7, 26, 40, 48);
+            line(sx - 5 + o, sy, sx - 1.5 + o, sy + 4.5, 26, 40, 48);
+            line(sx - 1.5 + o, sy + 4.5, sx + 6 + o, sy - 5, 26, 40, 48);
           }
         }
         // notas de musica subindo nas laterais (longe dos selos)
