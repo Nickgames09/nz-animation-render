@@ -40,7 +40,7 @@ function draw(g,k){
  const contacts=[dist(end(mc,q.a,-q.R/2),o),dist(end(mc,q.a,q.R/2),p),dist(end(mr,q.theta,-q.L/2),p),dist(end(mr,q.theta,q.L/2),s),Math.abs(q.s[1]+bb.slider[1]-railLo),Math.abs(q.s[1]+bb.slider[3]-railHi)];
  const fixed=(x,y)=>{const p=fixedM.transformPoint(new DOMPoint(x,y));return[p.x,p.y];};
  const left=anchor(-110,-150),right=anchor(400,150),bedContacts=[dist(left,fixed(-110,q.feed-150)),dist(right,fixed(400,q.feed+150))],bedTravel=dist(o,fixed(0,0));
- st={q,contacts,roi,crankLength:dist(o,p),rodLength:dist(p,s),sliderBounds:[q.s[0]+bb.slider[0],q.s[0]+bb.slider[2]],pinBounds:v,bedContacts,bedTravel,bedGuideMargins:[q.feed-150+205,205-q.feed-150],projected:[...p,...s,...left,...right]};g.restore();
+ st={q,contacts,roi,crankLength:dist(o,p),rodLength:dist(p,s),sliderBounds:[q.s[0]+bb.slider[0],q.s[0]+bb.slider[2]],pinBounds:v,bedContacts,bedTravel,matrices:{stationary:[fixedM.a,fixedM.b,fixedM.c,fixedM.d,fixedM.e,fixedM.f],carrier:[M.a,M.b,M.c,M.d,M.e,M.f]},bedGuideMargins:[q.feed-150+205,205-q.feed-150],projected:[...p,...s,...left,...right]};g.restore();
 }
 RS.cues=()=>[];RS.define({scenes:[draw],step:60,transition:'cut',init,caption(){}});
 window.nzState=()=>st;

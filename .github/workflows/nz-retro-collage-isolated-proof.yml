@@ -1,13 +1,13 @@
 name: NZ Retro Collage isolated neutral calibration
 on:
   push:
-    branches: [test/dot-retro-collage-office-proof-v2-20270102]
-    paths: [geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json]
+    branches: [test/dot-retro-collage-office-proof-v3-20270102]
+    paths: [geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json]
 permissions:
   contents: read
 jobs:
   proof:
-    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-retro-collage-office-proof-v2-20270102'
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-retro-collage-office-proof-v3-20270102'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -26,15 +26,15 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$RUNNER_OS" = Linux
           test "$GITHUB_REPOSITORY" = Nickgames09/nz-animation-render
-          test "$GITHUB_REF" = refs/heads/test/dot-retro-collage-office-proof-v2-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-retro-collage-office-proof-v3-20270102
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$NZ_PUBLIC_REPO" = true
           test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$PREVIOUS"
-          REQ=geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json
-          RAW_SHA=e4caecf18208bea0ea676a6b69862fe5ca5f7622719533558b8aec129342f3c7
+          REQ=geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json
+          RAW_SHA=5a72c8d99b0b4891c4bbe5ed60f050641ba831cb11836ca5464cc2810783b0e3
           test "$(git diff --name-status --no-renames "$PREVIOUS" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$REQ")"
           test -f "$REQ"
           test ! -L "$REQ"
@@ -52,8 +52,8 @@ jobs:
           cd engines/reel/retro-collage-gateway
           node --test test-neutral.cjs
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -p test_evidence_neutral.py -v
-          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json" --check-only
-          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json"
+          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json" --check-only
+          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json"
       - name: Original native retro collage browser and physical gates
         run: |
           set -euo pipefail
@@ -71,9 +71,9 @@ jobs:
           import json,hashlib,os,pathlib
           out=pathlib.Path('engines/reel/retro-collage-gateway/out')
           r=json.loads((out/'receipt-final.json').read_text())
-          req=pathlib.Path('geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json')
+          req=pathlib.Path('geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json')
           h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-          assert r['request_sha256']==h(req)=='e4caecf18208bea0ea676a6b69862fe5ca5f7622719533558b8aec129342f3c7'
+          assert r['request_sha256']==h(req)=='5a72c8d99b0b4891c4bbe5ed60f050641ba831cb11836ca5464cc2810783b0e3'
           assert r['git_commit']==os.environ['GITHUB_SHA'] and r['qa_tecnico']=='PASS' and r['render_executado'] and r['proof_only'] and not r['gateway_ready'] and not r['publicacao'] and r['qa_artistico']=='PENDENTE'
           for n in ['master','review']:assert r[n+'_sha256']==h(out/(n+'.mp4'))
           assert r['sheet_sha256']==h(out/'sheet.jpg') and r['evidence_sha256']==h(out/'evidence-final.json')

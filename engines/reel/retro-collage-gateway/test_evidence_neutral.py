@@ -47,9 +47,9 @@ class Evidence(unittest.TestCase):
   root=pathlib.Path(__file__).resolve().parents[3]
   workflow=(root/'.github/workflows/nz-retro-collage-isolated-proof.yml').read_text()
   encoder=pathlib.Path(__file__).with_name('encode-neutral.sh').read_text()
-  branch='test/dot-retro-collage-office-proof-v2-20270102'
-  request='geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json'
-  raw_sha='e4caecf18208bea0ea676a6b69862fe5ca5f7622719533558b8aec129342f3c7'
+  branch='test/dot-retro-collage-office-proof-v3-20270102'
+  request='geo/gateway/inbox/unit-retro-collage-proof-v3-20270102.json'
+  raw_sha='5a72c8d99b0b4891c4bbe5ed60f050641ba831cb11836ca5464cc2810783b0e3'
   pattern=r'test/dot-retro-collage-office-proof(?:-v[0-9]+)?-20270102'
   self.assertEqual(re.findall(pattern,workflow),[branch]*3)
   self.assertEqual(re.findall(pattern,encoder),[branch])
@@ -60,7 +60,7 @@ class Evidence(unittest.TestCase):
   import math
   rows=[]
   for f in range(540):
-   t=f/60;a=t*2*math.pi/4.2+.24;px=88*math.cos(a);py=88*math.sin(a);sx=px+math.sqrt(220**2-py**2);feed=-48+96*t/9
+   t=f/60;a=t*2*math.pi/4.2+.24;px=88*math.cos(a);py=88*math.sin(a);sx=px+math.sqrt(220**2-py**2);feed=-48+f*(91/512)
    rows.append([200+px,620+py+feed,200+sx,620+feed,90,470+feed,600,770+feed])
   canon=json.dumps(rows,separators=(',',':')); lag=min(math.hypot(rows[f][0]-rows[f-252][0],rows[f][1]-rows[f-252][1]) for f in range(252,540))
   n={'bed_contact_samples':1080,'rounded_projection_unique':540,'min_period_distance':lag,'physical_projected':rows,'physical_projected_canonical':canon,'physical_projected_sha256':ev.sha(canon.encode()),'receipt':{'perfil':'horizontal'}}

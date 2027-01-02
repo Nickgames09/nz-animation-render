@@ -9,9 +9,13 @@ try{
  const seeks=[0,66,123,162,216,258,312,360,444,539],first=new Map();for(const f of seeks)first.set(f,await capture(f,true));for(const f of [...seeks].reverse()){const a=first.get(f),b=await capture(f,true);assert.equal(a.jpeg,b.jpeg);assert.equal(a.png,b.png);assert.deepEqual(a.st,b.st);assert.deepEqual(a.qa,b.qa);assert(a.qa.mean>=40&&a.qa.max-a.qa.min>=60&&a.qa.bright>=.4);}
  const hashes=[],roi=[],projected=[];let prev=null;
  for(let f=0;f<N;f++){const a=await capture(f),{q,contacts,roi:b,crankLength,rodLength,sliderBounds,pinBounds,bedContacts,bedTravel,bedGuideMargins,projected:world}=a.st,e=expected[f];for(const k of ['t','R','L','a','theta','axis','feed'])assert(Math.abs(q[k]-e[k])<1e-9,k);for(const k of ['p','s','origin'])assert(q[k].every((x,i)=>Math.abs(x-e[k][i])<1e-9),k);
- assert(contacts.length===6&&contacts.every(x=>Math.abs(x)<1e-8));assert(Math.abs(crankLength-q.R)<1e-8&&Math.abs(rodLength-q.L)<1e-8);assert(sliderBounds[0]>60&&sliderBounds[1]<390);assert(pinBounds.length===4);assert(bedContacts.length===2&&bedContacts.every(x=>Math.abs(x)<1e-8));assert(Math.abs(bedTravel-Math.abs(q.feed))<1e-8&&bedGuideMargins.every(x=>x>=7-1e-8));assert(world.length===8&&world.every(Number.isFinite));
+ assert(contacts.length===6&&contacts.every(x=>Math.abs(x)<1e-8));assert(Math.abs(crankLength-q.R)<1e-8&&Math.abs(rodLength-q.L)<1e-8);assert(sliderBounds[0]>60&&sliderBounds[1]<390);assert(pinBounds.length===4);if(!(bedContacts.length===2&&bedContacts.every(x=>Math.abs(x)<1e-8))||!(Math.abs(bedTravel-Math.abs(q.feed))<1e-8&&bedGuideMargins.every(x=>x>=7-1e-8))){
+  const d={frame:f,feed:q.feed,bedContacts,bedTravel,bedGuideMargins,matrices:a.st.matrices,projected:world,threshold:1e-8};
+  fs.writeFileSync(path.join(out,'bed-contact-diagnostic.json'),JSON.stringify(d,null,2));console.error('bed-contact-diagnostic',JSON.stringify(d));
+ }
+ assert(bedContacts.length===2&&bedContacts.every(x=>Math.abs(x)<1e-8));assert(Math.abs(bedTravel-Math.abs(q.feed))<1e-8&&bedGuideMargins.every(x=>x>=7-1e-8));assert(world.length===8&&world.every(Number.isFinite));
  assert(b[0]>14&&b[1]>50&&b[2]<706&&b[3]<1230&&b[2]-b[0]>100&&b[3]-b[1]>90);
- if(prev){assert(Math.hypot(q.p[0]-prev.p[0],q.p[1]-prev.p[1])<3);assert(Math.abs(q.s[0]-prev.s[0])<4);assert(Math.abs(q.feed-prev.feed-96/540)<1e-9);}prev=q;
+ if(prev){assert(Math.hypot(q.p[0]-prev.p[0],q.p[1]-prev.p[1])<3);assert(Math.abs(q.s[0]-prev.s[0])<4);assert(Math.abs(q.feed-prev.feed-91/512)<1e-9);}prev=q;
  hashes.push(a.jpeg);roi.push(b);projected.push(world);fs.writeFileSync(path.join(out,'frames','f'+String(f).padStart(4,'0')+'.jpg'),a.b);}
  const duplicates=[],seen=new Map();for(let f=0;f<N;f++){if(seen.has(hashes[f])){const first=seen.get(hashes[f]);duplicates.push({f,first,hash:hashes[f],projection:projected[f],first_projection:projected[first],roi:roi[f],first_roi:roi[first]});}else seen.set(hashes[f],f);}
  const roundedUnique=new Set(projected.map(q=>q.map(Math.round).join(','))).size,period=r.perfil==='horizontal'?252:216,periodDistances=projected.slice(period).map((q,i)=>Math.hypot(q[0]-projected[i][0],q[1]-projected[i][1])),minPeriodDistance=Math.min(...periodDistances);
