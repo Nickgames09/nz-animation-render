@@ -1,0 +1,19 @@
+{
+  "historical_pin": "54f71c089e96a903995b8004730fe44995389ce1",
+  "historical_run": 53051011801,
+  "historical_artifact": 18366520123,
+  "upstream_pin": "e225238a715e5533c0c8f1579eb159a2b849760a",
+  "upstream_main_blob": "1c8f29d8c26f15127bc0059f6509b357b7913dd4",
+  "upstream_anim_blob": "9b36bf3a8e2e7c448cc3e607cfc34a5d8a2ce2ae",
+  "upstream_index_blob": "4626e59ecf694cd0291a774244605891922f8761",
+  "historical_renderer_blob": "65cc3619b68b7abb0d373145566b91915d4f9faf",
+  "extraction": "Exact original main.js lines1\u2013147, no audio/realtime preview lines148\u2013158. Original anim.js complete generic technical helpers; original index HTML except neutral title. New neutral clamp jaw motion and direct raw stage rendering before composer; no original story, spheres, tracks, branding, audio, props or assets. Exact audited historical lock.",
+  "sha256": {
+    "src/native-main.js": "74c8733f44e561ff20f7b645bbcc072c3ae19dd25365edc725ef9a2ecd6c754c",
+    "src/anim.js": "a79b96b3692c34d54bc186209ef6bac36c5ac34b2a954f182b186483d7a6dc49",
+    "index.html": "b31ffc2561a180785cc685d8629b92864cbd6ece0b4be39451585917b52fbbba",
+    "LICENSE": "657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7",
+    "package.json": "8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6",
+    "package-lock.json": "1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f"
+  }
+}
