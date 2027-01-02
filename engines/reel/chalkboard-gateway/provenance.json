@@ -1,0 +1,14 @@
+{
+  "historical_pin": "8759c686e8932a96451ce9281e27367e8194ea75",
+  "historical_run": 53017889733,
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "source_path": "engines/reel/plantinha.js",
+  "upstream_path": "styles/paper-and-print/chalkboard/story.js",
+  "source_sha256": "8802bc9286aeeb9fc77481cb20f1945aefae5f5d31f4751a97a0366638a21ddd",
+  "upstream_sha256": "bb0f06a06836e64e028efe3b6b629c0944b66f7f1f76393974d947f068e5214a",
+  "native_frames": 540,
+  "fps": 60,
+  "status": "source-only candidate, no browser or MP4",
+  "helpers_sha256": "2b726d74c4cd3fb8625468746cd5059fb06c2008aa41a56533e477cb8d6598d0",
+  "camera_frame_sha256": "f14c827b72dfc2505627d864def994a7c540ff8b8bdb031499e14ad098a6feb1"
+}

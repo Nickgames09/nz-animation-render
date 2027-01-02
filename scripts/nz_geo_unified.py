@@ -48,6 +48,7 @@ ROUTES = MappingProxyType({
     'reel-skills-audio-viz': Route('ui-type-abstract/audio-viz','nz_audio_viz_fixture.py','audio-viz-stage','audio_viz_ready'),
     'reel-skills-stickman': Route('flat-and-sticker/stickman','nz_stickman_fixture.py','stickman-stage','stickman_ready'),
     'reel-skills-boil-line': Route('paper-and-print/boil-line','nz_boil_line_fixture.py','boil-line-stage','boil_line_ready'),
+    'reel-skills-chalkboard': Route('paper-and-print/chalkboard','nz_chalkboard_fixture.py','chalkboard-stage','chalkboard_ready'),
     'reel-skills-blueprint': Route('paper-and-print/blueprint','nz_blueprint_fixture.py','blueprint-stage','blueprint_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
@@ -73,12 +74,13 @@ PIXEL16='reel-skills-pixel-16bit'
 SINGLE_LINE='reel-skills-single-line-art'
 CARTOON='reel-skills-cartoon-explainer'
 BLUEPRINT='reel-skills-blueprint'
+CHALK='reel-skills-chalkboard'
 BOIL='reel-skills-boil-line'
 STICKMAN='reel-skills-stickman'
 AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -105,7 +107,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -137,6 +139,9 @@ def native_evidence(r):
     if r['motor']==BOIL:
         import nz_boil_line_fixture as boil
         boil.native_evidence(r)
+    if r['motor']==CHALK:
+        import nz_chalkboard_fixture as chalk
+        chalk.native_evidence(r)
     if r['motor']==BLUEPRINT:
         import nz_blueprint_fixture as blueprint
         blueprint.native_evidence(r)

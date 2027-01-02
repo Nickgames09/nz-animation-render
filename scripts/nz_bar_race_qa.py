@@ -5,12 +5,12 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-boil-line','reel-skills-audio-viz'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-chalkboard','reel-skills-boil-line','reel-skills-audio-viz'],default='reel-skills-bar-race');a=ap.parse_args()
  if a.motor=='reel-skills-audio-viz':
   from nz_audio_viz_office_qa import main as audio_viz_qa
   return audio_viz_qa(a.candidate,a.out)
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
- frames=660 if a.motor=='reel-skills-pixel-16bit' else 570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor=='reel-skills-kinetic-black' else 576
+ frames=660 if a.motor=='reel-skills-pixel-16bit' else 570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor in ('reel-skills-kinetic-black','reel-skills-chalkboard') else 576
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
  ss=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(v)]))['streams']
@@ -129,6 +129,15 @@ def main():
   require(len(lag)==546 and min(lag)>.05)
   b=r['check_nativo_browser']
   boil_roi={'moving_pairs':sum(x!=y for x,y in zip(z,z[1:])),'pairs':575,'lag_samples':546,'lag_min':min(lag),'native_geometry_changed':b['geometry_changed'],'control_geometry_changed':b['no_boil_geometry_changed'],'control_lag_min':b['no_boil_lag_min'],'source_decoded_unique':576,'control_decoded_unique':576}
+ chalk_roi=None
+ if a.motor=='reel-skills-chalkboard':
+  from nz_geo_unified import require_render
+  from nz_chalkboard_roi import chalkboard_roi
+  require_render(r);chalk_roi=chalkboard_roi(raw,frames)
+  fullgate=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-xerror','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+  (o/'chalkboard-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+  sh=[l.rsplit(',',1)[-1].strip() for l in (o/'chalkboard-source-decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+  require(len(sh)==len(set(sh))==540);chalk_roi['source_decoded_unique']=540
  blueprint_roi=None
  if a.motor=='reel-skills-blueprint':
   from nz_geo_unified import require_render
@@ -210,6 +219,7 @@ def main():
  if fish_roi is not None:qa.update(fish_roi=fish_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if sticker is not None:qa.update(sticker_roi=sticker,native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if boil_roi is not None:qa.update(boil_roi=boil_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'],native_control_frame_list_sha256=r['check_nativo_browser']['no_boil_frame_list_sha256'])
+ if chalk_roi is not None:qa.update(chalkboard_roi=chalk_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if blueprint_roi is not None:qa.update(blueprint_roi=blueprint_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if probability_roi is not None:qa.update(probability_roi=probability_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if shape_roi is not None:qa.update(shape_roi=shape_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
