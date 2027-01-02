@@ -38,7 +38,10 @@ function ator(S,item,leverPhase=false){
       case 'olhar': A.look(...value,at,d);break;
       case 'virar': A.turn(value,at,d);break;
       case 'cabeca': A.head(value,at,d);break;
-      case 'postura': A.stance(value,at,d);break;
+      case 'postura':
+        // Same pull beat: partial knee bend, returning at the original stand cue.
+        // A slower native crouch blend prevents the fixed handle crossing Nick's face.
+        A.stance(value,at,leverPhase==='puxar'&&value==='crouch'?4:d);break;
       case 'andar':case 'correr': A.move({to:[value,0],t0:at,t1:at+d,gait:key==='andar'?'walk':'run'});break;
       default: throw Error('Movimento desconhecido')
     }
