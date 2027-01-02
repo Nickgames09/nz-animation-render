@@ -1,0 +1,7 @@
+# Lote de integração — 02/01/2027
+Base exata PR43 f5f666f8264bf785cff52725a49b9d3682bb259e. Esta candidata não altera a oficina ativa. Quatro novas entradas fechadas:
+- Flat Vector / peixe-voador (576 quadros): [prova técnica visual 53240537791](https://github.com/Nickgames09/nz-animation-render/actions/runs/53240537791), 576 JPEG e decoded únicos, seek 10/10, ROI 575/575, CFR60 BT.709 TV, zero freeze/black; SHA MP4 4e4be1c5e591d3bd8a6c98e54a888060684e799155835bc16ba83c88e0ed52a0. Prova standalone; falta QA integrado/aceite artístico.
+- Dot Matrix Art (540 quadros): V1 histórica 53105262187, três trajetórias de prova originais; não afirmar V2.
+- Cyber HUD (540 quadros): V2 histórica 53103139500, dois presets físicos originais.
+- Probability Physics (570 quadros/9,5s): prova histórica 52993609497, três trajetórias de simulação ilustrativa, sem alegação factual de probabilidade.
+As três últimas têm pré-validação de estado e testes locais, novos renders ainda pendentes. Todos reaproveitam o código/kit existente, hashes e gates fechados. Sem novos estilos considerados efetivos até os testes reais. 17 rotas de dados registradas na candidata e 6 perfis de nome distinto (23 potenciais), 12 ativos continuam; só declarar os novos IDs como provados após validação E2E. 38 testes direcionados locais passam, schema 17 enum+17 oneOf+17 condicional, fixture matrix inclui as quatro. A suíte completa no runner gratuito é o próximo gate. Sem merge/ativação/publicação.

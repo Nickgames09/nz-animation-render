@@ -71,7 +71,7 @@ jobs:
         if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das treze rotas declarativas
+      - name: Provas das 17 rotas declarativas
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
@@ -97,6 +97,7 @@ jobs:
           python3 scripts/test_ascii.py
           PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
           python3 scripts/test_office_ascii.py
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
@@ -119,6 +120,10 @@ jobs:
             node engines/reel/math-manim-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-shape-morph' ]]; then
             node engines/reel/shape-morph-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-probability-physics' ]]; then
+            node engines/reel/probability-physics-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-flat-vector' ]]; then
+            node engines/reel/flat-fish-gateway/browser-check.mjs
           else
           node --input-type=module <<'JS'
           import {openPage} from './kit/scripts/lib/chrome.mjs';
@@ -143,7 +148,11 @@ jobs:
           command -v ffmpeg
           command -v ffprobe
           mkdir unified-work
+          if [[ "$NZ_MOTOR" == 'reel-skills-flat-vector' ]]; then
+            bash scripts/nz_flat_fish_office_encode.sh
+          else
           node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee gateway-out/render.log
+          fi
           python3 scripts/nz_bar_race_qa.py --motor "$NZ_MOTOR" --candidate unified-work/candidate.mp4 --out gateway-out
       - name: Logo Reveal - estado, navegador e recibo próprios (540 quadros)
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR == 'reel-skills-logo-reveal'
@@ -171,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$NZ_CHECK_SCRIPT" in
-            scripts/nz_stat_office_check.sh|scripts/nz_kinetic_quote_office_check.sh|scripts/nz_ascii_office_check.sh) bash "$NZ_CHECK_SCRIPT";;
+            scripts/nz_stat_office_check.sh|scripts/nz_kinetic_quote_office_check.sh|scripts/nz_ascii_office_check.sh|scripts/nz_dot_matrix_office_check.sh|scripts/nz_cyber_hud_office_check.sh) bash "$NZ_CHECK_SCRIPT";;
             *) exit 1;;
           esac
       - name: Manual renderers - explicit render and full export QA
@@ -181,7 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$NZ_RENDER_SCRIPT" in
-            scripts/nz_stat_office_render.sh|scripts/nz_kinetic_quote_office_render.sh|scripts/nz_ascii_office_render.sh) bash "$NZ_RENDER_SCRIPT";;
+            scripts/nz_stat_office_render.sh|scripts/nz_kinetic_quote_office_render.sh|scripts/nz_ascii_office_render.sh|scripts/nz_dot_matrix_office_render.sh|scripts/nz_cyber_hud_office_render.sh) bash "$NZ_RENDER_SCRIPT";;
             *) exit 1;;
           esac
       - name: Preparar exatamente a peça validada

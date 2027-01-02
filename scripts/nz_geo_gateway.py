@@ -16,7 +16,11 @@ import nz_shape_morph_fixture as morph
 import nz_stat_reveal_fixture as stat
 import nz_kinetic_quote_fixture as quote
 import nz_ascii_fixture as ascii_route
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph}
+import nz_dot_matrix_fixture as dot_matrix
+import nz_cyber_hud_fixture as cyber_hud
+import nz_probability_physics_fixture as probability
+import nz_flat_fish_fixture as flat_fish
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -163,6 +167,8 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
+  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR) and oldh!=h:
+   mod=REEL_DATA[r["motor"]];require(mod.signature(old)!=mod.signature(x),"Revisar originalidade: mesma trajetória")
   if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
    require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
   if q["motor"]==r["motor"]==logo.MOTOR and oldh!=h:
@@ -245,7 +251,7 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
- for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art')):
+ for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud')):
   if x["pedido"]["motor"]==mod.MOTOR:
    return mod.stage(x,root/"engines/reel"/(slug+"-gateway")/"pinned",out)
  if x["pedido"]["motor"]==logo.MOTOR:

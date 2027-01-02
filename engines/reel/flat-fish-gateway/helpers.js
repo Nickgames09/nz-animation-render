@@ -1,0 +1,3 @@
+  const { seg, lerp, clamp, E, disc, text, rr } = RS, C = { navy: '#1c2352', blue: '#3b5bdb', sky: '#8fb6ff', peach: '#ffc9a3', red: '#ff5147', white: '#fff6ec' }, F = '"Segoe UI", Arial, sans-serif';
+  const pill = (g, x, y, w, h, c) => { if (w > 1) rr(g, x - w / 2, y - h / 2, w, h, Math.min(w, h) / 2, c); }, cloud = (g, x, y, s, c, q = 1) => { if (q <= 0) return; pill(g, x, y, 230 * s * q, 62 * s, c); pill(g, x + 30 * s, y - 40 * s, 130 * s * q, 62 * s, c); };
+  const tri = (g, pts, c) => { g.fillStyle = c; g.fill(RS.poly(pts)); };

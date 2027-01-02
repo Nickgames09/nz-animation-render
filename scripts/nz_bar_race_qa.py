@@ -5,9 +5,9 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
- frames=540 if a.motor=='reel-skills-kinetic-black' else 576
+ frames=570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor=='reel-skills-kinetic-black' else 576
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
  ss=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(v)]))['streams']
@@ -57,6 +57,21 @@ def main():
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
    map_roi[key]={'changed':changed,'near':near_roi,'pairs':frames-1}
   require(map_roi['map']['changed']==575)
+ fish_roi=None
+ if a.motor=='reel-skills-flat-vector':
+  from nz_geo_unified import require_render
+  require_render(r)
+  fullgate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+  (o/'flat-fish-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+  ids=[y*180+x for y in range(170,250) for x in range(5,175)]
+  changed=sum(any(raw[(i-1)*n+j]!=raw[i*n+j] for j in ids) for i in range(1,frames))
+  require(changed>=550)
+  fish_roi={'moving_pairs':changed,'pairs':575,'native_geometry_changed':r['check_nativo_browser']['geometry_changed']}
+ probability_roi=None
+ if a.motor=='reel-skills-probability-physics':
+  from nz_geo_unified import require_render
+  from nz_probability_roi import board_roi
+  require_render(r);probability_roi=board_roi(raw,frames)
  shape_roi=None
  if a.motor=='reel-skills-shape-morph':
   from nz_geo_unified import require_render
@@ -115,6 +130,8 @@ def main():
   kinetic_roi={'physical_path_min':min(path),'physical_path_median':statistics.median(path),'full_state_endpoint_min':min(endpoint),'full_state_endpoint_median':statistics.median(endpoint)}
  qa=dict(width=720,height=1280,frames=frames,unique=frames,fps=60,pts_maxerror=error,near=near,pairs=frames-1,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
  if map_roi is not None:qa.update(map_roi=map_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
+ if fish_roi is not None:qa.update(fish_roi=fish_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
+ if probability_roi is not None:qa.update(probability_roi=probability_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if shape_roi is not None:qa.update(shape_roi=shape_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if math_roi is not None:qa.update(math_roi=math_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if kinetic_roi is not None:qa.update(kinetic_roi=kinetic_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])

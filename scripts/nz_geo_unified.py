@@ -33,6 +33,10 @@ ROUTES = MappingProxyType({
     'reel-skills-ascii-art': Route('pixel-dot-ascii/ascii-art','nz_ascii_fixture.py','ascii-art-stage','ascii_ready','scripts/nz_ascii_office_check.sh','scripts/nz_ascii_office_render.sh'),
     'reel-skills-math-manim': Route('data-and-charts/math-manim','nz_math_manim_fixture.py','math-manim-stage','math_manim_ready'),
     'reel-skills-shape-morph': Route('flat-and-sticker/shape-morph','nz_shape_morph_fixture.py','shape-morph-stage','shape_morph_ready'),
+    'reel-skills-dot-matrix-art': Route('pixel-dot-ascii/dot-matrix-art','nz_dot_matrix_fixture.py','dot-matrix-art-stage','dot_matrix_ready','scripts/nz_dot_matrix_office_check.sh','scripts/nz_dot_matrix_office_render.sh'),
+    'reel-skills-cyber-hud': Route('ui-type-abstract/cyber-hud','nz_cyber_hud_fixture.py','cyber-hud-stage','cyber_hud_ready','scripts/nz_cyber_hud_office_check.sh','scripts/nz_cyber_hud_office_render.sh'),
+    'reel-skills-probability-physics': Route('data-and-charts/probability-physics','nz_probability_physics_fixture.py','probability-physics-stage','probability_physics_ready'),
+    'reel-skills-flat-vector': Route('flat-and-sticker/flat-vector','nz_flat_fish_fixture.py','flat-fish-stage','flat_fish_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -42,9 +46,13 @@ MORPH='reel-skills-shape-morph'
 STAT='reel-skills-stat-reveal'
 QUOTE='reel-skills-kinetic-quote'
 ASCII='reel-skills-ascii-art'
-MANUAL=(STAT,QUOTE,ASCII)
+DOT="reel-skills-dot-matrix-art"
+CYBER="reel-skills-cyber-hud"
+PROB="reel-skills-probability-physics"
+FISH="reel-skills-flat-vector"
+MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER)
 def frames_for(motor):
-    return 540 if motor in (KINETIC,LOGO,ASCII) else 576
+    return 570 if motor==PROB else 540 if motor in (KINETIC,LOGO,ASCII,DOT,CYBER) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -71,7 +79,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -108,6 +116,44 @@ def native_evidence(r):
         require(r.get('helpers_sha256')==m.HELPERS_SHA and r.get('sha256_fonte_historica')==m.SOURCE_SHA)
         for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
             require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
+    if r['motor']==FISH:
+        import nz_flat_fish_fixture as f
+        cases=checks.get('cases')
+        require(type(cases) is list and len(cases)==3 and checks.get('boundary_cases')==3)
+        require({c['trajeto'] for c in cases}==set(f.TRACKS))
+        for c in cases:
+            require(type(c.get('states')) is int and c['states']==576 and type(c.get('reverse')) is int and c['reverse']==576)
+            require(all(type(c.get(k)) in (int,float) and math.isfinite(c[k]) for k in ('minX','maxX','minY','maxY','maxStep')))
+            require(20<=c['minX']<=c['maxX']<=700 and 680<=c['minY']<=c['maxY']<=1000 and 0<c['maxStep']<2)
+        b=r.get('check_nativo_browser')
+        require(type(b) is dict and all(type(b.get(k)) is int and b[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(b.get('geometry_changed')) is int and 550<=b['geometry_changed']<=575 and b.get('canvas_readback_context') is True)
+        require(b.get('chrome_backend') in ('swiftshader','default-angle') and type(b.get('chrome_product')) is str)
+        require(type(b.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',b['source_frame_list_sha256']))
+        require(r.get('helpers_sha256')==f.HELPERS_SHA and r.get('sha256_fonte_historica')==f.SOURCE_SHA)
+        for k,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(k)==b.get(k)==r[field])
+    if r['motor']==PROB:
+        import nz_probability_physics_fixture as p
+        cases=checks.get('cases');require(type(cases) is list and len(cases)==3 and checks.get('boundary_cases')==3)
+        require({c['trajeto'] for c in cases}==set(p.PRESETS))
+        for c in cases:
+            require(all(type(c.get(k)) is int and c[k]==v for k,v in (('frames',570),('subframes',1140),('unique',570),('reverse',570),('contacts',140))))
+            require(type(c.get('checks')) is int and c['checks']>0)
+            require(all(type(c.get(k)) in (int,float) and math.isfinite(c[k]) for k in ('minPeg','minPair','maxLeap','maxCamLeap','land')))
+            require(c['minPeg']>=17.95 and c['minPair']>=21.9 and 0<c['maxLeap']<12 and 0<c['maxCamLeap']<15 and c['land']<8)
+            require(type(c.get('counts')) is list and len(c['counts'])==7 and all(type(x)is int and x>=0 for x in c['counts']) and sum(c['counts'])==20)
+            require(all(type(c.get(k)) is str and re.fullmatch(r'[0-9a-f]{64}',c[k]) for k in ('state_sha256','trajectory_sha256')))
+        require(len({c['state_sha256'] for c in cases})==len({c['trajectory_sha256'] for c in cases})==3)
+        selected=[c for c in cases if c['trajeto']==r['parametros_normalizados']['trajeto']]
+        require(len(selected)==1 and selected[0]==checks['selected'])
+        b=r.get('check_nativo_browser')
+        require(type(b) is dict and all(type(b.get(k)) is int and b[k]==v for k,v in (('samples',570),('unique',570),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(b.get('board_changed')) is int and 500<=b['board_changed']<=569 and type(b.get('max_static_frames')) is int and 0<=b['max_static_frames']<=38)
+        require(type(b.get('board_lag_min_ratio')) in (int,float) and math.isfinite(b['board_lag_min_ratio']) and .002<b['board_lag_min_ratio']<=1 and b.get('state_sha256')==selected[0]['state_sha256'])
+        require(b.get('canvas_readback_context') is True and type(b.get('canvas_contexts')) is int and b['canvas_contexts']>0 and type(b.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',b['source_frame_list_sha256']))
+        for k,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(k)==b.get(k)==r[field])
     if r['motor']==MATH:
         require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('areaChecks',576),('reverseChecks',576),('state_unique',576),('collision',0),('boundary_cases',9))))
         require(type(checks.get('introFrames')) is int and checks['introFrames']==165 and type(checks.get('introDisplacement')) is int and checks['introDisplacement']==120 and type(checks.get('maxIntroStep')) in (int,float) and math.isfinite(checks['maxIntroStep']) and 0<checks['maxIntroStep']<1)
@@ -156,6 +202,18 @@ def native_evidence(r):
             for k,v in (('samples',9),('seek_pass',9),('glyph_metrics',12),('roi_windows',24)):exact(browser,k,v)
             require(checks.get('geometry') is True and checks.get('reverseSeeking') is True and 0<finite(checks,'maxStep')<3 and 0<=finite(checks,'maxRotationStep')<.004)
             require(.004<finite(browser,'min_ratio')<=1 and type(browser.get('min_yellow_delta')) is int and 0<browser['min_yellow_delta']<=29520 and hexstr(r.get('sha256_assembled')) and browser.get('assembled_sha256')==r['sha256_assembled'])
+        elif motor==DOT:
+            for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
+            exact(checks,'samples',540);exact(checks,'bubble_births',22)
+            require(finite(checks,'min_step')>1.97 and finite(checks,'max_step')<2.39 and finite(checks,'minimum_substrate_gap')>10 and finite(browser,'physical_min')>=1 and finite(browser,'dot_min')>=1)
+        elif motor==CYBER:
+            for k,v in (('samples',10),('seek_pass',10),('physical_samples',34)):exact(browser,k,v)
+            exact(checks,'samples',540);exact(checks,'historical_physics',7);exact(checks,'geometry',True)
+            require(0<finite(checks,'maxAngleStep')<.04 and hexstr(checks.get('state_sha256')) and 1<=finite(browser,'physics_min')<=255)
+            require((checks.get('activeAtHalf'),checks.get('settleEarly')) in (([0,1],[4,5]),([0,2,4],[1,3,5])))
+            for key,field in (('plan_sha256','sha256_plan_adaptado'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+                require(hexstr(r.get(field)) and checks.get(key)==browser.get(key)==r[field])
+            require(hexstr(r.get('sha256_scene_compilada')) and browser.get('compiled_sha256')==r['sha256_scene_compilada'])
         else:
             for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
             require(finite(checks,'minimum_hud_gap')>=28-1e-6 and finite(browser,'physical_min')>=1 and finite(browser,'glyph_min')>=1)

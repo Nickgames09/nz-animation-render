@@ -72,7 +72,11 @@
             "reel-skills-kinetic-quote",
             "reel-skills-ascii-art",
             "reel-skills-math-manim",
-            "reel-skills-shape-morph"
+            "reel-skills-shape-morph",
+            "reel-skills-dot-matrix-art",
+            "reel-skills-cyber-hud",
+            "reel-skills-probability-physics",
+            "reel-skills-flat-vector"
           ]
         },
         "modo": {
@@ -1023,6 +1027,155 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-dot-matrix-art"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "aquario-ficticio"
+            },
+            "perfil": {
+              "enum": [
+                "lagoa-longa",
+                "enseada-alta",
+                "recife-fundo"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-cyber-hud"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "esculturas-geometricas"
+            },
+            "preset": {
+              "enum": [
+                "onda",
+                "trios"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-probability-physics"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "trajeto"
+              ],
+              "properties": {
+                "trajeto": {
+                  "enum": [
+                    "fluxo-a",
+                    "fluxo-b",
+                    "fluxo-c"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-flat-vector"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "especie",
+                "acao",
+                "trajeto"
+              ],
+              "properties": {
+                "especie": {
+                  "const": "peixe-voador"
+                },
+                "acao": {
+                  "const": "nadar"
+                },
+                "trajeto": {
+                  "enum": [
+                    "ondas",
+                    "arco",
+                    "descida"
+                  ]
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -1763,6 +1916,223 @@
                     "enum": [
                       "oceano",
                       "ambar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-dot-matrix-art"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-dot-matrix-art"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "aquario-ficticio"
+              },
+              "perfil": {
+                "enum": [
+                  "lagoa-longa",
+                  "enseada-alta",
+                  "recife-fundo"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cyber-hud"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cyber-hud"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "esculturas-geometricas"
+              },
+              "preset": {
+                "enum": [
+                  "onda",
+                  "trios"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-probability-physics"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-probability-physics"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "trajeto"
+                ],
+                "properties": {
+                  "trajeto": {
+                    "enum": [
+                      "fluxo-a",
+                      "fluxo-b",
+                      "fluxo-c"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-flat-vector"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-flat-vector"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "especie",
+                  "acao",
+                  "trajeto"
+                ],
+                "properties": {
+                  "especie": {
+                    "const": "peixe-voador"
+                  },
+                  "acao": {
+                    "const": "nadar"
+                  },
+                  "trajeto": {
+                    "enum": [
+                      "ondas",
+                      "arco",
+                      "descida"
                     ]
                   }
                 }
