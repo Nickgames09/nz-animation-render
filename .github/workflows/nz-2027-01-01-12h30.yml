@@ -2,9 +2,9 @@ name: NZ 2027-01-01 12h30 agua-viva vs caravela (claymation)
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "2027-01-01/12h30-aguaviva-caravela/**"
-      - ".github/workflows/nz-2027-01-01-12h30.yml"
 jobs:
   nz-2027-01-01-12h30:
     name: NZ 2027-01-01 12h30 — agua-viva vs caravela (claymation)
@@ -25,12 +25,14 @@ jobs:
           node-version: 22
 
       - name: ffmpeg
+        shell: bash
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           ffmpeg -version | head -1
 
       - name: Clonar claymation original no commit pinned (MIT)
+        shell: bash
         run: |
           git clone --filter=blob:none https://github.com/fournarin/claymation.git claymation
           git -C claymation checkout --detach "$CLAY_SHA"
@@ -38,11 +40,13 @@ jobs:
 
       - name: Instalar dependencias do kit (three 0.162 + headless-gl)
         working-directory: claymation/skills/claymation
+        shell: bash
         run: |
           npm install --no-audit --no-fund --loglevel=error
           ls node_modules/three/package.json node_modules/gl/package.json
 
       - name: Stills de conferencia (abertura, meio, fim)
+        shell: bash
         run: |
           mkdir -p out
           for t in 0.4 6 13 18 26 30; do
@@ -51,15 +55,22 @@ jobs:
           ls -la out/
 
       - name: Render completo (32.8s, reel 1080x1920, poses 15fps em arquivo 30fps)
+        shell: bash
         run: |
           node claymation/skills/claymation/scripts/render.mjs "$SCENE" --size reel --fps 15 --mp4-fps 30 --mp4 --out out/bruto 2>&1 | tee -a out/render.log
           ls -la out/
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration -show_entries format=duration,size -of default=noprint_wrappers=1 out/bruto.mp4 | tee out/ffprobe.log
 
       - name: Contact sheet
+        shell: bash
         run: |
           ffmpeg -hide_banner -y -i out/bruto.mp4 -vf "fps=1,scale=270:480,tile=6x6:margin=4:padding=4" -frames:v 1 out/contact-sheet.jpg
           ls -la out/
+
+      - name: QA do arquivo (492 poses declaradas, 984 quadros de entrega)
+        shell: bash
+        run: |
+          python3 scripts/nz-video-qa.py out/bruto.mp4 --size 1080x1920 --fps 30 --frames 984 --native-fps 15 --report out/video-qa.json
 
       - name: Upload do artifact
         if: always()
@@ -71,7 +82,8 @@ jobs:
           retention-days: 7
 
       - name: Commit-back em chunks base64 (branch de saida)
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
           mkdir -p chunks
           base64 -w 0 out/bruto.mp4 > chunks/bruto.b64
