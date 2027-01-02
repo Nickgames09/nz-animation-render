@@ -47,12 +47,24 @@ class Evidence(unittest.TestCase):
   root=pathlib.Path(__file__).resolve().parents[3]
   workflow=(root/'.github/workflows/nz-retro-collage-isolated-proof.yml').read_text()
   encoder=pathlib.Path(__file__).with_name('encode-neutral.sh').read_text()
-  branch='test/dot-retro-collage-office-proof-20270102'
-  request='geo/gateway/inbox/unit-retro-collage-proof-20270102.json'
-  raw_sha='8f32f9eef412d1a810fb1f07e21c87f2d46760f74835758ddf049faa24c530c1'
+  branch='test/dot-retro-collage-office-proof-v2-20270102'
+  request='geo/gateway/inbox/unit-retro-collage-proof-v2-20270102.json'
+  raw_sha='e4caecf18208bea0ea676a6b69862fe5ca5f7622719533558b8aec129342f3c7'
   pattern=r'test/dot-retro-collage-office-proof(?:-v[0-9]+)?-20270102'
   self.assertEqual(re.findall(pattern,workflow),[branch]*3)
   self.assertEqual(re.findall(pattern,encoder),[branch])
   self.assertEqual(re.findall(r'geo/gateway/inbox/unit-retro-collage-proof(?:-v[0-9]+)?-20270102[.]json',workflow),[request]*5)
   self.assertIn('RAW_SHA='+raw_sha,workflow);self.assertIn("h(req)=='"+raw_sha+"'",workflow)
+ def test_feed_projection_hash_and_cycle_displacement(self):
+  # Synthetic geometry from the exact feed formula: no raster or media proof.
+  import math
+  rows=[]
+  for f in range(540):
+   t=f/60;a=t*2*math.pi/4.2+.24;px=88*math.cos(a);py=88*math.sin(a);sx=px+math.sqrt(220**2-py**2);feed=-48+96*t/9
+   rows.append([200+px,620+py+feed,200+sx,620+feed,90,470+feed,600,770+feed])
+  canon=json.dumps(rows,separators=(',',':')); lag=min(math.hypot(rows[f][0]-rows[f-252][0],rows[f][1]-rows[f-252][1]) for f in range(252,540))
+  n={'bed_contact_samples':1080,'rounded_projection_unique':540,'min_period_distance':lag,'physical_projected':rows,'physical_projected_canonical':canon,'physical_projected_sha256':ev.sha(canon.encode()),'receipt':{'perfil':'horizontal'}}
+  self.assertEqual(ev.physical_feed_evidence(n),n['physical_projected_sha256'])
+  for k,v in [('bed_contact_samples',1079),('physical_projected_sha256','0'*64),('min_period_distance',0)]:
+   with self.assertRaises(ValueError):ev.physical_feed_evidence({**n,k:v})
 if __name__=='__main__':unittest.main()

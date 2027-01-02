@@ -21,7 +21,13 @@ function init(){
 function draw(g,k){
  const q=nativeState(k.t,CFG);g.drawImage(news(),0,0);head(g,k,-1,'BIELA E CURSO',360,265,66,{bg:C.ink,rot:0});stamp(g,k,-1,CFG.axis?'V':'H',555,1060,61,-.1);
  g.fillStyle='#f5eedb';g.fill(RS.wobble([[65,374],[656,380],[648,945],[65,950]],6,55,true,12));tape(g,115,391,-.18);tape(g,606,930,.18);
- g.save();g.translate(...q.origin);g.rotate(q.axis);const M=g.getTransform(),railLo=bb.slider[1],railHi=bb.slider[3];
+ g.save();g.translate(...q.origin);g.rotate(q.axis);const fixedM=g.getTransform();
+ // A physical paper carriage feeds through two stationary perpendicular guides,
+ // advancing the complete crank-slider rig while its own links remain rigid.
+ path(g,[[-114,-205],[-114,205]],C.teal,8);path(g,[[404,-205],[404,205]],C.teal,8);
+ g.translate(0,q.feed);g.fillStyle='#e0d2b4';g.fillRect(-110,-150,510,300);
+ g.strokeStyle='#a79270';g.lineWidth=1;g.strokeRect(-109.5,-149.5,509,299);
+ const M=g.getTransform(),railLo=bb.slider[1],railHi=bb.slider[3];
  // Exact physical slider touches its guides on the alpha-measured painted bounds.
  path(g,[[60,railLo-4],[390,railLo-4]],C.ink,8);path(g,[[60,railHi+4],[390,railHi+4]],C.ink,8);
  slap(g,k,-1,SP.axle,0,0);RS.put(g,SP.crank,q.p[0]/2,q.p[1]/2,{rot:q.a});
@@ -32,7 +38,9 @@ function draw(g,k){
  // Actual endpoints of the drawn links, computed through the same draw transform.
  const end=(c,theta,d)=>anchor(c[0]+Math.cos(theta)*d,c[1]+Math.sin(theta)*d),mc=[q.p[0]/2,q.p[1]/2],mr=[(q.p[0]+q.s[0])/2,(q.p[1]+q.s[1])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  const contacts=[dist(end(mc,q.a,-q.R/2),o),dist(end(mc,q.a,q.R/2),p),dist(end(mr,q.theta,-q.L/2),p),dist(end(mr,q.theta,q.L/2),s),Math.abs(q.s[1]+bb.slider[1]-railLo),Math.abs(q.s[1]+bb.slider[3]-railHi)];
- st={q,contacts,roi,crankLength:dist(o,p),rodLength:dist(p,s),sliderBounds:[q.s[0]+bb.slider[0],q.s[0]+bb.slider[2]],pinBounds:v};g.restore();
+ const fixed=(x,y)=>{const p=fixedM.transformPoint(new DOMPoint(x,y));return[p.x,p.y];};
+ const left=anchor(-110,-150),right=anchor(400,150),bedContacts=[dist(left,fixed(-110,q.feed-150)),dist(right,fixed(400,q.feed+150))],bedTravel=dist(o,fixed(0,0));
+ st={q,contacts,roi,crankLength:dist(o,p),rodLength:dist(p,s),sliderBounds:[q.s[0]+bb.slider[0],q.s[0]+bb.slider[2]],pinBounds:v,bedContacts,bedTravel,bedGuideMargins:[q.feed-150+205,205-q.feed-150],projected:[...p,...s,...left,...right]};g.restore();
 }
 RS.cues=()=>[];RS.define({scenes:[draw],step:60,transition:'cut',init,caption(){}});
 window.nzState=()=>st;

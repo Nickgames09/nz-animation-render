@@ -26,6 +26,16 @@ def read_geometry(native):
     lag=[sum(abs(x-y) for x,y in zip(q[i],q[i-30])) for i in range(30,N)]
     check(min(lag)>2 and abs(min(lag)-native['min_roi_lag'])<1e-8,'physical_roi_lag')
     return q
+def physical_feed_evidence(n):
+    check(n['bed_contact_samples']==1080 and n['rounded_projection_unique']==540 and n['min_period_distance']>=38-1e-8,'physical_feed_counts')
+    p=n['physical_projected'];raw=n['physical_projected_canonical'].encode()
+    check(sha(raw)==n['physical_projected_sha256'] and json.loads(raw)==p,'physical_feed_binding')
+    check(len(p)==N and all(len(q)==8 and all(type(x) in [int,float] and math.isfinite(x) for x in q) for q in p),'physical_feed_shape')
+    check(len(set(tuple(math.floor(x+.5) for x in q) for q in p))==N,'physical_feed_unique')
+    period={'horizontal':252,'vertical':216}[n['receipt']['perfil']]
+    lag=min(math.hypot(p[f][0]-p[f-period][0],p[f][1]-p[f-period][1]) for f in range(period,N))
+    check(lag>=38-1e-8 and abs(lag-n['min_period_distance'])<1e-8,'physical_feed_period_displacement')
+    return n['physical_projected_sha256']
 def physical_roi_motion(raw,geometry):
     check(len(raw)==N*W*H,'decoded_scaled_y_bytes')
     # At each half-second compare only moving projected clay boundary: the exclusive
@@ -52,12 +62,12 @@ if __name__=='__main__':
     p=pathlib.Path(sys.argv[1]);n=json.loads((p/'native.json').read_text());r=json.loads((p/'receipt.json').read_text())
     check(n['receipt']==r and n['unique']==n['physical_samples']==N and n['seeks']==10,'native_receipt')
     frame_list=native_frame_bytes(p/'frames',n);check(frame_list==n['frame_list_sha256'],'native_list_binding')
-    geometry=read_geometry(n)
-    if sys.argv[2]=='pre':print(json.dumps({'native_frame_list_sha256':frame_list,'projected_roi_sha256':n['projected_roi_sha256']}))
+    geometry=read_geometry(n);physical_feed_hash=physical_feed_evidence(n)
+    if sys.argv[2]=='pre':print(json.dumps({'native_frame_list_sha256':frame_list,'projected_roi_sha256':n['projected_roi_sha256'],'physical_projected_sha256':physical_feed_hash}))
     elif sys.argv[2]=='final':
         converted=unique_md5(p/'converted.md5');q={}
         for name in ['master','review']:
             q[name]=physical_roi_motion((p/(name+'-scaled-y.raw')).read_bytes(),geometry)
             q[name]['decoded_frame_list_sha256']=unique_md5(p/(name+'-decoded.md5'))
-        print(json.dumps({'native_frame_list_sha256':frame_list,'converted_frame_list_sha256':converted,'projected_roi_sha256':n['projected_roi_sha256'],'decoded_physical_roi':q,'converted_physical_roi':physical_roi_motion((p/'converted-scaled-y.raw').read_bytes(),geometry)},indent=2))
+        print(json.dumps({'native_frame_list_sha256':frame_list,'converted_frame_list_sha256':converted,'projected_roi_sha256':n['projected_roi_sha256'],'physical_projected_sha256':physical_feed_hash,'decoded_physical_roi':q,'converted_physical_roi':physical_roi_motion((p/'converted-scaled-y.raw').read_bytes(),geometry)},indent=2))
     else:raise ValueError('unknown mode')
