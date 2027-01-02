@@ -1,0 +1,11 @@
+DUR=33.029s -> 991 frames at 30 fps; rendering 60 (frames 0-59) into ../../kits/base/out/frames/nz-2027-01-02-09h-crocodilo-jacare/
+  frame 30/991  (3.77 s per frame)
+  frame 60/991  (3.70 s per frame)
+rendered 60 new frames in 222.4 s = 3.71 s per frame, 0 browser relaunch(es) after errors
+encoding out/nz-2027-01-02-09h-crocodilo-jacare.mp4 ...
+audio in: -20.7 LUFS integrated, true peak -9.5 dBFS (this part, 2.00 s)
+wrote out/nz-2027-01-02-09h-crocodilo-jacare.mp4: 7712631 bytes, 2.000 s, video h264 1080x1920 60 frames, audio aac 2.000 s (part: 0.00-2.00 s)
+audio out (in the mp4): -14 LUFS integrated, true peak -2.6 dBTP (targets: -14 LUFS, at or below -1.5 dBTP)
+brightness: 60 frames scanned, mean Y 166.0, min 165.7, max 166.3
+brightness check: no dark or glitch frames
+deleted frames in out/frames/nz-2027-01-02-09h-crocodilo-jacare/

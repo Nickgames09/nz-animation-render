@@ -1,0 +1,12 @@
+codec_name=h264
+codec_type=video
+width=1080
+height=1920
+duration=33.033333
+nb_frames=991
+codec_name=aac
+codec_type=audio
+duration=33.033000
+nb_frames=1550
+duration=33.033333
+size=89305609
