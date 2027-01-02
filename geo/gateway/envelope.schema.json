@@ -98,7 +98,9 @@
             "reel-skills-lego-brick",
             "reel-skills-billboard-2-5d",
             "reel-skills-miniature-room",
-            "reel-skills-liminal-horror"
+            "reel-skills-liminal-horror",
+            "reel-skills-cutaway-xray",
+            "reel-skills-glossy-space"
           ]
         },
         "modo": {
@@ -2587,6 +2589,75 @@
             },
             "perfil": {
               "const": "depth-panel-v1"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-cutaway-xray"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-seccao"
+            },
+            "perfil": {
+              "enum": [
+                "anel-unico",
+                "anel-duplo"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-glossy-space"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deriva"
+              ],
+              "properties": {
+                "deriva": {
+                  "enum": [
+                    "deriva-paralela",
+                    "deriva-obliqua"
+                  ]
+                }
+              }
             }
           }
         }
@@ -5314,6 +5385,109 @@
               },
               "perfil": {
                 "const": "depth-panel-v1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cutaway-xray"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cutaway-xray"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-seccao"
+              },
+              "perfil": {
+                "enum": [
+                  "anel-unico",
+                  "anel-duplo"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glossy-space"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glossy-space"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "deriva"
+                ],
+                "properties": {
+                  "deriva": {
+                    "enum": [
+                      "deriva-paralela",
+                      "deriva-obliqua"
+                    ]
+                  }
+                }
               }
             }
           }
