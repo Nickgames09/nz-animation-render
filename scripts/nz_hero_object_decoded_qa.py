@@ -5,9 +5,9 @@ from pathlib import Path
 from nz_geo_unified import require_render
 def require(v):
  if not v:raise ValueError('Hero Object strict decoded QA blocked')
-PROOF_ID='unit-hero-object-native-20270102'
-PROOF_REF='refs/heads/test/dot-hero-object-native-20270102'
-RAW_SHA='89dfde5a2a9b0bc4909fffe2914cd97cc2f4b2faab3a35f7181adc75700c7c07'
+PROOF_ID='unit-hero-object-native-v4-20270102'
+PROOF_REF='refs/heads/test/dot-hero-object-native-v4-20270102'
+RAW_SHA='bc2f7ee014f986ba2aa9af324b74d90464578bba1fe611473d8d9f2b7ef47dca'
 ORIGIN_SHA='a36de3649095c965187e4e8a1e1037008379b514f66eadc40554d33e7ac75dc1'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def raw(p):

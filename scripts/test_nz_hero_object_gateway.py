@@ -122,4 +122,23 @@ class FinalProof(unittest.TestCase):
    final=json.loads(receipt.read_bytes());qa=json.loads((o/'qa.json').read_bytes())
    self.assertEqual(final['estado'],'rendered');self.assertEqual(final['qa_tecnico'],'PASS');self.assertFalse(final['publicacao']);self.assertEqual(qa['source_gates'],final['source_gates']);self.assertEqual(qa['source_gates']['source_decoded_unique'],480);self.assertEqual(qa['decoded_unique'],480)
    self.assertEqual(len([a for a in calls if 'freezedetect' in ' '.join(a)]),3)
+class PinnedHeroRegression(unittest.TestCase):
+ def test_exact_hero_manifest_lock_and_safe_phase(self):
+  self.assertEqual(D.LOCK[D.STYLE+'SKILL.md'],'5078f9c94291ffd72a0d6f535fcb95b3754a3069a176d0acb5407bb45569d54a')
+  with self.assertRaisesRegex(D.CheckPhaseError,'^GATEWAY_METADATA_AND_EDIT_KIT$'):
+   with D.phase('GATEWAY_METADATA_AND_EDIT_KIT'):raise ValueError('synthetic sensitive string not emitted')
+ def test_actual_pinned_archive_red_green(self):
+  import os
+  from unittest.mock import patch
+  a=os.getenv('NZ_HERO_PINNED_AUDIT_ARCHIVE')
+  if not a:self.skipTest('Exact public pinned archive local optional; runner uses actual Git pin')
+  archive=Path(a)
+  old='3d059010f99ffd5286aeb138e7074bb4b4c12263c5e3f21489fef9a98b2aad3b'
+  with patch.dict(D.LOCK,{D.STYLE+'SKILL.md':old}):
+   with self.assertRaisesRegex(D.CheckPhaseError,'^PINNED_KIT_HERO_MANIFEST_HASH$'):D.checked_pinned_kit(None,archive)
+  with tempfile.TemporaryDirectory() as td:
+   o=Path(td)/'gateway-out';o.mkdir();r=D.stage(request(op='render'),D.ROOT,o);rp=o/'receipt.json';rp.write_bytes(D.canonical(r))
+   q=D.check_kit(None,archive,o.parent/'hero-object-stage',rp);rr=json.loads(rp.read_bytes())
+   self.assertEqual(rr['estado'],'state_checked');self.assertEqual(rr['kit_lock'],'PASS');self.assertFalse(rr['kit_checkout'])
+   self.assertEqual([g['contacts'] for g in q['geometry']],[21,25])
 if __name__=='__main__':unittest.main()

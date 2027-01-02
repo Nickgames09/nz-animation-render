@@ -6,7 +6,7 @@ MOTOR='reel-skills-hero-object-doc';FRAMES=480;READY='hero_object_ready';REL=Pat
 UPSTREAM_SHA='bea8b9fbc96cec4c60226bc6d34a42175edd94971e7177008b70fa9bb49c9192'
 HELPERS_SHA='6fd9cc888ef492d918f1b2b4ad45b730f7078e847decbe5c5406bf612ee11219'
 LOCK={k:v for k,v in BAR_LOCK.items() if not k.startswith('styles/')}
-LOCK.update({STYLE+'story.js':UPSTREAM_SHA,STYLE+'SKILL.md':'3d059010f99ffd5286aeb138e7074bb4b4c12263c5e3f21489fef9a98b2aad3b','kit/story-3d.js':'e70049d840bf8e20c7ea8ad068512bc236e48546922b48de5d45665eed255577','kit/vendor/three.min.js':'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa'})
+LOCK.update({STYLE+'story.js':UPSTREAM_SHA,STYLE+'SKILL.md':'5078f9c94291ffd72a0d6f535fcb95b3754a3069a176d0acb5407bb45569d54a','kit/story-3d.js':'e70049d840bf8e20c7ea8ad068512bc236e48546922b48de5d45665eed255577','kit/vendor/three.min.js':'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa'})
 PRESETS=('avance-curto','recuo-longo')
 SRC_HASHES={'LICENSE-MIT.txt': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'check.cjs': 'ff03e5f51045f752346abcce5850b304ff6cbdd2354702ec374cbe65d84919a0', 'geometry.cjs': '7df9d0a14f46adc527d5fd6bab84bdc7f98cf231094228633024dffa293d8e99', 'helpers.js': '6fd9cc888ef492d918f1b2b4ad45b730f7078e847decbe5c5406bf612ee11219', 'scene.js': 'ad93bf049567f02a45ddf7a082b74ed30f6e2bc315f115c5c180667cff2b9930', 'timeline.cjs': '13e4c434af449eb93a109c40aec7de64b49f1d6dd005fdefe1e9d2060ca88ba1', 'warmup.js': 'f2fdebf091f9231b1b0e9ffedddc4960dac3e5258a2322cf88b2e3de1699816f'}
 def decode(raw,stem=None):
@@ -100,29 +100,65 @@ def gateway_metadata(x,r,receipt):
   d=receipt.resolve().parent/'edicao';require(d.is_dir() and not d.is_symlink() and {q.name for q in d.iterdir()}==set(rec['edicao']))
   for n,h in rec['edicao'].items():require(digest(raw(d/n))==h and raw(d/n)==raw(Path(td)/'edicao'/n))
 
+class CheckPhaseError(ValueError):
+ pass
+class phase:
+ def __init__(self,label):self.label=label
+ def __enter__(self):return self
+ def __exit__(self,typ,value,tb):
+  if typ is not None:
+   if isinstance(value,CheckPhaseError):return False
+   if isinstance(value,(ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile,StopIteration)):
+    raise CheckPhaseError(self.label) from None
+  return False
+def checked_pinned_kit(kit,archive):
+ # Shared exact Git pin/allowlist/hash gate remains authoritative. On failure, classify
+ # using only fixed technical labels; never print raw content or request/path values.
+ try:return verify_pinned_kit(kit,archive,LOCK,PIN,STYLE+'story.js')
+ except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile,StopIteration):
+  with phase('PINNED_KIT_READ'):
+   if kit:
+    if subprocess.check_output(['git','-C',str(kit),'rev-parse','HEAD'],text=True).strip()!=PIN:raise CheckPhaseError('PINNED_KIT_COMMIT')
+    actual={str(f.relative_to(kit)) for f in kit.rglob('*') if f.is_file() and '.git' not in f.relative_to(kit).parts}
+    if actual!=set(LOCK):raise CheckPhaseError('PINNED_KIT_ALLOWLIST')
+   for n,h in LOCK.items():
+    if kit:raw=(kit/n).read_bytes()
+    else:
+     with zipfile.ZipFile(archive) as z:raw=z.read('source/reel-skills/'+n)
+    if digest(raw)!=h:
+     label='PINNED_KIT_HERO_MANIFEST_HASH' if n==STYLE+'SKILL.md' else 'PINNED_KIT_HERO_STORY_HASH' if n==STYLE+'story.js' else 'PINNED_KIT_RUNTIME_HASH'
+     raise CheckPhaseError(label)
+  raise CheckPhaseError('PINNED_KIT_VERIFICATION')
 def check_kit(kit,archive,stage,receipt):
- r=json.loads(receipt.read_bytes());require(stage.is_dir() and not stage.is_symlink());f={}
- for p in stage.iterdir():require(p.is_file() and not p.is_symlink());f[p.name]=p.read_bytes()
- src=originals(ROOT);x=check_bundle(r,f,src);require(x['operacao'] in ('check','render'))
- if kit:gateway_metadata(x,r,receipt)
- native=verify_pinned_kit(kit,archive,LOCK,PIN,STYLE+'story.js').encode();require(extract_helpers(native)==src['helpers.js'])
- cases=check_boundaries(src);selected=next(c for c in cases if c['ciclo']==x['peca']['parametros']['ciclo'])
- with tempfile.TemporaryDirectory() as td:
-  t=Path(td)
-  for n,target in (('kit/vendor/three.min.js','three.cjs'),('kit/story-3d.js','story-3d.js')):
-   if kit:b=(kit/n).read_bytes()
-   else:
-    with zipfile.ZipFile(archive) as z:b=z.read('source/reel-skills/'+n)
-   require(digest(b)==LOCK[n]);(t/target).write_bytes(b)
-  geom=json.loads(subprocess.check_output(['node',str(ROOT/REL/'geometry.cjs'),str(t/'three.cjs'),str(t/'story-3d.js'),str(ROOT/REL)],text=True,timeout=60));geometry_gate(geom,cases)
+ with phase('STAGE_RECEIPT_AND_SOURCE'):
+  r=json.loads(receipt.read_bytes());require(stage.is_dir() and not stage.is_symlink());f={}
+  for p in stage.iterdir():require(p.is_file() and not p.is_symlink());f[p.name]=p.read_bytes()
+  src=originals(ROOT);x=check_bundle(r,f,src);require(x['operacao'] in ('check','render'))
  if kit:
-  materialize_kit(kit,f['story.js'],f['brief.json'])
-  dest=kit/'nz';index=dest/'index.html';html=index.read_text();marker='<script src="../kit/story-kit.js"></script>'
-  require(html.count(marker)==1);index.write_text(html.replace(marker,'<script src="warmup.js"></script>\n'+marker));(dest/'warmup.js').write_bytes(src['warmup.js'])
-  r['index_sha256']=digest(index.read_bytes());r['runtime_brief_sha256']=digest((dest/'brief.js').read_bytes())
- binds={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado'],'timeline_sha256':r['timeline_sha256'],'helpers_sha256':r['helpers_sha256'],'warmup_sha256':r['warmup_sha256'],'index_sha256':r.get('index_sha256'),'runtime_brief_sha256':r.get('runtime_brief_sha256')}
- q={'samples':480,'boundary_cases':2,'cases':cases,'selected':selected,'geometry':geom,**binds}
- r.update(estado='state_checked',kit_lock='PASS',kit_checkout=bool(kit),check_nativo_estados=q,render_executado=False);receipt.write_bytes(canonical(r));return q
+  with phase('GATEWAY_METADATA_AND_EDIT_KIT'):gateway_metadata(x,r,receipt)
+ native=checked_pinned_kit(kit,archive).encode()
+ with phase('PINNED_HERO_HELPERS'):require(extract_helpers(native)==src['helpers.js'])
+ with phase('NATIVE_STATE_BOUNDARIES'):
+  cases=check_boundaries(src);selected=next(c for c in cases if c['ciclo']==x['peca']['parametros']['ciclo'])
+ with phase('PINNED_THREE_GEOMETRY'):
+  with tempfile.TemporaryDirectory() as td:
+   t=Path(td)
+   for n,target in (('kit/vendor/three.min.js','three.cjs'),('kit/story-3d.js','story-3d.js')):
+    if kit:b=(kit/n).read_bytes()
+    else:
+     with zipfile.ZipFile(archive) as z:b=z.read('source/reel-skills/'+n)
+    require(digest(b)==LOCK[n]);(t/target).write_bytes(b)
+   geom=json.loads(subprocess.check_output(['node',str(ROOT/REL/'geometry.cjs'),str(t/'three.cjs'),str(t/'story-3d.js'),str(ROOT/REL)],text=True,timeout=60));geometry_gate(geom,cases)
+ if kit:
+  with phase('MATERIALIZE_AND_WARMUP'):
+   materialize_kit(kit,f['story.js'],f['brief.json'])
+   dest=kit/'nz';index=dest/'index.html';html=index.read_text();marker='<script src="../kit/story-kit.js"></script>'
+   require(html.count(marker)==1);index.write_text(html.replace(marker,'<script src="warmup.js"></script>\n'+marker));(dest/'warmup.js').write_bytes(src['warmup.js'])
+   r['index_sha256']=digest(index.read_bytes());r['runtime_brief_sha256']=digest((dest/'brief.js').read_bytes())
+ with phase('STATE_RECEIPT_WRITE'):
+  binds={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado'],'timeline_sha256':r['timeline_sha256'],'helpers_sha256':r['helpers_sha256'],'warmup_sha256':r['warmup_sha256'],'index_sha256':r.get('index_sha256'),'runtime_brief_sha256':r.get('runtime_brief_sha256')}
+  q={'samples':480,'boundary_cases':2,'cases':cases,'selected':selected,'geometry':geom,**binds}
+  r.update(estado='state_checked',kit_lock='PASS',kit_checkout=bool(kit),check_nativo_estados=q,render_executado=False);receipt.write_bytes(canonical(r));return q
 def geometry_gate(geom,cases):
  import math
  require(type(geom) is list and len(geom)==2 and {q['ciclo'] for q in geom}==set(PRESETS))
@@ -153,5 +189,6 @@ def native_evidence(r):
 def main():
  p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--kit',type=Path);g.add_argument('--archive',type=Path);p.add_argument('--stage',type=Path,required=True);p.add_argument('--receipt',type=Path,required=True);a=p.parse_args()
  try:print(json.dumps(check_kit(a.kit,a.archive,a.stage,a.receipt)))
- except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile,StopIteration):print('CHECK BLOQUEADO (sem payload)',file=sys.stderr);raise SystemExit(2)
+ except CheckPhaseError as e:print('CHECK BLOQUEADO: '+str(e),file=sys.stderr);raise SystemExit(2)
+ except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile,StopIteration):print('CHECK BLOQUEADO: UNCLASSIFIED',file=sys.stderr);raise SystemExit(2)
 if __name__=='__main__':main()
