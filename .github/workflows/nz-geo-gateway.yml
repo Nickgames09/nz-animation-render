@@ -71,7 +71,7 @@ jobs:
         if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das doze rotas declarativas
+      - name: Provas das treze rotas declarativas
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
