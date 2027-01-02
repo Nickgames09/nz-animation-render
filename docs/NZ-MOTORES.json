@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "motores": [
+    {
+      "id": "toon-pov",
+      "skill": null,
+      "repo": "haiderfarooq3/toon-pov",
+      "commit": "2cd881e91c67aa8e9ecacf529e33a2cb36778ba9",
+      "licenca_codigo": "MIT",
+      "perfil": "recorte",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "51376811516",
+          "52816888337",
+          "52860508254"
+        ],
+        "status": "PR #19 em revisão. Torre e escolha em 20 s com efeitos, 13 planos, sem dublagem. Mar de 9 s sem áudio."
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências"
+    },
+    {
+      "id": "toonshorts-roundfolk",
+      "skill": null,
+      "repo": "sannatkrdev-art/toonshorts-skill",
+      "commit": "7d6d0cf9154a4eb5a5037a30d80e40e0e0557886",
+      "licenca_codigo": "MIT",
+      "perfil": "3d",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "51364732733",
+          "52763506109",
+          "52810139866",
+          "52816450747",
+          "52859606640"
+        ],
+        "status": "Provas de modelo sem áudio. PR #22 em revisão, palco de 6 s com Lia e Beto. QA REVISAR."
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências"
+    },
+    {
+      "id": "corpo-por-dentro",
+      "skill": null,
+      "repo": "talescavalcanti/reel-corpo-por-dentro",
+      "commit": "02c6325cbee8c7df178236d42eb2fa599a69aa57",
+      "licenca_codigo": "MIT",
+      "perfil": "pixel",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 60,
+        "runs": [
+          "52448923784"
+        ],
+        "status": "Histórico OK"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências"
+    },
+    {
+      "id": "animate-cut-paper",
+      "skill": null,
+      "repo": "cth9191/animate",
+      "commit": "7e5eb56feb2dd573f890e1b7b34748af43d58263",
+      "licenca_codigo": "MIT",
+      "perfil": "papel",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 24,
+        "runs": [
+          "51364732733"
+        ],
+        "status": "Transição uniforme em revisão"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências"
+    },
+    {
+      "id": "cartoon-3d-short",
+      "skill": "cartoon-3d-short",
+      "repo": "fahniazz/shorts-studio-skills",
+      "commit": "63b9d9f9f1d3b43b1cd6a882bb12efff76cc15ee",
+      "licenca_codigo": "MIT",
+      "perfil": "3d",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "51361503996",
+          "52278524561"
+        ],
+        "status": "Áudio ausente"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [
+        "Conferir termos de Remotion para uso NZ sem custo adicional"
+      ],
+      "licenca_escopo": "skills/cartoon-3d-short/LICENSE no commit indicado"
+    },
+    {
+      "id": "sprite-stacking",
+      "skill": null,
+      "repo": "danielwh2/ply2d",
+      "commit": "d375859b6950fd9b33c91dbf69a991bbf1e4a784",
+      "licenca_codigo": "MIT",
+      "perfil": "3d",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "51361503996",
+          "52278524561"
+        ],
+        "status": "Áudio ausente"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [
+        "Vincular integridade do pacote npm à execução; lock do render histórico ausente"
+      ],
+      "licenca_escopo": "LICENSE no commit indicado; não cobre outros assets/dependências",
+      "versao_pacote": "ply2d@0.1.1"
+    },
+    {
+      "id": "reel-cut-paper",
+      "skill": "reel-skills-cut-paper",
+      "repo": "satyaxbt/reel-skills",
+      "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+      "licenca_codigo": "MIT",
+      "perfil": "papel",
+      "amostra": {
+        "formato": "vertical",
+        "fps_nativo": 30,
+        "runs": [
+          "52859054500"
+        ],
+        "status": "PR #21. Correio da Lua, 8,4 s, 252 quadros. Sem áudio, QA REVISAR. Arte pendente.",
+        "artefato_sha256": "4992b61b85e485d84b0406ac06b168fe4ef207a31636fe347c54fe1d2265e2df"
+      },
+      "situacao": "revisao",
+      "arte_aprovada": false,
+      "publicacao": false,
+      "pendencias_execucao": [],
+      "licenca_escopo": "Código do kit no commit indicado. Rever recursos e dependências antes de produção."
+    }
+  ],
+  "fontes_catalogo": {
+    "reel": {
+      "repo": "satyaxbt/reel-skills",
+      "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+      "licenca_codigo": "MIT",
+      "evidencia": "README com 66 caminhos e licença MIT. Manifestos e blobs conferidos no PR #18. Ver amostra individual quando houver.",
+      "prefixo": "reel-skills-",
+      "template": "styles/{grupo}/{slug}/SKILL.md"
+    },
+    "animation-skills": {
+      "repo": "artemnovitckii/claude-animation-skills",
+      "commit": "e225238a715e5533c0c8f1579eb159a2b849760a",
+      "licenca_codigo": "MIT",
+      "evidencia": "README.md lista 16 comandos, incluindo alias zach-d-films; layout skills/<name>/SKILL.md e instalador conferidos. Sem prova individual.",
+      "prefixo": "",
+      "template": "skills/{slug}/SKILL.md",
+      "aliases": {
+        "zach-3d-films": "zach-d-films"
+      }
+    }
+  }
+}

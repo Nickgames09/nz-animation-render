@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-unified-timeline-verde-02",
+    "peca": "dot-unified-ceramica-verde-02",
+    "motor": "reel-skills-timeline-rail",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-timeline-rail",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "ceramica-ilustrativa",
+    "duracoes_frames": [
+      102,
+      72,
+      108,
+      96,
+      102,
+      96
+    ],
+    "acabamento": "verde"
+  },
+  "origem_sha256": "8937f524fda9f8c2b16c8c8a54c07b86dbac0f8a0bfd819137222a2b65e5af19"
+}

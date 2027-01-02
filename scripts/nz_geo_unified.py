@@ -1,0 +1,138 @@
+"""Closed six-motor dispatch for the unified public-review gateway.
+No renderer, network call or client-supplied executable. Python adapters remain authoritative.
+"""
+import argparse
+import json
+import math
+import re
+import os
+from pathlib import Path
+from types import MappingProxyType
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Route:
+    style: str
+    fixture: str
+    stage: str
+    ready: str
+
+ROUTES = MappingProxyType({
+    'reel-skills-bar-race': Route('data-and-charts/bar-race', 'nz_bar_race_fixture.py', 'bar-race-stage', 'bar_ready'),
+    'reel-skills-line-graph': Route('data-and-charts/line-graph', 'nz_line_graph_fixture.py', 'line-graph-stage', 'line_ready'),
+    'reel-skills-timeline-rail': Route('data-and-charts/timeline-rail', 'nz_timeline_rail_fixture.py', 'timeline-rail-stage', 'timeline_ready'),
+    'reel-skills-versus': Route('data-and-charts/versus', 'nz_versus_fixture.py', 'versus-stage', 'versus_ready'),
+    'reel-skills-code-live-split': Route('pixel-dot-ascii/code-live-split', 'nz_code_live_fixture.py', 'code-live-stage', 'code_live_ready'),
+    'reel-skills-kinetic-black': Route('data-and-charts/kinetic-black', 'nz_kinetic_black_fixture.py', 'kinetic-black-stage', 'kinetic_ready'),
+})
+KINETIC='reel-skills-kinetic-black'
+def frames_for(motor):
+    return 540 if motor==KINETIC else 576
+
+OPS = frozenset(('validar', 'check', 'render'))
+PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
+
+def require(ok, message='Unified gateway contract rejected'):
+    if not ok:
+        raise ValueError(message)
+
+def admit(x):
+    """Applied after existing strict decode and before history/staging. No new engine by inheritance."""
+    require(type(x) is dict and type(x.get('pedido')) is dict)
+    r=x['pedido']
+    require(type(r.get('motor')) is str and r['motor'] in ROUTES, 'Motor not allowed in unified gateway')
+    require(type(x.get('operacao')) is str and x['operacao'] in OPS)
+    require(x.get('schema') == 2 and x.get('destino') == 'github-public-review'
+            and r.get('modo') == 'prova')
+    return x
+
+def receipt_route(r):
+    require(type(r) is dict and type(r.get('motor')) is str and r['motor'] in ROUTES)
+    require(type(r.get('operacao')) is str and r['operacao'] in OPS)
+    require(r.get('envelope_schema') == 2 and r.get('modo') == 'prova'
+            and r.get('frames') == frames_for(r['motor']) and r.get('fps') == 60 and r.get('layout') == [720,1280]
+            and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
+            and r.get('render_executado') is False and r.get('audio') == 'mudo'
+            and r.get('source_pin') == PIN)
+    if r['motor']==KINETIC:
+        require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':540,'shot_id':None} if r['operacao']=='render' else None))
+    return ROUTES[r['motor']]
+
+def dispatch(r):
+    route=receipt_route(r)
+    native=r['operacao'] in ('check','render')
+    require(r.get('estado') == (route.ready if native else 'validated'))
+    # Values are constants or closed enums, never client's free text, a path, or shell syntax.
+    return {'NZ_NATIVE': '1' if native else '0', 'NZ_MOTOR': r['motor'],
+            'NZ_OPERATION': r['operacao'], 'NZ_STYLE': route.style,
+            'NZ_FIXTURE': route.fixture, 'NZ_STAGE': route.stage}
+
+def native_evidence(r):
+    receipt_route(r)
+    checks=r.get('check_nativo_estados')
+    require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
+            and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==KINETIC:
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',540),('unique',540),('seek_pass',10))))
+        require(all(type(browser.get(k)) in (int,float) and math.isfinite(browser[k]) and browser[k]>=v for k,v in (('physical_roi_min',8),('full_roi_min',1))))
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
+
+def browser_checked(r):
+    """Only invoke after the original native fixture and actual system Chrome health step succeed."""
+    native_evidence(r)
+    require(r.get('estado')=='state_checked' and r['operacao'] in ('check','render'))
+    return dict(r, estado='checked', check_nativo=True)
+
+def require_render(r):
+    native_evidence(r)
+    require(r.get('estado')=='checked' and r['operacao']=='render' and r.get('check_nativo') is True)
+
+def preflight(file, inbox=None):
+    # Import lazily to avoid circular import when the original gateway admits an intake.
+    import nz_geo_gateway as gw
+    require(file.is_file() and not file.is_symlink() and file.stat().st_size<=8192, 'Regular public JSON ≤8192 bytes required')
+    x=admit(gw.decode(file.read_bytes()))
+    require(file.name==x['pedido']['id']+'.json','Filename must equal request id')
+    previous=[];invalid=0
+    if inbox is not None:
+        require(inbox.is_dir() and not inbox.is_symlink() and list(inbox.parts[-3:])==['geo','gateway','inbox'],
+                'Select only the public geo/gateway/inbox directory')
+        entries=[]
+        for p in sorted(inbox.glob('*.json')):
+            require(p.stem!=x['pedido']['id'],'ID already present in inbox')
+            raw=p.read_bytes() if p.is_file() and not p.is_symlink() and p.stat().st_size<=272*1024 else None
+            entries.append((p.stem,raw))
+        previous,invalid=gw.parse_history(entries)
+    h=gw.history_gate(x,previous)
+    return {'estado':'preflight_local', 'motor':x['pedido']['motor'], 'operacao':x['operacao'],
+            'sha256_peca_canonica':h, 'history_entries':len(previous), 'invalid_history_entries':invalid,
+            'publicacao':False, 'qa_artistico':'PENDENTE'}
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    sub=ap.add_subparsers(dest='cmd',required=True)
+    a=sub.add_parser('preflight');a.add_argument('file',type=Path);a.add_argument('--inbox',type=Path)
+    for cmd in ('dispatch','browser-checked','require-render'):
+        p=sub.add_parser(cmd);p.add_argument('--receipt',type=Path,required=True)
+    a=ap.parse_args()
+    try:
+        if a.cmd=='preflight':
+            print(json.dumps(preflight(a.file,a.inbox),ensure_ascii=False))
+        else:
+            r=json.loads(a.receipt.read_bytes())
+            if a.cmd=='dispatch':
+                env=dispatch(r)
+                with open(os.environ['GITHUB_ENV'],'a',encoding='utf8') as f:
+                    for k,v in env.items():f.write(f'{k}={v}\n')
+            elif a.cmd=='browser-checked':
+                a.receipt.write_text(json.dumps(browser_checked(r),ensure_ascii=False,indent=2)+'\n')
+            else:
+                require_render(r)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        # No input echoes. The caller fails closed.
+        print('Unified gateway rejected request/receipt (no payload)')
+        raise SystemExit(1)
+
+if __name__=='__main__': main()

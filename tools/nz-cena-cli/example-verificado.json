@@ -1,0 +1,25 @@
+{
+  "versao": 2,
+  "motor": "roblox-nativo",
+  "cenario": "galeria-bairro",
+  "duracao_s": 4,
+  "fps": 60,
+  "atores": [
+    {
+      "personagem": "moletom-azul",
+      "lugar": "esquerda",
+      "gesto": "apontar"
+    },
+    {
+      "personagem": "bob-verde",
+      "lugar": "direita",
+      "gesto": "reacao"
+    }
+  ],
+  "props": [
+    {
+      "modelo": "mesa-globo",
+      "lugar": "fundo-centro"
+    }
+  ]
+}

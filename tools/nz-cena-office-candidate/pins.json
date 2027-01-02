@@ -1,0 +1,23 @@
+{
+  "proof_commit": "c4ab98cf145582c5371f239fe0779b82f416d29f",
+  "proof_tool_blobs": {
+    "nz_cena_props.py": "bcd804804eff96bbfb58f2de2434cdedb9e70b2c",
+    "base_cena.py": "bbfda88727120c8bc0eae0633b5b80b7107faa0d",
+    "acting.mjs": "94c7e2dd5412a6317f68ca171a29f450db464ce1",
+    "motion-gate.mjs": "80799c45b9b30ef788ddcff8bc4248c46c483be4",
+    "props-gate.mjs": "230ef099428362e95e62d2e20d39539b6a3fc75b",
+    "render_cena.mjs": "f6277f28a8116e8d396c81b0c8d2a9a736d736d7",
+    "qa_cena.py": "0d6f202d5c738f650c1634874b3dd49a62e2de54",
+    "run-proof.sh": "33965b0236fb910017e26ad8c28b1436adc2c19b",
+    "provenance.py": "43fd127f4247ff6689a7f1242412822ad4755c21",
+    "source_qa.py": "0fd341104d0bf9bca6627949af73819ba5b6428a",
+    "qa_failure.py": "84ebef313b3356f92ad5376117333055188d1754",
+    "diagnose_source.py": "78bfdd940144cc3fdc27d86ee81f5eb3164f52a0",
+    "example.json": "8a8f4287ac120410feed97a70b7e1748e6ed290e"
+  },
+  "engine_blobs": {
+    "scene.mjs": "809defec4b4d025d4055f3f3e7196fb3e29271fa",
+    "timeline.mjs": "cba121c37c834b95e3c9a8548b2ac4bde98b77f6",
+    "prepare.mjs": "29c64e8de08127b50293b268db398c52d18c96c9"
+  }
+}
