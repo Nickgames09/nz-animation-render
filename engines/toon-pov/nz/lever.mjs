@@ -83,25 +83,63 @@ export function nickAnchorLayout(head,cam,W,H){
  const sideX=maxX+w+gap<W*.94?maxX+gap:minX-w-gap;
  return {x:inside?x:Math.max(W*.06,Math.min(W*.94-w,sideX)),y:inside?y:Math.max(H*.06,minY),w,h,head:{minX,maxX,minY},above:inside};
 }
-export function leverHudLayout(W,H,gate,phase){
- const w=W*.27,h=H*.056,y=H*.062,x=W*.94-w;
- return {x,y,w,h,toast:phase==='abrir'&&gate>.42?{x,y:y+h+9,w,h:h*.80}:null};
+// Event-only, contextual HUD. Keep the approved name/level anchor; no fixed upper XP panel or progress bar.
+const boxOverlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function projectBox(cam,x0,y0,x1,y1,W,H,pad=0){
+ const q=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>screenPoint(cam,x,y,W,H));
+ const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),x=Math.min(...xs)-pad,y=Math.min(...ys)-pad;
+ return {x,y,w:Math.max(...xs)+pad-x,h:Math.max(...ys)+pad-y};
+}
+export function leverHudLayout(A,cam,W,H,phase,t,dur){
+ const s=leverState(phase,t,dur),tag=nickAnchorLayout(A.headBox(t),cam,W,H);
+ // Reward only after the gate has opened; no continuous 0-XP message. Caption remains untouched.
+ if(phase!=='abrir'||s.gate<.9)return {tag,reward:null};
+ const F=A.frame(t),B=F.B,head=A.headBox(t),scale=A.scale;
+ const cx=A.x+F.mx+F.sway*.5+F.tremble*.6;
+ // Opening/release completed before this event. Conservative bound of standing torso, lowered arms, boots.
+ const half=(Math.max(B.sw,B.hw)+Math.max(B.ua,B.fa)*.4+10)*scale;
+ const obstacles=[
+  projectBox(cam,Math.min(head.x0,cx-half),Math.min(head.y0,A.y-170*scale),Math.max(head.x1,cx+half),A.y+3*scale,W,H,12),
+  projectBox(cam,Math.min(PIVOT.x,s.x-14)-6,Math.min(PIVOT.y,s.y)-6,Math.max(PIVOT.x,s.x+14)+6,1,W,H,12),
+  {...tag,x:tag.x-9,y:tag.y-9,w:tag.w+18,h:tag.h+18}
+ ];
+ const anchor=screenPoint(cam,82,-145,W,H);
+ const layouts=[
+  {w:W*.29,h:H*.078,lines:['+20 XP','ÁREA LIBERADA'],fonts:[53,38]},
+  // Narrow contextual alternative preserves readable font sizes by wrapping, not shrinking.
+  {w:W*.215,h:H*.102,lines:['+20 XP','ÁREA','LIBERADA'],fonts:[53,38,38]}
+ ];
+ for(const l of layouts){
+  const upper=H*.45-l.h-12;
+  const yy=Math.max(H*.18,Math.min(upper,anchor[1]-l.h*.5));
+  const candidates=[
+   {x:Math.max(W*.06,Math.min(W*.94-l.w,anchor[0]-l.w*.5)),y:yy},
+   {x:W*.94-l.w,y:yy},{x:W*.06,y:yy},
+   {x:W*.94-l.w,y:H*.18},{x:W*.06,y:H*.18},
+   {x:W*.86-l.w,y:H*.49},{x:W*.06,y:H*.49}
+  ];
+  for(const p of candidates){
+   const q={...p,...l};const r=q.y+q.h>H*.45?W*.86:W*.94;
+   if(q.x<W*.06||q.x+q.w>r+1e-6||q.y<H*.17||q.y+q.h>H*.72||obstacles.some(o=>boxOverlap(q,o)))continue;
+   return {tag,reward:q};
+  }
+ }
+ throw Error('NZ alavanca: recompensa contextual sem área segura');
 }
 export function drawLeverHud(c,t,dur,phase,W,H,A,cam){
- const s=leverState(phase,t,dur),tag=nickAnchorLayout(A.headBox(t),cam,W,H);
- const {x,y,w,h,toast}=leverHudLayout(W,H,s.gate,phase);
- // Fixed upper-right status panel; never reveal class.
+ const {tag,reward}=leverHudLayout(A,cam,W,H,phase,t,dur);
  c.save();c.strokeStyle='#95b195';c.fillStyle='#222e2bea';c.lineWidth=3;
  c.beginPath();c.roundRect(tag.x,tag.y,tag.w,tag.h,12);c.fill();c.stroke();
  c.textAlign='center';c.textBaseline='middle';c.font='43px ToonHead';c.fillStyle='#fff7da';
  c.fillText('NICK · NV.1',tag.x+tag.w/2,tag.y+tag.h/2,tag.w-14);
- c.beginPath();c.roundRect(x,y,w,h,15);c.fillStyle='#202b2aee';c.fill();c.stroke();
- c.font='40px ToonHead';c.fillStyle='#fff8da';c.fillText(`${Math.round(20*s.gate)} / 100 XP`,x+w/2,y+h*.31,w-16);
- c.fillStyle='#53614e';c.fillRect(x+12,y+h*.67,w-24,9);c.fillStyle='#fac85a';c.fillRect(x+12,y+h*.67,(w-24)*.2*s.gate,9);
- if(toast){
-   c.fillStyle='#202b2aee';c.beginPath();c.roundRect(toast.x,toast.y,toast.w,toast.h,12);c.fill();c.stroke();
-   c.fillStyle='#ffda77';c.font='36px ToonHead';c.fillText('+20 XP',x+w/2,toast.y+toast.h*.26,w-14);
-   c.fillStyle='#e5ebd1';c.font='27px ToonHead';c.fillText('ÁREA DESBLOQUEADA',x+w/2,toast.y+toast.h*.70,w-14);
+ if(reward){
+  const {x,y,w,h,lines,fonts}=reward;
+  // Single event notification next to the stone gate; no bar, no repeated class/panel.
+  c.fillStyle='#202b2ae6';c.beginPath();c.roundRect(x,y,w,h,16);c.fill();c.stroke();
+  for(let i=0;i<lines.length;i++){
+   c.font=fonts[i]+'px ToonHead';c.fillStyle=i===0?'#ffda77':'#fff8da';
+   c.fillText(lines[i],x+w/2,y+h*(i+.5)/lines.length,w-16);
+  }
  }
  c.restore();
 }
