@@ -44,6 +44,8 @@ ROUTES = MappingProxyType({
     'reel-skills-sticker-explainer': Route('flat-and-sticker/sticker-explainer','nz_sticker_fixture.py','sticker-explainer-stage','sticker_ready'),
     'reel-skills-isometric-2-5d': Route('flat-and-sticker/isometric-2-5d','nz_isometric_fixture.py','isometric-stage','isometric_ready','scripts/nz_isometric_office_check.sh','scripts/nz_isometric_office_render.sh'),
     'reel-skills-liquid-motion': Route('ui-type-abstract/liquid-motion','nz_liquid_motion_fixture.py','liquid-motion-stage','liquid_motion_ready'),
+    'reel-skills-pixel-16bit': Route('game-and-retro/pixel-16bit','nz_pixel16_fixture.py','pixel-16bit-stage','pixel16_ready'),
+    'reel-skills-single-line-art': Route('paper-and-print/single-line-art','nz_single_line_fixture.py','single-line-stage','single_line_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -64,9 +66,11 @@ GLOW='reel-skills-glow-particles'
 STICKER='reel-skills-sticker-explainer'
 ISO='reel-skills-isometric-2-5d'
 LIQUID='reel-skills-liquid-motion'
+PIXEL16='reel-skills-pixel-16bit'
+SINGLE_LINE='reel-skills-single-line-art'
 MANUAL=(ISO,STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -93,7 +97,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,PIXEL16,SINGLE_LINE,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -176,6 +180,30 @@ def native_evidence(r):
         require(r.get('helpers_sha256')==m.HELPERS_SHA and r.get('sha256_fonte_historica')==m.SOURCE_SHA)
         for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
             require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
+    if r['motor']==PIXEL16:
+        import nz_pixel16_fixture as p
+        def hx(v):return type(v) is str and re.fullmatch(r'[0-9a-f]{64}',v)
+        cases=checks.get('cases')
+        require(type(cases) is list and len(cases)==3 and type(checks.get('boundary_cases')) is int and checks['boundary_cases']==3 and {c['trajeto'] for c in cases}==set(p.PRESETS))
+        for c in cases:
+            require(all(type(c.get(k)) is int and c[k]==v for k,v in (('samples',660),('reverse',660),('state_unique',660),('wet_planted',0))))
+            require(type(c.get('contacts')) is int and c['contacts']>=660 and type(c.get('carry_contacts')) is int and c['carry_contacts']>80 and type(c.get('pixel_draws')) is int and c['pixel_draws']>66000)
+            require(all(type(c.get(k)) in (int,float) and math.isfinite(c[k]) for k in ('max_step','max_transition')) and 0<c['max_step']<=3 and 0<=c['max_transition']<.12)
+            require(hx(c.get('state_sha256')) and hx(c.get('trajectory_sha256')))
+            require(all(type(c.get(k)) is int and c[k]==p.PRESETS[c['trajeto']][k] for k in ('start_x','lamp_x','post_x')))
+        require(len({c['trajectory_sha256'] for c in cases})==3)
+        selected=checks.get('selected');require(type(selected) is dict and selected in cases and r.get('parametros_normalizados')=={'trajeto':selected['trajeto']})
+        b=r.get('check_nativo_browser')
+        require(type(b) is dict and all(type(b.get(k)) is int and b[k]==v for k,v in (('samples',660),('unique',660),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10),('pixel_grid_checks',10),('pixel_grid_blocks',302400))))
+        require(type(b.get('geometry_changed')) is int and 300<=b['geometry_changed']<=659 and type(b.get('max_static_frames')) is int and 0<=b['max_static_frames']<=30)
+        require(b.get('state_sha256')==selected['state_sha256'] and hx(b.get('native_states_sha256')) and hx(b.get('source_frame_list_sha256')))
+        require(b.get('canvas_readback_context') is True and b.get('chrome_backend') in ('swiftshader','default-angle') and type(b.get('chrome_product')) is str)
+        require(r.get('helpers_sha256')==p.HELPERS_SHA and r.get('sha256_fonte_historica')==p.SOURCE_SHA and r.get('source_blob')==p.SOURCE_BLOB)
+        for k,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')):
+            require(hx(r.get(field)) and checks.get(k)==b.get(k)==r[field])
+    if r['motor']==SINGLE_LINE:
+        import nz_single_line_fixture as sl
+        sl.native_evidence(r)
     if r['motor']==FISH:
         import nz_flat_fish_fixture as f
         cases=checks.get('cases')

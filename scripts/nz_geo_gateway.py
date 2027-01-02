@@ -27,7 +27,9 @@ import nz_glow_particles_fixture as glow
 import nz_sticker_fixture as sticker
 import nz_isometric_fixture as iso
 import nz_liquid_motion_fixture as liquid
-REEL_DATA={liquid.MOTOR:liquid,iso.MOTOR:iso,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
+import nz_pixel16_fixture as pixel16
+import nz_single_line_fixture as single_line
+REEL_DATA={single_line.MOTOR:single_line,pixel16.MOTOR:pixel16,liquid.MOTOR:liquid,iso.MOTOR:iso,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -174,7 +176,7 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
-  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR) and oldh!=h:
+  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR,pixel16.MOTOR,single_line.MOTOR) and oldh!=h:
    mod=REEL_DATA[r["motor"]];require(mod.signature(old)!=mod.signature(x),"Revisar originalidade: mesma trajetória")
   if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
    require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")

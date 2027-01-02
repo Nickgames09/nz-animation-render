@@ -97,7 +97,7 @@ jobs:
           python3 scripts/test_ascii.py
           PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
           python3 scripts/test_office_ascii.py
-          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order test_nz_wave3_office test_liquid test_iso test_iso_office test_nz_sticker_fixture test_nz_sticker_roi
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order test_single_line test_nz_pixel16_gateway test_nz_wave3_office test_liquid test_iso test_iso_office test_nz_sticker_fixture test_nz_sticker_roi
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
@@ -127,6 +127,10 @@ jobs:
             node engines/reel/probability-physics-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-liquid-motion' ]]; then
             node engines/reel/liquid-motion-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-pixel-16bit' ]]; then
+            node engines/reel/pixel-16bit-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-single-line-art' ]]; then
+            node engines/reel/single-line-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-sticker-explainer' ]]; then
             node engines/reel/sticker-explainer-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-flat-vector' ]]; then
@@ -157,6 +161,10 @@ jobs:
           mkdir unified-work
           if [[ "$NZ_MOTOR" == 'reel-skills-flat-vector' ]]; then
             bash scripts/nz_flat_fish_office_encode.sh
+          elif [[ "$NZ_MOTOR" == 'reel-skills-single-line-art' ]]; then
+            bash scripts/nz_single_line_office_encode.sh
+          elif [[ "$NZ_MOTOR" == 'reel-skills-pixel-16bit' ]]; then
+            bash scripts/nz_pixel16_office_encode.sh
           else
           node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee gateway-out/render.log
           fi

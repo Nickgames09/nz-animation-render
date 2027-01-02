@@ -5,9 +5,9 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art'],default='reel-skills-bar-race');a=ap.parse_args()
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
- frames=570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor=='reel-skills-kinetic-black' else 576
+ frames=660 if a.motor=='reel-skills-pixel-16bit' else 570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor=='reel-skills-kinetic-black' else 576
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)
  require(v.is_file() and not v.is_symlink() and v.stat().st_size<=5000000)
  ss=json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',str(v)]))['streams']
@@ -57,6 +57,27 @@ def main():
     changed+=any(d);near_roi+=sum(d)/len(d)<=.2 and sum(z>5 for z in d)/len(d)<=.005
    map_roi[key]={'changed':changed,'near':near_roi,'pairs':frames-1}
   require(map_roi['map']['changed']==575)
+ pixel_roi=None
+ if a.motor=='reel-skills-pixel-16bit':
+  from nz_geo_unified import require_render
+  require_render(r)
+  statepath=o/'native-states.json';require(statepath.is_file() and not statepath.is_symlink())
+  statebytes=statepath.read_bytes();require(hashlib.sha256(statebytes).hexdigest()==r['check_nativo_browser']['native_states_sha256'])
+  states=json.loads(statebytes);require(type(states) is list and len(states)==660)
+  fullgate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+  (o/'pixel16-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+  px=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=144:256:flags=neighbor,format=gray','-f','rawvideo','-']);require(len(px)==660*144*256)
+  crops=[]
+  for i,a0 in enumerate(states):
+   h,c=a0['hero'],a0['camera'];x=max(0,min(94,math.floor(h['x']-c['x']+.5)-20));y=max(0,min(180,math.floor(h['baseY']+c['y']+.5)-68))
+   start=i*144*256
+   crops.append(b''.join(px[start+j*144+x:start+j*144+x+50] for j in range(y,y+76)))
+  require(all(len(c)==3800 for c in crops));changed=st=mx=0
+  for i in range(1,660):
+   if crops[i]!=crops[i-1]:changed+=1;st=0
+   else:st+=1;mx=max(mx,st)
+  require(changed>=300 and mx<=30)
+  pixel_roi={'moving_pairs':changed,'pairs':659,'max_static_frames':mx,'native_geometry_changed':r['check_nativo_browser']['geometry_changed']}
  fish_roi=None
  if a.motor=='reel-skills-flat-vector':
   from nz_geo_unified import require_render
@@ -74,6 +95,20 @@ def main():
   require_render(r);sticker=sticker_roi(raw,frames)
   fullgate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
   (o/'sticker-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+ single_line_roi=None
+ if a.motor=='reel-skills-single-line-art':
+  from nz_geo_unified import require_render
+  require_render(r)
+  fullgate=subprocess.run(['ffmpeg','-hide_banner','-i',str(v),'-vf','freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10','-f','null','-'],capture_output=True,text=True)
+  (o/'single-line-full-gate.log').write_text(fullgate.stderr);require(fullgate.returncode==0 and not re.search(r'freeze_start|black_start',fullgate.stderr))
+  sh=[l.rsplit(',',1)[-1].strip() for l in (o/'single-line-source-decoded.md5').read_text().splitlines() if l and not l.startswith('#')]
+  require(len(sh)==len(set(sh))==576)
+  crop=lambda i:raw[i*n+45*180:i*n+225*180]
+  z=[crop(i) for i in range(frames)]
+  changed=sum(x!=y for x,y in zip(z,z[1:]));require(changed>=550)
+  lag=[sum(abs(x-y) for x,y in zip(z[i-30],z[i]))/len(z[i]) for i in range(30,frames)]
+  require(len(lag)==546 and min(lag)>.05)
+  single_line_roi={'moving_pairs':changed,'pairs':575,'lag_samples':546,'lag_min':min(lag),'native_geometry_changed':r['check_nativo_browser']['geometry_changed'],'source_decoded_unique':576}
  probability_roi=None
  if a.motor=='reel-skills-probability-physics':
   from nz_geo_unified import require_render
@@ -137,6 +172,8 @@ def main():
   kinetic_roi={'physical_path_min':min(path),'physical_path_median':statistics.median(path),'full_state_endpoint_min':min(endpoint),'full_state_endpoint_median':statistics.median(endpoint)}
  qa=dict(width=720,height=1280,frames=frames,unique=frames,fps=60,pts_maxerror=error,near=near,pairs=frames-1,color='BT709 TV',alerts=[],bytes=v.stat().st_size,sha256=hashlib.sha256(v.read_bytes()).hexdigest(),audio='mudo',wheel_roi=roi,code_output_roi=output_roi)
  if map_roi is not None:qa.update(map_roi=map_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
+ if pixel_roi is not None:qa.update(pixel_roi=pixel_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
+ if single_line_roi is not None:qa.update(single_line_roi=single_line_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if fish_roi is not None:qa.update(fish_roi=fish_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if sticker is not None:qa.update(sticker_roi=sticker,native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
  if probability_roi is not None:qa.update(probability_roi=probability_roi,config_sha256=r['config_sha256'],origin_sha256=r['origem_sha256_declarado'],derived_scene_sha256=r['sha256_fonte_adaptada'],native_source_frame_list_sha256=r['check_nativo_browser']['source_frame_list_sha256'])
