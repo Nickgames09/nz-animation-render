@@ -1,8 +1,8 @@
 # NZ — encaminhamento dos 83 estilos para autonomia da Geo
 
-Atualização 01/01/2027, revisão candidata. Este arquivo **não habilita motores**. É o inventário de trabalho do gateway: escolher um ID, encontrar a família e implementar contrato declarativo fechado, validação, adaptação para o motor original e recibo de QA. Não aceitar código, comando, URL ou caminho arbitrário de um pedido. Não publicar nem agendar. Somente custo zero, sem I2V, sem novas dependências sem aprovação.
+Atualização 01/01/2027 (22h40 BRT), revisão candidata. Este arquivo **não habilita motores**. É o inventário de trabalho do gateway: escolher um ID, encontrar a família e implementar contrato declarativo fechado, validação, adaptação para o motor original e recibo de QA. Não aceitar código, comando, URL ou caminho arbitrário de um pedido. Não publicar nem agendar. Somente custo zero, sem I2V, sem novas dependências sem aprovação.
 
-Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com o gateway atual, dois têm candidatos Map Route e Logo Reveal comprovados em testes isolados, e 75 ainda exigem adaptador ou validação de equivalência. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
+Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com a oficina ativa; seis adicionais (Map Route, Logo Reveal, Stat Reveal, Kinetic Quote, ASCII Art, Math Manim) têm prova técnica e integram a candidata cumulativa PR42. Restam 71 IDs exatos para adaptação ou equivalência. São 12 motores/perfis ativos e 18 IDs na candidata, contando os seis perfis NZ de nomes distintos. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
 
 **Legenda**: operacional curto = contrato fechado com prova; candidato = comprovado em branch de testes, revisão/integração pendente; adaptar = a prova histórica existe, mas não há rota declarativa própria de produção comprovada. Nenhum estado significa revisão artística definitiva, nem episódio completo.
 
@@ -52,9 +52,9 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-kinetic-black` | operacional curto |
 | `reel-skills-line-graph` | operacional curto |
 | `reel-skills-map-route` | candidato comprovado; sem integração |
-| `reel-skills-math-manim` | adaptar |
+| `reel-skills-math-manim` | candidato PR42 comprovado; sem ativação |
 | `reel-skills-probability-physics` | adaptar |
-| `reel-skills-stat-reveal` | adaptar |
+| `reel-skills-stat-reveal` | candidato PR42 comprovado; sem ativação |
 | `reel-skills-timeline-rail` | operacional curto |
 | `reel-skills-versus` | operacional curto |
 
@@ -130,7 +130,7 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-cyber-hud` | adaptar |
 | `reel-skills-glitch-cut` | adaptar |
 | `reel-skills-glow-particles` | adaptar |
-| `reel-skills-kinetic-quote` | adaptar |
+| `reel-skills-kinetic-quote` | candidato PR42 comprovado; sem ativação |
 | `reel-skills-liquid-motion` | adaptar |
 | `reel-skills-logo-reveal` | candidato comprovado; sem integração |
 | `reel-skills-ui-launch` | adaptar |
@@ -139,10 +139,10 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 
 | ID | Acesso à oficina |
 | --- | --- |
-| `reel-skills-ascii-art` | adaptar |
+| `reel-skills-ascii-art` | candidato PR42 comprovado; sem ativação |
 | `reel-skills-code-live-split` | operacional curto |
 | `reel-skills-dot-matrix-art` | adaptar |
 | `reel-skills-pixel-science-3d` | adaptar |
 
 
-**Lote em avaliação:** Stat Reveal, Kinetic Quote e ASCII Art. Rotas declarativas fechadas, reuso das cenas históricas e checagens de movimento. Ainda não homologadas na oficina ativa; aguardam CI nativo, artefato e QA artístico. Math Manim permanece separado, bloqueado pelo teste de retorno determinístico de quadro.
+**Candidata cumulativa PR42:** as seis rotas adicionais já têm provas técnicas nativas; Math Manim passou o render 53209939285 e a regressão cumulativa check-only 53211886235 (186 testes aprovados, 2 skips opcionais). A oficina ativa permanece inalterada. O próximo estudo é Shape Morph: três trajetórias declarativas de contorno, sem repetir a história anterior; ainda não integrado, check nativo em avaliação. Nenhuma ativação, publicação ou aprovação artística.
