@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>NZ Praça do Bairro</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="720" height="1280"></canvas>
+<script src="brief.js"></script><script src="timeline.js"></script>
+<script>window.RS_KIT='./upstream/kit/';window.RS_SCALE=1;window.RS_PACK='story.js';</script>
+<script src="upstream/kit/pixel-font.js"></script><script src="upstream/kit/story-kit.js"></script>
+<script>
+const sample=new URLSearchParams(location.search).get('t');if(sample!==null)(async()=>{while(!window.__ready)await new Promise(r=>setTimeout(r,20));if(window.__error){document.title=window.__error;return;}window.renderAt(Number(sample));document.title='READY';})();
+</script>
