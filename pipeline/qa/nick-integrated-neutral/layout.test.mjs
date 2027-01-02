@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {chooseTextLayout,assertOverlayBox} from './proof-layout.mjs';
+const frames=[{actor:[620,320,1010,1630],head:[710,320,930,600]},{actor:[570,280,1030,1600],head:[690,280,950,580]}];
+const cap=[-190,-60,190,60],tag=[-150,-35,150,35];
+let c=chooseTextLayout(frames,cap,tag);
+assert(c.caption.box[1]>=231&&c.caption.box[3]<=1536&&c.caption.box[2]<=540);
+assert(c.tag.box[1]>=231&&c.tag.box[3]<=1536&&c.tag.box[2]<=540);
+assert.deepEqual(c,chooseTextLayout([...frames].reverse(),cap,tag));
+for(const f of frames)assert.equal(assertOverlayBox(c,c.caption.box,c.tag.box,f),true);
+assert.throws(()=>chooseTextLayout([{actor:[0,150,1070,1700],head:[600,200,950,550]}],cap,tag),/no clear/);
+assert.throws(()=>chooseTextLayout([{actor:[620,100,1010,1630],head:[700,-2,930,400]}],cap,tag),/head/);
+assert.throws(()=>assertOverlayBox(c,[100,100,500,220],c.tag.box,frames[0]),/safe lane/);
+assert.throws(()=>assertOverlayBox(c,[500,550,600,650],c.tag.box,frames[0]),/safe lane/);
+assert.throws(()=>assertOverlayBox(c,c.tag.box,c.tag.box,frames[0]),/measured ink|collides/);
+assert.throws(()=>chooseTextLayout([{actor:frames[0].actor,head:frames[0].head,prop:[0,231,540,1536]}],cap,tag),/no clear/);
+console.log('9 deterministic source-only proof layout checks passed');
