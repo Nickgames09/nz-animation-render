@@ -69,6 +69,23 @@
 //    o mergulho/rebobina do motor mostra o estado "depois"
 //    (tau1440=cena6 botao) e rebobina pelas cenas 5/3; guarda de
 //    salto de tau desenha a cena2 (foliculo) no preview/rebobina.
+//
+// REDESENHO-V4 (QA do redesenho-v3: unico ALTO = flash do botao
+// 1,95-2,55s; a guarda sequencial NZprevTau/NZpreview NAO segurou
+// no render real — a 1a chamada do corte ja e o preview em
+// tau=depois, sem tau anterior p/ detectar o salto, e o preview
+// segura esse tau). Correcao DETERMINISTICA, sem estado: a cena
+// desenhada e funcao pura de tau, e o preview/rebobina do motor
+// so alcanca tau em [lento=175, depois]. depois sai de 1440
+// (dentro da cena6 botao) p/ 500 (dentro da cena2 foliculo,
+// >lapso 330 e 60 quadros antes do corte p/ cena3 em 560):
+// preview e rebobina desenham SEMPRE cena2, coerente com a fala
+// do gancho, em qualquer ordem de amostragem. tau>=560 (fileira/
+// gato/ancestral) e tau em [1280,1560) (cena6 botao, frase da
+// musica 21,3-26,0s) so existem no fluxo real; tau>=1560 volta
+// p/ cena2 (botao nunca vaza p/ volta/checklist). Nada mais muda:
+// checklist faixa, legenda MarginV 300 (finalizar.py), gato, maos,
+// microcenas, rotulos/HUD validados ficam identicos ao v3.
 const NZAR = {
   pele: [C(244, 196, 160), C(232, 172, 134), C(214, 148, 112)],
   fundoIn: C(30, 58, 70), fundoInL: C(44, 80, 94),
@@ -271,17 +288,16 @@ function NZcena6(wx, wy, tau, p) {
   if (estrela) return C(226, 210, 250);
   return wy < 240 ? C(44, 32, 74) : C(56, 40, 88); // roxo escuro
 }
-// guarda anti-flash: o mergulho do motor salta p/ tau=depois
-// (1440, cena6) e a rebobina volta tau 1440->175 atravessando as
-// cenas 5/3 (flashes 2,0-2,8s no v2). Salto brusco de tau (p/ frente
-// vindo da abertura, ou p/ tras na rebobina) = preview: desenha a
-// cena2 (foliculo, coerente com a fala) ate tau voltar ao fluxo
-// normal (<200 no lento). Na cena6 real tau chega continuo de
-// 1279, sem salto, e desenha normal.
-let NZprevTau = -1, NZpreview = false;
+// anti-flash DETERMINISTICO (v4, sem estado): a cena e funcao
+// pura de tau, com janela temporal fechada por cena. O preview/
+// rebobina do motor (mergulho q94 -> rebobina q150 -> lento q175)
+// so alcanca tau em [lento=175, depois=500], inteiro dentro da
+// cena2 — botao (cena6), ancestral (cena5), gato (cena4) e
+// fileira (cena3) sao inalcancaveis fora das janelas reais,
+// qualquer que seja a ordem das chamadas ao corte.
 const TEMA = {
   nome: "nz-arrepio-musculo-erector-redesenho",
-  quadros: { impacto: 8, mira: 60, mergulho: 94, corte: 124, rebobina: 150, lento: 175, lapso: 330, depois: 1440, volta: 1560, curativo: 1561, fim: 1980 },
+  quadros: { impacto: 8, mira: 60, mergulho: 94, corte: 124, rebobina: 150, lento: 175, lapso: 330, depois: 500, volta: 1560, curativo: 1561, fim: 1980 },
   tecido: "gordura",
   lesao: { x: 134, inclina: 0.02, fundo: 200, cicatriz: 0 },
   transborda: 0,
@@ -293,15 +309,14 @@ const TEMA = {
     contato: 2100, amassa: { prof: 0 },
     ponta: [[175, -40], [205, 60], [222, 110], [246, 150], [270, 180], [300, 196], [340, 200], [400, 200]],
     corte(cam, tau) { // interior QUADRO CHEIO, corte duro por frase
-      if (tau < 200) NZpreview = false;
-      else if (NZprevTau >= 0 && NZprevTau < 300 && tau > 900) NZpreview = true;
-      else if (NZprevTau > 0 && tau < NZprevTau - 50) NZpreview = true;
-      NZprevTau = tau;
       if (tau < 110) return;
       const p = NZpuxa(tau);
-      const cena = NZpreview ? NZcena2 :
-                   tau < 560 ? NZcena2 : tau < 770 ? NZcena3 :
-                   tau < 1020 ? NZcena4 : tau < 1280 ? NZcena5 : NZcena6;
+      // janela temporal fechada por cena (funcao pura de tau):
+      // cena6 botao SO em [1280,1560) = frase da musica; fora
+      // dela (incl. tau>=1560, volta/checklist) cai na cena2.
+      const cena = tau < 560 ? NZcena2 : tau < 770 ? NZcena3 :
+                   tau < 1020 ? NZcena4 : tau < 1280 ? NZcena5 :
+                   tau < 1560 ? NZcena6 : NZcena2;
       for (let y = 0; y < LH; y++) {
         for (let x = 0; x < 270; x++) {
           const [wx, wy] = S2W(cam, x, y);
