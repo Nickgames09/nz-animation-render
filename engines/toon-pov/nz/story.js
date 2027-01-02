@@ -35,7 +35,7 @@ function captionAnchorY(p,allowed){
   ok(Object.keys(p).every(k=>['id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'].includes(k))&&p.fundo==='bosque'&&!sceneObject(p),'camada não registrada para legenda');
   ok(p.atores.length===1&&p.atores[0].id==='nick'&&Object.hasOwn(p.atores[0],'orientacao')&&Object.keys(p.atores[0]).every(k=>['id','orientacao','x','pose','expr','atuacao','escala','olhar','turn','gaze','opcoes'].includes(k)),'elenco não registrado para legenda');
   ok(Object.keys(p.camera).every(k=>['plano','move','forca','fill'].includes(k))&&['ws','ms','fs'].includes(p.camera.plano)&&p.camera.move==='in'&&p.camera.forca===0,'câmera não registrada para legenda');
-  return H*(p.legenda_ancora==='superior'?.105:.763);
+  return H*(p.legenda_ancora==='superior'?.105:.770);
 }
 function captionInkRect(c,words,y){
   c.font='74px ToonHead';c.textBaseline='middle';c.textAlign='left';c.direction='ltr';

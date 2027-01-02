@@ -1,7 +1,7 @@
 name: NZ Nick original Toon-POV closed caption anchor native proof
 on:
   push:
-    branches: [test/dot-nick-caption-anchor-proof-20270102]
+    branches: [test/dot-nick-caption-anchor-slot-v2-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo '93689a54614d943ddb87b48f1ec88a4e53663de64a0ac8e59c3d5c57b4a12088  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo 'e9c410fef2c7d35adde84d2f576ea15bd844b26bfb336e13d9a99b2c1cc7694c  engines/toon-pov/nz/story.js' | sha256sum -c -
           echo 'f82fe280de632156169e16d146870379be4c074d74d256533815a304d63792ed  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
@@ -136,7 +136,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-caption-anchor-native-proof
+          name: nick-caption-anchor-slot-v2
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json
