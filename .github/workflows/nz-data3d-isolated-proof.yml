@@ -1,0 +1,55 @@
+name: NZ Data3D isolated native motion proof V2
+on:
+  push:
+    branches: [test/dot-data-3d-physical-motion-v2-20270102]
+    paths: [geo/gateway/inbox/unit-data-3d-motion-v2-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Closed original route and blocked routes regressions
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -m unittest test_data3d_office test_chalkboard_office test_boil_line_integration test_nz_rejected_office_routes test_nz_geo_unified
+          bash scripts/test_blueprint_encode_size.sh
+          bash scripts/test_boil_line_encode_size.sh
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-data-3d --out gateway-out
+          python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
+          test "$(python3 -c 'import json;print(json.load(open("gateway-out/receipt.json"))["operacao"])')" = render
+      - name: Pinned original Three r169 and native state/browser
+        run: bash scripts/nz_data3d_office_check.sh
+      - name: Native single capture existing frames and strict decoded gates
+        run: bash scripts/nz_data3d_office_render.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-data-3d-office-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-data-3d-office-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/*.log
+            gateway-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn

@@ -105,6 +105,7 @@ class Oficina(unittest.TestCase):
         from test_chalkboard_route import envelope as chalkboard_envelope
         from test_variety_captions_technical import req as variety_envelope
         from test_low_poly_city_office import req as city_envelope
+        from test_data3d_office import req as data3d_envelope
         done=set()
         # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
         # Never create an inbox request merely to make unit tests pass.
@@ -112,7 +113,7 @@ class Oficina(unittest.TestCase):
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
         fixtures.append(g.canonical(logo_envelope()))
         fixtures.append(g.canonical(math_envelope()))
-        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope))
+        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope,data3d_envelope))
         rejected=set()
         blocked={'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}
         for raw in fixtures:

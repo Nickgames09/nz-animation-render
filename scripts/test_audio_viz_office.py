@@ -10,7 +10,7 @@ from test_audio_viz_technical import req
 ROOT=Path(__file__).resolve().parents[1]
 class AudioVizOffice(unittest.TestCase):
  def test_closed_registry(self):
-  self.assertEqual(len(U.ROUTES),32)
+  self.assertEqual(len(U.ROUTES),33)
   self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text())
   self.assertEqual(set(schema['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
