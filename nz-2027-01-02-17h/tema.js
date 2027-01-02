@@ -73,19 +73,30 @@ const TEMA = {
             const tipX = fx + (1 - p) * 26, tipY = 156 - p * 22;
             if (NZseg(wx, wy, fx - 4, 268, tipX, tipY) < 2.6) cor = wy < surf ? NZAR.pelo : NZAR.peloL;
             if (Math.hypot(wx - (fx - 4), wy - 268) < 8) cor = NZAR.peloL; // bulbo
-            // musculo eretor: faixa diagonal da derme ate o foliculo,
-            // engrossa e acende ao contrair (anatomia conectada nos 2 lados)
-            const dMus = NZseg(wx, wy, fx - 22, 202, fx - 2, 246);
-            if (dMus < 5 + p * 3.5) {
+            // musculo eretor: faixa diagonal ANCORADA nos 2 lados (QA
+            // 2027-01-02 v1 reprovou pontas livres): topo entra na
+            // epiderme/derme superficial (y=184, acima da superficie
+            // base 188) e base SOBREPÕE a haste do foliculo (fx+1,254),
+            // desenhada depois do pelo p/ a juncao ficar visivel.
+            const dMus = NZseg(wx, wy, fx - 26, 184, fx + 1, 254);
+            if (dMus < 4.5 + p * 3) {
               const faixa = Math.floor((wx + wy) / 7) % 2;
               cor = musica && faixa ? NZAR.sinal : NZAR.musculo[faixa ? 0 : 1];
-              if (dMus > 3.4 + p * 3.5) cor = NZAR.musculo[2];
+              if (dMus > 3 + p * 3) cor = NZAR.musculo[2];
             }
+            // tendao de ancoragem na superficie (ponto de insercao)
+            if (Math.hypot(wx - (fx - 26), wy - 186) < 4) cor = NZAR.musculo[2];
           }
           if (cor) { put(x, y, cor); continue; }
           if (wy < surf - 14) { // ar preso entre os pelos erguidos
+            // cenario varia por fase (QA v1: lupa igual por ~22s):
+            // frio = flocos claros; heranca = fundo sepia; musica =
+            // brilho ambar pulsante atras dos pelos
+            const heranca = tau >= 1040 && tau < 1280;
             const bolha = vnoise(wx / 9, wy / 9, 23) > 0.78 && p > 0.6;
-            put(x, y, bolha ? NZAR.ar : (vnoise(wx / 7, wy / 7, 5) > 0.7 ? NZAR.fundoInL : NZAR.fundoIn));
+            if (musica && vnoise(wx / 11, wy / 11, 31) > 0.72) put(x, y, NZAR.sinalL);
+            else if (heranca) put(x, y, vnoise(wx / 7, wy / 7, 5) > 0.7 ? C(96, 74, 58) : C(74, 58, 48));
+            else put(x, y, bolha ? NZAR.ar : (vnoise(wx / 7, wy / 7, 5) > 0.7 ? NZAR.fundoInL : NZAR.fundoIn));
           } else if (wy < surf) { // epiderme
             put(x, y, vnoise(wx / 6, wy / 6, 9) > 0.6 ? NZAR.pele[0] : NZAR.pele[1]);
             if (wy > surf - 3) put(x, y, NZAR.pele[2]);
@@ -131,13 +142,29 @@ const TEMA = {
       carne(B, [[54, 206], [150, 210], [222, 218], [246, 234], [248, 264],
         [232, 288], [160, 296], [70, 292], [54, 262]], { vol: 14 });
       dobra(B, 224, 232, 228, 262, 2); // dobra do pulso
+      // mao no pulso (QA v1: antebraco sem mao lia como bloco) —
+      // palma + 4 dedos curtos + polegar, presos ao pulso
+      carne(B, [[238, 228], [256, 232], [262, 246], [258, 264], [244, 272],
+        [236, 258]], { vol: 8 });
       pinta(B, () => {
-        // montinhos do arrepio + pelos em pe, presos na superficie
+        for (let i = 0; i < 4; i++) {
+          const fy = 236 + i * 9;
+          line(254, fy, 266, fy + 2, 232, 172, 134);
+          line(254, fy + 2, 266, fy + 4, 214, 148, 112);
+          disc(266, fy + 3, 3.2, C(232, 172, 134));
+        }
+        line(242, 268, 252, 280, 232, 172, 134); // polegar
+        disc(253, 281, 3.4, C(232, 172, 134));
+      });
+      pinta(B, () => {
+        // montinhos + pelos GROSSOS e continuos (QA v1: pelos
+        // fragmentados no close) — 3 tracos paralelos da base a ponta
         for (let i = 0; i < 11; i++) {
           const hx = 78 + i * 15, hy = 208 + i * 1.1;
-          disc(hx, hy + 2, 5, C(232, 172, 134));
-          line(hx, hy, hx - 2, hy - 20, 52, 38, 34);
-          line(hx + 1, hy, hx, hy - 18, 96, 70, 56);
+          disc(hx, hy + 3, 6, C(232, 172, 134));
+          for (const off of [-1.6, 0, 1.6])
+            line(hx + off, hy + 4, hx - 2 + off, hy - 20, 52, 38, 34);
+          line(hx + 2.6, hy + 4, hx + 0.6, hy - 18, 96, 70, 56);
         }
       });
     },
@@ -146,7 +173,19 @@ const TEMA = {
     agressor(B, f, dx) { // vento frio no inicio; notas de musica na volta
       const ox = Math.round(dx || 0);
       pinta(B, () => {
-        if (f > 1560) { // checklist final: notas ambar subindo
+        if (f > 1560) { // checklist final FOTOGRAFAVEL (QA v1: rotulo
+          // minusculo) — 3 selos ambar grandes acendendo em sequencia
+          // (FRIO -> PUXA -> SOBE) + notas subindo
+          const selos = [[64, 1580], [135, 1660], [206, 1740]];
+          for (const [sx, sf] of selos) {
+            if (f < sf) continue;
+            disc(sx, 84, 20, C(255, 184, 64));
+            disc(sx, 84, 16, C(255, 226, 140));
+            line(sx - 9, 84, sx - 3, 92, 26, 40, 48);
+            line(sx - 2, 84, sx + 4, 92, 26, 40, 48);
+            line(sx - 3, 92, sx + 11, 74, 26, 40, 48);
+            line(sx - 2, 93, sx + 12, 75, 26, 40, 48);
+          }
           for (let i = 0; i < 5; i++) {
             const nx = 92 + i * 34 + ox, ny = 150 - ((f * 0.7 + i * 26) % 60);
             disc(nx, ny, 6, C(255, 184, 64));
