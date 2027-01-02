@@ -92,7 +92,8 @@
             "reel-skills-chalkboard",
             "reel-skills-variety-captions",
             "reel-skills-low-poly-city",
-            "reel-skills-data-3d"
+            "reel-skills-data-3d",
+            "reel-skills-lego-brick"
           ]
         },
         "modo": {
@@ -2379,6 +2380,43 @@
               }
             }
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-lego-brick"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "montagem"
+              ],
+              "properties": {
+                "montagem": {
+                  "enum": [
+                    "ponte-estreita",
+                    "ponte-larga"
+                  ]
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -4800,6 +4838,60 @@
                 }
               }
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-lego-brick"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-lego-brick"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "montagem"
+                ],
+                "properties": {
+                  "montagem": {
+                    "enum": [
+                      "ponte-estreita",
+                      "ponte-larga"
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       }

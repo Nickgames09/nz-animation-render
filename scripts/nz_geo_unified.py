@@ -53,6 +53,7 @@ ROUTES = MappingProxyType({
     'reel-skills-variety-captions': Route('flat-and-sticker/variety-captions','nz_variety_captions_fixture.py','variety-captions-stage','variety_captions_ready'),
     'reel-skills-chalkboard': Route('paper-and-print/chalkboard','nz_chalkboard_fixture.py','chalkboard-stage','chalkboard_ready'),
     'reel-skills-blueprint': Route('paper-and-print/blueprint','nz_blueprint_fixture.py','blueprint-stage','blueprint_ready'),
+    'reel-skills-lego-brick': Route('game-and-retro/lego-brick','nz_lego_brick_fixture.py','lego-brick-stage','lego_brick_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -81,12 +82,13 @@ CHALK='reel-skills-chalkboard'
 VARIETY='reel-skills-variety-captions'
 CITY='reel-skills-low-poly-city'
 DATA3D='reel-skills-data-3d'
+LEGO_BRICK='reel-skills-lego-brick'
 BOIL='reel-skills-boil-line'
 STICKMAN='reel-skills-stickman'
 AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LEGO_BRICK,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -113,7 +115,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,LEGO_BRICK,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -145,6 +147,9 @@ def native_evidence(r):
     if r['motor']==BOIL:
         import nz_boil_line_fixture as boil
         boil.native_evidence(r)
+    if r['motor']==LEGO_BRICK:
+        import nz_lego_brick_fixture as lego_brick
+        lego_brick.native_evidence(r)
     if r['motor']==DATA3D:
         import nz_data3d_fixture as data3d
         data3d.native_evidence(r)
