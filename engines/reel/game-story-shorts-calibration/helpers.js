@@ -1,0 +1,1 @@
+  const pix = (fn) => R3.tex(16, 16, (g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const [c, v] = fn(x, y); if (!c) continue; const q = RS.rgb(c), j = 1 + v; g.fillStyle = `rgb(${q.map((a) => clamp(a * j, 0, 255) | 0)})`; g.fillRect(x, y, 1, 1); } }, { pixel: true });
