@@ -309,9 +309,9 @@ const shellHalves = [];
   mesh(new THREE.CylinderGeometry(0.30, 0.34, 1.7, 12), toon('#7a5636'), { parent: shell, pos: [0, -0.42, -0.1], rot: [0, 0.3, Math.PI / 2] });
   for (const dir of [1, -1]) {
     const half = new THREE.Group(); shell.add(half);
-    mesh(new THREE.SphereGeometry(0.52, 18, 12), toon('#6b7a3a'), { parent: half, pos: [dir * 0.13, 0, 0], scale: [0.62, 0.62, 0.95], outlineW: 0.018 });
+    mesh(new THREE.SphereGeometry(0.52, 18, 12), toon('#8a6b3a'), { parent: half, pos: [dir * 0.13, 0, 0], scale: [0.68, 0.50, 1.0], outlineW: 0.018 });
     for (const [dx, dy, dz] of [[0.05, 0.26, 0.2], [0.16, 0.20, -0.22], [-0.08, 0.28, -0.05]]) {
-      const spot = mesh(new THREE.SphereGeometry(0.11, 8, 6), toon('#4a5a26'),
+      const spot = mesh(new THREE.SphereGeometry(0.14, 8, 6), toon('#5a4020'),
         { parent: half, pos: [dir * 0.13 + dx * dir, dy, dz], scale: [1, 0.45, 1], shadow: false });
       spot.userData.noOutline = true;
     }
@@ -357,29 +357,37 @@ post.finalMat.uniforms.uSat.value = 1.16;
 // pro outro (focinho p/ o centro e p/ a câmera, cauda p/ fora e p/ trás):
 // os DOIS inteiros e separados no vertical em todas as cenas. Close de um =
 // ele cresce no SEU lado e o outro recua p/ o lado dele.
-const CROC_KEYS = [
+// QA 2027-01-02: hold keys = corte seco por fala (sem morph gradual entre
+// microcenas, que fazia o jacaré crescer durante a abertura e roubava a
+// cena do casco). Insere chave de espera 0,03s antes de cada troca.
+const holdKeys = (keys) => keys.flatMap((k, i) =>
+  i === 0 ? [k] : [[k[0] - 0.03, ...keys[i - 1].slice(1)], k]);
+const CROC_KEYS = holdKeys([
   [0, -1.28, -0.60, 1.12, 1.02], [4.20, -1.68, -0.77, 0.92, 0.98],
   [9.61, -1.72, -0.79, 0.90, 0.98], [12.35, -1.08, -0.41, 1.34, 1.00],
   [18.07, -1.22, -0.55, 1.18, 1.02], [21.31, -1.30, -0.60, 1.12, 0.94],
   [25.50, -1.20, -0.53, 1.20, 1.02], [28.85, -1.28, -0.60, 1.12, 1.02],
   [33.029, -1.28, -0.60, 1.12, 1.02],
-];
-const JAC_KEYS = [
+]);
+const JAC_KEYS = holdKeys([
   [0, 1.28, -0.60, 1.12, 1.02], [4.20, 1.08, -0.41, 1.34, 1.00],
   [9.61, 1.04, -0.39, 1.36, 1.00], [12.35, 1.68, -0.77, 0.92, 0.98],
   [18.07, 1.45, -0.68, 1.02, 1.00], [21.31, 1.30, -0.60, 1.12, 0.94],
   [25.50, 1.42, -0.66, 1.05, 1.00], [28.85, 1.28, -0.60, 1.12, 1.02],
   [33.029, 1.28, -0.60, 1.12, 1.02],
-];
+]);
 const at = (keys, t, i) => kf(keys.map(k => [k[0], k[i]]), t);
 // céu por microcena (cenário muda de verdade entre atos)
-const SKY = ['#8fd8c8', '#6fb8a8', '#5fae9c', '#9fe0c0', '#f7d98a', '#a8e2d2', '#8fd8c8', '#8fd8c8'];
+const SKY = ['#a8e6d8', '#4f9a8c', '#3f8a7c', '#b8ecd0', '#f7d98a', '#c8d8f2', '#98e0c8', '#f2e2b8'];
+const GROUND = ['#c9b078', '#8a9a62', '#7a8a58', '#b8a878', '#e0b878', '#a8b098', '#c9b078', '#d8bc88'];
 const SKY_T = [0, 4.20, 9.61, 12.35, 18.07, 21.31, 25.50, 28.85];
 function skyAt(t) {
   let i = 0; while (i < SKY_T.length - 1 && t >= SKY_T[i + 1]) i++;
   const c = new THREE.Color(SKY[i]);
   scene.background.copy(c); scene.fog.color.copy(c);
   for (const m of skyMats) { if (m.color) m.color.copy(c); if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.copy(c); }
+  const gc = new THREE.Color(GROUND[i]);
+  for (const m of groundMats) { if (m.color) m.color.copy(gc); if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.copy(gc); }
 }
 function poseCroc(q, keys, t, opt) {
   const x = at(keys, t, 1), y = at(keys, t, 2), s = at(keys, t, 3), ry = at(keys, t, 4);
@@ -409,17 +417,17 @@ function poseCroc(q, keys, t, opt) {
   q.jaw.rotation.z = -clamp(opt.jawOpen || 0, 0, 0.42);
   return { x, s, angle: ry };
 }
-const CAM_KEYS = [ // corte seco por fala; câmera recuada p/ os dois inteiros
+const CAM_KEYS = holdKeys([ // corte seco por fala; câmera recuada p/ os dois inteiros
   [0, [0, 0.55, 11.6], [0, 0.05, 0], 46],
-  [4.20, [0.35, 0.25, 10.9], [0.10, 0.0, 0], 47],
-  [9.61, [0.30, 0.45, 11.0], [0.05, 0.10, 0], 46],
-  [12.35, [-0.35, 0.25, 10.9], [-0.10, 0.0, 0], 47],
+  [4.20, [0.55, 0.05, 10.7], [0.25, -0.10, 0], 48],
+  [9.61, [0.45, 0.95, 11.2], [0.15, 0.30, 0], 45],
+  [12.35, [-0.55, 0.05, 10.7], [-0.25, -0.10, 0], 48],
   [18.07, [-0.20, 0.60, 11.5], [-0.05, 0.15, 0], 46],
-  [21.31, [0, 0.75, 11.2], [0, 0.25, 0], 46],
+  [21.31, [0, 1.05, 11.4], [0, 0.40, 0], 44],
   [25.50, [-0.15, 0.60, 11.5], [-0.05, 0.15, 0], 46],
   [28.85, [0, 0.55, 11.6], [0, 0.05, 0], 46],
   [33.029, [0, 0.55, 11.3], [0, 0.05, 0], 46],
-];
+]);
 function shotCam(t) {
   let i = 0; while (i < CAM_KEYS.length - 2 && t >= CAM_KEYS[i + 1][0]) i++;
   const a = CAM_KEYS[i], b = CAM_KEYS[i + 1];
@@ -438,10 +446,10 @@ function scoreAt(t) {
 }
 function meterAt(t) {
   if (t >= T.l2[0] && t < T.l3[0]) {
-    const u = sstep(5.6, 8.8, t); return ['JACARÉ', Math.round(9452 * easeOut(u)), '#d8f2e2', '1'];
+    const u = sstep(5.6, 8.8, t); return ['JACARÉ', Math.round(9452 * Math.min(1, easeOut(u))), '#d8f2e2', '1'];
   }
   if (t >= T.l4[0] && t < T.l5[0]) {
-    const u = sstep(13.8, 17.2, t); return ['CROCODILO', Math.round(16414 * easeOut(u)), '#ffe45c', '2'];
+    const u = sstep(13.8, 17.2, t); return ['CROCODILO', Math.round(16414 * Math.min(1, easeOut(u))), '#ffe45c', '2'];
   }
   return null;
 }
@@ -460,6 +468,8 @@ function pillText(txt, cx, cy, size, fg, bg, scale = 1) {
 function bigText(txt, cx, cy, size, fill) {
   octx.save();
   octx.font = `900 ${size}px "DejaVu Sans", sans-serif`;
+  const tw = octx.measureText(txt).width; // QA: título tocava as bordas
+  if (tw > 920) { size = Math.floor(size * 920 / tw); octx.font = `900 ${size}px "DejaVu Sans", sans-serif`; }
   octx.textAlign = 'center'; octx.textBaseline = 'middle';
   octx.lineWidth = size * 0.14; octx.strokeStyle = 'rgba(18,52,38,0.92)'; octx.lineJoin = 'round';
   octx.strokeText(txt, cx, cy);
@@ -489,7 +499,13 @@ function checklist(t) {
   ];
   rows.forEach(([a, b, col], i) => {
     const y = 322 + i * 94;
-    octx.font = '900 45px "DejaVu Sans", sans-serif'; octx.fillStyle = col;
+    // QA: rótulo+valor sobrepunham (SALGADA/16.414, MEDIDA/ANIMAL VIVO);
+    // fonte encolhe até caber nos 856px úteis com folga de 36px
+    let fs = 45;
+    octx.font = `900 ${fs}px "DejaVu Sans", sans-serif`;
+    const need = octx.measureText(a).width + octx.measureText(b).width + 36;
+    if (need > 856) { fs = Math.floor(fs * 856 / need); octx.font = `900 ${fs}px "DejaVu Sans", sans-serif`; }
+    octx.fillStyle = col;
     octx.fillText(a, 112, y);
     octx.textAlign = 'right'; octx.fillText(b, 968, y); octx.textAlign = 'left';
   });
@@ -511,8 +527,8 @@ function drawOverlay(t) {
   if (t >= T.l3[0] && t < T.l4[0]) pillText('ESMAGA ATÉ CASCO!', W / 2, 1280, 58, '#ffffff', 'rgba(18,72,52,0.94)');
   if (t >= T.l5[0] && t < T.l6[0]) pillText('RECORDE ANIMAL VIVO!', W / 2, 1280, 58, '#123a26', '#ffe45c', 1 + pulse(t, 20.4, 0.6) * 0.12);
   if (t >= T.l6[0] && t < T.l7[0]) {
-    bigText('V', 268, 700, 150, '#ffe45c');
-    bigText('U', 812, 700, 150, '#d8f2e2');
+    bigText('V', 268, 810, 140, '#ffe45c');
+    bigText('U', 812, 810, 140, '#d8f2e2');
     pillText('FINO = CROCODILO · LARGO = JACARÉ', W / 2, 1280, 50, '#ffffff', 'rgba(18,72,52,0.94)');
   }
   if (t >= T.l7[0]) checklist(t);
@@ -552,7 +568,7 @@ function draw(t) {
   bayou.visible = t >= T.l2[0] && t < T.l4[0];
   mangrove.visible = t >= T.l4[0] && t < T.l6[0];
   crab.visible = (t >= T.l4[0] && t < T.l6[0]) || t >= T.l7[0];
-  crab.position.set(-2.55 + Math.sin(t * 1.7) * 0.35, groundY + 0.16 + Math.abs(Math.sin(t * 7)) * 0.03, 1.85);
+  crab.position.set(-2.20 + Math.sin(t * 1.7) * 0.30, groundY + 0.16 + Math.abs(Math.sin(t * 7)) * 0.03, 1.85);
   crab.rotation.y = Math.cos(t * 1.7) * 0.5;
   // sensor só no frame 1 (prova entre os dois), agulha tremendo no número
   sensor.visible = t < T.l2[0];
@@ -560,7 +576,7 @@ function draw(t) {
   needle.rotation.z = -0.9 + pulse(t, 0.6, 1.4) * 1.5 + Math.sin(t * 9) * 0.05;
   // casco: descansando no tronco; na rodada do jacaré ele morde a borda e o
   // casco racha em duas metades que caem na margem (sem gore)
-  shell.visible = t >= T.l3[0] - 0.4 && t < T.l4[0] + 0.3;
+  shell.visible = t >= T.l3[0] - 0.4 && t < T.l4[0];
   if (shell.visible) {
     scene.updateMatrixWorld(true);
     jac.head.getWorldPosition(_headW);
@@ -595,10 +611,12 @@ function draw(t) {
     const span = 13;
     c.position.set(-6.5 + ((c.userData.x + 6.5 + t * c.userData.sp) % span), c.userData.y, c.userData.z);
   }
-  dragonflies.forEach((g) => {
+  dragonflies.forEach((g) => { g.visible = false; // QA: cápsulas liam como artefato
+    if (false) {
     const u = (g.userData.off + t * 0.045) % 1;
     g.position.set(-4.5 + u * 9, g.userData.y + Math.sin(t * 3.1 + g.userData.off * 14) * 0.16, g.userData.z);
     g.rotation.y = Math.sin(t * 2 + g.userData.off * 9) * 0.4;
+    }
   });
   ripples.forEach((r) => {
     const u = (r.userData.off + t * 0.16) % 1;
