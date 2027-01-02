@@ -21,11 +21,11 @@ p=Path(sys.argv[1])/'node_modules'
 for name,ver in [('three','0.169.0'),('playwright','1.49.1'),('@fontsource/montserrat','5.1.0')]:
  assert json.loads((p/name/'package.json').read_text())['version']==ver,name
 PY
-[[ "$(sha256sum "$here/example.json" | cut -d' ' -f1)" == 011dab6575973e48f744fc1c2c5cb0a3ef8b8f3e94b95f0e8b714c3d231f6a55 ]]
+[[ "$(sha256sum "$here/example.json" | cut -d' ' -f1)" == 5988550fcbabb67ee8506d2e73babde0094f5006393663c7333cb94b000de5b9 ]]
 mkdir -p "$work";work="$(realpath "$work")"
 python3 "$here/nz_cena_props.py" preparar "$here/example.json" --origem "$engine" --saida "$work/prepared"
 cp "$template" "$work/prepared/upstream-template.html"
-cp "$here/render_cena.mjs" "$here/props-gate.mjs" "$work/prepared/"
+cp "$here/render_cena.mjs" "$here/props-gate.mjs" "$here/motion-gate.mjs" "$work/prepared/"
 ln -s "$engine/node_modules" "$work/prepared/node_modules"
 (
  cd "$work/prepared"
@@ -56,7 +56,7 @@ else
     if [[ -n "${NZ_PROOF_FAILURE:-}" ]]; then
       [[ ! -e "$NZ_PROOF_FAILURE" ]] || { echo 'Stale failure directory'; exit "$status"; }
       mkdir -p "$NZ_PROOF_FAILURE"
-      for n in failure.json source-failure.json quality.log source-quality.log source-qa.json source-frames.json determinism.json motion.json preparacao.json; do
+      for n in failure.json source-failure.json quality.log source-quality.log source-qa.json source-frames.json determinism.json motion.json acting-qa.json preparacao.json; do
         [[ ! -f "$work/out/$n" ]] || cp "$work/out/$n" "$NZ_PROOF_FAILURE/"
       done
     fi
@@ -67,4 +67,4 @@ fi
 python3 "$here/provenance.py" "$work" "$engine" "$template" "$here"
 # Expose only after every gate passes. No original source JPEGs or working directory in artifact.
 mkdir -p "$deliver"
-for name in nz-cena.mp4 review.jpg receipt.json source-qa.json source-frames.json determinism.json motion.json render.log quality.log preparacao.json provenance.json; do cp "$work/out/$name" "$deliver/"; done
+for name in nz-cena.mp4 review.jpg receipt.json source-qa.json source-frames.json determinism.json motion.json acting-qa.json render.log quality.log preparacao.json provenance.json; do cp "$work/out/$name" "$deliver/"; done
