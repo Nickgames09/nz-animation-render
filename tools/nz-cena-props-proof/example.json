@@ -8,12 +8,12 @@
     {
       "personagem": "moletom-azul",
       "lugar": "esquerda",
-      "gesto": "observar"
+      "gesto": "apontar"
     },
     {
       "personagem": "bob-verde",
       "lugar": "direita",
-      "gesto": "respirar"
+      "gesto": "reacao"
     }
   ],
   "props": [
