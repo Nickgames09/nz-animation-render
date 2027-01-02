@@ -1,0 +1,86 @@
+name: NZ Reel Tool Host standalone neutral physical proof
+on:
+  push:
+    branches: [test/dot-reel-tool-host-standalone-20270102]
+    paths: [geo/proofs/standalone/unit-reel-tool-host-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PROOF_PATH: geo/proofs/standalone/unit-reel-tool-host-20270102.json
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact add-only immutable standalone request and unchanged office guards
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-reel-tool-host-standalone-20270102
+          test "${GITHUB_RUN_ATTEMPT:-1}" = 1
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          test "$(git hash-object scripts/nz_geo_gateway.py)" = e479995b3bb4e60bc9c077d7f49f3925543b3092
+          test "$(git hash-object scripts/nz_geo_unified.py)" = 722cd252acff19b56eadadb915844c2a81685dd6
+          test "$(git hash-object geo/gateway/envelope.schema.json)" = 72800c3328bf26ba7841df123bfa54c69c6ba202
+          printf '%s  %s\n' 4a9ce84fa2b258223d101e003d66299c33a9d2b0043d314bdf2dc6e560978d9e "$PROOF_PATH" | sha256sum -c -
+          PYTHONPATH=scripts python3 -m unittest test_reel_tool_host_standalone
+          node --check engines/standalone/reel-tool-host-calibration/browser-check.mjs
+          bash -n scripts/nz_reel_tool_host_standalone_encode.sh
+      - name: Exact audited native kit, contact states and deterministic native browser capture
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/flat-and-sticker/tool-reel-host/SKILL.md /styles/flat-and-sticker/tool-reel-host/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_reel_tool_host_standalone.py --kit kit --out standalone-out
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/standalone/reel-tool-host-calibration/browser-check.mjs
+      - name: Exact source converted and decoded physical-host ROI proof
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir unified-work
+          bash scripts/nz_reel_tool_host_standalone_encode.sh
+          python3 scripts/nz_reel_tool_host_standalone_qa.py --candidate unified-work/candidate.mp4 --out standalone-out
+          test -s standalone-out/review.mp4
+          test -s standalone-out/folha.jpg
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-reel-tool-host-standalone-proof
+          path: standalone-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-reel-tool-host-standalone-diagnostic
+          path: |
+            standalone-out/receipt.json
+            standalone-out/*.log
+            standalone-out/*.md5
+            standalone-out/*-hashes.txt
+            standalone-out/native-diagnostic.json
+            standalone-out/physical-samples.json
+          retention-days: 3
+          if-no-files-found: warn
