@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {rgbaDiff,byteDiff,contextDiff,compare} from './seek-diff.mjs';
+const a=Buffer.alloc(16),b=Buffer.from(a);b[4]=7;b[6]=2;b[15]=9;
+let q=rgbaDiff(a,b,2,2);assert.equal(q.changed_pixels,2);assert.deepEqual(q.bbox,[1,0,2,2]);assert.deepEqual(q.channel_changed,[1,0,1,1]);assert.deepEqual(q.channel_mad,[7/4,0,2/4,9/4]);assert.equal(rgbaDiff(a,a,2,2).bbox,null);
+assert.equal(byteDiff(Buffer.from([0,1,2]),Buffer.from([0,4,2])).mad,1);
+assert.deepEqual(contextDiff({font:'a'},{font:'b'}),{font:{expected:'a',actual:'b'}});
+const x={rgba:a,roi:Buffer.from([1]),state:'{}',jpeg:'1',before:{font:'a'},after:{font:'a'}};
+assert.equal(compare(x,x,2,2).strict_equal,true);
+for(const y of [{...x,jpeg:'2'},{...x,rgba:b},{...x,state:'[]'},{...x,roi:Buffer.from([3])}])assert.equal(compare(x,y,2,2).strict_equal,false);
+assert.throws(()=>rgbaDiff(a,Buffer.alloc(1),2,2));assert.throws(()=>byteDiff(Buffer.alloc(1),Buffer.alloc(2)));
+console.log('Synthetic byte/state/RGBA/context diagnosis PASS; no browser or media.');
