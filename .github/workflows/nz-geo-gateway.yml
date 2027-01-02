@@ -71,7 +71,7 @@ jobs:
         if: env.NATIVE_TOON == '1' || env.PAPER_PILOT == '1' || env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         with:
           node-version: 22
-      - name: Provas das 29 rotas declarativas candidatas
+      - name: Provas das 31 rotas declarativas candidatas
         if: env.NZ_NATIVE == '1' || env.NZ_NATIVE == '0'
         run: |
           set -euo pipefail
@@ -97,7 +97,7 @@ jobs:
           python3 scripts/test_ascii.py
           PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
           python3 scripts/test_office_ascii.py
-          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order test_cartoon_runner test_single_line test_nz_pixel16_gateway test_nz_wave3_office test_nz_rejected_office_routes test_blueprint test_blueprint_gate test_chalkboard_route test_chalkboard_office test_boil_line test_boil_line_gate test_boil_line_integration test_stickman_technical test_stickman_anticipation test_stickman_integration test_audio_viz_technical test_audio_viz_office test_liquid test_iso test_iso_office test_strict_motion test_nz_sticker_fixture test_nz_sticker_roi
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order test_cartoon_runner test_single_line test_nz_pixel16_gateway test_nz_wave3_office test_nz_rejected_office_routes test_blueprint test_blueprint_gate test_chalkboard_route test_chalkboard_office test_variety_captions_technical test_variety_captions_office test_variety_readback test_boil_line test_boil_line_gate test_boil_line_integration test_stickman_technical test_stickman_anticipation test_stickman_integration test_audio_viz_technical test_audio_viz_office test_liquid test_iso test_iso_office test_strict_motion test_nz_sticker_fixture test_nz_sticker_roi
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
@@ -115,7 +115,11 @@ jobs:
           git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
           git -C kit checkout -q --detach FETCH_HEAD
           python3 "scripts/$NZ_FIXTURE" --kit kit --stage "$NZ_STAGE" --receipt gateway-out/receipt.json
-          node --check kit/nz/story.js
+          if [[ "$NZ_MOTOR" == 'reel-skills-variety-captions' ]]; then
+            node --check kit/nz/render-scene.js
+          else
+            node --check kit/nz/story.js
+          fi
           command -v google-chrome
           google-chrome --version
           if [[ "$NZ_MOTOR" == 'reel-skills-kinetic-black' ]]; then
@@ -130,6 +134,8 @@ jobs:
             node engines/reel/probability-physics-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-liquid-motion' ]]; then
             node engines/reel/liquid-motion-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == 'reel-skills-variety-captions' ]]; then
+            node engines/reel/variety-captions-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-chalkboard' ]]; then
             node engines/reel/chalkboard-gateway/browser-check.mjs
           elif [[ "$NZ_MOTOR" == 'reel-skills-blueprint' ]]; then
@@ -174,6 +180,8 @@ jobs:
           mkdir unified-work
           if [[ "$NZ_MOTOR" == 'reel-skills-flat-vector' ]]; then
             bash scripts/nz_flat_fish_office_encode.sh
+          elif [[ "$NZ_MOTOR" == 'reel-skills-variety-captions' ]]; then
+            bash scripts/nz_variety_captions_office_encode.sh
           elif [[ "$NZ_MOTOR" == 'reel-skills-chalkboard' ]]; then
             bash scripts/nz_chalkboard_office_encode.sh
           elif [[ "$NZ_MOTOR" == 'reel-skills-blueprint' ]]; then

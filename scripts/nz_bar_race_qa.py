@@ -5,7 +5,10 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-chalkboard','reel-skills-boil-line','reel-skills-audio-viz'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-variety-captions','reel-skills-chalkboard','reel-skills-boil-line','reel-skills-audio-viz'],default='reel-skills-bar-race');a=ap.parse_args()
+ if a.motor=='reel-skills-variety-captions':
+  from nz_variety_captions_office_qa import main as variety_qa
+  return variety_qa(a.candidate,a.out)
  if a.motor=='reel-skills-audio-viz':
   from nz_audio_viz_office_qa import main as audio_viz_qa
   return audio_viz_qa(a.candidate,a.out)

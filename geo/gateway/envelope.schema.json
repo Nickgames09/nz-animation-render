@@ -89,7 +89,8 @@
             "reel-skills-boil-line",
             "reel-skills-stickman",
             "reel-skills-audio-viz",
-            "reel-skills-chalkboard"
+            "reel-skills-chalkboard",
+            "reel-skills-variety-captions"
           ]
         },
         "modo": {
@@ -1628,6 +1629,38 @@
                   ]
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-variety-captions"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "marcacao-geometrica"
+            },
+            "preset": {
+              "enum": [
+                "escada-aberta",
+                "contorno-fechado"
+              ]
             }
           }
         }
@@ -3252,6 +3285,55 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-variety-captions"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-variety-captions"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "marcacao-geometrica"
+              },
+              "preset": {
+                "enum": [
+                  "escada-aberta",
+                  "contorno-fechado"
+                ]
               }
             }
           }
