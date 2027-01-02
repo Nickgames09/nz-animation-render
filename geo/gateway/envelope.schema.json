@@ -90,7 +90,8 @@
             "reel-skills-stickman",
             "reel-skills-audio-viz",
             "reel-skills-chalkboard",
-            "reel-skills-variety-captions"
+            "reel-skills-variety-captions",
+            "reel-skills-low-poly-city"
           ]
         },
         "modo": {
@@ -1660,6 +1661,38 @@
               "enum": [
                 "escada-aberta",
                 "contorno-fechado"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-low-poly-city"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "inspecao-geometrica"
+            },
+            "preset": {
+              "enum": [
+                "solo",
+                "elevado"
               ]
             }
           }
@@ -3333,6 +3366,55 @@
                 "enum": [
                   "escada-aberta",
                   "contorno-fechado"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-low-poly-city"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-low-poly-city"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "inspecao-geometrica"
+              },
+              "preset": {
+                "enum": [
+                  "solo",
+                  "elevado"
                 ]
               }
             }
