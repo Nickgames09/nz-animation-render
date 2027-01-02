@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-sticker-explainer-20270102",
+    "motor": "reel-skills-sticker-explainer",
+    "peca": "dot-wave3-sticker-explainer",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-sticker-explainer",
+    "tipo": "prova",
+    "fps": 60,
+    "perfil": "escola"
+  },
+  "origem_sha256": "df628e9dbe99a467fd588e90463eed44108545a1d563854f25216375125e6f7c"
+}
