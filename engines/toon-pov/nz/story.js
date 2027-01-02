@@ -4,7 +4,7 @@ import {drawRpgUI} from './rpg-ui.mjs';
 import {leverBody,leverCamera,drawLeverHud,nickAnchorLayout} from './lever.mjs';
 import {orientationOptions} from './orientation.mjs';
 import * as orientationPolicy from './orientation-policy.mjs';
-const {ALLOW_REAR,ALLOW_CAPTION_ANCHOR=false,ALLOW_CAMERA_MOTION=false,ALLOW_CAMERA_FOLLOW=false}=orientationPolicy;
+const {ALLOW_REAR,ALLOW_CAPTION_ANCHOR=false,ALLOW_CAMERA_MOTION=false,ALLOW_CAMERA_FOLLOW=false,ALLOW_LONG_CALIBRATION=false}=orientationPolicy;
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -30,7 +30,7 @@ const hasCaptionAnchor=p=>Object.hasOwn(p,'legenda_ancora');
 function captionAnchorY(p,allowed){
   if(!hasCaptionAnchor(p))return null;
   const ok=(x,m)=>{if(!x)throw Error(p.id+': '+m)};
-  ok(allowed===true&&plan.perfil==='orientacao-neutra-nick-v1'&&plan.tipo==='prova','legenda ancorada aguarda QA');
+  ok(allowed===true&&(plan.perfil==='orientacao-neutra-nick-v1'||(ALLOW_LONG_CALIBRATION===true&&plan.perfil==='calibracao-tecnica-nick-60-v1'))&&plan.tipo==='prova','legenda ancorada aguarda QA');
   ok(['inferior','superior'].includes(p.legenda_ancora),'âncora de legenda inválida');
   ok(Object.keys(p).every(k=>['id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'].includes(k))&&p.fundo==='bosque'&&!sceneObject(p),'camada não registrada para legenda');
   ok(p.atores.length===1&&p.atores[0].id==='nick'&&Object.hasOwn(p.atores[0],'orientacao')&&Object.keys(p.atores[0]).every(k=>['id','orientacao','x','pose','expr','atuacao','escala','olhar','turn','gaze','opcoes'].includes(k)),'elenco não registrado para legenda');

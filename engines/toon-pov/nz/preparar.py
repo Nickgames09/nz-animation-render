@@ -17,19 +17,22 @@ ORIENTATION_PIN = '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2
 CAPTION_ANCHOR_PIN = 'e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b0599b0b2'
 CAMERA_MOTION_PIN = 'bea254ee63717fc8bb0e191ed839d092905233a3f0f2528f45f06fab57ed6ce6'
 CAMERA_FOLLOW_PIN = '8015e79e8335e2e60ffd137cca3671c839cd2de70ba82a8dda6fc0d79e3ee106'
+LONG_CALIBRATION_PROFILE = 'calibracao-tecnica-nick-60-v1'
+LONG_CALIBRATION_PIN = '7a07a26597e65b82024004ec5f4ae152275a7f1d293ff3d125b1eeb0ee8a9702'
 
 
-def orientation_authorized(plan, requested, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False):
+def orientation_authorized(plan, requested, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False, long_calibration_smoke=False):
+    require(type(long_calibration_smoke) is bool and (not long_calibration_smoke or (camera_follow_smoke is True and camera_motion_smoke is True and caption_anchor_smoke is True and requested is True)), 'Calibração longa exige prova técnica autorizada')
     require(type(camera_follow_smoke) is bool and (not camera_follow_smoke or (camera_motion_smoke is True and caption_anchor_smoke is True and requested is True)), 'Câmera seguindo ator exige prova técnica autorizada')
     require(type(camera_motion_smoke) is bool and (not camera_motion_smoke or (caption_anchor_smoke is True and requested is True)), 'Câmera em movimento exige prova técnica autorizada')
     require(type(caption_anchor_smoke) is bool and (not caption_anchor_smoke or requested is True), 'Legenda ancorada exige prova técnica autorizada')
     # The producer's JSON never enables rear rendering. Only this exact neutral test plus a trusted CLI flag.
     if not requested:
-        require(plan.get('perfil') != ORIENTATION_PROFILE, 'Perfil reservado para prova de orientação')
+        require(plan.get('perfil') not in (ORIENTATION_PROFILE,LONG_CALIBRATION_PROFILE), 'Perfil reservado para prova de orientação')
         return False
     require(requested is True, 'Prova de orientação exige autorização técnica explícita')
     canonical=json.dumps(plan,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
-    require(hashlib.sha256(canonical).hexdigest()==(CAMERA_FOLLOW_PIN if camera_follow_smoke else CAMERA_MOTION_PIN if camera_motion_smoke else CAPTION_ANCHOR_PIN if caption_anchor_smoke else ORIENTATION_PIN) and plan.get('perfil')==ORIENTATION_PROFILE,
+    require(hashlib.sha256(canonical).hexdigest()==(LONG_CALIBRATION_PIN if long_calibration_smoke else CAMERA_FOLLOW_PIN if camera_follow_smoke else CAMERA_MOTION_PIN if camera_motion_smoke else CAPTION_ANCHOR_PIN if caption_anchor_smoke else ORIENTATION_PIN) and plan.get('perfil')==(LONG_CALIBRATION_PROFILE if long_calibration_smoke else ORIENTATION_PROFILE),
             'Prova de orientação fora do pin aprovado')
     return True
 
@@ -103,11 +106,11 @@ def validate_rpg_ui(ui, dur, tag):
            and integer(ui['valor'],1,9999))
 
 
-def validate_caption_anchor(plan, p, allowed=False, motion_allowed=False, follow_allowed=False):
+def validate_caption_anchor(plan, p, allowed=False, motion_allowed=False, follow_allowed=False, long_allowed=False):
     if 'legenda_ancora' not in p:
         return
     tag=p['id']
-    require(allowed is True and plan.get('perfil')==ORIENTATION_PROFILE and plan.get('tipo')=='prova',tag+' legenda ancorada aguarda QA')
+    require(allowed is True and (plan.get('perfil')==ORIENTATION_PROFILE or (long_allowed is True and plan.get('perfil')==LONG_CALIBRATION_PROFILE)) and plan.get('tipo')=='prova',tag+' legenda ancorada aguarda QA')
     require(isinstance(p['legenda_ancora'],str) and p['legenda_ancora'] in ('inferior','superior'),tag+' âncora de legenda inválida')
     require(set(p)<={'id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'}
             and p['fundo']=='bosque' and p['acao'] not in ('sino_certo','selo_vibra'),tag+' camada não registrada para legenda')
@@ -125,8 +128,8 @@ def validate_caption_anchor(plan, p, allowed=False, motion_allowed=False, follow
             and (cam['forca']==0 or (motion_allowed is True and cam['plano']=='ws' and cam['forca']==.08)),tag+' câmera não registrada para legenda')
 
 
-def validate(plan, orientation_smoke=False, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False):
-    rear_allowed=orientation_authorized(plan,orientation_smoke,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke)
+def validate(plan, orientation_smoke=False, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False, long_calibration_smoke=False):
+    rear_allowed=orientation_authorized(plan,orientation_smoke,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke,long_calibration_smoke)
     require(plan['tipo'] in ('prova','episodio') and plan['motor'] == 'toon-pov', 'Adaptador Toon-POV de prova ou episódio em revisão')
     shots = plan['planos']
     if plan.get('perfil') == 'acao-curta-portao':
@@ -135,6 +138,11 @@ def validate(plan, orientation_smoke=False, caption_anchor_smoke=False, camera_m
                 all(p.get('fundo')=='portal' and len(p.get('atores',[]))==1 and p['atores'][0].get('id')=='nick' for p in shots) and
                 all(type(p.get('frames')) is int and 45<=p['frames']<=105 for p in shots) and
                 240<=sum(p['frames'] for p in shots)<=360, 'Prova mecânica exige as quatro fases contínuas, 8–12s, sem episódio')
+    elif long_calibration_smoke:
+        require(plan['tipo']=='prova' and len(shots)==18 and [p['frames'] for p in shots]==[105]*15+[75]*3
+                and all(len(p['atores'])==1 and p['atores'][0]['id']=='nick' and 'legenda_ancora' in p for p in shots)
+                and {p['atores'][0]['orientacao'] for p in shots}=={'frente','3-4-direita','3-4-esquerda','perfil-direita','perfil-esquerda','costas','costas-3-4-esquerda','costas-3-4-direita'},
+                'Calibração reservada exige 18 planos, oito vistas e 1800 quadros')
     elif rear_allowed:
         require(plan['tipo']=='prova' and [p['id'] for p in shots]==['frente_tres_quartos','perfil_direito','posterior_caminhada']
                 and all(p['frames']==75 and len(p['atores'])==1 and p['atores'][0]['id']=='nick' and not p.get('alavanca') for p in shots),
@@ -146,7 +154,7 @@ def validate(plan, orientation_smoke=False, caption_anchor_smoke=False, camera_m
     cast = read(HERE/'elenco.json')
     for p in shots:
         tag = p['id']
-        validate_caption_anchor(plan,p,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke)
+        validate_caption_anchor(plan,p,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke,long_calibration_smoke)
         require(re.fullmatch('[a-z][a-z0-9_]{0,40}',tag) and tag not in ids and
                 tag not in ('constructor', 'prototype'), 'ID de plano inválido')
         ids.add(tag)
@@ -192,7 +200,7 @@ def validate(plan, orientation_smoke=False, caption_anchor_smoke=False, camera_m
                 require(key in ('rosto','pose','virar','cabeca','olhar','postura','andar','correr'),tag+' movimento')
                 require(0 <= at < dur and (not opt or 0 < opt[0] <= dur-at+1e-6),tag+' gesto fora de tempo')
     frames=sum(p['frames'] for p in shots)
-    minimum, maximum = (1, 900) if plan['tipo'] == 'prova' else (1800, 3600)
+    minimum, maximum = (1800, 1800) if long_calibration_smoke else (1, 900) if plan['tipo'] == 'prova' else (1800, 3600)
     require(minimum <= frames <= maximum, 'Duração fora do limite de prova (até 30s) ou episódio (60–120s)')
     return frames
 
@@ -216,8 +224,8 @@ def compare(plan, previous):
     print('Comparação estrutural com',result['comparados'],'referências. Arte pendente.')
 
 
-def prepare(plan, dest, previous=(), orientation_smoke=False, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False):
-    frames = validate(plan,orientation_smoke,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke)
+def prepare(plan, dest, previous=(), orientation_smoke=False, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False, long_calibration_smoke=False):
+    frames = validate(plan,orientation_smoke,caption_anchor_smoke,camera_motion_smoke,camera_follow_smoke,long_calibration_smoke)
     compare(plan,list(previous))
     lines,offset = [],0
     for p in plan['planos']:
@@ -243,6 +251,9 @@ def prepare(plan, dest, previous=(), orientation_smoke=False, caption_anchor_smo
     if camera_follow_smoke:
         with (dest/'orientation-policy.mjs').open('a',encoding='utf8') as out:
             out.write('export const ALLOW_CAMERA_FOLLOW = true;\n')
+    if long_calibration_smoke:
+        with (dest/'orientation-policy.mjs').open('a',encoding='utf8') as out:
+            out.write('export const ALLOW_LONG_CALIBRATION = true;\n')
     piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)
     for name,obj in [('piece',piece), ('roteiro',plan), ('voice',dict(duration=frames/FPS,lines=lines,estimated=True))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False),encoding='utf8')
@@ -259,6 +270,7 @@ if __name__ == '__main__':
     ap.add_argument('--caption-anchor-smoke',action='store_true',help='Prova neutra pinada de legenda; nunca usar no inbox da Geo')
     ap.add_argument('--camera-motion-smoke',action='store_true',help='Prova neutra pinada de movimento de câmera; nunca usar no inbox da Geo')
     ap.add_argument('--camera-follow-smoke',action='store_true',help='Prova neutra pinada de câmera seguindo passo; nunca usar no inbox da Geo')
+    ap.add_argument('--long-calibration-smoke',action='store_true',help='Prova técnica neutra pinada de 60s; nunca usar no inbox da Geo')
     a=ap.parse_args()
     previous = historico(a.plano) if a.historico_publico else []
-    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior],orientation_smoke=a.orientation_smoke,caption_anchor_smoke=a.caption_anchor_smoke,camera_motion_smoke=a.camera_motion_smoke,camera_follow_smoke=a.camera_follow_smoke)
+    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior],orientation_smoke=a.orientation_smoke,caption_anchor_smoke=a.caption_anchor_smoke,camera_motion_smoke=a.camera_motion_smoke,camera_follow_smoke=a.camera_follow_smoke,long_calibration_smoke=a.long_calibration_smoke)
