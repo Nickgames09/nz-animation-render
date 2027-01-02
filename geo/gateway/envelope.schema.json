@@ -93,7 +93,8 @@
             "reel-skills-variety-captions",
             "reel-skills-low-poly-city",
             "reel-skills-data-3d",
-            "reel-skills-pixel-diorama"
+            "reel-skills-pixel-diorama",
+            "reel-skills-miniature-room"
           ]
         },
         "modo": {
@@ -2409,6 +2410,38 @@
               "enum": [
                 "quadrados",
                 "retangulos"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-miniature-room"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-miniatura"
+            },
+            "perfil": {
+              "enum": [
+                "prismas",
+                "cilindros"
               ]
             }
           }
@@ -4879,6 +4912,55 @@
                 "enum": [
                   "quadrados",
                   "retangulos"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-miniature-room"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-miniature-room"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-miniatura"
+              },
+              "perfil": {
+                "enum": [
+                  "prismas",
+                  "cilindros"
                 ]
               }
             }
