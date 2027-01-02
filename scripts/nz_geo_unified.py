@@ -160,6 +160,7 @@ def native_evidence(r):
             require(all(type(c.get(k)) is int and c[k]==v for k,v in (('frames',576),('reverse',576),('intersections',0),('stored',3))))
             require(type(c.get('moving')) is int and 300<=c['moving']<=575 and type(c.get('closure_frames')) is int and c['closure_frames']>0 and type(c.get('pair_checks')) is int and c['pair_checks']>0)
             require(all(type(c.get(k)) in (int,float) and math.isfinite(c[k]) and c[k]>.1 for k in ('min_bag_bridge','min_bag_tail')))
+            require(type(c.get('min_bag_opening')) in (int,float) and math.isfinite(c['min_bag_opening']) and c['min_bag_opening']>.5 and type(c.get('bag_opening_travel')) in (int,float) and math.isfinite(c['bag_opening_travel']) and c['bag_opening_travel']>50)
             require(c.get('stored_order')==profiles[c['perfil']] and type(c.get('max_step')) in (int,float) and math.isfinite(c['max_step']) and 0<=c['max_step']<=11)
             require(type(c.get('state_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',c['state_sha256']))
         selected=[c for c in cases if c['perfil']==r['parametros_normalizados']['perfil']]

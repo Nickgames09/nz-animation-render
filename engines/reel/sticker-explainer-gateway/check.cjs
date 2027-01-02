@@ -11,5 +11,12 @@ assert.equal(new Set(states.map(j)).size,576);// Closing hands transition into l
 const liftBridge=Array.from({length:31},(_,k)=>460+k),liftTail=Array.from({length:16},(_,k)=>560+k);
 for(const i of liftBridge.concat(liftTail))assert.ok(Math.abs(states[i].bagY-states[i-1].bagY)>.1,'Bag movement stalls at frame '+i);
 const minBagBridge=Math.min(...liftBridge.map(i=>Math.abs(states[i].bagY-states[i-1].bagY))),minBagTail=Math.min(...liftTail.map(i=>Math.abs(states[i].bagY-states[i-1].bagY)));
+// The measured V2 export freeze was 0.966667–1.6 s (frames 58–96).
+const opening=Array.from({length:39},(_,k)=>58+k);
+const minBagOpening=Math.min(...opening.map(i=>states[i].bagY-states[i-1].bagY));
+const bagOpeningTravel=states[96].bagY-states[58].bagY;
+assert.ok(minBagOpening>.5&&bagOpeningTravel>50,'Opening bag idle in measured freeze window');
+assert.ok(states[105].bagY===804,'Bag must settle before first prop insertion');
+for(let i=0;i<105;i++)for(let k=0;k<3;k++)assert.ok(states[i].bagY-155>states[i].items[k].y+half[k][1]*states[i].items[k].scale,'Bag overlaps a waiting prop '+i);
 const hash=crypto.createHash('sha256').update(states.map(j).join('\n')).digest('hex');
-console.log(j({frames:576,reverse:576,intersections:0,pair_checks:pairs,moving,max_step:max,stored:stored.length,stored_order:stored,closure_frames:closure,min_bag_bridge:minBagBridge,min_bag_tail:minBagTail,state_sha256:hash,seek_states:Array.from({length:10},(_,i)=>Math.round(575*i/9)).map(f=>({f,state:states[f]}))}));
+console.log(j({frames:576,reverse:576,intersections:0,pair_checks:pairs,moving,max_step:max,stored:stored.length,stored_order:stored,closure_frames:closure,min_bag_bridge:minBagBridge,min_bag_tail:minBagTail,min_bag_opening:minBagOpening,bag_opening_travel:bagOpeningTravel,state_sha256:hash,seek_states:Array.from({length:10},(_,i)=>Math.round(575*i/9)).map(f=>({f,state:states[f]}))}));

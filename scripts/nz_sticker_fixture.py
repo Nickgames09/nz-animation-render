@@ -87,6 +87,8 @@ def compile_source(src,helpers,piece):
  replace('166,535,225,600,280,655',f'{bend[0]},535,{bend[1]},600,{bend[2]},655')
  # Start the supported bag lift before the closure eases to a halt; finish the natural lift just after the last sample.
  replace('lift=ph(t,8.05,9.58)','lift=ph(t,7.55,9.68)')
+ # Give the preparation beat a real bag landing; the V2 full-frame gate measured 0.966667–1.6s freeze.
+ replace('bagY=804-20*settle-58*lift','bagY=804-70*(1-ph(t,.70,1.73))-20*settle-58*lift')
  replace('return {bagY,settle,lift,items:','return {bagY,settle,lift,frogRot:-.04+.04*Math.sin(t*1.8),cameraZoom:1+.02*ph(t,0,6.4)+.035*lift,items:')
  replace('z=1+.02*ph(t,0,6.4)+.035*p.lift','z=p.cameraZoom')
  replace('rot:-.04+.04*Math.sin(t*1.8)','rot:p.frogRot')
@@ -155,7 +157,7 @@ def check_kit(kit,archive,stage,receipt):
     _,ff=build({**x,'peca':p,'origem_sha256':digest(canonical(p))},src,helpers)
     for n in ('story.js','brief.json'):(t/n).write_bytes(ff[n])
     q=json.loads(subprocess.check_output(['node',str(ROOT/REL/'check.cjs'),str(t/'story.js'),str(t/'brief.json')],text=True,timeout=45))
-    require(q['frames']==576 and q['reverse']==576 and q['intersections']==0 and q['stored']==3 and q['moving']>=300 and q['max_step']<=11 and q['min_bag_bridge']>.1 and q['min_bag_tail']>.1)
+    require(q['frames']==576 and q['reverse']==576 and q['intersections']==0 and q['stored']==3 and q['moving']>=300 and q['max_step']<=11 and q['min_bag_bridge']>.1 and q['min_bag_tail']>.1 and q['min_bag_opening']>.5 and q['bag_opening_travel']>50)
     state.append({'perfil':perfil,**q})
  if kit:
   materialize_kit(kit,f['story.js'],f['brief.json'])
