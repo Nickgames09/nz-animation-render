@@ -93,7 +93,8 @@
             "reel-skills-variety-captions",
             "reel-skills-low-poly-city",
             "reel-skills-data-3d",
-            "reel-skills-pixel-diorama"
+            "reel-skills-pixel-diorama",
+            "reel-skills-billboard-2-5d"
           ]
         },
         "modo": {
@@ -2410,6 +2411,43 @@
                 "quadrados",
                 "retangulos"
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-billboard-2-5d"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "trilho"
+              ],
+              "properties": {
+                "trilho": {
+                  "enum": [
+                    "trilho-curto",
+                    "trilho-longo"
+                  ]
+                }
+              }
             }
           }
         }
@@ -4880,6 +4918,60 @@
                   "quadrados",
                   "retangulos"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-billboard-2-5d"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-billboard-2-5d"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "trilho"
+                ],
+                "properties": {
+                  "trilho": {
+                    "enum": [
+                      "trilho-curto",
+                      "trilho-longo"
+                    ]
+                  }
+                }
               }
             }
           }
