@@ -1,11 +1,13 @@
 """Cliente opcional da oficina. Usa o transporte de nz_geo_submit e o gateway da NZ.
 O envio explícito cria somente um JSON público. Sem voz, tokens novos ou publicação.
 """
-import argparse, json, os, re, subprocess, tempfile
+import argparse, base64, json, os, re, subprocess, tempfile
 from pathlib import Path
 from urllib.parse import urlencode
 
+from nz_geo_edicao import write_edit_kit
 from nz_geo_gateway import (INBOX, ROOT, NATIVE, PROPOSALS, REEL_DATA, canonical, digest, read,
+                            changed_request, decode,
                             history_gate, parse_history, resolve_request, normalize_proposal,
                             receipt, require)
 from nz_geo_mail import stage_mail
@@ -121,6 +123,52 @@ def prepare(obj, dest):
     return {'arquivo':str(path),'id':x['pedido']['id'],'enviado':False,'publicacao':False}
 
 
+def local_receipt(x, raw, commit):
+    req=x['pedido']
+    return {'id':req['id'],'motor':req['motor'],'operacao':x['operacao'],'repo':REPO,'branch':BRANCH,
+            'commit':commit,'request_sha256':digest(raw),'sha256_peca_canonica':digest(canonical(x['peca']))}
+
+
+def request_at(api, path, commit):
+    item=api.api('GET', 'contents/'+path+'?ref='+commit)
+    require(item.get('type')=='file' and item.get('path')==path and item.get('encoding')=='base64'
+            and 0 < item['size'] <= 272*1024, 'Pedido remoto ausente ou inválido')
+    raw=base64.b64decode(''.join(item['content'].splitlines()), validate=True)
+    require(len(raw)==item['size'], 'Pedido remoto incompleto')
+    return raw
+
+
+def recover(api, commit, recpath, *, root=ROOT):
+    """Recupera o comprovante de um envio existente, inclusive pelo site do GitHub."""
+    require(SHA.fullmatch(commit), 'Informe os 40 caracteres do commit')
+    dest=outside(recpath,root)
+    require(not dest.exists() and dest.parent.is_dir(), 'Escolha um arquivo novo para o recibo')
+    run=run_for(api,commit)
+    require(run and run['run_attempt']==1, 'Execução original da oficina não localizada')
+    info=api.api('GET','commits/'+commit)
+    require(info['sha']==commit and len(info['parents'])==1 and len(info['files'])==1,
+            'Esperado um commit simples com um pedido')
+    parent=info['parents'][0]['sha']
+    item=info['files'][0]
+    require(SHA.fullmatch(parent) and item['status']=='added', 'O envio deve adicionar um JSON')
+    path=changed_request('A\t'+item['filename'])
+    require(path==item['filename'], 'Caminho do pedido inválido')
+    raw=request_at(api,path,commit)
+    obj=read(raw)
+    previous=[]
+    if isinstance(obj,dict) and obj.get('schema')==3:
+        base=obj.get('base')
+        require(isinstance(base,str) and SLUG.fullmatch(base), 'ID de origem inválido')
+        # A peça é a que existia antes do envio, mesmo se a fila já avançou.
+        source=decode(request_at(api,INBOX+'/'+base+'.json',parent))
+        previous.append(source)
+    x=resolve_request(raw,previous)
+    require(x['pedido']['id']==Path(path).stem, 'ID diferente do nome do arquivo')
+    rec=local_receipt(x,raw,commit)
+    write_receipt(dest,rec)
+    return rec
+
+
 def submit(api, raw, recpath, *, root=ROOT, verify=checkout_ok):
     x=validate(raw,root)
     req=x['pedido']
@@ -134,8 +182,7 @@ def submit(api, raw, recpath, *, root=ROOT, verify=checkout_ok):
         {'path':file,'mode':'100644','type':'blob','content':raw.decode('utf-8')} ]})['sha']
     new=api.api('POST','git/commits',{'message':'NZ Geo: '+req['id'],'tree':tree,'parents':[old]})['sha']
     require(SHA.fullmatch(new),'Commit inválido')
-    rec={'id':req['id'],'motor':req['motor'],'operacao':x['operacao'],'repo':REPO,'branch':BRANCH,
-         'commit':new,'request_sha256':digest(raw),'sha256_peca_canonica':digest(canonical(x['peca']))}
+    rec=local_receipt(x,raw,new)
     write_receipt(path,rec)
     require(head(api)==old, 'A branch mudou. Consulte o recibo antes de continuar.')
     ans=api.api('PATCH','git/refs/'+REF,{'sha':new,'force':False})
@@ -146,7 +193,7 @@ def submit(api, raw, recpath, *, root=ROOT, verify=checkout_ok):
 def verify_bundle(rec, folder):
     receipt_file=folder/'receipt.json'
     require(receipt_file.is_file() and not receipt_file.is_symlink(), 'Recibo ausente')
-    r=json.loads(receipt_file.read_text())
+    r=read(checked_bytes(receipt_file))
     require(r.get('git_commit')==rec['commit'] and all(r.get(k)==rec[k] for k in
             ('id','motor','operacao','request_sha256','sha256_peca_canonica')), 'Recibo divergente')
     require(r.get('publicacao') is False and r.get('qa_artistico')=='PENDENTE','Status editorial divergente')
@@ -161,8 +208,19 @@ def verify_bundle(rec, folder):
             {'peca.json','montagem.json','parecer.json','guia.srt','legendas.json'},'Kit incompleto')
     for name,sha in files.items():
         verify(folder/'edicao'/name,sha)
-    require(digest(canonical(read((folder/'edicao/peca.json').read_bytes())))==rec['sha256_peca_canonica'],
+    piece=read(checked_bytes(folder/'edicao/peca.json'))
+    require(digest(canonical(piece))==rec['sha256_peca_canonica'],
             'Direção diferente da original')
+    # Um manifesto pode listar só parte das legendas ou um parecer de outra versão.
+    # Recriar a grade em área temporária mantém intactos os originais do download.
+    with tempfile.TemporaryDirectory() as tmp:
+        expected=r.copy()
+        write_edit_kit(tmp,{'peca':piece},expected)
+        require(files.keys()==expected['edicao'].keys(), 'Kit de edição incompleto')
+        for name in files:
+            require((folder/'edicao'/name).read_text(encoding='utf-8')==
+                    (Path(tmp)/'edicao'/name).read_text(encoding='utf-8'),
+                    'O kit não corresponde ao pedido e à montagem')
     movies={'toon-pov':['master.mp4','review.mp4'],
             'toonshorts-roundfolk':['NZ-palco.mp4','NZ-palco-celular.mp4'],
             'corpo-por-dentro':['NZ-corpo-prova.mp4','NZ-corpo-celular.mp4'],
@@ -183,9 +241,13 @@ def verify_bundle(rec, folder):
     return {'id':rec['id'],'estado':state,'videos':names,'edicao':str(folder/'edicao'),'publicacao':False}
 
 
-def track(api, rec, dest=None):
+def check_origin(rec):
     require(rec['repo']==REPO and rec['branch']==BRANCH and SHA.fullmatch(rec['commit']),
             'Origem do recibo inválida')
+
+
+def track(api, rec, dest=None):
+    check_origin(rec)
     run=run_for(api,rec['commit'])
     if not run:
         return {'estado':'aguardando_registro','repetir':False}
@@ -229,10 +291,13 @@ def main():
     send.add_argument('arquivo',type=Path)
     send.add_argument('--confirmar-publico',action='store_true')
     send.add_argument('--recibo')
-    for cmd in ('status','receber'):
+    recover_cli=subs.add_parser('recuperar',help='Refazer o recibo local pelo commit, sem reenviar')
+    recover_cli.add_argument('commit')
+    recover_cli.add_argument('--recibo',required=True)
+    for cmd in ('status','receber','conferir'):
         sub=subs.add_parser(cmd)
         sub.add_argument('recibo',type=Path)
-        if cmd=='receber':
+        if cmd in ('receber','conferir'):
             sub.add_argument('pasta')
     a=app.parse_args()
     if a.acao=='montar':
@@ -259,7 +324,15 @@ def main():
             return {'valido_localmente':True,'enviado':False,'id':x['pedido']['id']}
         require(a.recibo,'Recibo obrigatório no envio público')
         return submit(GitHub(),raw,a.recibo)
-    return track(GitHub(),read(checked_bytes(a.recibo)),getattr(a,'pasta',None))
+    if a.acao=='recuperar':
+        return recover(GitHub(),a.commit,a.recibo)
+    rec=read(checked_bytes(a.recibo))
+    if a.acao=='conferir':
+        check_origin(rec)
+        folder=outside(a.pasta,ROOT)
+        require(not any(p.is_symlink() for p in folder.rglob('*')),'Links não permitidos')
+        return verify_bundle(rec,folder)
+    return track(GitHub(),rec,getattr(a,'pasta',None))
 
 
 if __name__=='__main__':

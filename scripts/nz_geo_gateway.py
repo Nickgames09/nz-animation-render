@@ -9,7 +9,14 @@ import nz_timeline_rail_fixture as timeline
 import nz_versus_fixture as versus
 import nz_code_live_fixture as code_live
 import nz_kinetic_black_fixture as kinetic
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic}
+import nz_map_route_fixture as map_route
+import nz_logo_reveal_fixture as logo
+import nz_math_manim_fixture as math_manim
+import nz_shape_morph_fixture as morph
+import nz_stat_reveal_fixture as stat
+import nz_kinetic_quote_fixture as quote
+import nz_ascii_fixture as ascii_route
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -153,6 +160,13 @@ def history_gate(x,previous):
  for old in previous:
   q=old["pedido"];oldh=digest(canonical(old["peca"]))
   require(q["id"]!=r["id"],"ID já recebido")
+  if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
+   keys=("inicio_y","fim_y","rampa_frames")
+   require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
+  if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
+   require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
+  if q["motor"]==r["motor"]==logo.MOTOR and oldh!=h:
+   require((old["peca"]["forma"],old["peca"]["paleta"])!=(x["peca"]["forma"],x["peca"]["paleta"]),"Revisar originalidade: preset geométrico e paleta Logo já recebidos; mudar número não basta")
   if q["peca"]==r["peca"] or oldh==h:
    require(q["peca"]==r["peca"] and oldh==h,"Slug ou conteúdo já recebido com outra identidade")
    require(old.get("origem_sha256")==x.get("origem_sha256"),"Hash de origem declarado diverge do pedido anterior")
@@ -231,6 +245,11 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
+ for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art')):
+  if x["pedido"]["motor"]==mod.MOTOR:
+   return mod.stage(x,root/"engines/reel"/(slug+"-gateway")/"pinned",out)
+ if x["pedido"]["motor"]==logo.MOTOR:
+  return logo.stage(x,root/"engines/reel/logo-reveal-gateway/pinned",out)
  if x["pedido"]["motor"] in REEL_DATA:
   return REEL_DATA[x["pedido"]["motor"]].stage(x,root,out)
  rec=receipt(x);r=x["pedido"];m=r["motor"];op=x["operacao"]
