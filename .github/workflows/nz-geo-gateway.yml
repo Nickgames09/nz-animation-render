@@ -1,7 +1,7 @@
 name: NZ Geo | oficina de revisão
 on:
   push:
-    branches: [integration/nz-geo-oficina]
+    branches: [test/dot-nz-shape-morph-cumulative-office-proof-20270101]
     paths: [geo/gateway/inbox/*.json]
 permissions:
   contents: read
