@@ -1,8 +1,8 @@
 name: NZ generic Flat Space helper isolated neutral proof
 on:
   push:
-    branches: [test/dot-animation-flat-space-standalone-20270102]
-    paths: [geo/proofs/standalone/unit-animation-flat-space-20270102.json]
+    branches: [test/dot-animation-flat-space-standalone-v2-20270102]
+    paths: [geo/proofs/standalone/unit-animation-flat-space-v2-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -25,12 +25,12 @@ jobs:
       - name: Exact isolated request and preserved gates
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/test/dot-animation-flat-space-standalone-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-animation-flat-space-standalone-v2-20270102
           test "${GITHUB_RUN_ATTEMPT:-1}" = 1
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
-          P=geo/proofs/standalone/unit-animation-flat-space-20270102.json
+          P=geo/proofs/standalone/unit-animation-flat-space-v2-20270102.json
           test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$P")"
-          printf '%s  %s\n' 3b7933e5038616ad51fa5bf2a583c3eaed0469275e71f01a14c0297747188f4b "$P" | sha256sum -c -
+          printf '%s  %s\n' f3e45d19c2eea55618e3353b28216c1dae49f6d76a9c0ecc2222cbf0c958ecfe "$P" | sha256sum -c -
           test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
           test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
           test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83

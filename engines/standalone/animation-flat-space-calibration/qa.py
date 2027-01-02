@@ -9,12 +9,12 @@ def unique(raw):
  h=[l.rsplit(',',1)[-1].strip() for l in raw.decode().splitlines() if l and not l.startswith('#')]
  require(len(h)==len(set(h))==N and all(re.fullmatch('[a-f0-9]{32}',x) for x in h));return h
 def identity():
- branch='refs/heads/test/dot-animation-flat-space-standalone-20270102';request='geo/proofs/standalone/unit-animation-flat-space-20270102.json'
+ branch='refs/heads/test/dot-animation-flat-space-standalone-v2-20270102';request='geo/proofs/standalone/unit-animation-flat-space-v2-20270102.json'
  require(os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted' and os.environ.get('GITHUB_REPOSITORY')=='Nickgames09/nz-animation-render' and os.environ.get('GITHUB_REF')==branch and os.environ.get('GITHUB_RUN_ATTEMPT','1')=='1')
- root=Path('../../..');r=root/request;raw=r.read_bytes();require(not r.is_symlink() and sha(raw)=='3b7933e5038616ad51fa5bf2a583c3eaed0469275e71f01a14c0297747188f4b')
+ root=Path('../../..');r=root/request;raw=r.read_bytes();require(not r.is_symlink() and sha(raw)=='f3e45d19c2eea55618e3353b28216c1dae49f6d76a9c0ecc2222cbf0c958ecfe')
  head=run(['git','rev-parse','HEAD']).decode().strip();prev=run(['git','rev-parse','HEAD^']).decode().strip();require(head==os.environ.get('GITHUB_SHA') and prev==os.environ.get('PREVIOUS') and run(['git','diff','--name-status','--no-renames',prev,head]).decode().strip()=='A\t'+request)
- require(run(['git','rev-parse','HEAD:'+request]).decode().strip()=='6c0b27e41f9276e0253c53417d2be0259578e06a')
- q=json.loads(raw);require(q=={'schema':1,'id':'unit-animation-flat-space-20270102','style':'kurzgesagt','kind':'neutral-flat-body-calibration','frames':540,'fps':60,'publication':False})
+ require(run(['git','rev-parse','HEAD:'+request]).decode().strip()=='fc50dda8f3867367eef2ce272b9199b283f23cfd')
+ q=json.loads(raw);require(q=={'schema':1,'id':'unit-animation-flat-space-v2-20270102','style':'kurzgesagt','kind':'neutral-flat-body-calibration','frames':540,'fps':60,'publication':False})
  return head,sha(raw)
 def bind_sources():
  names=['native-helper.js','timeline.mjs','scene.html','scene.mjs','render.mjs','verify.py','qa.py','encode.sh','test.mjs','test_qa.py','package.json','package-lock.json','LICENSE-MIT.txt']
