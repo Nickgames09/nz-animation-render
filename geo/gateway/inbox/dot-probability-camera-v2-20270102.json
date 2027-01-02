@@ -1,0 +1,21 @@
+{
+  "destino": "github-public-review",
+  "operacao": "render",
+  "origem_sha256": "81e36496ee569bb3e6f4239fcc66381b5b685a19a984ffbeb50fe83c77c64623",
+  "peca": {
+    "fps": 60,
+    "motor": "reel-skills-probability-physics",
+    "parametros": {
+      "trajeto": "fluxo-a"
+    },
+    "tipo": "prova"
+  },
+  "pedido": {
+    "id": "dot-probability-camera-v2-20270102",
+    "modo": "prova",
+    "motor": "reel-skills-probability-physics",
+    "peca": "dot-probability-camera-v2",
+    "schema": 1
+  },
+  "schema": 2
+}
