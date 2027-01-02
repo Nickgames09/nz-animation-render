@@ -1,0 +1,54 @@
+name: NZ | isolated SVG.js HUD proof
+on:
+  push:
+    branches: [test/dot-nz-svgjs-hud-20270102]
+    paths: [tools/svgjs-hud-proof/RUN-ISOLATED-QA.txt]
+permissions:
+  contents: read
+jobs:
+  hud:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify official asset and test static contract
+        working-directory: tools/svgjs-hud-proof
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          python3 -B -m unittest test_vendor
+          node --test test-model.mjs test-view-source.mjs
+          node --check check-browser.cjs
+      - name: Existing pinned runtime only
+        working-directory: engines/reel/cyber-hud-gateway/pinned
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          echo '8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6  package.json' | sha256sum -c -
+          echo '1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f  package-lock.json' | sha256sum -c -
+          npm ci --ignore-scripts --no-audit --no-fund
+          command -v google-chrome
+          google-chrome --version
+      - name: Offline isolated DOM and pixel seek QA
+        working-directory: tools/svgjs-hud-proof
+        run: |
+          set -euo pipefail
+          mkdir -p qa
+          export CHROME="$(command -v google-chrome)"
+          export NODE_PATH="$GITHUB_WORKSPACE/engines/reel/cyber-hud-gateway/pinned/node_modules"
+          export QA_STILL="$PWD/qa/hud.png"
+          node check-browser.cjs | tee qa/receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-svgjs-hud-qa
+          path: tools/svgjs-hud-proof/qa/
+          if-no-files-found: ignore
+          retention-days: 7
