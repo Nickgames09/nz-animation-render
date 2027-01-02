@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-single-palette-v2-20270102",
+    "motor": "reel-skills-single-line-art",
+    "peca": "dot-wave3-single-palette-v2",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-single-line-art",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "traco-continuo",
+    "preset": "mar"
+  },
+  "origem_sha256": "769bd08dc4daf9920eac8b11a7c1a8d33fcca2d592c20867e20f8971f5da51f7"
+}
