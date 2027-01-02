@@ -1,8 +1,8 @@
 name: NZ Nick original Toon-POV isolated 60s technical calibration
 on:
   push:
-    branches: [test/dot-nick-long-calibration-v1-20270102]
-    paths: ['pipeline/qa/nick-orientation-integration/RUN-LONG-CALIBRATION.txt']
+    branches: [test/dot-nick-long-calibration-v2-20270102]
+    paths: ['pipeline/qa/nick-orientation-integration/RUN-LONG-CALIBRATION-V2.txt']
 permissions:
   contents: read
 jobs:
@@ -28,11 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
-          test "$GITHUB_REF" = refs/heads/test/dot-nick-long-calibration-v1-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-nick-long-calibration-v2-20270102
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
-          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$QA/RUN-LONG-CALIBRATION.txt")"
-          test "$(cat "$QA/RUN-LONG-CALIBRATION.txt")" = 'isolated neutral 60 second calibration only'
-          test "$(git rev-parse HEAD~2)" = c62ae7832036411995e45421947616977e81d091
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$QA/RUN-LONG-CALIBRATION-V2.txt")"
+          test "$(cat "$QA/RUN-LONG-CALIBRATION-V2.txt")" = 'isolated neutral 60 second calibration v2 only'
+          test "$(git rev-parse HEAD~2)" = 950467e586d1b2932e3f4369b76a1dcdbe67e735
           test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
           test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
           test "$(git hash-object "$NZ/direction.mjs")" = d8fffdafcbe648b38f8700cdb856d7ff6fffd172
@@ -44,7 +44,7 @@ jobs:
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
           echo '5f2596551c68f10b10ad02c5dfc655641aa8cee7d5877e22124d338bc4657bc4  engines/toon-pov/nz/story.js' | sha256sum -c -
-          echo '475ae6c8e57ba58719a7d6391b7bc91f14b4af7420c43ca1281dbb10f929d19d  engines/toon-pov/nz/preparar.py' | sha256sum -c -
+          echo '24e2dcf8ac858e90098a04e40a3366e821f5195903c8a06c241d8a529d5d3a6d  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
           echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
@@ -63,9 +63,9 @@ jobs:
           echo '28e812591ab7a3d8a8208d0016be73ea1f0e2a215435ea2f2591dc028d28b51d  pipeline/qa/nick-orientation-integration/camera-follow-smoke.json' | sha256sum -c -
           echo 'b3e26cf8eab918f1a7e38f71b338353e5fc40131e9d57a4215ae43599bd6dca0  pipeline/qa/nick-orientation-integration/test-camera-follow-compile.py' | sha256sum -c -
           python3 "$QA/test-camera-follow-compile.py" "$PWD"
-          echo '782cd4a16a7df65a7909871ec5664d9d6e7cd70ff2663d9d1ba2e6ebfe7db2d9  pipeline/qa/nick-orientation-integration/long-calibration-smoke.json' | sha256sum -c -
+          echo '918452b932cd4a53e96f5fce72ddb89573b7d865df8f4df1923b10b4fb860540  pipeline/qa/nick-orientation-integration/long-calibration-smoke.json' | sha256sum -c -
           echo '22b654991d3af96d88876cf0b5d1fcd0f7c2e3d017b43be6c666114d710b4df9  pipeline/qa/nick-orientation-integration/long-calibration-preflight.mjs' | sha256sum -c -
-          echo '5386a7c16560dc25ebb75f307740c1dd88623886e0ee3219b81ba1e75f8af4b6  pipeline/qa/nick-orientation-integration/long-calibration-qa.py' | sha256sum -c -
+          echo '60701eddc24543b61919df15c54cd65a8250c244334fd36f5dc5ffe47cefb53f  pipeline/qa/nick-orientation-integration/long-calibration-qa.py' | sha256sum -c -
           echo '57903752904650992cebd49e6876881b104a4a46350e17352df19d1f4502dcc9  pipeline/qa/nick-orientation-integration/test-long-calibration-compile.py' | sha256sum -c -
           python3 "$QA/test-long-calibration-compile.py"
       - name: Compile real legacy and reserved orientation pieces
@@ -166,7 +166,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-long-calibration-v1
+          name: nick-long-calibration-v2
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json

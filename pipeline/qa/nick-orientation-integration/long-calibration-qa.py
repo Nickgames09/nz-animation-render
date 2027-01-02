@@ -6,7 +6,7 @@ expected=1800
 expected_duration=expected/30
 if len(sys.argv)!=5 or sys.argv[4]!='--long-calibration-smoke':raise ValueError('trusted receipt mode invalid')
 PIN_NAME='LONG_CALIBRATION_PIN'
-EXPECTED_PIECE_PIN='7a07a26597e65b82024004ec5f4ae152275a7f1d293ff3d125b1eeb0ee8a9702'
+EXPECTED_PIECE_PIN='4a9a2a14c7349e93bac9fbdd35e9b9b3019748315f16bd91ec2090762c5f1150'
 receipt={'kind':'native_long_calibration_proof','approval':False,'publication':False,'audio':False,'visual_QA':'PENDING_ARTISTIC','native_fps':30,'expected_frames':expected,'duration':expected_duration,'checks':{},'failures':[]}
 receipt['source_piece_expected_sha256']=EXPECTED_PIECE_PIN
 receipt['source_compiler_pin_name']=PIN_NAME

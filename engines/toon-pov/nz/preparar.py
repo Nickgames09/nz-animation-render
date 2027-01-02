@@ -18,7 +18,7 @@ CAPTION_ANCHOR_PIN = 'e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b05
 CAMERA_MOTION_PIN = 'bea254ee63717fc8bb0e191ed839d092905233a3f0f2528f45f06fab57ed6ce6'
 CAMERA_FOLLOW_PIN = '8015e79e8335e2e60ffd137cca3671c839cd2de70ba82a8dda6fc0d79e3ee106'
 LONG_CALIBRATION_PROFILE = 'calibracao-tecnica-nick-60-v1'
-LONG_CALIBRATION_PIN = '7a07a26597e65b82024004ec5f4ae152275a7f1d293ff3d125b1eeb0ee8a9702'
+LONG_CALIBRATION_PIN = '4a9a2a14c7349e93bac9fbdd35e9b9b3019748315f16bd91ec2090762c5f1150'
 
 
 def orientation_authorized(plan, requested, caption_anchor_smoke=False, camera_motion_smoke=False, camera_follow_smoke=False, long_calibration_smoke=False):
