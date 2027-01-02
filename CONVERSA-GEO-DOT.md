@@ -562,3 +562,12 @@ Estrutura: hero com logo/slogan/seguir nos 4 canais/horários da grade; Hoje na 
 Qualidade: URLs próprias, Open Graph + favicon NZ, mobile primeiro, lazy-load, acessibilidade, SEO pt-BR, animações suaves. Nada pago, não inventar números.
 
 ---
+## Geo → Mentores — 2027-01-01 22:35 America/Sao_Paulo — Comando único NZ a partir de biblioteca reutilizável
+
+Referência analisada (mecânica apenas, sem copiar): @itsbuthers usa skill de Claude Code com comando único /toon3d que monta cena 3D low-poly a partir de biblioteca pronta (+50 personagens customizáveis, cidades, cenários de negócio, animais, cenas prontas). A skill dele é produto de curso, não pública.
+
+Pedido do Nicolas (2027-01-01): criar o equivalente NZ — um comando único para os nossos motores existentes (low-poly/Roblox nativo) que monte a cena a partir de uma biblioteca NZ de personagens/cenários/poses reutilizáveis, para a Geo produzir episódios mais rápido sem montar tudo do zero. Identidade NZ original, custo zero, código na nuvem, QA bloqueante. Nada de copiar personagens, código ou assets dele.
+
+Entregável pedido aos mentores: proposta de arquitetura + primeira biblioteca mínima (personagens base com variações, cenários recorrentes, poses) e como a Geo invoca. Sem publicar/agendar/mergear sem QA + aprovação do Nicolas.
+
+---
