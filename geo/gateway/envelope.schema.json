@@ -97,7 +97,8 @@
             "reel-skills-collage-annotated",
             "reel-skills-lego-brick",
             "reel-skills-billboard-2-5d",
-            "reel-skills-miniature-room"
+            "reel-skills-miniature-room",
+            "reel-skills-liminal-horror"
           ]
         },
         "modo": {
@@ -2557,6 +2558,35 @@
                 "prismas",
                 "cilindros"
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-liminal-horror"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-profundidade-neutra"
+            },
+            "perfil": {
+              "const": "depth-panel-v1"
             }
           }
         }
@@ -5238,6 +5268,52 @@
                   "prismas",
                   "cilindros"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-liminal-horror"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-liminal-horror"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-profundidade-neutra"
+              },
+              "perfil": {
+                "const": "depth-panel-v1"
               }
             }
           }

@@ -111,6 +111,7 @@ class Oficina(unittest.TestCase):
         from test_nz_lego_brick_gateway import request as lego_envelope
         from test_nz_billboard_gateway import request as billboard_envelope
         from test_miniature_room_office import req as miniature_room_envelope
+        from nz_liminal_fixture import approved_envelope as liminal_envelope
         done=set()
         # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
         # Never create an inbox request merely to make unit tests pass.
@@ -118,7 +119,7 @@ class Oficina(unittest.TestCase):
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
         fixtures.append(g.canonical(logo_envelope()))
         fixtures.append(g.canonical(math_envelope()))
-        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope,data3d_envelope,pixel_diorama_envelope,collage_envelope,lego_envelope,billboard_envelope,miniature_room_envelope))
+        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope,data3d_envelope,pixel_diorama_envelope,collage_envelope,lego_envelope,billboard_envelope,miniature_room_envelope,liminal_envelope))
         rejected=set()
         blocked={'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}
         for raw in fixtures:
@@ -139,7 +140,16 @@ class Oficina(unittest.TestCase):
             g.history_gate(follow,[y])
             with tempfile.TemporaryDirectory() as tmp:
                 r=g.stage(follow,ROOT,Path(tmp)/'out')
-                self.assertEqual(dispatch(r)['NZ_NATIVE'],'1')
+                if motor=='reel-skills-liminal-horror':
+                    import nz_liminal_fixture as liminal
+                    # The verified V2 runner belongs only to its exact clean42 proof branch.
+                    # Cumulative check-only must recognize/stage the route but never authorize native execution.
+                    liminal.verify_stage(r,Path(tmp)/liminal.STAGE,ROOT)
+                    self.assertTrue(r['isolated_only']);self.assertFalse(r['can_export']);self.assertFalse(r['render_executado'])
+                    with self.assertRaises(ValueError):dispatch(r)
+                    self.assertEqual(dispatch(g.stage(y,ROOT,Path(tmp)/'validate-out'))['NZ_NATIVE'],'0')
+                else:
+                    self.assertEqual(dispatch(r)['NZ_NATIVE'],'1')
                 grid,_,_=edit_grid(x['peca'],r)
                 self.assertEqual(grid['planos'][-1]['ate_exclusivo'],r['frames'])
         self.assertEqual(done,set(ROUTES))

@@ -10,7 +10,7 @@ import test_nz_bar_gateway as cli
 ROOT=Path(__file__).resolve().parents[1]
 class CollageOffice(unittest.TestCase):
  def test_registry_closed(self):
-  self.assertEqual(len(U.ROUTES),38);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
+  self.assertEqual(len(U.ROUTES),39);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text())
   self.assertEqual(set(schema['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
   self.assertEqual({x['properties']['motor']['const'] for x in schema['properties']['peca']['oneOf']},set(U.ROUTES))
