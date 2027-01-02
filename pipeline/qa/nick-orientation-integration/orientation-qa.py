@@ -24,9 +24,10 @@ def verify(name,w,h,bt709):
     if len(streams)!=1 or m['dimensions']!=[w,h] or len(pts)!=expected or len(hsh)!=expected or abs(m['duration']-7.5)>.002 or m['r_frame_rate']!='30/1' or m['avg_frame_rate']!='30/1' or abs(pts[0])>.000002 or any(abs(x-1/30)>.000002 for x in steps):fail(name+' decoded dimensions/cadence/duration/audio')
     if m['decoded_unique']!=expected:fail(name+' repeated decoded frames')
     if bt709 and m['color']!=['bt709','bt709','bt709','tv']:fail(name+' BT709 metadata')
-def freeze(path,crop=None):
+def freeze(path,crop=None,label='global'):
     prefix=(crop+',') if crop else ''
     proc=subprocess.run(['ffmpeg','-hide_banner','-i',str(path),'-vf',prefix+'freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10:pic_th=0.98','-an','-f','null','-'],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True)
+    (out/(label+'-freeze.log')).write_text(proc.stderr,encoding='utf8')
     if proc.returncode:fail('decode freeze gate error')
     return {'freeze_starts':len(re.findall(r'freeze_start:',proc.stderr)),'black_starts':len(re.findall(r'black_start:',proc.stderr))}
 try:
@@ -46,8 +47,10 @@ try:
     preview=out/'NZ-Nick-Orientacao-Integrada-30fps.mp4'
     roi='crop=560:1000:55:100'
     for name,crop in [('global',None),('subject_roi',roi)]:
-        m=freeze(preview,crop);receipt['checks'][name]=m
+        m=freeze(preview,crop,name);receipt['checks'][name]=m
         if m['freeze_starts'] or m['black_starts']:fail(name+' black/freeze')
+    receipt['diagnostic_source_global']=freeze(out/'source.mp4',None,'source-global')
+    receipt['diagnostic_master_global']=freeze(out/'master.mp4',None,'master-global')
     rh=hashes(preview,roi);receipt['checks']['subject_roi']['decoded_unique']=len(set(rh))
     if len(rh)!=expected or len(set(rh))!=expected:fail('subject ROI decoded repeated frames')
 except Exception as e:fail('QA error '+str(e)[:350])
