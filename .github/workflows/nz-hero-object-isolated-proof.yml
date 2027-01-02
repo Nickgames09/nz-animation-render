@@ -1,8 +1,8 @@
 name: NZ Hero Object isolated native instrument proof
 on:
   push:
-    branches: [test/dot-hero-object-native-v4-20270102]
-    paths: [geo/gateway/inbox/unit-hero-object-native-v4-20270102.json]
+    branches: [test/dot-hero-object-native-v5-20270102]
+    paths: [geo/gateway/inbox/unit-hero-object-native-v5-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       PREVIOUS: ${{ github.event.before }}
       PYTHONDONTWRITEBYTECODE: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      PROOF_PATH: geo/gateway/inbox/unit-hero-object-native-v4-20270102.json
+      PROOF_PATH: geo/gateway/inbox/unit-hero-object-native-v5-20270102.json
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,14 +27,14 @@ jobs:
       - name: Exact isolated request and closed route regressions
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/test/dot-hero-object-native-v4-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-hero-object-native-v5-20270102
           test "${GITHUB_RUN_ATTEMPT:-1}" = 1
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
           test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
           test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
           test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
           test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
-          printf '%s  %s\n' bc2f7ee014f986ba2aa9af324b74d90464578bba1fe611473d8d9f2b7ef47dca "$PROOF_PATH" | sha256sum -c -
+          printf '%s  %s\n' c18f309249f222f7b94ef33cbbb5b7cbfb69edace77dba9b966a4b145831ca6c "$PROOF_PATH" | sha256sum -c -
           PYTHONPATH=scripts python3 -m unittest test_nz_hero_object_gateway test_nz_bar_gateway test_data3d_office test_nz_geo_unified test_nz_rejected_office_routes test_audio_viz_office test_boil_line_integration test_chalkboard_office test_low_poly_city_office test_stickman_integration test_variety_captions_office test_pixel_diorama_office
           node --check engines/reel/hero-object-gateway/browser-check.mjs
           bash -n scripts/nz_hero_object_office_encode.sh
@@ -43,7 +43,7 @@ jobs:
           python3 - <<'PY'
           import json
           r=json.load(open('gateway-out/receipt.json'))
-          assert r['id']==r['peca']=='unit-hero-object-native-v4-20270102'
+          assert r['id']==r['peca']=='unit-hero-object-native-v5-20270102'
           assert r['operacao']=='render' and r['motor']=='reel-skills-hero-object-doc'
           assert r['parametros_normalizados']=={'ciclo':'avance-curto'}
           assert r['frames']==480 and r['fps']==60 and not r['publicacao']

@@ -29,7 +29,7 @@ class Hero(unittest.TestCase):
   with self.assertRaises(ValueError):D.native_evidence(r)
   r.update(kit_lock='PASS',kit_checkout=True,index_sha256='b'*64,runtime_brief_sha256='c'*64)
   cases=D.check_boundaries(D.originals(ROOT));bind={k:r[f] for k,f in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('timeline_sha256','timeline_sha256'),('helpers_sha256','helpers_sha256'),('warmup_sha256','warmup_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]}
-  r['check_nativo_estados']=dict(samples=480,boundary_cases=2,cases=cases,selected=cases[0],geometry=[dict(ciclo=x['ciclo'],poses=480,maxShaft=0,maxSupport=0,minGap=0,maxBounds=[60,340,670,941],contacts=x['contacts']) for x in cases],**bind)
+  r['check_nativo_estados']=dict(samples=480,boundary_cases=2,cases=cases,selected=cases[0],geometry=[dict(ciclo=x['ciclo'],poses=480,maxShaft=0,maxSupport=0,minGap=0,maxBounds=[60,340,670,941],bboxLag30Min=17000,bboxLag30Median=32000,contacts=x['contacts']) for x in cases],**bind)
   r['check_nativo_browser']=dict(samples=480,unique=480,seek_pass=16,native_1to1_rgba_seek_exact=16,scaled_roi_rgba_seek_exact=16,warmup_frames=16,projection_checks=480,contacts=21,firstMark=220,minGap=0,minShaft=.3,maxShaftGap=0,maxSupportGap=0,geometry_changed=479,max_static_frames=0,state_sha256=cases[0]['state_sha256'],source_frame_list_sha256='d'*64,projection_sha256='e'*64,**bind)
   D.native_evidence(r)
   for k,v in [('unique',479),('seek_pass',8),('contacts',20),('firstMark',219),('maxSupportGap',.001),('warmup_frames',True),('state_sha256','0'*64)]:
@@ -96,7 +96,7 @@ class FinalProof(unittest.TestCase):
    x=request(op='render');x['pedido'].update(id=Q.PROOF_ID,peca=Q.PROOF_ID);p=root/'geo/gateway/inbox'/f'{Q.PROOF_ID}.json';p.parent.mkdir(parents=True);p.write_bytes(G.canonical(x))
    r,_=D.build(x,D.originals(ROOT));head='a'*40;r.update(git_commit=head,request_sha256=Q.RAW_SHA,kit_lock='PASS',kit_checkout=True,index_sha256='b'*64,runtime_brief_sha256='c'*64,estado='state_checked')
    cases=D.check_boundaries(D.originals(ROOT));bind={k:r[f] for k,f in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('timeline_sha256','timeline_sha256'),('helpers_sha256','helpers_sha256'),('warmup_sha256','warmup_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]}
-   r['check_nativo_estados']=dict(samples=480,boundary_cases=2,cases=cases,selected=cases[0],geometry=[dict(ciclo=q['ciclo'],poses=480,maxShaft=0,maxSupport=0,minGap=0,maxBounds=[60,340,670,941],contacts=q['contacts']) for q in cases],**bind)
+   r['check_nativo_estados']=dict(samples=480,boundary_cases=2,cases=cases,selected=cases[0],geometry=[dict(ciclo=q['ciclo'],poses=480,maxShaft=0,maxSupport=0,minGap=0,maxBounds=[60,340,670,941],bboxLag30Min=17000,bboxLag30Median=32000,contacts=q['contacts']) for q in cases],**bind)
    hs=[]
    for i in range(480):
     p=src/f'f{i:04d}.jpg';p.write_bytes(str(i).encode());hs.append(Q.sha(p.read_bytes()))
@@ -141,4 +141,7 @@ class PinnedHeroRegression(unittest.TestCase):
    q=D.check_kit(None,archive,o.parent/'hero-object-stage',rp);rr=json.loads(rp.read_bytes())
    self.assertEqual(rr['estado'],'state_checked');self.assertEqual(rr['kit_lock'],'PASS');self.assertFalse(rr['kit_checkout'])
    self.assertEqual([g['contacts'] for g in q['geometry']],[21,25])
+   self.assertTrue(all(g['bboxLag30Min']>=15000 for g in q['geometry']))
+   bad=copy.deepcopy(q['geometry']);bad[0]['bboxLag30Min']=5807
+   with self.assertRaises(ValueError):D.geometry_gate(bad,q['cases'])
 if __name__=='__main__':unittest.main()

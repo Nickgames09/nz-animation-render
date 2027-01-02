@@ -8,7 +8,7 @@ HELPERS_SHA='6fd9cc888ef492d918f1b2b4ad45b730f7078e847decbe5c5406bf612ee11219'
 LOCK={k:v for k,v in BAR_LOCK.items() if not k.startswith('styles/')}
 LOCK.update({STYLE+'story.js':UPSTREAM_SHA,STYLE+'SKILL.md':'5078f9c94291ffd72a0d6f535fcb95b3754a3069a176d0acb5407bb45569d54a','kit/story-3d.js':'e70049d840bf8e20c7ea8ad068512bc236e48546922b48de5d45665eed255577','kit/vendor/three.min.js':'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa'})
 PRESETS=('avance-curto','recuo-longo')
-SRC_HASHES={'LICENSE-MIT.txt': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'check.cjs': 'ff03e5f51045f752346abcce5850b304ff6cbdd2354702ec374cbe65d84919a0', 'geometry.cjs': '7df9d0a14f46adc527d5fd6bab84bdc7f98cf231094228633024dffa293d8e99', 'helpers.js': '6fd9cc888ef492d918f1b2b4ad45b730f7078e847decbe5c5406bf612ee11219', 'scene.js': 'ad93bf049567f02a45ddf7a082b74ed30f6e2bc315f115c5c180667cff2b9930', 'timeline.cjs': '13e4c434af449eb93a109c40aec7de64b49f1d6dd005fdefe1e9d2060ca88ba1', 'warmup.js': 'f2fdebf091f9231b1b0e9ffedddc4960dac3e5258a2322cf88b2e3de1699816f'}
+SRC_HASHES={'LICENSE-MIT.txt': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'check.cjs': 'ff03e5f51045f752346abcce5850b304ff6cbdd2354702ec374cbe65d84919a0', 'geometry.cjs': 'a65747691fbf1153c87e8d516295980b3dc5d0825777b72dfef66d562d6b5135', 'helpers.js': '6fd9cc888ef492d918f1b2b4ad45b730f7078e847decbe5c5406bf612ee11219', 'scene.js': 'ad93bf049567f02a45ddf7a082b74ed30f6e2bc315f115c5c180667cff2b9930', 'timeline.cjs': 'fad18f175c78eb007e1d0f26346d0a515569b29634c074df125b315cc40f3c96', 'warmup.js': 'f2fdebf091f9231b1b0e9ffedddc4960dac3e5258a2322cf88b2e3de1699816f'}
 def decode(raw,stem=None):
  require(type(raw) is bytes and 1<=len(raw)<=8192)
  x=json.loads(raw,object_pairs_hook=unique,parse_constant=const);fields(x,('schema','destino','operacao','pedido','peca','origem_sha256'))
@@ -164,8 +164,9 @@ def geometry_gate(geom,cases):
  require(type(geom) is list and len(geom)==2 and {q['ciclo'] for q in geom}==set(PRESETS))
  for q in geom:
   require(type(q.get('poses')) is int and q['poses']==480 and type(q.get('contacts')) is int and q['contacts']==next(c['contacts'] for c in cases if c['ciclo']==q['ciclo']))
-  for k in ('maxShaft','maxSupport','minGap'):require(type(q[k]) in (int,float) and math.isfinite(q[k]))
+  for k in ('maxShaft','maxSupport','minGap','bboxLag30Min','bboxLag30Median'):require(type(q[k]) in (int,float) and math.isfinite(q[k]))
   require(0<=q['maxShaft']<1e-6 and 0<=q['maxSupport']<1e-6 and q['minGap']>=-1e-6)
+  require(q['bboxLag30Min']>=15000 and q['bboxLag30Median']>=q['bboxLag30Min'])
   bounds=q['maxBounds'];require(type(bounds) is list and len(bounds)==4 and all(type(v) in (int,float) and math.isfinite(v) for v in bounds) and 18<=bounds[0]<bounds[2]<=702 and 210<=bounds[1]<bounds[3]<=1000)
 def native_evidence(r):
  import math
