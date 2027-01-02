@@ -14,16 +14,18 @@ ROOT = HERE.parents[2]
 FPS = 30
 ORIENTATION_PROFILE = 'orientacao-neutra-nick-v1'
 ORIENTATION_PIN = '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
+CAPTION_ANCHOR_PIN = 'e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b0599b0b2'
 
 
-def orientation_authorized(plan, requested):
+def orientation_authorized(plan, requested, caption_anchor_smoke=False):
+    require(type(caption_anchor_smoke) is bool and (not caption_anchor_smoke or requested is True), 'Legenda ancorada exige prova técnica autorizada')
     # The producer's JSON never enables rear rendering. Only this exact neutral test plus a trusted CLI flag.
     if not requested:
         require(plan.get('perfil') != ORIENTATION_PROFILE, 'Perfil reservado para prova de orientação')
         return False
     require(requested is True, 'Prova de orientação exige autorização técnica explícita')
     canonical=json.dumps(plan,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
-    require(hashlib.sha256(canonical).hexdigest()==ORIENTATION_PIN and plan.get('perfil')==ORIENTATION_PROFILE,
+    require(hashlib.sha256(canonical).hexdigest()==(CAPTION_ANCHOR_PIN if caption_anchor_smoke else ORIENTATION_PIN) and plan.get('perfil')==ORIENTATION_PROFILE,
             'Prova de orientação fora do pin aprovado')
     return True
 
@@ -97,8 +99,24 @@ def validate_rpg_ui(ui, dur, tag):
            and integer(ui['valor'],1,9999))
 
 
-def validate(plan, orientation_smoke=False):
-    rear_allowed=orientation_authorized(plan,orientation_smoke)
+def validate_caption_anchor(plan, p, allowed=False):
+    if 'legenda_ancora' not in p:
+        return
+    tag=p['id']
+    require(allowed is True and plan.get('perfil')==ORIENTATION_PROFILE and plan.get('tipo')=='prova',tag+' legenda ancorada aguarda QA')
+    require(isinstance(p['legenda_ancora'],str) and p['legenda_ancora'] in ('inferior','superior'),tag+' âncora de legenda inválida')
+    require(set(p)<={'id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'}
+            and p['fundo']=='bosque' and p['acao'] not in ('sino_certo','selo_vibra'),tag+' camada não registrada para legenda')
+    require(len(p['atores'])==1 and p['atores'][0]['id']=='nick'
+            and set(p['atores'][0])<={'id','orientacao','x','pose','expr','atuacao','escala','olhar','turn','gaze','opcoes'}
+            and 'orientacao' in p['atores'][0],tag+' elenco não registrado para legenda')
+    cam=p['camera']
+    require(set(cam)<={'plano','move','forca','fill'} and cam['plano'] in ('ws','ms','fs')
+            and cam['move']=='in' and type(cam.get('forca')) in (int,float) and cam['forca']==0,tag+' câmera não registrada para legenda')
+
+
+def validate(plan, orientation_smoke=False, caption_anchor_smoke=False):
+    rear_allowed=orientation_authorized(plan,orientation_smoke,caption_anchor_smoke)
     require(plan['tipo'] in ('prova','episodio') and plan['motor'] == 'toon-pov', 'Adaptador Toon-POV de prova ou episódio em revisão')
     shots = plan['planos']
     if plan.get('perfil') == 'acao-curta-portao':
@@ -118,6 +136,7 @@ def validate(plan, orientation_smoke=False):
     cast = read(HERE/'elenco.json')
     for p in shots:
         tag = p['id']
+        validate_caption_anchor(plan,p,caption_anchor_smoke)
         require(re.fullmatch('[a-z][a-z0-9_]{0,40}',tag) and tag not in ids and
                 tag not in ('constructor', 'prototype'), 'ID de plano inválido')
         ids.add(tag)
@@ -187,8 +206,8 @@ def compare(plan, previous):
     print('Comparação estrutural com',result['comparados'],'referências. Arte pendente.')
 
 
-def prepare(plan, dest, previous=(), orientation_smoke=False):
-    frames = validate(plan,orientation_smoke)
+def prepare(plan, dest, previous=(), orientation_smoke=False, caption_anchor_smoke=False):
+    frames = validate(plan,orientation_smoke,caption_anchor_smoke)
     compare(plan,list(previous))
     lines,offset = [],0
     for p in plan['planos']:
@@ -205,6 +224,9 @@ def prepare(plan, dest, previous=(), orientation_smoke=False):
         shutil.copyfile(HERE/f,dest/f)
     shutil.copyfile(ROOT/'engines/shared/nz-motion.mjs',dest/'nz-motion.mjs')
     (dest/'orientation-policy.mjs').write_text('export const ALLOW_REAR = '+('true' if orientation_smoke else 'false')+';\n',encoding='utf8')
+    if caption_anchor_smoke:
+        with (dest/'orientation-policy.mjs').open('a',encoding='utf8') as out:
+            out.write('export const ALLOW_CAPTION_ANCHOR = true;\n')
     piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)
     for name,obj in [('piece',piece), ('roteiro',plan), ('voice',dict(duration=frames/FPS,lines=lines,estimated=True))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False),encoding='utf8')
@@ -218,6 +240,7 @@ if __name__ == '__main__':
     ap.add_argument('--anterior',type=Path,action='append',default=[])
     ap.add_argument('--historico-publico',action='store_true')
     ap.add_argument('--orientation-smoke',action='store_true',help='Prova neutra pinada; nunca usar no inbox da Geo')
+    ap.add_argument('--caption-anchor-smoke',action='store_true',help='Prova neutra pinada de legenda; nunca usar no inbox da Geo')
     a=ap.parse_args()
     previous = historico(a.plano) if a.historico_publico else []
-    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior],orientation_smoke=a.orientation_smoke)
+    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior],orientation_smoke=a.orientation_smoke,caption_anchor_smoke=a.caption_anchor_smoke)

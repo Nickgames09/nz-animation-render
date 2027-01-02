@@ -3,7 +3,8 @@ import {stage,props,effect} from './arte.js';
 import {drawRpgUI} from './rpg-ui.mjs';
 import {leverBody,leverCamera,drawLeverHud,nickAnchorLayout} from './lever.mjs';
 import {orientationOptions} from './orientation.mjs';
-import {ALLOW_REAR} from './orientation-policy.mjs';
+import * as orientationPolicy from './orientation-policy.mjs';
+const {ALLOW_REAR,ALLOW_CAPTION_ANCHOR=false}=orientationPolicy;
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -23,6 +24,47 @@ function textLine(c,words,y,size,highlight,center=W*.47){
     x+=gap+widths[i]
   });
   c.restore()
+}
+// Optional trusted proof only. No arbitrary positions, no silent fallback.
+const hasCaptionAnchor=p=>Object.hasOwn(p,'legenda_ancora');
+function captionAnchorY(p,allowed){
+  if(!hasCaptionAnchor(p))return null;
+  const ok=(x,m)=>{if(!x)throw Error(p.id+': '+m)};
+  ok(allowed===true&&plan.perfil==='orientacao-neutra-nick-v1'&&plan.tipo==='prova','legenda ancorada aguarda QA');
+  ok(['inferior','superior'].includes(p.legenda_ancora),'âncora de legenda inválida');
+  ok(Object.keys(p).every(k=>['id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'].includes(k))&&p.fundo==='bosque'&&!sceneObject(p),'camada não registrada para legenda');
+  ok(p.atores.length===1&&p.atores[0].id==='nick'&&Object.hasOwn(p.atores[0],'orientacao')&&Object.keys(p.atores[0]).every(k=>['id','orientacao','x','pose','expr','atuacao','escala','olhar','turn','gaze','opcoes'].includes(k)),'elenco não registrado para legenda');
+  ok(Object.keys(p.camera).every(k=>['plano','move','forca','fill'].includes(k))&&['ws','ms','fs'].includes(p.camera.plano)&&p.camera.move==='in'&&p.camera.forca===0,'câmera não registrada para legenda');
+  return H*(p.legenda_ancora==='superior'?.105:.763);
+}
+function captionInkRect(c,words,y){
+  c.font='74px ToonHead';c.textBaseline='middle';c.textAlign='left';c.direction='ltr';
+  const metrics=words.map(s=>c.measureText(s)),keys=['width','actualBoundingBoxLeft','actualBoundingBoxRight','actualBoundingBoxAscent','actualBoundingBoxDescent'];
+  if(!metrics.every(m=>keys.every(k=>Number.isFinite(m[k]))&&m.width>0&&m.actualBoundingBoxRight+m.actualBoundingBoxLeft>0&&m.actualBoundingBoxAscent+m.actualBoundingBoxDescent>0))throw Error('Métrica real ToonHead ausente');
+  const gap=74*.25,w=metrics.reduce((sum,m)=>sum+m.width,0)+gap*(metrics.length-1),fit=Math.min(1,W*.775/w);
+  if(74*fit<56)throw Error('Dividir legenda: '+words.join(' '));
+  let x=-w/2,loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
+  for(const m of metrics){loX=Math.min(loX,x-m.actualBoundingBoxLeft);hiX=Math.max(hiX,x+m.actualBoundingBoxRight);loY=Math.min(loY,-m.actualBoundingBoxAscent);hiY=Math.max(hiY,m.actualBoundingBoxDescent);x+=m.width+gap}
+  const pad=5*fit+2,center=W*.47;
+  return [center+fit*loX-pad,y+fit*loY-pad,center+fit*hiX+pad,y+fit*hiY+pad];
+}
+function captionClearance(a,b){return Math.max(b[0]-a[2],a[0]-b[2],b[1]-a[3],a[1]-b[3])}
+function captionAnchorPreflight(S,p,actor,y){
+  if(y===null)return;
+  if(W!==1080||H!==1920||!Number.isInteger(p.frames)||p.frames<=0||Math.abs(S.dur-p.frames/30)>1e-6||!actor.isActor||actor.pov||typeof S.bounds!=='function')throw Error(p.id+': medição nativa indisponível');
+  if(!Array.from(document.fonts).some(f=>f.family==='ToonHead'&&f.status==='loaded'))throw Error(p.id+': fonte ToonHead não carregada');
+  const c=document.createElement('canvas').getContext('2d');
+  if(!c)throw Error(p.id+': Canvas de métrica indisponível');
+  const cap=captionInkRect(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),y);
+  if(cap[0]<W*.06||cap[2]>W*(cap[3]>H*.45?.86:.94)||cap[1]<H*.08||cap[3]>H*.8)throw Error(p.id+': legenda fora da área segura');
+  for(let n=0;n<p.frames;n++){
+    const t=n/30,cam=S.cam.get(t),b=S.bounds(actor,t);
+    if(!cam||![cam.x,cam.y,cam.h,cam.rot??0].every(Number.isFinite)||cam.h<=0||cam.rot||!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error(p.id+': geometria nativa inválida no quadro '+n);
+    // Native raster bounds are measured in a 384px scratch surface; protect a further 10 screen px.
+    const box=[(b[0]-cam.x)*H/cam.h+W/2-10,(b[1]-cam.y)*H/cam.h+H/2-10,(b[2]-cam.x)*H/cam.h+W/2+10,(b[3]-cam.y)*H/cam.h+H/2+10];
+    const hb=actor.headBox(t),tag=nickAnchorLayout({...hb,x0:hb.x0-3,x1:hb.x1+3,y0:hb.y0-3,y1:hb.y1+3},cam,W,H),r=[tag.x-2,tag.y-2,tag.x+tag.w+2,tag.y+tag.h+2];
+    if(!r.every(Number.isFinite)||Math.min(captionClearance(cap,box),captionClearance(cap,r))<30)throw Error(p.id+': legenda sem 30px livres no quadro '+n);
+  }
 }
 function ator(S,item,leverPhase=false,p={}){
   const lever=!!leverPhase;
@@ -77,6 +119,7 @@ function ator(S,item,leverPhase=false,p={}){
 }
 for(const p of plan.planos){
   scenes[p.id]=S=>{
+    const anchorY=captionAnchorY(p,ALLOW_CAPTION_ANCHOR);
     S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca);
     const staged=blocking(p.atores,p.acao);
     const people=staged.map(a=>ator(S,a,p.alavanca||false,p));
@@ -106,6 +149,7 @@ for(const p of plan.planos){
     } else S.cam.frame(subject,framing(p.camera,people.length));
     if(p.tremor)S.cam.shake(p.tremor);
     effect(S,p);S.captions({hide:true});
+    if(anchorY!==null){S.cam.get(0);core.setLook(S.lookName,S.lookOver);try{captionAnchorPreflight(S,p,people[0],anchorY)}finally{core.setLook('day')}}
     S.layer(3,(c,t)=>{
       if(p.alavanca)drawLeverHud(c,t,S.dur,p.alavanca,W,H,people[0],leverCamera(p.alavanca,t,S.dur));
       else if(staged.length===1&&staged[0].id==='nick'&&Object.hasOwn(staged[0],'orientacao')){
@@ -143,7 +187,7 @@ for(const p of plan.planos){
       }else if(p.texto && t>=(p.entrada??0) && t<(p.saida??S.dur)){
         // MS profile fills the lower frame; place this reserved proof caption
         // in its measured clean upper region, keeping the existing type and stroke.
-        const captionY=ALLOW_REAR&&plan.perfil==='orientacao-neutra-nick-v1'&&p.id==='perfil_direito'&&p.camera.plano==='ms'?H*.105:H*.763;
+        const captionY=anchorY??(ALLOW_REAR&&plan.perfil==='orientacao-neutra-nick-v1'&&p.id==='perfil_direito'&&p.camera.plano==='ms'?H*.105:H*.763);
         textLine(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),captionY,74,p.destaque)
       }
     },{screen:true,post:true})

@@ -3,9 +3,13 @@
 import ast,hashlib,json,pathlib,re,subprocess,sys
 out=pathlib.Path(sys.argv[1])
 expected=225
-EXPECTED_PIECE_PIN='3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
+if len(sys.argv) not in (4,5) or (len(sys.argv)==5 and sys.argv[4]!='--caption-anchor-smoke'):raise ValueError('trusted receipt mode invalid')
+CAPTION_ANCHOR_MODE=len(sys.argv)==5
+PIN_NAME='CAPTION_ANCHOR_PIN' if CAPTION_ANCHOR_MODE else 'ORIENTATION_PIN'
+EXPECTED_PIECE_PIN='e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b0599b0b2' if CAPTION_ANCHOR_MODE else '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
 receipt={'kind':'native_orientation_compiler_proof','approval':False,'publication':False,'audio':False,'visual_QA':'PENDING_ARTISTIC','native_fps':30,'expected_frames':expected,'duration':7.5,'checks':{},'failures':[]}
 receipt['source_piece_expected_sha256']=EXPECTED_PIECE_PIN
+if CAPTION_ANCHOR_MODE:receipt['source_compiler_pin_name']=PIN_NAME
 receipt['source_piece_canonical_sha256']=None
 receipt['source_piece_file_sha256']=None
 receipt['source_camera_modes']=None
@@ -21,11 +25,14 @@ def verify_piece(plan_path,compiler_path):
     src=compiler_path.read_bytes()
     receipt['source_compiler_file_sha256']=hashlib.sha256(src).hexdigest()
     tree=ast.parse(src.decode('utf8'))
-    pins=[n.value.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='ORIENTATION_PIN' for t in n.targets) and isinstance(n.value,ast.Constant) and isinstance(n.value.value,str)]
+    pins=[n.value.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==PIN_NAME for t in n.targets) and isinstance(n.value,ast.Constant) and isinstance(n.value.value,str)]
     if len(pins)!=1 or not re.fullmatch('[0-9a-f]{64}',pins[0]):raise ValueError('trusted compiler orientation pin missing or ambiguous')
     receipt['source_compiler_pin_sha256']=pins[0]
     if pins[0]!=EXPECTED_PIECE_PIN or actual!=pins[0]:
-        raise ValueError('prepared roteiro.json / compiler ORIENTATION_PIN / independent QA pin mismatch')
+        raise ValueError('prepared roteiro.json / compiler '+PIN_NAME+' / independent QA pin mismatch')
+    if CAPTION_ANCHOR_MODE:
+        receipt['source_caption_anchors']=[p['legenda_ancora'] for p in plan['planos']]
+        if receipt['source_caption_anchors']!=['inferior','superior','inferior']:raise ValueError('caption anchor proof modes mismatch')
     receipt['source_camera_modes']=[{'id':p['id'],'plano':p['camera']['plano'],'move':p['camera']['move'],'forca':p['camera']['forca'],'fill':p['camera']['fill']} for p in plan['planos']]
 def call(args):
     return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT)
