@@ -1,8 +1,8 @@
-name: NZ Cena | neutral native props proof
+name: NZ Cena | neutral props diagnostic
 on:
   push:
-    branches: ['test/dot-nz-cena-props-proof-20270102']
-    paths: ['tools/nz-cena-props-proof/RUN-NEUTRAL-PROOF.txt']
+    branches: ['test/dot-nz-cena-props-diagnostic-20270102']
+    paths: ['tools/nz-cena-props-proof/RUN-NEUTRAL-DIAGNOSTIC.txt']
 permissions:
   contents: read
 jobs:
@@ -13,10 +13,10 @@ jobs:
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Existing original pinned runtime only
@@ -49,12 +49,20 @@ jobs:
           export NZ_TEMPLATE="$RUNNER_TEMP/nz-props-template.html"
           export NZ_PROOF_WORK="$RUNNER_TEMP/nz-props-work"
           export NZ_PROOF_REVIEW="$GITHUB_WORKSPACE/props-review"
+          export NZ_PROOF_FAILURE="$GITHUB_WORKSPACE/props-diagnostics"
           export CHROME="$(command -v google-chrome)"
           bash tools/nz-cena-props-proof/run-proof.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
           name: nz-cena-props-review
           path: props-review/
           if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-cena-props-failure-diagnostic
+          path: props-diagnostics/
+          if-no-files-found: warn
           retention-days: 3
