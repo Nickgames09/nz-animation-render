@@ -1,0 +1,1 @@
+function bezel(g){const p=new Path2D();p.rect(0,0,720,1280);p.moveTo(26,40);p.quadraticCurveTo(360,-6,694,40);p.quadraticCurveTo(734,640,694,1240);p.quadraticCurveTo(360,1286,26,1240);p.quadraticCurveTo(-14,640,26,40);g.fillStyle='#000';g.fill(p,'evenodd');};

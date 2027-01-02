@@ -1,0 +1,1 @@
+const phosphorAfter=(g,k)=>{RS.bloom(g,.26,12,{bright:1.25,contrast:1.15});RS.scan(g,.16,4);const y=(k.t*190)%1500-200,l=g.createLinearGradient(0,y,0,y+200);l.addColorStop(0,'rgba(120,255,160,0)');l.addColorStop(.8,'rgba(120,255,160,.085)');l.addColorStop(1,'rgba(120,255,160,0)');g.fillStyle=l;g.fillRect(0,y,720,200);RS.vignette(g,.28,'0,4,1');};
