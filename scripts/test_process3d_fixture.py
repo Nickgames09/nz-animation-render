@@ -1,5 +1,5 @@
 """Source-only local gates; no Chrome, network, ffmpeg or public Git."""
-import copy,json,subprocess,tempfile,unittest
+import copy,json,re,subprocess,tempfile,unittest
 from pathlib import Path
 import nz_process3d_fixture as m
 from nz_process3d_office_qa import motion_metrics
@@ -7,6 +7,25 @@ def envelope(op='render',perfil='serial'):
  p={'motor':m.MOTOR,'tipo':'prova','fps':60,'parametros':{'perfil':perfil}}
  return {'schema':2,'destino':'github-public-review','operacao':op,'pedido':{'schema':1,'id':m.REQUEST.stem,'motor':m.MOTOR,'peca':m.REQUEST.stem,'modo':'prova'},'peca':p,'origem_sha256':m.digest(m.canonical(p))}
 class Process3D(unittest.TestCase):
+ def test_proof_identity_guards_consistent(self):
+  # Audit exact literals in each production identity gate; catch mismatched branch/request revisions.
+  branch=m.BRANCH.removeprefix('refs/heads/')
+  request=str(m.REQUEST)
+  paths={'.github/workflows/nz-process3d-isolated-proof.yml':(3,3),'scripts/nz_process3d_fixture.py':(1,1),'scripts/nz_process3d_office_encode.sh':(1,0),str(m.REL/'browser-check.mjs'):(1,0),'scripts/nz_process3d_office_qa.py':(0,0)}
+  for path,(branches,requests) in paths.items():
+   source=(m.ROOT/path).read_text()
+   self.assertEqual(re.findall(r'test/dot-process-3d-host-office-proof-v[0-9]+-20270102',source),[branch]*branches,path)
+   self.assertEqual(re.findall(r'geo/gateway/inbox/unit-process3d-proof-v[0-9]+-20270102[.]json',source),[request]*requests,path)
+  workflow=(m.ROOT/'.github/workflows/nz-process3d-isolated-proof.yml').read_text()
+  self.assertEqual(re.findall(r"(?:RAW_SHA=|raw_sha=')[a-f0-9]{64}",workflow),['RAW_SHA='+m.REQUEST_SHA,"raw_sha='"+m.REQUEST_SHA])
+  # Execute only the actual browser guard line in Node, not imports or the browser.
+  guard=next(l for l in (m.ROOT/m.REL/'browser-check.mjs').read_text().splitlines() if 'assert.equal(process.env.GITHUB_REF' in l)
+  js="const assert=require('node:assert/strict');"+guard
+  import os
+  env={**os.environ,'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux','GITHUB_REPOSITORY':'Nickgames09/nz-animation-render','GITHUB_REF':m.BRANCH}
+  self.assertEqual(subprocess.run(['node','-e',js],env=env,capture_output=True).returncode,0)
+  old_branch=re.sub(r'-v([0-9]+)-',lambda x:'-v'+str(int(x[1])-1)+'-',m.BRANCH)
+  self.assertNotEqual(subprocess.run(['node','-e',js],env={**env,'GITHUB_REF':old_branch},capture_output=True).returncode,0)
  def test_exact_request(self):
   x=envelope();self.assertEqual(m.digest(m.canonical(x)),m.REQUEST_SHA);self.assertEqual(x['origem_sha256'],m.PIECE_SHA)
  def test_closed(self):

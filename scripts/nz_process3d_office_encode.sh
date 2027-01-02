@@ -5,7 +5,7 @@ test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "${RUNNER_OS:-}" = Linux
 test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render
-test "${GITHUB_REF:-}" = refs/heads/test/dot-process-3d-host-office-proof-v5-20270102
+test "${GITHUB_REF:-}" = refs/heads/test/dot-process-3d-host-office-proof-v6-20270102
 test "${NZ_PUBLIC_REPO:-}" = true
 python3 scripts/nz_process3d_fixture.py require-render
 command -v ffmpeg;command -v ffprobe
