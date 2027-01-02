@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Actual hosted runner only, one capture session, no dependency/bootstrap fallback.
+# Actual hosted runner only, one capture session, only existing approved FFmpeg fallback if missing.
 set -euo pipefail
-test "${GITHUB_ACTIONS:-}" = true
-test "${RUNNER_ENVIRONMENT:-}" = github-hosted
-test "${RUNNER_OS:-}" = Linux
-test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render
-test "${GITHUB_RUN_ATTEMPT:-1}" = 1
-command -v ffmpeg >/dev/null; command -v ffprobe >/dev/null
+test "${GITHUB_ACTIONS:-}" = true || { echo "Cartoon requires Actions" >&2; exit 1; }
+test "${RUNNER_ENVIRONMENT:-}" = github-hosted || { echo "Cartoon requires hosted runner" >&2; exit 1; }
+test "${RUNNER_OS:-}" = Linux || { echo "Cartoon requires Linux runner" >&2; exit 1; }
+test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render || { echo "Cartoon requires exact repository" >&2; exit 1; }
+test "${GITHUB_RUN_ATTEMPT:-1}" = 1 || { echo "Cartoon requires first attempt" >&2; exit 1; }
+# Existing authorized temporary public runner provisioning, only if absent.
+if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq --no-install-recommends ffmpeg
+fi
+command -v ffmpeg
+command -v ffprobe
 python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
 python3 scripts/nz_cartoon_office_qa.py preflight
 mkdir -p unified-work
