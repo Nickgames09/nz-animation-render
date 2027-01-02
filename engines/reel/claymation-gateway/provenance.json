@@ -1,0 +1,17 @@
+{
+  "historical_pin": "a3e909453c8bb7ab2b40868379c9a4f89fdd7b4a",
+  "historical_run": 52991762050,
+  "historical_artifact": 18340878621,
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "clay_source_blob": "2d692f8e7c69a3dc322497b75c1ec5940e1e9657",
+  "clay_source_sha256": "4406e4bfbdab7717b8d324cf925d867921ba0ec920633ec3a7ba54c5461d1339",
+  "extraction": "Exact scene.js lines3..8 (generic clay material, thumbprint, procedural lumped blob). No old plan, actors, props, or story; generic runtime retains dormant defaults not executed. Original texture at 10Hz preserved, not used as motion evidence.",
+  "sha256": {
+    "clay-native.js": "2316ffb1510a00f770d868977b18442055b642ce52322c26ba2c4ba5a021e05d",
+    "story-kit.js": "c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71",
+    "r3-helpers.js": "27f680aab9531fe23d3314b2716c8fe4de8c84960251315e997489bf732f3945",
+    "LICENSE": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79",
+    "package.json": "8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6",
+    "package-lock.json": "1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f"
+  }
+}

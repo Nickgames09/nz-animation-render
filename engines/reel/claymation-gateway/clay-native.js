@@ -1,0 +1,6 @@
+ const {lerp,clamp,seg,hash,rng,noise,TAU}=RS,T=THREE,M={};
+ const clay=(c,o={})=>(M[c+JSON.stringify(o)] ||= new T.MeshStandardMaterial({color:c,roughness:1,metalness:0,bumpMap:M.print,bumpScale:2.2,side:T.DoubleSide,...o}));
+   /** thumb prints: arcs of ridges pressed at random, over a fine grain */
+  const print = () => R3.tex(512, 512, (g, W, H) => { g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); const r = rng(4); for (let i = 0; i < 2600; i++) { const v = 90 + r() * 90; g.fillStyle = `rgba(${v},${v},${v},.35)`; g.beginPath(); g.ellipse(r() * W, r() * H, 2 + r() * 12, 1 + r() * 6, r() * 3, 0, 7); g.fill(); } for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * H, a = r() * 6; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, 1.4); for (let j = 1; j < 9; j++) { g.strokeStyle = j % 2 ? 'rgba(60,60,60,.5)' : 'rgba(200,200,200,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 8, j * 4, Math.PI * 1.02, Math.PI * 1.98); g.stroke(); } g.restore(); } }, { repeat: [2, 2], data: true });
+  const ballGeo = (n = 20, amt = 0.16, seed = 2) => { const m = R3.mesh(new T.SphereGeometry(1, n, Math.round(n * 0.7))); R3.lump(m, amt, 1.3, seed); return m.geometry; };
+  const blob = (g, c, x, y, z, a, b = a, d = a, s = 1) => { const m = R3.mesh(ballGeo(22, 0.14, s), clay(c), x, y, z); m.scale.set(a, b, d); g.add(m); return m; };

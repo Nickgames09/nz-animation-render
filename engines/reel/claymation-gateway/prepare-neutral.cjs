@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex'),assert=require('node:assert/strict'),{preset,nativeState}=require('./plan-neutral.cjs');
+const root=__dirname,req=process.argv[2],raw=fs.readFileSync(req),r=JSON.parse(raw);
+const canon=o=>o!==null&&typeof o==='object'?(Array.isArray(o)?'['+o.map(canon).join(',')+']':'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'):JSON.stringify(o);
+assert.equal(raw.toString(),canon(r));assert.deepEqual(Object.keys(r).sort(),['destino','operacao','origem_sha256','peca','pedido','schema']);assert.equal(r.schema,2);assert.equal(r.destino,'github-public-review');assert.equal(r.operacao,'render');const p=r.peca;assert.deepEqual(Object.keys(p).sort(),['fps','motor','parametros','tipo']);assert.equal(p.fps,60);assert.equal(p.tipo,'prova');assert.equal(p.motor,'reel-skills-claymation');assert.equal(hash(canon(p)),r.origem_sha256);
+const id=path.basename(req,'.json');assert.deepEqual(r.pedido,{schema:1,id,motor:p.motor,peca:id,modo:'prova'});
+const read=n=>fs.readFileSync(path.join(root,n),'utf8');for(const [n,h] of Object.entries(JSON.parse(read('provenance.json')).sha256))assert.equal(hash(read(n)),h,n);
+const cfg=preset(p.parametros),out=path.join(root,'out');
+const states=Array.from({length:540},(_,f)=>nativeState(f/60,cfg));const source='import * as THREE from "./vendor/three.module.js";globalThis.THREE=THREE;\nconst CFG='+JSON.stringify(cfg)+';\n'+nativeState.toString()+'\nglobalThis.STORY='+JSON.stringify({duration:9,fps:60,beats:[0,3,6].map(t=>({t,seconds:3,line:'',words:[]}))})+';\n'+read('story-kit.js')+'\n'+read('r3-helpers.js')+'\n'+read('scene-neutral.js').replace('// NATIVE_CLAY',read('clay-native.js'));
+const receipt={request_sha256:hash(raw),piece_sha256:r.origem_sha256,source_sha256:hash(source),git_commit:process.env.GITHUB_SHA||null,frames:540,fps:60,proof_only:true,gateway_ready:false,publicacao:false,qa_artistico:'PENDENTE',state_sha256:hash(JSON.stringify(states)),perfil:p.parametros.perfil};
+if(process.argv[3]==='--check-only'){console.log(JSON.stringify(receipt));process.exit(0);}fs.mkdirSync(out,{recursive:true});
+fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));fs.writeFileSync(path.join(out,'states.json'),JSON.stringify(states));
+const vendor=path.join(root,'vendor');fs.mkdirSync(vendor,{recursive:true});for(const n of fs.readdirSync(path.join(root,'node_modules/three/build')))if(n.endsWith('.js'))fs.copyFileSync(path.join(root,'node_modules/three/build',n),path.join(vendor,n));
+fs.writeFileSync(path.join(root,'render-scene.mjs'),source);fs.writeFileSync(path.join(root,'index.html'),'<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" width="720" height="1280"></canvas><script type="module" src="render-scene.mjs"></script></body></html>');
