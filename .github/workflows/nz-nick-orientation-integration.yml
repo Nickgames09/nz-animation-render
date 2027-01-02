@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV orientation compiler proof
+name: NZ Nick original Toon-POV freeze diagnostic
 on:
   push:
-    branches: [test/dot-nick-orientation-integration-20270102]
+    branches: [test/dot-nick-orientation-freeze-diagnostic-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 3
+          fetch-depth: 8
           persist-credentials: false
       - name: Verify fixed source and trusted smoke contract
         run: |
           set -euo pipefail
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
-          test "$(cat "$QA/RUN-ORIENTATION-PROOF.txt")" = 'isolated original compiler orientation smoke only'
+          test "$(cat "$QA/RUN-ORIENTATION-PROOF.txt")" = 'isolated original compiler freeze diagnostic only'
           test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
           test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
           test "$(git hash-object "$NZ/direction.mjs")" = d8fffdafcbe648b38f8700cdb856d7ff6fffd172
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-orientation-compiler-review-only
+          name: nick-orientation-compiler-diagnostic-pass
           path: |
             proof-out/integration.json
             proof-out/source-tests.log
@@ -131,8 +131,7 @@ jobs:
             proof-out/check.log
             proof-out/render.log
             proof-out/qa-receipt.json
-            proof-out/contact.jpg
-            proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
+            proof-out/*-freeze.log
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -148,5 +147,6 @@ jobs:
             proof-out/check.log
             proof-out/render.log
             proof-out/qa-receipt.json
+            proof-out/*-freeze.log
           retention-days: 7
           if-no-files-found: warn
