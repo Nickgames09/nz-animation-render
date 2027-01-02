@@ -41,6 +41,7 @@ try{
   const c=await page.evaluate(`window.__probabilityCapture(${i},'${set.has(i)?'save':'none'}')`);
   assert.ok(c.jpeg.startsWith('data:image/jpeg;base64,'));hashes.push(hash(Buffer.from(c.jpeg.split(',')[1],'base64')));const l=Buffer.from(c.roi,'base64');roi.push(hash(l));lumas.push(l);states.push(c.state);
  }
+ const seen=new Map(),duplicates=[];for(let i=0;i<hashes.length;i++){if(seen.has(hashes[i]))duplicates.push({a:seen.get(hashes[i]),b:i,stateA:states[seen.get(hashes[i])],stateB:states[i]});else seen.set(hashes[i],i);} console.log('Actual repeated native JPEG pairs '+JSON.stringify(duplicates));
  assert.equal(new Set(hashes).size,570);assert.equal(new Set(states.map(x=>JSON.stringify(x))).size,570);
  const moving=roi.slice(1).filter((x,i)=>x!==roi[i]).length;
  console.log('Probability Physics principal ROI changed pairs',moving,'/569');
