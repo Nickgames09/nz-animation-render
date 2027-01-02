@@ -71,15 +71,21 @@ for(const a of cast)scene.add(a.K.root);
 const floorBox=new THREE.Box3();
 const blend=(a,b,w)=>a.map((x,i)=>x+(b[i]-x)*w);
 const ranges={{respirar:[0,0],observar:[.35,5.6],reacao:[10.85,11.45],apontar:[5.50,6.03]}};
-const cameraXYZ=[-6.506362579862037,5.5,16.914467174146353,-.35,3.05,0];
-function screenBox(K){{
- const b=new THREE.Box3().setFromObject(K.root),xs=[],ys=[];
+const baseCamera=[-6.506362579862037,5.5,16.914467174146353,0,3.05,0];
+let spacing=1.95,cameraXYZ=baseCamera,layout=null;
+function overlapRatio(a,b){{
+ const area=q=>(q[2]-q[0])*(q[3]-q[1]);
+ return Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]))/Math.min(area(a),area(b));
+}}
+function projectBox(b,dx=0){{
+ const xs=[],ys=[];
  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){{
-  const p=new THREE.Vector3(x,y,z).project(camera);xs.push(p.x);ys.push(p.y);
+  const p=new THREE.Vector3(x+dx,y,z).project(camera);xs.push(p.x);ys.push(p.y);
  }}
  return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
 }}
-function seekCena(raw){{
+function screenBox(K){{return projectBox(new THREE.Box3().setFromObject(K.root));}}
+function poseCena(raw,center=false){{
  const t=Math.max(0,Math.min(pedido.duracao_s-1/pedido.fps,raw));
  const report=[];
  for(const [i,a] of cast.entries()){{
@@ -89,7 +95,7 @@ function seekCena(raw){{
   const head=blend(base.head,blend(s0.bHead,s1.bHead,phase),weight);
   const right=blend(base.armR,blend(s0.bRight,s1.bRight,phase),weight);
   const left=blend(base.armL,blend(s0.bLeft,s1.bLeft,phase),weight);
-  const x=a.lugar==='esquerda'?-1.95:1.95;
+  const x=center?0:(cast.length===1?0:a.lugar==='esquerda'?-spacing:spacing);
   K.elbowL.rotation.set(0,0,0);K.elbowR.rotation.set(0,0,0);
   pose(K,{{...base,x,y:0,z:0,yaw:a.lugar==='esquerda'?12:-18,sq:1,
     legL:[0,0,4],legR:[0,0,4],head,armL:left,armR:right,
@@ -99,8 +105,39 @@ function seekCena(raw){{
   K.root.position.y-=Math.min(floor('L'),floor('R'));K.root.updateMatrixWorld(true);
   report.push({{personagem:a.personagem,lugar:a.lugar,feet:[floor('L'),floor('R')]}});
  }}
- camera.position.set(...cameraXYZ.slice(0,3));camera.lookAt(...cameraXYZ.slice(3));camera.updateMatrixWorld();
- stage.render();return {{t,atores:report,boxes:cast.map(a=>screenBox(a.K))}};
+ return {{t,atores:report}};
+}}
+function setCamera(c){{
+ camera.position.set(...c.slice(0,3));camera.lookAt(...c.slice(3));camera.updateMatrixWorld();
+}}
+function fitLayout(){{
+ // Preflight actual native world boxes at every frame. All camera candidates
+ // are fixed for the complete scene; no per-frame reframing or reduced QA.
+ const states=[];
+ for(let f=0;f<pedido.duracao_s*pedido.fps;f++){{
+  poseCena(f/pedido.fps,true);
+  states.push(cast.map(a=>new THREE.Box3().setFromObject(a.K.root)));
+ }}
+ const candidates=[];
+ for(const scale of [1,1.08,1.16,1.24,1.32,1.40])for(const gap of [2.35,2.65,2.95,3.25]){{
+  const c=[baseCamera[0]*scale,baseCamera[1],baseCamera[2]*scale,...baseCamera.slice(3)];setCamera(c);
+  let maxOverlap=0,maxX=0,maxY=0,minHeight=Infinity;
+  for(const state of states){{
+   const boxes=state.map((b,i)=>projectBox(b,cast.length===1?0:cast[i].lugar==='esquerda'?-gap:gap));
+   for(const b of boxes){{maxX=Math.max(maxX,Math.abs(b[0]),Math.abs(b[2]));maxY=Math.max(maxY,Math.abs(b[1]),Math.abs(b[3]));minHeight=Math.min(minHeight,b[3]-b[1]);}}
+   if(boxes.length===2)maxOverlap=Math.max(maxOverlap,overlapRatio(...boxes));
+  }}
+  candidates.push({{scale,spacing:gap,camera:c,maxOverlap,maxX,maxY,minHeight}});
+ }}
+ const valid=candidates.filter(q=>q.maxOverlap<=.025&&q.maxX<=.90&&q.maxY<=.88).sort((a,b)=>b.minHeight-a.minHeight||a.scale-b.scale||a.spacing-b.spacing);
+ if(!valid.length)throw Error('Nenhum layout nativo passou: '+JSON.stringify(candidates));
+ layout=valid[0];spacing=layout.spacing;cameraXYZ=layout.camera;setCamera(cameraXYZ);
+ return {{...layout,frames:states.length,candidates:candidates.length}};
+}}
+const layoutProof=fitLayout();
+function seekCena(raw){{
+ const info=poseCena(raw);setCamera(cameraXYZ);
+ stage.render();return {{...info,boxes:cast.map(a=>screenBox(a.K)),layout:layoutProof}};
 }}
 window.seek=seekCena;window.addEventListener('hf-seek', e=>seekCena(e.detail.time));seekCena(window.__hfThreeTime||0);
 """.encode()

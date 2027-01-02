@@ -1,7 +1,7 @@
 name: NZ Cena biblioteca — prova técnica inicial
 on:
   push:
-    branches: ['test/dot-nz-cena-library-proof-20270102']
+    branches: ['test/dot-nz-cena-library-proof-v2-20270102']
     paths: ['engines/claude-roblox-gallery/.nz-cena-proof-once']
 permissions:
   contents: read

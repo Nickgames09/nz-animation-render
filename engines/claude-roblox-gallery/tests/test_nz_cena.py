@@ -21,7 +21,7 @@ class Cena(unittest.TestCase):
   r,f=self.run_cli(EXAMPLE,'preparar'); self.assertEqual(r.returncode,0,r.stderr)
   scene=f['scene.mjs'].decode()
   self.assertIn("makeKid({skin:'#e2a879'",scene); self.assertIn("makeKid({skin:'#b97e58'",scene)
-  self.assertIn("block(34,.26,36",scene); self.assertIn("POSES.stand",scene); self.assertIn('boxes:cast.map',scene)
+  self.assertIn("block(34,.26,36",scene); self.assertIn("POSES.stand",scene); self.assertIn('boxes:cast.map',scene); self.assertIn('fitLayout()',scene); self.assertIn('overlapRatio',scene)
   self.assertNotIn("AO CONTRÁRIO!",scene); self.assertNotIn("seekGallery",scene)
   self.assertIn('const DURATION=8;',f['prepare.mjs'].decode())
   rec=json.loads(f['recibo.json']); self.assertFalse(rec['renderizado']); self.assertFalse(rec['publicacao']); self.assertEqual(rec['quadros_planejados'],480)
