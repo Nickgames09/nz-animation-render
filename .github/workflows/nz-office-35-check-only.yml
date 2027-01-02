@@ -1,0 +1,81 @@
+name: NZ office candidate registry check-only
+on:
+  push:
+    branches: [test/dot-nz-office-35-check-only-20270102]
+    paths: ['pipeline/qa/office-35-review/RUN-CHECK-ONLY.txt']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Existing contracts, no workflow dispatch or render
+        run: |
+          set -euo pipefail
+          test "$(cat pipeline/qa/office-35-review/RUN-CHECK-ONLY.txt)" = 'isolated registry check v2; no dispatch or rendering'
+          python3 scripts/test_nz_geo_gateway.py
+          python3 scripts/test_nz_geo_gateway_paper.py
+          python3 scripts/test_nz_geo_gateway_paper60.py
+          python3 scripts/test_nz_geo_oficina.py
+          python3 engines/reel/test_geo_ep.py
+          node engines/reel/test_geo_ep.cjs
+          python3 scripts/test_nz_geo_mail.py
+          python3 scripts/test_nz_geo_request.py
+      - name: Cumulative declarative routes and rejected routes
+        run: |
+          set -euo pipefail
+          python3 scripts/test_nz_bar_gateway.py
+          python3 scripts/test_nz_line_gateway.py
+          python3 scripts/test_nz_timeline_gateway.py
+          python3 scripts/test_nz_versus_gateway.py
+          python3 scripts/test_nz_code_gateway.py
+          python3 scripts/test_nz_geo_unified.py
+          python3 scripts/test_nz_kinetic_gateway.py
+          python3 scripts/test_nz_map_route_gateway.py
+          python3 scripts/test_nz_logo_office.py
+          python3 scripts/test_office_compat.py
+          python3 scripts/test_nz_logo_reveal_fixture.py
+          python3 scripts/test_nz_math_manim_fixture.py
+          python3 scripts/test_nz_math_office.py
+          python3 scripts/test_nz_shape_morph_office.py
+          python3 scripts/test_nz_manual_batch.py
+          python3 scripts/test_nz_stat_candidate.py
+          python3 scripts/test_nz_stat_office.py
+          python3 scripts/test_quote.py
+          python3 scripts/test_office_kinetic_quote.py
+          python3 scripts/test_ascii.py
+          PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
+          python3 scripts/test_office_ascii.py
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order test_cartoon_runner test_single_line test_nz_pixel16_gateway test_nz_wave3_office test_nz_rejected_office_routes test_blueprint test_blueprint_gate test_boil_line test_boil_line_gate test_boil_line_integration test_stickman_technical test_stickman_anticipation test_stickman_integration test_audio_viz_technical test_audio_viz_office test_liquid test_iso test_iso_office test_strict_motion test_nz_sticker_fixture test_nz_sticker_roi
+          bash scripts/test_blueprint_encode_size.sh
+          bash scripts/test_boil_line_encode_size.sh
+      - name: Registry receipt for review only
+        run: |
+          set -euo pipefail
+          mkdir -p check-only
+          PYTHONPATH=scripts python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          import nz_geo_unified as U,nz_geo_gateway as G
+          assert len(U.ROUTES)==29 and len(G.NATIVE|G.PROPOSALS)==6
+          assert set(U.ROUTES)==set(G.REEL_DATA)
+          assert not set(U.ROUTES)&{'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}
+          Path('check-only/receipt.json').write_text(json.dumps({'commit':os.environ['GITHUB_SHA'],'status':'CHECK_ONLY_PASSED','candidate_reel':29,'nz_profiles':6,'candidate_entries':35,'office_active_unchanged':12,'render_executed':False,'publication':False,'activation':False,'art_approved':False},indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-office-35-check-only
+          path: check-only/receipt.json
+          if-no-files-found: error
+          retention-days: 3
