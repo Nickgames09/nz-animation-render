@@ -39,7 +39,15 @@ def controls_gate(raw,rows,hashes,frames=540,count=10):
  errors=[];seen=set()
  for q in rows:
   i,x,y=(q[k] for k in ('i','x','y'));require(type(i) is type(x) is type(y) is int and 0<=i<frames and 4<=x<=715 and 4<=y<=1275 and i not in seen);seen.add(i)
-  require(q['baselineHash']==q['restoredHash']==hashes[i]);a,b,c=(q[k] for k in ('before','hidden','after'));require(type(a) is type(b) is type(c) is list and len(a)==len(b)==len(c)==36 and a==c and all(type(z) is int and 0<=z<=255 for v in (a,b,c) for z in v))
+  require(q['baselineHash']==q['restoredHash']==hashes[i])
+  footprint=q['footprint'];require(type(footprint) is list and len(footprint)==9 and {(z['x'],z['y']) for z in footprint}=={(xx,yy) for yy in range(y//4-1,y//4+2) for xx in range(x//4-1,x//4+2)})
+  selected=[z for z in footprint if z.get('front') is not None and z['front']['i']==q['block']];require(len(selected)>=5)
+  shades=['#ffffff','#d3dfc9','#9baebc','#72847a']
+  for z in footprint:
+   for hit in (z['front'],z['rear']):
+    if hit is not None:require(type(hit['tone']) is int and 0<=hit['tone']<4 and hit['shade']==shades[hit['tone']] and type(hit['i']) is int and 0<=hit['i']<24 and type(hit['L']) is int and 0<=hit['L']<=3 and type(hit['actualRGB']) is list and len(hit['actualRGB'])==3 and all(type(v) in (int,float) and 0<=v<=1 for v in hit['actualRGB']))
+  require(all(not z['rear'] or z['front']['L']!=z['rear']['L'] or z['front']['tone']!=z['rear']['tone'] for z in selected))
+  a,b,c=(q[k] for k in ('before','hidden','after'));require(type(a) is type(b) is type(c) is list and len(a)==len(b)==len(c)==36 and a==c and all(type(z) is int and 0<=z<=255 for v in (a,b,c) for z in v))
   diff=[max(abs(a[j+k]-b[j+k]) for k in range(3)) for j in range(0,36,4)];require(sum(v>=8 for v in diff)==q['count']>=5 and max(diff)==q['peak']>=8)
   mean=[sum(a[k::4])/9 for k in range(3)];require(type(q['mean']) is list and len(q['mean'])==3 and all(abs(a-b)<1e-6 for a,b in zip(mean,q['mean'])) and all(z==255 for v in (a,b,c) for z in v[3::4]))
   at=((i*320+y//4)*180+x//4)*3;err=max(abs(a-b) for a,b in zip(raw[at:at+3],mean));require(err<=60);errors.append(err)
@@ -55,8 +63,8 @@ def main():
  for name,vf in [('full','freezedetect=n=-50dB:d=0.25,blackdetect=d=0.15:pix_th=0.1:pic_th=0.98'),('scaled','scale=180:320,freezedetect=n=-50dB:d=0.25,blackdetect=d=0.15:pix_th=0.1:pic_th=0.98')]:
   q=subprocess.run(['ffmpeg','-hide_banner','-nostdin','-xerror','-i',str(v),'-vf',vf,'-an','-f','null','-'],capture_output=True,text=True);(o/(name+'-gate.log')).write_text(q.stderr);require(q.returncode==0 and not re.search('freeze_start|black_start',q.stderr))
  raw=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=180:320,format=gray','-f','rawvideo','-']);luma=luma_gate(raw,o);roi=roi_gate(raw)
- cc=regular(o/'controls.json');require(sha(cc)==r['native']['controls_sha256']);hashes=read_hashes(o,r,'native-hashes.txt','source_frame_list_sha256')
- rgb=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=180:320:flags=neighbor,format=rgb24','-f','rawvideo','-']);controls=controls_gate(rgb,json.loads(cc),hashes)
+ cc=regular(o/'controls.json');require(sha(cc)==r['native']['controls_sha256']);rows=json.loads(cc);require([(a['i'],a['block'],a['x'],a['y']) for a in rows]==[(a['i'],a['selected'],a['x'],a['y']) for a in r['optical_plan']]);hashes=read_hashes(o,r,'native-hashes.txt','source_frame_list_sha256')
+ rgb=run(['ffmpeg','-v','error','-i',str(v),'-vf','scale=180:320:flags=neighbor,format=rgb24','-f','rawvideo','-']);controls=controls_gate(rgb,rows,hashes)
  result=dict(frames=FRAMES,unique=FRAMES,fps=60,width=720,height=1280,color='BT709 TV',audio='mudo',pts_maxerror=err,luma=luma,roi=roi,controls=controls,source_evidence=source,sha256=sha(v.read_bytes()),bytes=v.stat().st_size,request_sha256=r['request_sha256'],git_commit=r['git_commit'],origin_sha256=r['origin_sha256'],proof_only=True,gateway_ready=False,publication=False)
  subprocess.run(['ffmpeg','-v','error','-i',str(v),'-vf','fps=2,scale=180:320,tile=6x4','-frames:v','1',str(o/'folha.jpg')],check=True)
  (o/'qa.json').write_text(json.dumps(result,indent=2)+'\n');v.rename(o/'review.mp4')

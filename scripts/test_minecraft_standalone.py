@@ -35,9 +35,9 @@ class Test(unittest.TestCase):
     with self.assertRaises(ValueError):m.identity()
  def test_native_tamper(self):
   r=dict(id=m.ID,motor=m.MOTOR,estado='checked',source_pin=m.PIN,proof_only=True,gateway_ready=False,publicacao=False,master=False,render_executado=False,audio='mudo',historical_commit=m.HISTORICAL,source_hashes=m.SRC_HASHES)
-  r['cases']=m.plan_cases();r['selected']=r['cases'][0];r['geometry']=[dict(profile=p,frames=540,contacts=6038,pairs=55531,maxGap=0,maxOverlap=0,minX=50,maxX=670,minY=120,maxY=1080) for p in m.PRESETS]
+  r['cases']=m.plan_cases();r['selected']=r['cases'][0];r['geometry']=[dict(profile=p,frames=540,contacts=6038,pairs=55531,maxGap=0,maxOverlap=0,minX=50,maxX=670,minY=120,maxY=1080) for p in m.PRESETS];r['optical_plan']=m.optical_plan()
   for k in ('origin_sha256','request_sha256','git_commit'):r[k]='c'*64
-  r['native']=dict(frames=540,unique=540,physical_unique=540,exact_rounds=2,reverse_rgba=10,historical_offgrid_seek=4,actual_ray_checks=540,controls=10,settled=24,contacts=6038,state_sha256=r['selected']['state_sha256'],maxGap=0,maxOverlap=0,physical_changed=539,physical_lag30_min=.3,source_frame_list_sha256='b'*64,physical_frame_list_sha256='b'*64,controls_sha256='b'*64,source_hashes=m.SRC_HASHES,**{k:r[k] for k in ('origin_sha256','request_sha256','git_commit')})
+  r['native']=dict(frames=540,unique=540,physical_unique=540,exact_rounds=2,reverse_rgba=10,historical_offgrid_seek=4,actual_ray_checks=540,controls=10,material_footprints=10,settled=24,contacts=6038,state_sha256=r['selected']['state_sha256'],maxGap=0,maxOverlap=0,physical_changed=539,physical_lag30_min=.3,source_frame_list_sha256='b'*64,physical_frame_list_sha256='b'*64,controls_sha256='b'*64,source_hashes=m.SRC_HASHES,**{k:r[k] for k in ('origin_sha256','request_sha256','git_commit')})
   m.native_evidence(r)
   for k,v in [('physical_unique',539),('reverse_rgba',9),('controls',True),('historical_offgrid_seek',3),('settled',23),('maxOverlap',.001),('physical_lag30_min',.05)]:
    q=copy.deepcopy(r);q['native'][k]=v
@@ -46,7 +46,7 @@ class Test(unittest.TestCase):
   with tempfile.TemporaryDirectory() as t:
    o=Path(t);v=o/'candidate.mp4';v.write_bytes(b'candidate')
    h1='a'*64+'\n'+'b'*64;h2='c'*64+'\n'+'d'*64
-   r={'native':{'source_frame_list_sha256':qa.sha(h1.encode()),'physical_frame_list_sha256':qa.sha(h2.encode()),'controls_sha256':qa.sha(b'[]')},'request_sha256':'a'*64,'git_commit':'a'*40,'origin_sha256':'b'*64}
+   r={'native':{'source_frame_list_sha256':qa.sha(h1.encode()),'physical_frame_list_sha256':qa.sha(h2.encode()),'controls_sha256':qa.sha(b'[]')},'request_sha256':'a'*64,'git_commit':'a'*40,'origin_sha256':'b'*64,'optical_plan':[]}
    (o/'native-hashes.txt').write_text(h1+'\n');(o/'physical-hashes.txt').write_text(h2+'\n');(o/'controls.json').write_text('[]')
    for n in ('minecraft-source-full-gate.log','minecraft-source-gate.log'):(o/n).write_text('frame=  2 fps=60\n')
    md5='0,0,0,1,1,'+'a'*32+'\n0,1,1,1,1,'+'b'*32+'\n';(o/'minecraft-source-decoded.md5').write_text(md5)
@@ -67,7 +67,18 @@ class Test(unittest.TestCase):
     final=json.loads((o/'receipt.json').read_text());self.assertTrue(final['proof_only']);self.assertFalse(final['gateway_ready']);self.assertFalse(final['publicacao']);self.assertEqual(final['source_evidence'],r['source_evidence']);self.assertTrue((o/'review.mp4').is_file())
  def test_optical_control(self):
   a=[120,160,200,255]*9;hidden=[10,20,30,255]*9;raw=bytearray(180*320*3);x,y=360,640;j=(y//4*180+x//4)*3;raw[j:j+3]=bytes([120,160,200])
-  q=dict(i=0,x=x,y=y,baselineHash='a'*64,restoredHash='a'*64,before=a,hidden=hidden,after=a,count=9,peak=170,mean=[120,160,200])
+  front=dict(i=12,L=1,tone=1,shade='#d3dfc9',actualRGB=[.5,.6,.4],normal=[0,0,1]);rear=dict(i=9,L=1,tone=3,shade='#72847a',actualRGB=[.2,.3,.25],normal=[0,0,1])
+  footprint=[dict(x=xx,y=yy,front=front,rear=rear) for yy in range(y//4-1,y//4+2) for xx in range(x//4-1,x//4+2)]
+  q=dict(i=0,x=x,y=y,block=12,baselineHash='a'*64,restoredHash='a'*64,before=a,hidden=hidden,after=a,count=9,peak=170,mean=[120,160,200],footprint=footprint)
   self.assertEqual(qa.controls_gate(bytes(raw),[q],['a'*64],1,1)['verified_controls'],1)
   with self.assertRaises(ValueError):qa.controls_gate(bytes(raw),[{**q,'count':0}],['a'*64],1,1)
+  # RED: same-level identical shade behind front fails; material bond must be real.
+  bad=copy.deepcopy(q);bad['footprint'][0]['rear']['tone']=1;bad['footprint'][0]['rear']['shade']='#d3dfc9'
+  with self.assertRaises(ValueError):qa.controls_gate(bytes(raw),[bad],['a'*64],1,1)
+ def test_optical_ray_regression(self):
+  rows=m.optical_plan();self.assertEqual(len(rows),10)
+  for row in rows:self.assertEqual(row['count'],row['contrasted']);self.assertEqual(row['count'],9)
+  a=next(r for r in rows if r['i']==276);b=next(r for r in rows if r['i']==468)
+  self.assertEqual((a['front']['id'],a['rear']['id']),(12,9));self.assertNotEqual(a['front']['tone'],a['rear']['tone'])
+  self.assertEqual((b['front']['id'],b['rear']['id']),(21,18));self.assertNotEqual(b['front']['tone'],b['rear']['tone'])
 if __name__=='__main__':unittest.main()

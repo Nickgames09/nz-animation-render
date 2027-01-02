@@ -33,3 +33,7 @@ export function instancePose(b){
  if(y-sy/2<b.base){floatView[0]=y;floatBits[0]+=1;y=floatView[0];}
  return{x:b.x,y,z:b.z,sxz,sy};
 }
+// Fixed 2x2 decorative block bond: visually distinct adjacent/diagonal stones.
+// Material is a function of grid coordinates only, never time or a QA sample.
+export const MATERIAL_SHADES=['#ffffff','#d3dfc9','#9baebc','#72847a'];
+export const materialIndex=(x,z)=>((x%2+2)%2)+2*((z%2+2)%2);
