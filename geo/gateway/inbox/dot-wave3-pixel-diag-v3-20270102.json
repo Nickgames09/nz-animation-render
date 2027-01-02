@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "check",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-pixel-diag-v3-20270102",
+    "peca": "dot-wave3-pixel-diag-v3",
+    "motor": "reel-skills-pixel-16bit",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-pixel-16bit",
+    "tipo": "prova",
+    "fps": 60,
+    "parametros": {
+      "trajeto": "trilha-media"
+    }
+  },
+  "origem_sha256": "ddce1d619120724bfd140abe1a07426c00b6fe7f2969383d8cace4de6a543d7a"
+}
