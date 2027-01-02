@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave2-glitch-cut-20270102",
+    "motor": "reel-skills-glitch-cut",
+    "peca": "dot-wave2-glitch-cut",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-glitch-cut",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "postal-ficticio",
+    "perfil": "retorno-esquerda"
+  },
+  "origem_sha256": "d65a33afed5050407a0b1b233ff8cd6e6462d6bb3a7e31dde329384452e6443c"
+}
