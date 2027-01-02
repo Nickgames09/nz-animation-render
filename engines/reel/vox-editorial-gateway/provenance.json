@@ -1,0 +1,16 @@
+{
+  "historical_pin": "e622983f54a3a6db5ab9ea6d64afb85a8efc4ba4",
+  "historical_run": 52990539090,
+  "historical_artifact": 18338854330,
+  "historical_frames": 270,
+  "historical_fps": 30,
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "upstream_story_blob": "757b829009862e31c107bb4878be49b34dbc4df4",
+  "extraction": "Exact native story.js lines 3\u20136 and 8\u201319; generic art/strip/IN/board/burst only, no demo scene. Original Canvas runtime and Chrome helper exact MIT. New 540 native state evaluations, matched every other frame historical30 gate; no interpolation.",
+  "sha256": {
+    "vox-native.js": "b2b62a818a978a702cbaeacafa96375b8512e5d91a8b6218ac00f175e2ca9611",
+    "story-kit.js": "c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71",
+    "chrome.mjs": "1a991aa33fe04c5dd834ea37033482755e1e1cb42b648a85009799e8c52eb5be",
+    "LICENSE": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79"
+  }
+}
