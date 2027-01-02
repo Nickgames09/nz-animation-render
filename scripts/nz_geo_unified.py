@@ -58,6 +58,7 @@ ROUTES = MappingProxyType({
     'reel-skills-blueprint': Route('paper-and-print/blueprint','nz_blueprint_fixture.py','blueprint-stage','blueprint_ready'),
     'reel-skills-lego-brick': Route('game-and-retro/lego-brick','nz_lego_brick_fixture.py','lego-brick-stage','lego_brick_ready'),
     'reel-skills-billboard-2-5d': Route('3d-and-cinematic/billboard-2-5d','nz_billboard_fixture.py','billboard-stage','billboard_ready'),
+    'reel-skills-glossy-space': Route('3d-and-cinematic/glossy-space','nz_glossy_fixture.py','glossy-space-stage','glossy_space_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -91,12 +92,13 @@ LEGO_BRICK='reel-skills-lego-brick'
 BILLBOARD='reel-skills-billboard-2-5d'
 PIXEL_DIORAMA='reel-skills-pixel-diorama'
 MINIATURE_ROOM='reel-skills-miniature-room'
+GLOSSY='reel-skills-glossy-space'
 BOIL='reel-skills-boil-line'
 STICKMAN='reel-skills-stickman'
 AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (GLOSSY,BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -123,7 +125,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,GLOSSY,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -155,6 +157,9 @@ def native_evidence(r):
     if r['motor']==BOIL:
         import nz_boil_line_fixture as boil
         boil.native_evidence(r)
+    if r['motor']==GLOSSY:
+        import nz_glossy_fixture as glossy
+        glossy.native_evidence(r)
     if r['motor']==MINIATURE_ROOM:
         import nz_miniature_room_fixture as miniature_room
         miniature_room.native_evidence(r)
