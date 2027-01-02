@@ -45,7 +45,25 @@ python3 "$here/source_qa.py" "$work/out"
 # Same source ICC proof and actual sRGB->BT709 conversion from the existing runner.
 ffmpeg -v error -n -framerate 60 -i "$work/out/frames/f%04d.jpg" -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p,colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:space=bt709:primaries=bt709:trc=bt709:range=tv:format=yuv420p,sidedata=mode=delete:type=ICC_PROFILE" -an -c:v libx264 -crf 16 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart+write_colr "$work/out/nz-cena.mp4"
 ffmpeg -v error -n -i "$work/out/nz-cena.mp4" -vf "fps=1,scale=180:320,tile=4x1" -frames:v 1 "$work/out/review.jpg"
-python3 "$here/qa_cena.py" "$work/out/nz-cena.mp4"
+
+if python3 "$here/qa_cena.py" "$work/out/nz-cena.mp4"; then
+  :
+else
+  status=$?
+  # Failure remains failure. Retain only small non-media diagnostics, never a review MP4.
+  if [[ -f "$work/out/failure.json" ]]; then
+    python3 "$here/diagnose_source.py" "$work/out" || echo 'Source comparison unavailable; gate remains blocked'
+    if [[ -n "${NZ_PROOF_FAILURE:-}" ]]; then
+      [[ ! -e "$NZ_PROOF_FAILURE" ]] || { echo 'Stale failure directory'; exit "$status"; }
+      mkdir -p "$NZ_PROOF_FAILURE"
+      for n in failure.json source-failure.json quality.log source-quality.log source-qa.json source-frames.json determinism.json motion.json preparacao.json; do
+        [[ ! -f "$work/out/$n" ]] || cp "$work/out/$n" "$NZ_PROOF_FAILURE/"
+      done
+    fi
+  fi
+  exit "$status"
+fi
+
 python3 "$here/provenance.py" "$work" "$engine" "$template" "$here"
 # Expose only after every gate passes. No original source JPEGs or working directory in artifact.
 mkdir -p "$deliver"
