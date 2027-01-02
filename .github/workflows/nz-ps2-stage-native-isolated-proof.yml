@@ -1,0 +1,82 @@
+name: NZ standalone animation-skills native PS2 Stage calibration
+on:
+  push:
+    branches: [test/dot-ps2-stage-native-20270102]
+    paths: [engines/claude-ps2-native-stage-calibration/proof-request.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PROOF_PATH: engines/claude-ps2-native-stage-calibration/proof-request.json
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact standalone branch and request
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-ps2-stage-native-20270102
+          test "${GITHUB_RUN_ATTEMPT:-}" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          printf '%s  %s\n' 7969a24c0a812da6343470c2872c6f9dd9009170c514d3c47596771dcae84589 "$PROOF_PATH" | sha256sum -c -
+          cd engines/claude-ps2-native-stage-calibration
+          python3 -m unittest test_prepare
+      - name: Actual independent native Stage physical preflight and review
+        run: |
+          set -euo pipefail
+          bash engines/claude-ps2-native-stage-calibration/run.sh
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          o=Path('ps2-stage-native-out');r=json.loads((o/'receipt.json').read_bytes());q=json.loads((o/'qa.json').read_bytes());converted=json.loads((o/'source-converted-evidence.json').read_bytes())
+          def sha(n):return hashlib.sha256((o/n).read_bytes()).hexdigest()
+          assert r['request_sha256']=='7969a24c0a812da6343470c2872c6f9dd9009170c514d3c47596771dcae84589' and r['origem_sha256']=='c2c3f3d85d994785e368468cbe965c85813ba89972fbb54bae55a684b859b535'
+          assert r['motor']=='ps2' and r['id']=='unit-ps2-stage-native-20270102' and r['git_commit']==os.environ['GITHUB_SHA']
+          assert r['config']=={'version':1,'profile':'prismas','fps':30,'duration':12} and r['frames']==360 and r['fps']==30 and r['native_raster']==[432,768] and r['layout']==[720,1280] and r['audio']=='mudo'
+          assert r['publicacao'] is False and r['estado']=='rendered' and r['render_executado'] is True and r['qa_tecnico']=='PASS' and r['qa_artistico']=='PENDENTE'
+          assert all(v['proof_only'] is True and v['gateway_ready'] is False for v in (r,q,converted))
+          assert r['sheet_sha256']==q['sheet_sha256']==sha('sheet.jpg') and r['sheet_bytes']==q['sheet_bytes']==(o/'sheet.jpg').stat().st_size
+          assert r['review_mp4_sha256']==q['review_sha256']==sha('review.mp4') and r['evidence_sha256']==sha('qa.json')
+          assert r['source_converted_md5_sha256']==q['source_converted_md5_sha256']==converted['source_converted_md5_sha256']==sha('source-converted.md5') and q['source_converted_unique']==converted['source_converted_unique']==360
+          assert r['source_converted_gray_sha256']==q['source_converted_gray_sha256']==converted['source_converted_gray_sha256']
+          assert r['decoded_native_luma_sha256']==q['decoded_native_luma_sha256']==sha('decoded-native-luma.json') and len(q['decoded_native_luma'])==8
+          assert r['source_frame_list_sha256']==q['source_frame_list_sha256']==converted['source_frame_list_sha256'] and r['source_roi_sha256']==q['source_roi_sha256']==converted['source_roi_sha256']==sha('native-roi.json')
+          assert q['source_roi']['source']=='pre-post Stage A' and q['source_roi']['min_window']>.04 and q['source_converted_same_parity_roi']['window_min']>.04 and q['decoded_physical_roi']['window_min']>.04
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-ps2-stage-standalone-proof
+          path: ps2-stage-native-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-ps2-stage-standalone-diagnostic
+          path: |
+            ps2-stage-native-out/*.json
+            ps2-stage-native-out/*.log
+            ps2-stage-native-out/*.md5
+            ps2-stage-native/out/physical.json
+            ps2-stage-native/out/determinism.json
+            ps2-stage-native/out/frames.json
+            ps2-stage-native/out/roi.json
+          retention-days: 3
+          if-no-files-found: warn
