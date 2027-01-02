@@ -1,7 +1,7 @@
 {
   "story.js": {
     "base_git_blob": "85ca595f983420813355065d1d6ef6435ce6f5dd",
-    "candidate_sha256": "89722df824b579bdce950c398a6e59337dd4c2227c9dd85d730aef0b91160748"
+    "candidate_sha256": "11c683c6a1293f4bd15440e4c194dc58c43ad670c4ed8c61163dec323b9859c2"
   },
   "arte.js": {
     "base_git_blob": "d47b165d8d8255516e20e9b2e30c21a11b2c1f4f",
@@ -9,7 +9,7 @@
   },
   "lever.mjs": {
     "base_git_blob": "f8aac4d9be94432b7beeb849cb0c3a25feecb5a5",
-    "candidate_sha256": "61fcffb6f4ea6420552d8d29645f62f509f25017fa11653a95c579cbadcc2016"
+    "candidate_sha256": "caeadc3df0e30b2bb62c9bede7002381ec3fd3feec9393b6c1f5b763f3974b7b"
   },
   "piece_unchanged_git_blob": "af40c5fcfc43d09a5b7905e9a4ef580c0ba59962",
   "cast_unchanged_git_blob": "c9332eb11b31d8ac0639704c266aecc27c0a73b5",
@@ -25,7 +25,7 @@
     "maxGripError": 3.552713678800501e-15,
     "maxShaftError": 1.4210854715202004e-14,
     "maxHandSpanError": 3.552713678800501e-15,
-    "minElbowAngle": 20.174997823787248,
+    "minElbowAngle": 24.572159151037358,
     "maxArmLengthError": 2.4868995751603507e-14,
     "headOrHandClipped": 0,
     "hudOverlap": 0,
