@@ -100,7 +100,8 @@
             "reel-skills-miniature-room",
             "reel-skills-liminal-horror",
             "reel-skills-cutaway-xray",
-            "reel-skills-glossy-space"
+            "reel-skills-glossy-space",
+            "reel-skills-landing-replay"
           ]
         },
         "modo": {
@@ -2655,6 +2656,43 @@
                   "enum": [
                     "deriva-paralela",
                     "deriva-obliqua"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-landing-replay"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "perfil"
+              ],
+              "properties": {
+                "perfil": {
+                  "enum": [
+                    "desacelerado",
+                    "acelerado"
                   ]
                 }
               }
@@ -5485,6 +5523,60 @@
                     "enum": [
                       "deriva-paralela",
                       "deriva-obliqua"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-landing-replay"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-landing-replay"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "perfil"
+                ],
+                "properties": {
+                  "perfil": {
+                    "enum": [
+                      "desacelerado",
+                      "acelerado"
                     ]
                   }
                 }

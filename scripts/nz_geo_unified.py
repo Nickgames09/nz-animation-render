@@ -57,6 +57,7 @@ ROUTES = MappingProxyType({
     'reel-skills-chalkboard': Route('paper-and-print/chalkboard','nz_chalkboard_fixture.py','chalkboard-stage','chalkboard_ready'),
     'reel-skills-blueprint': Route('paper-and-print/blueprint','nz_blueprint_fixture.py','blueprint-stage','blueprint_ready'),
     'reel-skills-glossy-space': Route('3d-and-cinematic/glossy-space','nz_glossy_fixture.py','glossy-space-stage','glossy_space_ready'),
+    'reel-skills-landing-replay': Route('3d-and-cinematic/landing-replay','nz_landing_replay_fixture.py','landing-replay-stage','landing_replay_ready'),
     'reel-skills-cutaway-xray': Route('3d-and-cinematic/cutaway-xray','nz_cutaway_xray_fixture.py','cutaway-xray-stage','cutaway_xray_ready','scripts/nz_cutaway_xray_office_check.sh','scripts/nz_cutaway_xray_office_render.sh'),
     'reel-skills-liminal-horror': Route('3d-and-cinematic/liminal-horror','nz_liminal_fixture.py','liminal-neutral-stage','liminal_neutral_ready','scripts/nz_liminal_office_check.sh','scripts/nz_liminal_office_render.sh'),
     'reel-skills-lego-brick': Route('game-and-retro/lego-brick','nz_lego_brick_fixture.py','lego-brick-stage','lego_brick_ready'),
@@ -94,6 +95,7 @@ LEGO_BRICK='reel-skills-lego-brick'
 LIMINAL='reel-skills-liminal-horror'
 CUTAWAY_XRAY='reel-skills-cutaway-xray'
 GLOSSY='reel-skills-glossy-space'
+LANDING_REPLAY='reel-skills-landing-replay'
 BILLBOARD='reel-skills-billboard-2-5d'
 PIXEL_DIORAMA='reel-skills-pixel-diorama'
 MINIATURE_ROOM='reel-skills-miniature-room'
@@ -102,7 +104,7 @@ STICKMAN='reel-skills-stickman'
 AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (GLOSSY,CUTAWAY_XRAY,LIMINAL,BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LANDING_REPLAY,GLOSSY,CUTAWAY_XRAY,LIMINAL,BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -129,7 +131,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,LIMINAL,CUTAWAY_XRAY,GLOSSY,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,LIMINAL,CUTAWAY_XRAY,GLOSSY,LANDING_REPLAY,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -168,6 +170,9 @@ def native_evidence(r):
     if r['motor']==BOIL:
         import nz_boil_line_fixture as boil
         boil.native_evidence(r)
+    if r['motor']==LANDING_REPLAY:
+        import nz_landing_replay_fixture as landing_replay
+        landing_replay.native_evidence(r)
     if r['motor']==GLOSSY:
         import nz_glossy_fixture as glossy
         glossy.native_evidence(r)

@@ -1,0 +1,1 @@
+  const wire = (parts, c) => { const g = new T.Group(); for (const [geo, y] of parts) { const l = new T.LineSegments(new T.EdgesGeometry(geo, 1), new T.LineBasicMaterial({ color: c, transparent: true, opacity: 0.9 })); l.position.y = y; g.add(l); } return g; }, fade = (m, a) => { m.visible = a > 0.01; m.traverse((q) => { if (q.material) q.material.opacity = a; }); };
