@@ -76,29 +76,32 @@ export function screenPoint(cam,x,y,W,H){
 export function nickAnchorLayout(head,cam,W,H){
  const corners=[screenPoint(cam,head.x0,head.y0,W,H),screenPoint(cam,head.x1,head.y0,W,H),screenPoint(cam,head.x0,head.y1,W,H),screenPoint(cam,head.x1,head.y1,W,H)];
  const minX=Math.min(...corners.map(q=>q[0])),maxX=Math.max(...corners.map(q=>q[0])),minY=Math.min(...corners.map(q=>q[1]));
- const w=W*.19,h=H*.026,gap=H*.008;
+ const w=W*.26,h=H*.034,gap=H*.008;
  const x=Math.max(W*.06,Math.min(W*.94-w,(minX+maxX-w)/2)),y=minY-gap-h;
  // Prefer above head. If head is already at the upper safe boundary, put label beside it.
  const inside=y>=H*.06;
  const sideX=maxX+w+gap<W*.94?maxX+gap:minX-w-gap;
  return {x:inside?x:Math.max(W*.06,Math.min(W*.94-w,sideX)),y:inside?y:Math.max(H*.06,minY),w,h,head:{minX,maxX,minY},above:inside};
 }
+export function leverHudLayout(W,H,gate,phase){
+ const w=W*.27,h=H*.056,y=H*.062,x=W*.94-w;
+ return {x,y,w,h,toast:phase==='abrir'&&gate>.42?{x,y:y+h+9,w,h:h*.80}:null};
+}
 export function drawLeverHud(c,t,dur,phase,W,H,A,cam){
  const s=leverState(phase,t,dur),tag=nickAnchorLayout(A.headBox(t),cam,W,H);
- const w=W*.24,h=H*.045,y=H*.062;
+ const {x,y,w,h,toast}=leverHudLayout(W,H,s.gate,phase);
  // Fixed upper-right status panel; never reveal class.
- const x=W*.94-w;
  c.save();c.strokeStyle='#95b195';c.fillStyle='#222e2bea';c.lineWidth=3;
  c.beginPath();c.roundRect(tag.x,tag.y,tag.w,tag.h,12);c.fill();c.stroke();
- c.textAlign='center';c.textBaseline='middle';c.font='31px ToonHead';c.fillStyle='#fff7da';
+ c.textAlign='center';c.textBaseline='middle';c.font='43px ToonHead';c.fillStyle='#fff7da';
  c.fillText('NICK · NV.1',tag.x+tag.w/2,tag.y+tag.h/2,tag.w-14);
  c.beginPath();c.roundRect(x,y,w,h,15);c.fillStyle='#202b2aee';c.fill();c.stroke();
- c.font='30px ToonHead';c.fillStyle='#fff8da';c.fillText(`${Math.round(20*s.gate)} / 100 XP`,x+w/2,y+h*.31,w-16);
+ c.font='40px ToonHead';c.fillStyle='#fff8da';c.fillText(`${Math.round(20*s.gate)} / 100 XP`,x+w/2,y+h*.31,w-16);
  c.fillStyle='#53614e';c.fillRect(x+12,y+h*.67,w-24,9);c.fillStyle='#fac85a';c.fillRect(x+12,y+h*.67,(w-24)*.2*s.gate,9);
- if(phase==='abrir'&&s.gate>.42){
-   c.fillStyle='#202b2aee';c.beginPath();c.roundRect(x,y+h+9,w,h*.75,12);c.fill();c.stroke();
-   c.fillStyle='#ffda77';c.font='27px ToonHead';c.fillText('+20 XP',x+w/2,y+h+9+h*.20,w-14);
-   c.fillStyle='#e5ebd1';c.font='22px ToonHead';c.fillText('ÁREA DESBLOQUEADA',x+w/2,y+h+9+h*.55,w-14);
+ if(toast){
+   c.fillStyle='#202b2aee';c.beginPath();c.roundRect(toast.x,toast.y,toast.w,toast.h,12);c.fill();c.stroke();
+   c.fillStyle='#ffda77';c.font='36px ToonHead';c.fillText('+20 XP',x+w/2,toast.y+toast.h*.26,w-14);
+   c.fillStyle='#e5ebd1';c.font='27px ToonHead';c.fillText('ÁREA DESBLOQUEADA',x+w/2,toast.y+toast.h*.70,w-14);
  }
  c.restore();
 }
