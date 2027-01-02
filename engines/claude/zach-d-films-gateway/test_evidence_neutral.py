@@ -31,9 +31,9 @@ class Evidence(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'actual_physical_roi_motion'):ev.assert_metrics({**r,k:v})
  def test_exact_identity_and_preserved_historical_gates(self):
   root=pathlib.Path(__file__).resolve().parents[3];workflow=(root/'.github/workflows/nz-claude-zach-isolated-proof.yml').read_text();encoder=pathlib.Path(__file__).with_name('encode-neutral.sh').read_text()
-  branch='test/dot-claude-zach-office-proof-20270102';request='geo/gateway/inbox/unit-claude-zach-proof-20270102.json'
+  branch='test/dot-claude-zach-office-proof-v2-20270102';request='geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json'
   pattern=r'test/dot-claude-zach-office-proof(?:-v[0-9]+)?-20270102'
   self.assertEqual(re.findall(pattern,workflow),[branch]*3);self.assertEqual(re.findall(pattern,encoder),[branch]);self.assertEqual(re.findall(r'geo/gateway/inbox/unit-claude-zach-proof(?:-v[0-9]+)?-20270102[.]json',workflow),[request]*5)
-  self.assertIn('RAW_SHA='+'c601fd2efc83a463c07a60edb8190ec6c64ab61ae04ebd0e3dbe7a92459b6ba6',workflow)
+  self.assertIn('RAW_SHA='+'8f1a5fbe66c3247abe8f90da12c1010473c63d2795bdf8c03e18aa1a5a622f56',workflow)
   self.assertIn('freezedetect=n=-50dB:d=0.8,blackdetect=d=0.25',encoder);self.assertIn('freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15',encoder)
 if __name__=='__main__':unittest.main()

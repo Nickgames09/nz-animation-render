@@ -1,13 +1,13 @@
-name: NZ Neutral mechanical 3D isolated neutral calibration
+name: NZ Neutral mechanical 3D phase-staggered V2 calibration
 on:
   push:
-    branches: [test/dot-claude-zach-office-proof-20270102]
-    paths: [geo/gateway/inbox/unit-claude-zach-proof-20270102.json]
+    branches: [test/dot-claude-zach-office-proof-v2-20270102]
+    paths: [geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json]
 permissions:
   contents: read
 jobs:
   proof:
-    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-claude-zach-office-proof-20270102'
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-claude-zach-office-proof-v2-20270102'
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     env:
@@ -26,15 +26,15 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$RUNNER_OS" = Linux
           test "$GITHUB_REPOSITORY" = Nickgames09/nz-animation-render
-          test "$GITHUB_REF" = refs/heads/test/dot-claude-zach-office-proof-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-claude-zach-office-proof-v2-20270102
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$NZ_PUBLIC_REPO" = true
           test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$PREVIOUS"
-          REQ=geo/gateway/inbox/unit-claude-zach-proof-20270102.json
-          RAW_SHA=c601fd2efc83a463c07a60edb8190ec6c64ab61ae04ebd0e3dbe7a92459b6ba6
+          REQ=geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json
+          RAW_SHA=8f1a5fbe66c3247abe8f90da12c1010473c63d2795bdf8c03e18aa1a5a622f56
           test "$(git diff --name-status --no-renames "$PREVIOUS" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$REQ")"
           test -f "$REQ"
           test ! -L "$REQ"
@@ -43,6 +43,9 @@ jobs:
           test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
           test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
           test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          test "$(git hash-object scripts/nz_geo_gateway.py)" = e479995b3bb4e60bc9c077d7f49f3925543b3092
+          test "$(git hash-object scripts/nz_geo_unified.py)" = 722cd252acff19b56eadadb915844c2a81685dd6
+          test "$(git hash-object geo/gateway/envelope.schema.json)" = 72800c3328bf26ba7841df123bfa54c69c6ba202
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -52,11 +55,11 @@ jobs:
           cd engines/claude/zach-d-films-gateway
           node --test test-neutral.mjs
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -p test_evidence_neutral.py -v
-          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-claude-zach-proof-20270102.json" --check-only
+          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json" --check-only
           node --input-type=module -e "import{preset,stateAt}from './src/timeline.mjs'; console.log(JSON.stringify(Object.fromEntries(['compasso','alternado'].map(p=>[p,Array.from({length:540},(_,f)=>stateAt(f/60,preset({perfil:p})))]))))" | python3 projection-audit.py
           test "$(sha256sum package-lock.json|cut -d' ' -f1)" = 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f
           npm ci --ignore-scripts --no-audit --no-fund
-          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-claude-zach-proof-20270102.json"
+          node prepare-neutral.cjs "$GITHUB_WORKSPACE/geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json"
       - name: Original native 3D browser and physical gates
         run: |
           set -euo pipefail
@@ -74,12 +77,13 @@ jobs:
           import json,hashlib,os,pathlib
           out=pathlib.Path('engines/claude/zach-d-films-gateway/out')
           r=json.loads((out/'receipt-final.json').read_text())
-          req=pathlib.Path('geo/gateway/inbox/unit-claude-zach-proof-20270102.json')
+          req=pathlib.Path('geo/gateway/inbox/unit-claude-zach-proof-v2-20270102.json')
           h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-          assert r['request_sha256']==h(req)=='c601fd2efc83a463c07a60edb8190ec6c64ab61ae04ebd0e3dbe7a92459b6ba6'
+          assert r['request_sha256']==h(req)=='8f1a5fbe66c3247abe8f90da12c1010473c63d2795bdf8c03e18aa1a5a622f56'
           assert r['git_commit']==os.environ['GITHUB_SHA'] and r['qa_tecnico']=='PASS' and r['render_executado'] and r['proof_only'] and not r['gateway_ready'] and not r['publicacao'] and r['qa_artistico']=='PENDENTE'
           for n in ['master','review']:assert r[n+'_sha256']==h(out/(n+'.mp4'))
           assert r['sheet_sha256']==h(out/'sheet.jpg') and r['evidence_sha256']==h(out/'evidence-final.json')
+          assert r['turnaround_motion_sha256']==h(out/'turnaround-motion.json')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()

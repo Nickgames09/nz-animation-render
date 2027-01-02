@@ -24,6 +24,17 @@ try{
  hs.push(a.h);rawHashes.push(hash(a.phys));roi.push(projected);actual.push({contact,margins,separation,applied});fs.writeSync(fd,a.phys);fs.writeFileSync(path.join(out,'frames','f'+String(f).padStart(4,'0')+'.png'),a.b);}
  }finally{fs.closeSync(fd);}
  assert.equal(new Set(hs).size,FRAMES);assert.equal(new Set(rawHashes).size,FRAMES,'pre-effects physical raster duplicates');assert.equal(errors.length,0,errors.join('\n'));
+ // Guard the physical turning-point coincidence in actual mesh states as well as the analytic source.
+ const windows=Array.from({length:FRAMES-30},(_,f)=>{
+  let travel=0;for(let k=f+1;k<=f+30;k++)for(let i=0;i<2;i++)travel+=dist(actual[k].applied[i],actual[k-1].applied[i]);
+  const quarterCenters=roi.slice(f,f+31).map(pair=>pair.map(p=>(p.roi[0]+p.roi[2])/8));
+  const quarterRange=[0,1].reduce((sum,i)=>sum+Math.max(...quarterCenters.map(p=>p[i]))-Math.min(...quarterCenters.map(p=>p[i])),0);
+  return{start:f,travel,quarterRange};
+ });
+ const travelFloor=Math.min(...windows.map(w=>w.travel)),quarterRangeFloor=Math.min(...windows.map(w=>w.quarterRange));
+ const motionFloor={windows:windows.length,minAggregateTravel30:travelFloor,minQuarterProjectedRange30:quarterRangeFloor,travelWorst:windows.find(w=>w.travel===travelFloor),rangeWorst:windows.find(w=>w.quarterRange===quarterRangeFloor)};
+ fs.writeFileSync(path.join(out,'turnaround-motion.json'),JSON.stringify(motionFloor,null,2));
+ assert.equal(windows.length,510);assert(travelFloor>=.70,'actual aggregate jaw travel '+JSON.stringify(motionFloor));assert(quarterRangeFloor>=12,'actual projected aggregate quarter-scale range '+JSON.stringify(motionFloor));
  const roiCanonical=JSON.stringify(roi),physicalCanonical=JSON.stringify(actual);
- fs.writeFileSync(path.join(out,'native.json'),JSON.stringify({unique:FRAMES,seeks:9,physical_samples:FRAMES,hashes:hs,frame_list_sha256:hash(hs.join('\n')+'\n'),raw_hashes:rawHashes,raw_list_sha256:hash(rawHashes.join('\n')+'\n'),projected:roi,projected_canonical:roiCanonical,projected_sha256:hash(roiCanonical),physical:actual,physical_canonical:physicalCanonical,physical_sha256:hash(physicalCanonical),receipt:r},null,2));
+ fs.writeFileSync(path.join(out,'native.json'),JSON.stringify({unique:FRAMES,seeks:9,physical_samples:FRAMES,turnaround_motion:motionFloor,hashes:hs,frame_list_sha256:hash(hs.join('\n')+'\n'),raw_hashes:rawHashes,raw_list_sha256:hash(rawHashes.join('\n')+'\n'),projected:roi,projected_canonical:roiCanonical,projected_sha256:hash(roiCanonical),physical:actual,physical_canonical:physicalCanonical,physical_sha256:hash(physicalCanonical),receipt:r},null,2));
 }finally{await browser.close();}

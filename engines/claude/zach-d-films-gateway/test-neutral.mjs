@@ -10,3 +10,12 @@ test('exact original technical source and no audio preview, compiled hash, close
  for(const bad of [canon({...r,origem_sha256:'0'.repeat(64)}),canon({...r,script:'x'}),canon({...r,peca:{...p,motor:'zach-3d-films'}}),canon(r).replace('"schema":2','"schema":2,"schema":2')])assert.notEqual(run(bad).status,0);
  }finally{fs.rmSync(d,{recursive:true,force:true});}
 });
+
+test('physical jaws sustain aggregate half-second travel across all turnarounds',()=>{
+ for(const perfil of ['compasso','alternado']){
+  const c=preset({perfil}),rows=Array.from({length:FRAMES},(_,f)=>stateAt(f/FPS,c).centers);
+  const travels=Array.from({length:FRAMES-30},(_,f)=>rows.slice(f+1,f+31).reduce((sum,r,k)=>sum+r.reduce((s,p,i)=>s+Math.hypot(...p.map((v,j)=>v-rows[f+k][i][j])),0),0));
+  const floor=Math.min(...travels);
+  assert(floor>=.70,perfil+' aggregate physical travel floor '+floor+' at '+travels.indexOf(floor));
+ }
+});

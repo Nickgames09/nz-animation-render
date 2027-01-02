@@ -4,7 +4,7 @@ test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "${RUNNER_OS:-}" = Linux
 test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render
-test "${GITHUB_REF:-}" = refs/heads/test/dot-claude-zach-office-proof-20270102
+test "${GITHUB_REF:-}" = refs/heads/test/dot-claude-zach-office-proof-v2-20270102
 cd "$(dirname "$0")"
 test "$(find out/frames -maxdepth 1 -name 'f*.png' | wc -l)" = 540
 python3 evidence-neutral.py out pre > out/native-bound.json
@@ -55,5 +55,7 @@ for name in ['master','review']:
  r[name+'_sha256']=hashlib.sha256((p/(name+'.mp4')).read_bytes()).hexdigest()
 assert r['proof_only'] and not r['gateway_ready'] and not r['publicacao'] and r['qa_artistico']=='PENDENTE'
 e=load('evidence-final.json');assert e['native_frame_list_sha256']==n['frame_list_sha256'] and e['projected_sha256']==n['projected_sha256'] and e['raw_frame_list_sha256']==n['raw_list_sha256'];assert e['pre_effects_rgb_roi']['moving_pairs_30f']==510 and all(q['physical_roi']['moving_pairs_30f']==510 for q in e['decoded'].values())
+m=load('turnaround-motion.json');assert n['turnaround_motion']==m and m['windows']==510 and m['minAggregateTravel30']>=.70 and m['minQuarterProjectedRange30']>=12
+r['turnaround_motion_sha256']=hashlib.sha256((p/'turnaround-motion.json').read_bytes()).hexdigest()
 r.update(qa_tecnico='PASS',render_executado=True,evidence_sha256=hashlib.sha256((p/'evidence-final.json').read_bytes()).hexdigest(),sheet_sha256=hashlib.sha256((p/'sheet.jpg').read_bytes()).hexdigest());(p/'receipt-final.json').write_text(json.dumps(r,indent=2))
 PY
