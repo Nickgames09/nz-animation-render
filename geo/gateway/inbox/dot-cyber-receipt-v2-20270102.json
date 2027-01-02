@@ -1,0 +1,20 @@
+{
+  "destino": "github-public-review",
+  "operacao": "render",
+  "origem_sha256": "36101cbd2de7cf0157aa2e48b8a4576a66f5946cb80ae271ba37eaac148123c2",
+  "peca": {
+    "fps": 60,
+    "motor": "reel-skills-cyber-hud",
+    "preset": "onda",
+    "tema": "esculturas-geometricas",
+    "tipo": "prova"
+  },
+  "pedido": {
+    "id": "dot-cyber-receipt-v2-20270102",
+    "modo": "prova",
+    "motor": "reel-skills-cyber-hud",
+    "peca": "dot-cyber-receipt-v2",
+    "schema": 1
+  },
+  "schema": 2
+}
