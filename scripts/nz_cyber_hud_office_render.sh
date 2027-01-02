@@ -15,6 +15,7 @@ fi
 command -v ffmpeg >/dev/null; command -v ffprobe >/dev/null
 (
  cd cyber-hud-stage
+ trap 'for f in out/*.json out/*.log out/*.md5; do if test -f "$f"; then cp "$f" ../gateway-out/cyber-diag-$(basename "$f"); fi; done' EXIT
  node render.mjs reel-skills-cyber-hud
  test "$(find out/frames -maxdepth 1 -type f -name 'f*.jpg' | wc -l)" = 540
  V='scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p'

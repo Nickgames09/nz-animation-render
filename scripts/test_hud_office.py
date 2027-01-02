@@ -29,4 +29,10 @@ class Office(unittest.TestCase):
   with self.assertRaises(ValueError):q.browser_evidence(self.r,self.native,a)
   a=copy.deepcopy(self.seek);a[0]['state']['panels'][0]['tip'][1]=-1
   with self.assertRaises(ValueError):q.browser_evidence(self.r,self.native,a)
+ def test_historical_duration_contract(self):
+  spec={'source_blob':'a'*40,'hashes':{'scene':'b'*64},'source_sha256':'c'*64}
+  old=dict(spec,source_hashes=spec['hashes'],style_id=k.MOTOR,native=540,unique_native=540,frames=540,fps=60,duration=9.0,proof_only=True,gateway_ready=False,publication=False,motion={'roi_lag_min':2.0})
+  q.historical_receipt_evidence(old,spec)
+  for key,val in [('duration',9),('duration',9.01),('duration',True),('frames',539),('publication',True),('source_blob','bad')]:
+   with self.subTest(key=key,val=val),self.assertRaises(ValueError):q.historical_receipt_evidence(old|{key:val},spec)
 if __name__=='__main__':unittest.main()
