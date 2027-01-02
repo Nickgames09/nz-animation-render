@@ -8,7 +8,7 @@ def req(profile='prismas',op='check',values=None):
  return dict(schema=2,destino='github-public-review',operacao=op,pedido=dict(schema=1,id='unit-data3d',peca='unit-data3d',motor=D.MOTOR,modo='prova'),peca=p,origem_sha256=G.digest(G.canonical(p)))
 class Data3D(unittest.TestCase):
  def test_exact_registry(self):
-  self.assertEqual(len(U.ROUTES),33);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES))
+  self.assertEqual(len(U.ROUTES),34);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES))
   s=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text());self.assertEqual(set(s['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
   self.assertFalse({'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}.intersection(U.ROUTES))
  def test_schema_sum_exact(self):
