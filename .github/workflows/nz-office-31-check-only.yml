@@ -1,7 +1,7 @@
 name: NZ office candidate 31 check-only
 on:
   push:
-    branches: [test/dot-nz-office-31-review-20270102]
+    branches: [test/dot-nz-office-31-registry-v2-20270102]
     paths: ['pipeline/qa/office-31-review/RUN-CHECK-ONLY.txt']
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
       - name: Existing contracts, no workflow dispatch or render
         run: |
           set -euo pipefail
-          test "$(cat pipeline/qa/office-31-review/RUN-CHECK-ONLY.txt)" = 'isolated registry check only; no dispatch or rendering'
+          test "$(cat pipeline/qa/office-31-review/RUN-CHECK-ONLY.txt)" = 'isolated registry check v2; no dispatch or rendering'
           python3 scripts/test_nz_geo_gateway.py
           python3 scripts/test_nz_geo_gateway_paper.py
           python3 scripts/test_nz_geo_gateway_paper60.py
