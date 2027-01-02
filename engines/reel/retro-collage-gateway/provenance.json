@@ -1,0 +1,15 @@
+{
+  "historical_pin": "0ade066e972ea0be9e24a2f680adcd05cdf4125d",
+  "historical_run": 53025261544,
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "upstream_story_blob": "e8de6c4670e8b9b8e3b4208669a30c18d2e62e98",
+  "historical_scene_blob": "458acc8e82e186bd509b4fad649a83cd4ccd209b",
+  "historical_scene_sha256": "cdd408ad3482efdf54bae586186dfd99be71721443429817fdda76a8c9ed6676",
+  "extraction": "Historical V2 scene.js line3 generic constants only (remove old P binding), line5, lines12\u201317 exact print/slap/head/tape/stamp/sprite/path. No old WORDS, story, bicycle, character or prior props. Neutral abstract newsprint built with original layout/texture. Exact original Canvas kit and upstream CDP, no npm, 540 native seeks.",
+  "sha256": {
+    "retro-native.js": "21853c1454aa5719c030f34086d82b7a40a5318833bc93f5eb67ad9ec2d02ff5",
+    "story-kit.js": "c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71",
+    "chrome.mjs": "1a991aa33fe04c5dd834ea37033482755e1e1cb42b648a85009799e8c52eb5be",
+    "LICENSE": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79"
+  }
+}
