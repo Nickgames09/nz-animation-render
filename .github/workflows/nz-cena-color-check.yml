@@ -1,0 +1,67 @@
+name: NZ Cena — verificar metadados do MP4 existente
+on:
+  push:
+    branches: ['test/dot-nz-cena-library-color-20270102']
+    paths: ['engines/claude-roblox-gallery/.nz-cena-color-once']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nz-cena-prova-tecnica
+          run-id: 53236888113
+          github-token: ${{ github.token }}
+          path: original
+      - name: Inspect existing free runner and original bitstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          mkdir -p out
+          echo '7de93b43b7ed977da3f4d310c76a1affe496a3f226e502a79c1e33f502022a62  original/nz-cena.mp4' | sha256sum -c
+          ffprobe -v error -show_streams -of json original/nz-cena.mp4 >out/original-stream.json
+          ffmpeg -v error -i original/nz-cena.mp4 -map 0:v:0 -c:v copy -bsf:v h264_mp4toannexb out/stream.h264
+          ffprobe -v error -show_streams -of json out/stream.h264 >out/coded-stream.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          fields=('color_primaries','color_transfer','color_space','color_range')
+          for f in ('original-stream','coded-stream'):
+              s=json.loads(Path('out/'+f+'.json').read_text())['streams'][0]
+              print(f,dict((k,s.get(k)) for k in fields))
+          coded=json.loads(Path('out/coded-stream.json').read_text())['streams'][0]
+          assert all(coded.get(k)=='bt709' for k in fields[:3]) and coded.get('color_range')=='tv', 'Coded source did not confirm limited BT.709; no repair allowed'
+          PY
+      - name: Repair container only and compare exact decoded samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 engines/claude-roblox-gallery/repair_colr.py original/nz-cena.mp4 out/nz-cena.mp4
+          echo 'd4302c06ada3a904d7b8dba477e13e42279a529f8b32091c3a2c102275d003d2  out/nz-cena.mp4' | sha256sum -c
+          ffprobe -v error -show_streams -of json out/nz-cena.mp4 >out/repaired-stream.json
+          ffmpeg -v error -i original/nz-cena.mp4 -f framemd5 out/original.framemd5
+          ffmpeg -v error -i out/nz-cena.mp4 -f framemd5 out/repaired.framemd5
+          cmp out/original.framemd5 out/repaired.framemd5
+          ffmpeg -v error -i out/nz-cena.mp4 -vf 'fps=1,scale=180:320,tile=4x1' -frames:v 1 out/review.jpg
+          cp original/{motion,determinism,source-frames,preparacao}.json out/
+          python3 engines/claude-roblox-gallery/qa_cena.py out/nz-cena.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cena-cor-qa
+          path: |
+            out/*.json
+            out/*.framemd5
+            out/*.log
+            out/review.jpg
+            out/nz-cena.mp4
+          if-no-files-found: warn
+          retention-days: 3
