@@ -1,0 +1,89 @@
+# Workflow do repo Nickgames09/nz-animation-render p/ o slot 2027-01-02 17h
+# (corpo-por-dentro). Base: job comprovado 2026-12-27 17h (fix2 aprovado).
+# Requer no repo: nz-2027-01-02-17h/tema.js e nz-2027-01-02-17h/roteiro.md
+# Artifact nz-2027-01-02-17h + commit-back do bruto em chunks base64 em
+# nz-2027-01-02-17h-out/ (p/ baixar sem navegador; nao dispara este workflow).
+name: nz-grade-2027-01-02-17h
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'nz-2027-01-02-17h/**'
+      - '.github/workflows/nz-grade-2027-01-02-17h.yml'
+permissions:
+  contents: write
+jobs:
+  nz-2027-01-02-17h-arrepio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Arrepio (repo MIT, so no runner)
+        run: |
+          set +e
+          mkdir -p out-17h
+          log() { echo "=== $1 $(date +%s)" | tee -a out-17h/arrepio.log; }
+          log deps
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >>out-17h/arrepio.log 2>&1
+          pip install -q uv >>out-17h/arrepio.log 2>&1; echo "uv exit $?" | tee -a out-17h/arrepio.log
+          node --version | tee -a out-17h/arrepio.log; ffmpeg -version 2>/dev/null | head -1 | tee -a out-17h/arrepio.log
+          log clone-pinned
+          git clone https://github.com/talescavalcanti/reel-corpo-por-dentro.git skill-17h >>out-17h/arrepio.log 2>&1
+          (cd skill-17h && git checkout -q 02c6325cbee8c7df178236d42eb2fa599a69aa57 && git log -1 --oneline) | tee -a out-17h/arrepio.log
+          cp skill-17h/LICENSE out-17h/LICENSE-reel-corpo-por-dentro.txt
+          log novo-projeto
+          python3 skill-17h/scripts/novo.py "$PWD/nz-arrepio" --modelo corte-de-papel >>out-17h/arrepio.log 2>&1; echo "novo exit $?" | tee -a out-17h/arrepio.log
+          cp nz-2027-01-02-17h/tema.js nz-arrepio/hf/src/tema.js
+          cp nz-2027-01-02-17h/roteiro.md out-17h/
+          python3 -c "import json; p='nz-arrepio/hf/src/config.json'; c=json.load(open(p)); c['dur']=33; json.dump(c, open(p,'w'))"
+          cat nz-arrepio/hf/src/config.json | tee -a out-17h/arrepio.log
+          cd nz-arrepio
+          log folhas-de-contato
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out-17h/geral.png 0-1979/90 >>../out-17h/arrepio.log 2>&1; echo "ver-geral exit $?" | tee -a ../out-17h/arrepio.log
+          uv run --no-project --with numpy --with pillow python scripts/ver.py . ../out-17h/gancho.png 0,4,7,8,9,12,16,24,40,64,90,104,112 >>../out-17h/arrepio.log 2>&1; echo "ver-gancho exit $?" | tee -a ../out-17h/arrepio.log
+          log montar-render
+          timeout 1500 uv run --no-project --with numpy --with pillow python scripts/montar.py . --render --saida nz-arrepio-bruto.mp4 >>../out-17h/arrepio.log 2>&1; echo "montar exit $?" | tee -a ../out-17h/arrepio.log
+          cd ..
+          log coletar
+          find nz-arrepio -name '*.mp4' -exec ls -la {} \; | tee -a out-17h/arrepio.log
+          MP4=$(find nz-arrepio -name '*.mp4' -printf '%s %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+          if [ -n "$MP4" ]; then
+            cp "$MP4" out-17h/nz-arrepio-bruto.mp4
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out-17h/nz-arrepio-bruto.mp4 | tee -a out-17h/arrepio.log
+            ffmpeg -y -v error -i out-17h/nz-arrepio-bruto.mp4 -vf "fps=1/2,scale=270:480,tile=6x3" -frames:v 1 out-17h/contact-sheet.jpg >>out-17h/arrepio.log 2>&1; echo "sheet exit $?" | tee -a out-17h/arrepio.log
+            ffmpeg -y -v error -i out-17h/nz-arrepio-bruto.mp4 -af loudnorm=print_format=json -f null - 2>>out-17h/arrepio.log
+          else
+            echo "SEM MP4 - ver log acima" | tee -a out-17h/arrepio.log
+          fi
+          ls -laR out-17h | tee -a out-17h/arrepio.log
+          log fim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nz-2027-01-02-17h, path: out-17h/, retention-days: 7 }
+      - name: Commit-back bruto em chunks base64
+        if: always()
+        run: |
+          set -e
+          rm -rf nz-2027-01-02-17h-out
+          mkdir -p nz-2027-01-02-17h-out
+          cp out-17h/arrepio.log nz-2027-01-02-17h-out/ 2>/dev/null || true
+          cp out-17h/LICENSE-reel-corpo-por-dentro.txt nz-2027-01-02-17h-out/ 2>/dev/null || true
+          for f in geral.png gancho.png contact-sheet.jpg; do
+            if [ -f "out-17h/$f" ]; then base64 -w0 "out-17h/$f" > "nz-2027-01-02-17h-out/$f.b64"; fi
+          done
+          if [ -f out-17h/nz-arrepio-bruto.mp4 ]; then
+            sha256sum out-17h/nz-arrepio-bruto.mp4 | awk '{print $1}' > nz-2027-01-02-17h-out/bruto.sha256
+            base64 -w0 out-17h/nz-arrepio-bruto.mp4 | split -b 900k - nz-2027-01-02-17h-out/bruto.b64.
+          fi
+          echo "run $GITHUB_RUN_ID sha $GITHUB_SHA" > nz-2027-01-02-17h-out/run.txt
+          ls -la nz-2027-01-02-17h-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nz-2027-01-02-17h-out
+          git commit -m "NZ 2027-01-02 17h bruto (run $GITHUB_RUN_ID)" || echo "nada p/ commitar"
+          git push origin HEAD:main
