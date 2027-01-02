@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV freeze diagnostic
+name: NZ Nick original Toon-POV posture corrective proof
 on:
   push:
-    branches: [test/dot-nick-orientation-freeze-diagnostic-20270102]
+    branches: [test/dot-nick-orientation-posture-v2-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
           echo '6000954a9f2dc93c78c1877138b4171154774fc3fb9c7880fc47884d76633cd0  engines/toon-pov/nz/story.js' | sha256sum -c -
-          echo '4421c5accbd8bcf6f370088d2d5cd6ab7f9a7016ecfcf211a6a1df516eee4439  engines/toon-pov/nz/preparar.py' | sha256sum -c -
+          echo '69f5fcf926bda2f76e7a9a932d870e8f15d3277a34d17352f8aff491a13dcb4a  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
           echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-orientation-compiler-diagnostic-pass
+          name: nick-orientation-compiler-posture-v2
           path: |
             proof-out/integration.json
             proof-out/source-tests.log
@@ -132,6 +132,8 @@ jobs:
             proof-out/render.log
             proof-out/qa-receipt.json
             proof-out/*-freeze.log
+            proof-out/contact.jpg
+            proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
