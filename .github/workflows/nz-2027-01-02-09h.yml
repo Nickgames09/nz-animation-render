@@ -12,7 +12,7 @@ jobs:
   nz-2027-01-02-09h:
     name: NZ 2027-01-02 09h — crocodilo vs jacare (toonshorts)
     runs-on: ubuntu-latest
-    timeout-minutes: 120          # render CPU (SwiftShader): ~991 frames, estimativa 65-90 min
+    timeout-minutes: 240          # render CPU (SwiftShader): ~991 frames, estimativa 65-90 min
     env:
       TOONSHORTS_DIR: 2027-01-02/09h-crocodilo-jacare
       OUT_DIR: 2027-01-02/09h-crocodilo-jacare/out
@@ -132,4 +132,4 @@ jobs:
           git config user.email "nz-render-bot@users.noreply.github.com"
           git add "$OUT_DIR"
           git commit -m "NZ 2027-01-02 09h crocodilo vs jacare toonshorts: saida do render (run ${{ github.run_id }})" || echo "nada novo"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; echo retry $i; sleep 15; done
