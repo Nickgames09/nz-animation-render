@@ -14,33 +14,38 @@ PINS={
  "prepare.mjs":"9c7f6d21e69254272247fd779c2a0fdb2302cb0abd49eda54439c104e0e5fd9b",
 }
 MOTOR_PIN="be497b86c8737e3fdca69ff3f7dbc726456f125b"
-PERSONAGENS={"moletom-azul","bob-verde"}
+PERSONAGENS={"galeria-bairro":{"moletom-azul","bob-verde"},"cafe-bairro":{"cacheado-ciano","coques-rosa"}}
+CAFE_ASSET="2bb1baa9146176a5ca2002acc063dd6292564637a0c228366b615cdf0b01e8bf"
 LUGARES={"esquerda","direita"}
 GESTOS={"respirar","observar","reacao","apontar"}
 
 def sha(data):
  return hashlib.sha256(data).hexdigest()
 
-def read_source(path):
+def read_source(path,obj):
  result={}
  for name,expected in PINS.items():
   data=(path/name).read_bytes()
   if sha(data)!=expected: raise ValueError("Fonte original divergente: "+name)
   result[name]=data
+ if obj["cenario"]=="cafe-bairro":
+  data=(path/"cafe-library.json").read_bytes()
+  if sha(data)!=CAFE_ASSET: raise ValueError("Biblioteca cafe divergente")
+  result["cafe-library.json"]=data
  return result
 
 def exact_fields(obj,keys):
  if not isinstance(obj,dict) or set(obj)!=set(keys): raise ValueError("Campos fora do contrato")
 def validate(obj):
  exact_fields(obj,{"versao","motor","cenario","duracao_s","fps","atores"})
- if type(obj["versao"]) is not int or obj["versao"]!=1 or obj["motor"]!="roblox-nativo" or obj["cenario"]!="galeria-bairro": raise ValueError("Versão, motor ou cenário desconhecido")
+ if type(obj["versao"]) is not int or obj["versao"]!=1 or obj["motor"]!="roblox-nativo" or obj["cenario"] not in PERSONAGENS: raise ValueError("Versão, motor ou cenário desconhecido")
  if type(obj["fps"]) is not int or obj["fps"]!=60 or type(obj["duracao_s"]) is not int or not 4<=obj["duracao_s"]<=12: raise ValueError("60 FPS; duração inteira de 4–12s")
  actors=obj["atores"]
  if not isinstance(actors,list) or not 1<=len(actors)<=2: raise ValueError("Um ou dois atores")
  seen=set()
  for a in actors:
   exact_fields(a,{"personagem","lugar","gesto"})
-  for k,allowed in (("personagem",PERSONAGENS),("lugar",LUGARES),("gesto",GESTOS)):
+  for k,allowed in (("personagem",PERSONAGENS[obj["cenario"]]),("lugar",LUGARES),("gesto",GESTOS)):
    if not isinstance(a[k],str) or a[k] not in allowed: raise ValueError("ID inválido: "+k)
   if a["lugar"] in seen: raise ValueError("Atores não podem ocupar o mesmo lugar")
   seen.add(a["lugar"])
@@ -59,11 +64,19 @@ def compile_scene(obj,source):
  # Retain exact original gallery geometry. The old interactive prop and narrative
  # captions are intentionally excluded; both actors are selected independently.
  gallery=src[src.index("// Original neighborhood gallery"):src.index("const stand=group")]
+ actors=f"{{'moletom-azul':()=>{a},'bob-verde':()=>{b}}}"
+ camera="[-6.506362579862037,5.5,16.914467174146353,0,3.05,0]"
+ if obj["cenario"]=="cafe-bairro":
+  asset=json.loads(source["cafe-library.json"])
+  stage=asset["stage"]
+  gallery=asset["colors"]+"\n"+asset["background"]
+  actors=f"{{'cacheado-ciano':()=>{asset['actor_a']},'coques-rosa':()=>{asset['actor_b']}}}"
+  camera="[-3.4,5.5,16.914467174146353,0,3.05,0]"
  data=json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=True)
  return f"""// Prepared by NZ Cena, from audited native Roblox V4; no original story.
 import {{stateAt}} from './timeline.mjs';
 {stage}
-const PERSONAGENS={{'moletom-azul':()=>{a},'bob-verde':()=>{b}}};
+const PERSONAGENS={actors};
 {gallery}
 const pedido={data};
 const cast=pedido.atores.map(a=>({{...a,K:PERSONAGENS[a.personagem]()}}));
@@ -71,7 +84,7 @@ for(const a of cast)scene.add(a.K.root);
 const floorBox=new THREE.Box3();
 const blend=(a,b,w)=>a.map((x,i)=>x+(b[i]-x)*w);
 const ranges={{respirar:[0,0],observar:[.35,5.6],reacao:[10.85,11.45],apontar:[5.50,6.03]}};
-const baseCamera=[-6.506362579862037,5.5,16.914467174146353,0,3.05,0];
+const baseCamera={camera};
 let spacing=1.95,cameraXYZ=baseCamera,layout=null;
 function overlapRatio(a,b){{
  const area=q=>(q[2]-q[0])*(q[3]-q[1]);
@@ -147,7 +160,7 @@ def prepare(obj,source,raw):
  prep=source["prepare.mjs"].decode().replace("import {DURATION} from './timeline.mjs';",f"const DURATION={obj['duracao_s']};",1)
  if f"const DURATION={obj['duracao_s']};" not in prep: raise ValueError("Duração não adaptada")
  files={"scene.mjs":scene,"timeline.mjs":source["timeline.mjs"],"prepare.mjs":prep.encode()}
- receipt={"versao":1,"status":"PREPARADO","renderizado":False,"publicacao":False,"qa_artistico":"PENDENTE","motor_pin":MOTOR_PIN,"sha256_pedido":sha(raw),"sha256_fontes":PINS,"sha256_arquivos":{k:sha(v) for k,v in files.items()},"quadros_planejados":obj["duracao_s"]*obj["fps"]}
+ receipt={"versao":1,"status":"PREPARADO","renderizado":False,"publicacao":False,"qa_artistico":"PENDENTE","motor_pin":MOTOR_PIN,"sha256_pedido":sha(raw),"sha256_fontes":{k:sha(v) for k,v in source.items()},"sha256_arquivos":{k:sha(v) for k,v in files.items()},"quadros_planejados":obj["duracao_s"]*obj["fps"]}
  files["recibo.json"]=(json.dumps(receipt,sort_keys=True,indent=2)+"\n").encode()
  return files
 
@@ -168,7 +181,7 @@ def main():
   raw=args.pedido.read_bytes()
   if len(raw)>16_384: raise ValueError("Pedido excede 16 KiB")
   obj=validate(json.loads(raw,object_pairs_hook=no_duplicates))
-  source=read_source(args.origem)
+  source=read_source(args.origem,obj)
   if args.comando=="preparar":
    if args.saida is None: raise ValueError("--saida é obrigatório")
    files=prepare(obj,source,raw)

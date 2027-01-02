@@ -11,7 +11,8 @@ class Cena(unittest.TestCase):
    if alter:
     source=p/'source'; source.mkdir()
     for f in SOURCE.glob('*.mjs'): (source/f.name).write_bytes(f.read_bytes())
-    (source/'scene.mjs').write_text((source/'scene.mjs').read_text()+'// change')
+    if (SOURCE/'cafe-library.json').exists(): (source/'cafe-library.json').write_bytes((SOURCE/'cafe-library.json').read_bytes())
+    target=source/('cafe-library.json' if alter=='cafe' else 'scene.mjs');target.write_bytes(target.read_bytes()+b' ')
    args=[sys.executable,str(CLI),cmd,str(req),'--origem',str(source)]
    if cmd=='preparar': args+=['--saida',str(out)]
    r=subprocess.run(args,capture_output=True,text=True)
@@ -27,6 +28,17 @@ class Cena(unittest.TestCase):
   rec=json.loads(f['recibo.json']); self.assertFalse(rec['renderizado']); self.assertFalse(rec['publicacao']); self.assertEqual(rec['quadros_planejados'],480)
   self.assertEqual(rec['sha256_arquivos']['scene.mjs'],hashlib.sha256(f['scene.mjs']).hexdigest())
   self.assertEqual(f['timeline.mjs'],(SOURCE/'timeline.mjs').read_bytes())
+ def test_cafe_existing_stage_and_two_more_variants(self):
+  req=dict(EXAMPLE,cenario="cafe-bairro",atores=[{"personagem":"cacheado-ciano","lugar":"esquerda","gesto":"observar"},{"personagem":"coques-rosa","lugar":"direita","gesto":"reacao"}])
+  r,f=self.run_cli(req,"preparar");self.assertEqual(r.returncode,0,r.stderr)
+  scene=f["scene.mjs"].decode(); self.assertIn("block(18,.26,17",scene);self.assertIn("makeKid({skin:'#f3b986'",scene);self.assertIn("makeKid({skin:'#c98e62'",scene)
+  self.assertNotIn("LIMÃO?!",scene); self.assertNotIn("const table=group",scene)
+  rec=json.loads(f["recibo.json"]);self.assertIn("cafe-library.json",rec["sha256_fontes"])
+ def test_cafe_asset_tampering_blocked(self):
+  req=dict(EXAMPLE,cenario="cafe-bairro",atores=[{"personagem":"cacheado-ciano","lugar":"esquerda","gesto":"observar"}])
+  r,f=self.run_cli(req,"preparar",alter="cafe");self.assertNotEqual(r.returncode,0);self.assertEqual(f,{})
+ def test_gallery_unchanged_when_cafe_added(self):
+  r,f=self.run_cli(EXAMPLE,"preparar");self.assertEqual(r.returncode,0,r.stderr);self.assertIn("block(34,.26,36",f["scene.mjs"].decode());self.assertNotIn("block(18,.26,17",f["scene.mjs"].decode())
  def test_deterministic(self):
   a,x=self.run_cli(EXAMPLE,'preparar'); b,y=self.run_cli(EXAMPLE,'preparar')
   self.assertEqual(a.returncode,0,a.stderr); self.assertEqual(b.returncode,0,b.stderr); self.assertEqual(x,y)
