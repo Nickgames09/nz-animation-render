@@ -4,7 +4,7 @@ import {drawRpgUI} from './rpg-ui.mjs';
 import {leverBody,leverCamera,drawLeverHud,nickAnchorLayout} from './lever.mjs';
 import {orientationOptions} from './orientation.mjs';
 import * as orientationPolicy from './orientation-policy.mjs';
-const {ALLOW_REAR,ALLOW_CAPTION_ANCHOR=false,ALLOW_CAMERA_MOTION=false}=orientationPolicy;
+const {ALLOW_REAR,ALLOW_CAPTION_ANCHOR=false,ALLOW_CAMERA_MOTION=false,ALLOW_CAMERA_FOLLOW=false}=orientationPolicy;
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -34,7 +34,11 @@ function captionAnchorY(p,allowed){
   ok(['inferior','superior'].includes(p.legenda_ancora),'âncora de legenda inválida');
   ok(Object.keys(p).every(k=>['id','frames','acao','fundo','look','camera','texto','destaque','atores','legenda_ancora'].includes(k))&&p.fundo==='bosque'&&!sceneObject(p),'camada não registrada para legenda');
   ok(p.atores.length===1&&p.atores[0].id==='nick'&&Object.hasOwn(p.atores[0],'orientacao')&&Object.keys(p.atores[0]).every(k=>['id','orientacao','x','pose','expr','atuacao','escala','olhar','turn','gaze','opcoes'].includes(k)),'elenco não registrado para legenda');
-  ok(Object.keys(p.camera).every(k=>['plano','move','forca','fill'].includes(k))&&['ws','ms','fs'].includes(p.camera.plano)&&p.camera.move==='in'&&(p.camera.forca===0||(ALLOW_CAMERA_MOTION===true&&p.camera.plano==='ws'&&p.camera.forca===.08)),'câmera não registrada para legenda');
+  if(Object.hasOwn(p.camera,'seguir')){
+    const a=p.atores[0],ev=a.atuacao||[],step=ev[0];
+    ok(ALLOW_CAMERA_FOLLOW===true&&ALLOW_CAMERA_MOTION===true&&p.camera.seguir===true&&p.camera.plano==='fs'&&p.camera.forca===0&&p.frames===75&&a.orientacao==='costas-3-4-direita'&&Number.isFinite(a.x)&&(a.escala??1)===1&&ev.length===1&&step.length===4&&step[0]===.1&&step[1]==='andar'&&step[2]===a.x+30&&step[3]===2,'seguimento traseiro não registrado');
+  }
+  ok(Object.keys(p.camera).every(k=>['plano','move','forca','fill','seguir'].includes(k))&&['ws','ms','fs'].includes(p.camera.plano)&&p.camera.move==='in'&&(p.camera.forca===0||(ALLOW_CAMERA_MOTION===true&&p.camera.plano==='ws'&&p.camera.forca===.08)),'câmera não registrada para legenda');
   return H*(p.legenda_ancora==='superior'?.105:.770);
 }
 function captionInkRect(c,words,y){
@@ -135,6 +139,13 @@ for(const p of plan.planos){
       S.cam.fn(t=>leverCamera(p.alavanca,t,S.dur));
     }else if(p.queda){
       S.cam.fn(t=>({x:0,y:follow(t,0,S.dur*.82,-180,p.queda-75),h:267,rot:follow(t,0,S.dur,-4,3)}));
+    } else if(ALLOW_CAMERA_FOLLOW===true&&hasCaptionAnchor(p)&&p.camera.seguir===true){
+      // Native cached full-shot framing, then follow half the planted gait root to keep feet in safe area.
+      S.cam.frame(subject,framing(p.camera,people.length));
+      const fixed=S.cam.get(0),hero=people[0],start=hero.frame(0).mx,end=hero.frame(S.dur).mx;
+      if(![start,end,fixed.x,fixed.y,fixed.h].every(Number.isFinite)||Math.abs(end-start-30)>1e-8||fixed.rot||fixed.h<=0)throw Error(p.id+': raiz de caminhada não registrada');
+      const mid=(start+end)/2;
+      S.cam.fn(t=>({...fixed,x:fixed.x+(hero.frame(t).mx-mid)*.5}));
     } else if(p.camera.seguir){
       const hero=staged[0];
       const [t0,,x,d]=hero.atuacao.find(e=>['andar','correr'].includes(e[1]));
