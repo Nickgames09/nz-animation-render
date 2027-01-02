@@ -5,6 +5,7 @@ assert.equal(raw.toString(),canon(r));assert.deepEqual(Object.keys(r).sort(),['d
 const p=r.peca;assert.deepEqual(Object.keys(p).sort(),['fps','motor','parametros','tipo']);assert.equal(p.fps,60);assert.equal(p.tipo,'prova');assert.equal(p.motor,'breakdown');assert.equal(hash(canon(p)),r.origem_sha256);
 const id=path.basename(req,'.json');assert.deepEqual(r.pedido,{schema:1,id,motor:p.motor,peca:id,modo:'prova'});
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');for(const [n,h] of Object.entries(JSON.parse(read('provenance.json')).sha256))assert.equal(hash(read(n)),h,n);
+const {leaderRoute}=require('./leader-routing.cjs');
 const cfg=preset(p.parametros),spec={title:'MÓDULO',subtitle:'CINCO CAMADAS',accent:'#E9B96E',labels:[['BASE','01'],['CAMADA B','02'],['PONTO C1','03'],['PONTO C2','04'],['CAMADA D','05'],['TOPO','06']]};
 const one=(s,a,b)=>{assert.equal(s.split(a).length,2,a);return s.replace(a,b);};
 let head=read('native-header.html');head=one(head,'__DURATION__','8');head=one(head,'data-fps="30"','data-fps="60"');head=one(head,'__SPEC__',JSON.stringify(spec));
@@ -15,7 +16,7 @@ head=one(head,'</style>','html,body{width:720px;height:1280px} #root{transform:s
 let lighting=read('native-lighting.js');lighting=one(lighting,'antialias: true, alpha: true','antialias: true, alpha: true, preserveDrawingBuffer:true');lighting=one(lighting,'renderer.setSize(W, H, false)','renderer.setSize(720, 1280, false)');
 let leader=one(read('native-leader.js'),'const LX = 690','const LX = 700');
 let scene=one(read('scene-neutral.js'),'// NATIVE_LEADER',leader);scene=one(scene,'// NATIVE_CAMERA_BOUNDS',read('native-camera-bounds.js'));
-const source=head+'\nconst CFG='+JSON.stringify(cfg)+';\n'+motionAt.toString()+'\n'+labelAt.toString()+'\n'+lighting+'\n'+read('native-geometry.js')+'\n'+scene+'\n</script></div></body></html>\n';
+const source=head+'\nconst CFG='+JSON.stringify(cfg)+';\n'+motionAt.toString()+'\n'+labelAt.toString()+'\n'+leaderRoute.toString()+'\n'+lighting+'\n'+read('native-geometry.js')+'\n'+scene+'\n</script></div></body></html>\n';
 const states=Array.from({length:480},(_,f)=>motionAt(f/60,cfg)),receipt={request_sha256:hash(raw),piece_sha256:r.origem_sha256,source_sha256:hash(source),git_commit:process.env.GITHUB_SHA||null,frames:480,fps:60,proof_only:true,gateway_ready:false,publicacao:false,qa_artistico:'PENDENTE',state_sha256:hash(JSON.stringify(states)),perfil:p.parametros.perfil};
 if(process.argv[3]==='--check-only'){console.log(JSON.stringify(receipt));process.exit(0);}
 const out=path.join(root,'out');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2));fs.writeFileSync(path.join(out,'states.json'),JSON.stringify(states));fs.writeFileSync(path.join(root,'scene.html'),source,'utf8');

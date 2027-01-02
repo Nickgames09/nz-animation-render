@@ -10,7 +10,7 @@ for(let i=0;i<5;i++){
  const b=mesh.geometry.boundingBox;heights.push(b.max.y-b.min.y);boundsLocal.push([b.min.y,b.max.y]);g.add(mesh);assembly.add(g);
  // Physical anchors lie on the measured external envelope, away from any aperture.
  const x=b.max.x-.03,ym=(b.min.y+b.max.y)/2;
- if(i===2)anchors.push([i,[x,ym,-l*.34]],[i,[x,ym,l*.34]]);
+ if(i===2)anchors.push([i,[x,ym,-l*.08]],[i,[x,ym,l*.08]]);
  else anchors.push([i,[x,ym,0]]);
 }
 const ANCHORS=anchors;
@@ -48,9 +48,7 @@ function partROI(i){
 function renderAt(t){
  const {m,physical,bounds}=poseAt(t);renderer.render(scene,camera);renderer.getContext().finish();const metric=[];
  L.forEach(([n,tt,s,pi,anchor],i)=>{
- const q=labelAt(t,rank[i]),a=q.leader,la=q.text,[ax,ay]=proj(parts[pi],anchor),ex2=LX,ey=LY[i],mx=Math.min(ex2-12,Math.max(ax+35,ex2-105));
- const dx=mx-ax,dy=ey-ay,first=Math.hypot(dx,dy),second=ex2-mx,rem=a*(first+second),out=[[ax,ay]];
- if(rem<=first)out.push([ax+dx*rem/Math.max(first,.001),ay+dy*rem/Math.max(first,.001)]);else out.push([mx,ey],[mx+rem-first,ey]);
+ const q=labelAt(t,rank[i]),a=q.leader,la=q.text,[ax,ay]=proj(parts[pi],anchor),ey=LY[i],out=leaderRoute(ax,ay,ey,a);
  lineEls[i].setAttribute('points',out.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '));lineEls[i].setAttribute('opacity',a*.85);
  dotEls[i].setAttribute('cx',ax);dotEls[i].setAttribute('cy',ay);dotEls[i].setAttribute('opacity',a>0?1:0);
  labEls[i].style.opacity=la;labEls[i].style.transform=`translate(${LX+18+16*(1-la)}px,${ey-32}px)`;

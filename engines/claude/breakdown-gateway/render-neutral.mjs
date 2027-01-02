@@ -20,7 +20,8 @@ try{
   const b=st.roi;assert(b[0]>14&&b[1]>50&&b[2]<706&&b[3]<1230&&b[2]-b[0]>100&&b[3]-b[1]>90);
   const vis=st.labels.filter(q=>q.opacity>.15).sort((a,b)=>a.rank-b.rank),leaders=st.labels.filter(q=>q.leader>.01);
   assert.equal(st.labels.length,6);for(let i=0;i<vis.length;i++){const a=vis[i],old=vis[i-1];assert(!a.wordOverflow&&!a.noteOverflow&&a.anchor[0]<=660&&a.box[0]>=455&&a.box[2]<=675&&a.box[1]>=250&&a.box[3]<=1000&&(!old||a.box[1]-old.box[3]>=12));}
-  for(const a of leaders){assert(a.anchor.every(Number.isFinite)&&a.anchor[0]<690);assert(a.points[0].every((x,i)=>Math.abs(x-a.anchor[i])<1e-8));}
+  const rankedLeaders=[...leaders].sort((a,b)=>a.rank-b.rank);
+  for(let i=0;i<rankedLeaders.length;i++){const a=rankedLeaders[i],prevLeader=rankedLeaders[i-1];assert(a.anchor.every(Number.isFinite)&&a.anchor[0]<630);assert(a.points[0].every((x,i)=>Math.abs(x-a.anchor[i])<1e-8));if(prevLeader)assert(a.anchor[1]-prevLeader.anchor[1]>20,'anchor vertical order');}
   for(let i=0;i<leaders.length;i++)for(let j=i+1;j<leaders.length;j++)for(let a=1;a<leaders[i].points.length;a++)for(let b=1;b<leaders[j].points.length;b++)assert(!intersect(leaders[i].points[a-1],leaders[i].points[a],leaders[j].points[b-1],leaders[j].points[b]),'leader collision');
   if(f===0)assert(q.actualGaps.every(v=>Math.abs(v)<1e-8));if(f===N-1)assert(q.actualGaps.every(v=>v>.70)&&st.visible===6);
  }

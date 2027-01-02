@@ -47,9 +47,9 @@ class Evidence(unittest.TestCase):
   root=pathlib.Path(__file__).resolve().parents[3]
   workflow=(root/'.github/workflows/nz-claude-breakdown-isolated-proof.yml').read_text()
   encoder=pathlib.Path(__file__).with_name('encode-neutral.sh').read_text()
-  branch='test/dot-claude-breakdown-office-proof-20270102'
-  request='geo/gateway/inbox/unit-claude-breakdown-proof-20270102.json'
-  raw_sha='5a813243af51f63af1a52c9573b6aebe17231c709a9d6dd28c91bb8a372c7c31'
+  branch='test/dot-claude-breakdown-office-proof-v2-20270102'
+  request='geo/gateway/inbox/unit-claude-breakdown-proof-v2-20270102.json'
+  raw_sha='72bfa9b640fe4202128f71261a428a0348745164563263d2cc7b89f77f3b131c'
   pattern=r'test/dot-claude-breakdown-office-proof(?:-v[0-9]+)?-20270102'
   self.assertEqual(re.findall(pattern,workflow),[branch]*3)
   self.assertEqual(re.findall(pattern,encoder),[branch])
