@@ -1,4 +1,4 @@
-=== deps 1798863587
+=== deps 1798865274
 Selecting previously unselected package libva2:amd64.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214915 files and directories currently installed.)
 Preparing to unpack .../00-libva2_2.23.0-1ubuntu1.1_amd64v3.deb ...
@@ -375,23 +375,23 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 uv exit 0
 v22.24.0
 ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
-=== clone-pinned 1798863603
+=== clone-pinned 1798865286
 Cloning into 'skill-17h'...
 02c6325 Skill reel-corpo-por-dentro: Reels em pixel art sobre o corpo por dentro
-=== novo-projeto 1798863604
+=== novo-projeto 1798865287
 projeto em /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio 
 próximo: escreva roteiro.md, edite hf/src/tema.js e rode scripts/ver.py
 novo exit 0
-{"dur": 33, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}Downloading pillow (6.8MiB)
-Downloading numpy (16.1MiB)
+{"dur": 33, "fps": 60, "kit": ["util.js", "ui.js", "tissue.js", "fx.js", "scene.js", "outfx.js", "heal.js", "corpo.js"], "main": ["tema.js", "../../kit/motor.js"]}Downloading numpy (16.1MiB)
+Downloading pillow (6.8MiB)
  Downloaded pillow
  Downloaded numpy
-Installed 2 packages in 15ms
+Installed 2 packages in 14ms
 ../out-17h/geral.png (1644, 1936) 22 quadros
 ver-geral exit 0
 ../out-17h/gancho.png (1644, 1452) 13 quadros
 ver-gancho exit 0
-index.html 162800
+index.html 166312
 trilha pronta: -13.8 LUFS, pico -3.5 dBTP
 ok     evento do gancho em 0.13 s (≤ 0,30)
 ok     duração 1980 quadros = quadros.fim 1980
@@ -424,7 +424,7 @@ s, 0 warnings
 Snapshots
   ◇ disabled
 ◇  Check passed
-Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/hf/.hyperframes/artifacts/checks/3218e7ee-1b10-44d6-9f3f-ed51747e796e.json
+Report: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/hf/.hyperframes/artifacts/checks/e96a0c9c-f33a-41c4-9939-64011ab14f4f.json
 Revision: none (unversioned)
 [hyperframes] Using system Chrome at /usr/bin/google-chrome; HeadlessExperimental.beginFrame is unavailable in regular Chrome builds, so the perf-optimized capture path falls back to screenshot mode. Install chrome-headless-shell for the optimized path:
   npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.107
@@ -442,8 +442,8 @@ stream|codec_type=audio|duration=33.000000|nb_frames=1548
 áudio do MP4: -13.9 LUFS, pico -2.6 dBTP
 vídeo: /home/runner/work/nz-animation-render/nz-animation-render/nz-arrepio/nz-arrepio-bruto.mp4
 montar exit 0
-=== coletar 1798863830
--rw-r--r-- 1 runner runner 4957496 Jan  2 04:23 nz-arrepio/nz-arrepio-bruto.mp4
+=== coletar 1798865503
+-rw-r--r-- 1 runner runner 5005066 Jan  2 04:51 nz-arrepio/nz-arrepio-bruto.mp4
 codec_name=h264
 width=1080
 height=1920
@@ -451,17 +451,17 @@ r_frame_rate=60/1
 codec_name=aac
 r_frame_rate=0/0
 duration=33.000000
-size=4957496
+size=5005066
 sheet exit 0
 out-17h:
-total 5340
-drwxr-xr-x  2 runner runner    4096 Jan  2 04:23 .
-drwxr-xr-x 38 runner runner    4096 Jan  2 04:20 ..
--rw-r--r--  1 runner runner    1071 Jan  2 04:20 LICENSE-reel-corpo-por-dentro.txt
--rw-r--r--  1 runner runner   25679 Jan  2 04:23 arrepio.log
--rw-r--r--  1 runner runner  146445 Jan  2 04:23 contact-sheet.jpg
--rw-r--r--  1 runner runner   90086 Jan  2 04:20 gancho.png
--rw-r--r--  1 runner runner  224180 Jan  2 04:20 geral.png
--rw-r--r--  1 runner runner 4957496 Jan  2 04:23 nz-arrepio-bruto.mp4
--rw-r--r--  1 runner runner    3309 Jan  2 04:20 roteiro.md
-=== fim 1798863833
+total 5396
+drwxr-xr-x  2 runner runner    4096 Jan  2 04:51 .
+drwxr-xr-x 38 runner runner    4096 Jan  2 04:48 ..
+-rw-r--r--  1 runner runner    1071 Jan  2 04:48 LICENSE-reel-corpo-por-dentro.txt
+-rw-r--r--  1 runner runner   25679 Jan  2 04:51 arrepio.log
+-rw-r--r--  1 runner runner  150037 Jan  2 04:51 contact-sheet.jpg
+-rw-r--r--  1 runner runner   91968 Jan  2 04:48 gancho.png
+-rw-r--r--  1 runner runner  225905 Jan  2 04:48 geral.png
+-rw-r--r--  1 runner runner 5005066 Jan  2 04:51 nz-arrepio-bruto.mp4
+-rw-r--r--  1 runner runner    3309 Jan  2 04:48 roteiro.md
+=== fim 1798865506
