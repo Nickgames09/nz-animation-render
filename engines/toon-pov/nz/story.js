@@ -141,7 +141,10 @@ for(const p of plan.planos){
           c.fillText(label,x,y,344);c.restore()
         })
       }else if(p.texto && t>=(p.entrada??0) && t<(p.saida??S.dur)){
-        textLine(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),H*.763,74,p.destaque)
+        // MS profile fills the lower frame; place this reserved proof caption
+        // in its measured clean upper region, keeping the existing type and stroke.
+        const captionY=ALLOW_REAR&&plan.perfil==='orientacao-neutra-nick-v1'&&p.id==='perfil_direito'&&p.camera.plano==='ms'?H*.105:H*.763;
+        textLine(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),captionY,74,p.destaque)
       }
     },{screen:true,post:true})
   }

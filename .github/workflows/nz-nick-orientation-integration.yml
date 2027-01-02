@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV three native camera framings
+name: NZ Nick original Toon-POV caption safe-region proof
 on:
   push:
-    branches: [test/dot-nick-orientation-camera-v3-20270102]
+    branches: [test/dot-nick-orientation-caption-v4-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -38,12 +38,12 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo '8ce65ef7689b45227e0845c67b6d9860d21b95bf1ad23c759412295a32463019  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo '9ea111d48983d4225255f281dd8d7b03f74ee8bc62645434632ef7ff245ace35  engines/toon-pov/nz/story.js' | sha256sum -c -
           echo '2f45376cefe22b22546180bd59c820f9a15e146710c5cf6e4116c1220e77c252  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
           echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
-          echo '4922b712f435f0e9f6f4a061ce23b073d0311bccf62375d975c4d5090d749d16  pipeline/qa/nick-orientation-integration/camera-preflight.mjs' | sha256sum -c -
+          echo 'e8e8a1ee77815c8db5ed1b8ae9c2c4c2088dfa9cc2cf2f1ae81e6b2d803bdf3a  pipeline/qa/nick-orientation-integration/camera-preflight.mjs' | sha256sum -c -
           echo 'a6bf35ed0057f535ffc652821e431fc2b7027c11cf634c3844e969f40a592f02  pipeline/qa/nick-orientation-integration/integration-smoke.mjs' | sha256sum -c -
           echo '0c63d55e0df2b3200d7ff03dd3f4de769474ea4c4a0d1d8cc2685b086be66f5b  pipeline/qa/nick-orientation-integration/orientation-qa.py' | sha256sum -c -
           python3 "$QA/test-compile.py" "$PWD"
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-orientation-compiler-camera-v3
+          name: nick-orientation-compiler-caption-v4
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json
