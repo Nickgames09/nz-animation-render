@@ -64,10 +64,11 @@ def bound(r,root,phase):
   hist.append((f.stem,b))
  previous,invalid=gw.parse_history(hist)
  req(eq(r['history_entries'],len(previous)) and eq(r['invalid_history_entries'],invalid))
- req(eq(gw.resolve_request(rr,previous),env) and gw.history_gate(env,previous)==r['sha256_peca_canonica'])
+ resolved=gw.resolve_request(rr,previous)
+ req(eq(resolved,env) and gw.history_gate(env,previous)==r['sha256_peca_canonica'])
  req(type(r['edicao'])is dict and set(r['edicao'])=={'peca.json','montagem.json','parecer.json'} and set(p.name for p in (out/'edicao').iterdir())==set(r['edicao']))
  with tempfile.TemporaryDirectory() as t:
-  q=dict(r);write_edit_kit(t,env,q);req(eq(q['edicao'],r['edicao']))
+  q=dict(r);write_edit_kit(t,resolved,q);req(eq(q['edicao'],r['edicao']))
   for n,h in q['edicao'].items():req(hashfile(out/'edicao'/n)==h and raw(out/'edicao'/n)==raw(Path(t)/'edicao'/n))
  req(set(p.name for p in d.iterdir())==(set(files) if phase=='state' else set(files)|{'out','node_modules'}))
  for n,b in files.items():req(raw(d/n)==b)

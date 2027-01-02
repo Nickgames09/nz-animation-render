@@ -1,5 +1,5 @@
 """Runner-only native evidence gate for the historical UI Launch Canvas route."""
-import argparse,json,math,os,re,shutil,subprocess,tempfile
+import argparse,json,math,os,re,shutil,subprocess,tempfile,sys
 from pathlib import Path
 from fractions import Fraction
 import nz_ui_launch_fixture as k
@@ -8,7 +8,12 @@ SAMPLES=[round(i*539/9) for i in range(10)]
 HEX=re.compile('[0-9a-f]{64}\\Z')
 BIND={'source_sha256':'sha256_fonte_adaptada','plan_sha256':'sha256_plan_adaptado','brief_sha256':'sha256_brief_canonica','renderer_sha256':'sha256_renderer_adaptado','origin_sha256':'sha256_peca_canonica'}
 STATE={'kit_lock','kit_checkout','check_nativo_estados'}
-def req(ok):k.require(ok)
+class Rejected(ValueError):
+ pass
+def req(ok):
+ if not ok:
+  caller=sys._getframe(1)
+  raise Rejected(f'{caller.f_code.co_name}:{caller.f_lineno}')
 def raw(p):
  req(p.is_file() and not p.is_symlink() and p.resolve()==p.absolute() and p.stat().st_size>0);return p.read_bytes()
 def read(p):return k.strict(raw(p))
@@ -67,10 +72,13 @@ def bound(r,root,phase):
   hist.append((f.stem,b))
  previous,invalid=gw.parse_history(hist)
  req(eq(r['history_entries'],len(previous)) and eq(r['invalid_history_entries'],invalid))
- req(eq(gw.resolve_request(rr,previous),env) and gw.history_gate(env,previous)==r['sha256_peca_canonica'])
+ resolved=gw.resolve_request(rr,previous)
+ req(eq(resolved,env) and gw.history_gate(env,previous)==r['sha256_peca_canonica'])
  req(type(r['edicao'])is dict and set(r['edicao'])=={'peca.json','montagem.json','parecer.json'} and set(p.name for p in (out/'edicao').iterdir())==set(r['edicao']))
  with tempfile.TemporaryDirectory() as t:
-  q=dict(r);write_edit_kit(t,env,q);req(eq(q['edicao'],r['edicao']))
+  # Gateway originally serializes the resolved request in its insertion order.
+  # The stage envelope has canonical key order; only use it for canonical equivalence.
+  q=dict(r);write_edit_kit(t,resolved,q);req(eq(q['edicao'],r['edicao']))
   for n,h in q['edicao'].items():req(hashfile(out/'edicao'/n)==h and raw(out/'edicao'/n)==raw(Path(t)/'edicao'/n))
  req(set(p.name for p in d.iterdir())==(set(files) if phase=='state' else set(files)|{'out','node_modules'}))
  for n,b in files.items():req(raw(d/n)==b)
@@ -131,4 +139,5 @@ def main():
  {'state':state,'browser':browser,'pre-render':pre_render,'finish':finish}[x.op](read(ROOT/'gateway-out/receipt.json'),ROOT)
 if __name__=='__main__':
  try:main()
- except (ValueError,TypeError,KeyError,IndexError,OSError,subprocess.SubprocessError):raise SystemExit('UI Launch office rejected')
+ except Rejected as e:raise SystemExit('UI Launch office rejected (gate '+str(e)+')')
+ except (ValueError,TypeError,KeyError,IndexError,OSError,subprocess.SubprocessError) as e:raise SystemExit('UI Launch office rejected ('+type(e).__name__+')')

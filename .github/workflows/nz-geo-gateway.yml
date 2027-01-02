@@ -97,7 +97,7 @@ jobs:
           python3 scripts/test_ascii.py
           PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
           python3 scripts/test_office_ascii.py
-          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office test_nz_edit_order
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
