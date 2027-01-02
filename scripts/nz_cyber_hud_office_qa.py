@@ -1,5 +1,5 @@
 """Runner-only native evidence gate for the historical Cyber HUD Canvas route."""
-import argparse,json,math,os,re,shutil,subprocess,tempfile
+import argparse,json,math,os,re,shutil,subprocess,tempfile,sys
 from pathlib import Path
 from fractions import Fraction
 import nz_cyber_hud_fixture as k
@@ -8,7 +8,13 @@ SAMPLES=[round(i*539/9) for i in range(10)]
 HEX=re.compile('[0-9a-f]{64}\\Z')
 BIND={'source_sha256':'sha256_fonte_adaptada','plan_sha256':'sha256_plan_adaptado','brief_sha256':'sha256_brief_canonica','renderer_sha256':'sha256_renderer_adaptado','origin_sha256':'sha256_peca_canonica'}
 STATE={'kit_lock','kit_checkout','check_nativo_estados'}
-def req(ok):k.require(ok)
+class Rejected(ValueError):
+ pass
+def req(ok):
+ if not ok:
+  # Only code location, never raw data, file contents, or exception payload.
+  caller=sys._getframe(1)
+  raise Rejected(f'{caller.f_code.co_name}:{caller.f_lineno}')
 def raw(p):
  req(p.is_file() and not p.is_symlink() and p.resolve()==p.absolute() and p.stat().st_size>0);return p.read_bytes()
 def read(p):return k.strict(raw(p))
@@ -94,6 +100,11 @@ def decoded(p):
   if not line or line.startswith('#'):continue
   a=[v.strip() for v in line.split(',')];req(len(a)==6 and re.fullmatch('[a-f0-9]{32}',a[5]) and all(re.fullmatch(r'\d+',v) for v in a[:5]));v=list(map(int,a[:5]));i=len(hs);req(v[0]==0 and v[1]*u==v[2]*u==Fraction(i,60) and v[3]*u==Fraction(1,60) and v[4]>0);hs.append(a[5])
  req(len(hs)==len(set(hs))==540)
+def historical_receipt_evidence(old,spec):
+ # Historical Python QA emits n/fps as 9.0, while native JS frames.json emits 9.
+ # Keep strict canonical comparisons: require the exact Python JSON number type.
+ req(old['source_blob']==spec['source_blob'] and old['source_hashes']==spec['hashes'] and old['source_sha256']==spec['source_sha256'] and old['style_id']==k.MOTOR)
+ req(eq([old['native'],old['unique_native'],old['frames'],old['fps'],old['duration']],[540,540,540,60,9.0]) and old['proof_only'] is True and old['gateway_ready'] is old['publication'] is False and finite(old['motion']['roi_lag_min']) and old['motion']['roi_lag_min']>=1)
 def finish(r,root):
  import nz_geo_unified as uni
  uni.require_render(r);d,_=bound(r,root,'render');o=d/'out'
@@ -101,8 +112,7 @@ def finish(r,root):
  spec=read(d/'spec.json');native=read(o/'frames.json');fd=o/'frames';trusted_dir(fd);req(sorted(p.name for p in fd.iterdir())==[f'f{i:04d}.jpg' for i in range(540)])
  hs=[hashfile(fd/f'f{i:04d}.jpg') for i in range(540)];req(native['style_id']==k.MOTOR and native['source_blob']==spec['source_blob'] and eq([native['native'],native['unique'],native['adjacentDuplicates'],native['fps'],native['duration']],[540,540,0,60,9]) and native['hashes']==hs and len(set(hs))==540)
  req(q['sha256']==[hs[i] for i in SAMPLES]);req(eq(browser_evidence(r,q,read(o/'qa.json')),r['check_nativo_browser']))
- old=read(o/'receipt.json');req(old['source_blob']==spec['source_blob'] and old['source_hashes']==spec['hashes'] and old['source_sha256']==spec['source_sha256'] and old['style_id']==k.MOTOR)
- req(eq([old['native'],old['unique_native'],old['frames'],old['fps'],old['duration']],[540,540,540,60,9]) and old['proof_only'] is True and old['gateway_ready'] is old['publication'] is False and finite(old['motion']['roi_lag_min']) and old['motion']['roi_lag_min']>=1)
+ old=read(o/'receipt.json');historical_receipt_evidence(old,spec)
  for name in ['source','master','review']:
   req(not re.search(r'freeze_(?:start|end|duration):|black_(?:start|end|duration):',raw(o/(name+'-quality.log')).decode()));decoded(o/(name+'-decoded.md5'))
  for name in ['master','review']:
@@ -122,4 +132,5 @@ def main():
  {'state':state,'browser':browser,'pre-render':pre_render,'finish':finish}[x.op](read(ROOT/'gateway-out/receipt.json'),ROOT)
 if __name__=='__main__':
  try:main()
- except (ValueError,TypeError,KeyError,IndexError,OSError,subprocess.SubprocessError):raise SystemExit('Cyber HUD office rejected')
+ except Rejected as e:raise SystemExit('Cyber HUD office rejected (gate '+str(e)+')')
+ except (ValueError,TypeError,KeyError,IndexError,OSError,subprocess.SubprocessError) as e:raise SystemExit('Cyber HUD office rejected ('+type(e).__name__+')')

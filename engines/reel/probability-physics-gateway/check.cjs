@@ -35,6 +35,14 @@ for(let i=0;i<570;i++){
  assert(a.x-288/a.z>=71.999&&a.x+288/a.z<=648.001&&a.y-371/a.z>=175.999&&a.y+371/a.z<=918.001);
  maxCamLeap=Math.max(maxCamLeap,Math.hypot(a.x-b.x,a.y-b.y));states.push(quant(state(t)));def.scenes[0](g,{t});
 }
+// The observed native JPEG duplicates were 465→466 and 467→468 (7.75–7.8 s).
+// A changing scan counter alone cannot prove a visible camera sweep.
+const cameraStep=i=>{const a=camera(i/60),b=camera((i-1)/60);return Math.hypot(a.x-b.x,a.y-b.y)};
+const duplicateRegression=[466,468].map(i=>({from:i-1,to:i,step:cameraStep(i)}));
+assert(duplicateRegression.every(q=>q.step>.001),'camera stopped across native duplicate pairs: '+JSON.stringify(duplicateRegression));
+const sweepSteps=Array.from({length:60},(_,k)=>cameraStep(464+k));
+const minSweepStep=Math.min(...sweepSteps);
+assert(minSweepStep>.001,'clamped camera sweep freezes: '+minSweepStep);
 for(let i=569;i>=0;i--)assert.equal(quant(state(i/60)),states[i]);
 assert.equal(new Set(states).size,570);assert(maxCamLeap<15);
-console.log(JSON.stringify({frames:570,subframes:1140,unique:570,reverse:570,contacts,checks,minPeg,minPair,maxLeap,maxCamLeap,counts:Array.from(counts),land:paths.at(-1).land,state_sha256:crypto.createHash('sha256').update(states.join('\n')).digest('hex'),trajectory_sha256:crypto.createHash('sha256').update(JSON.stringify(paths.map(p=>p.choices))).digest('hex') }));
+console.log(JSON.stringify({frames:570,subframes:1140,unique:570,reverse:570,contacts,checks,minPeg,minPair,maxLeap,maxCamLeap,minSweepStep,duplicateRegression,counts:Array.from(counts),land:paths.at(-1).land,state_sha256:crypto.createHash('sha256').update(states.join('\n')).digest('hex'),trajectory_sha256:crypto.createHash('sha256').update(JSON.stringify(paths.map(p=>p.choices))).digest('hex') }));

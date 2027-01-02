@@ -62,6 +62,12 @@ def compile_source(src,helpers,p):
  replace('RS.rng(2741)','RS.rng('+str(seed)+')')
  replace('RELEASE=.26', 'RELEASE='+str(release)+'/1000')
  replace("'LABORATÓRIO DE QUEDAS'","'TRAJETÓRIAS ILUSTRATIVAS'")
+ # Keep the final camera sweep inside the real visible board at its fixed 2.05x zoom.
+ # The original endpoint [binX(6),800] was beyond both x/y clamp bounds and caused duplicate frames.
+ replace('if(t>=6.95){', 'const scanZ=2.05,scanRight=648-288/scanZ,scanLeft=72+288/scanZ,scanY=918-371/scanZ;\n if(t>=6.95){')
+ replace('q=blend(q,[binX(6),800],r);z=lerp(z,2.05,r);','q=blend(q,[scanRight,scanY],r);z=lerp(z,scanZ,r);')
+ replace("const r=seg(t,7.72,8.72,'io3');q=[lerp(binX(6),binX(0),r),800];z=2.05;",'const u=clamp((t-7.72)/(8.72-7.72)),r=u*u*(3-2*u);q=[lerp(scanRight,scanLeft,r),scanY];z=scanZ;')
+ replace('q=blend([binX(0),800],[360,547],r);z=lerp(2.05,1,r);','q=blend([scanLeft,scanY],[360,547],r);z=lerp(scanZ,1,r);')
  # Output only actual model state (ball positions, histogram, camera, scene scan); no clock filler.
  replace('if(globalThis.NZ_PROB_TEST)',"""globalThis.nzProbabilityState=t=>({positions:paths.map(p=>pos(p,t)),bins:histogram(t),camera:camera(t),scan:lerp(-1,7,seg(t,7.65,9.45,'io3')),final:seg(t,7.65,8.45,'io3')});
 if(globalThis.NZ_PROB_TEST)""")
