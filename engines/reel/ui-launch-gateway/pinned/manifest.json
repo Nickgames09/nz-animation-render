@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "kit": {
+    "source": "satyaxbt/reel-skills",
+    "commit": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+    "sha256": "c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71",
+    "license_sha256": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79"
+  },
+  "runtime": {
+    "lock_commit": "d6f576051b50bba7ab532eb782020e1ce24d4b60",
+    "lock_path": "engines/claude-lowpoly-proof/package-lock.json",
+    "lock_sha256": "1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f"
+  },
+  "fixtures": {
+    "reel-skills-cyber-hud": {
+      "mode": "rs-native",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 540,
+      "state_hook": "nzState",
+      "source_blob": "a667f7b640f4c9b0d1ac90c705849c767188c68b",
+      "source_sha256": "e3d08ff9f69e063b53a3aebe4fa0eeeeeb358310e558dbcbf4f3296d58d286ae",
+      "hashes": {
+        "plan.js": "01528c03d4f56b95d56812f0c120d4538458e7e72250c4a0f8a6cf22a61e2026",
+        "scene.js": "0926ef695c66ea2f6aad569baa8dfe1fb0e08b6b55c6565ead6bd81557a15780",
+        "plan.test.mjs": "fc735b29a2f0626dcd1556a233bae0f5fe5b05eb2d759eb337101ef3d85b3110"
+      },
+      "qa": {
+        "roi180": [
+          0,
+          80,
+          180,
+          232
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1
+      }
+    },
+    "reel-skills-ui-launch": {
+      "mode": "rs-native",
+      "width": 720,
+      "height": 1280,
+      "fps": 60,
+      "frames": 540,
+      "state_hook": "nzStateAt",
+      "source_blob": "d6d994652d342436f945905781de16cf08d4ff99",
+      "source_sha256": "34d3ad358bf7a07f9b0cae73f00dc8047b00452fb6442289778b9fc7adc8097f",
+      "hashes": {
+        "plan.js": "4b268dc0808a55b86860e084914eb0adcd52552d59ca29bdad009038b09a3196",
+        "scene.js": "5eb8ecab4b526926b8249060d83df9e7a34ccb186d2f5c040ace6a32034be66d",
+        "plan.test.mjs": "2de5687a62d6d36e3c271b74b8becfe4df1c20c52008cc9bd0741ecce2eab608"
+      },
+      "qa": {
+        "roi180": [
+          23,
+          75,
+          157,
+          272
+        ],
+        "lag_frames": 30,
+        "min_roi_mad": 1
+      }
+    }
+  }
+}

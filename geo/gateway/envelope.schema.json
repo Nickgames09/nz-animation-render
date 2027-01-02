@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 12 public-review proof routes",
+  "title": "NZ Gateway unified v2 — 21 public-review candidate proof routes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -76,7 +76,11 @@
             "reel-skills-dot-matrix-art",
             "reel-skills-cyber-hud",
             "reel-skills-probability-physics",
-            "reel-skills-flat-vector"
+            "reel-skills-flat-vector",
+            "reel-skills-ui-launch",
+            "reel-skills-glitch-cut",
+            "reel-skills-aurora-glass",
+            "reel-skills-glow-particles"
           ]
         },
         "modo": {
@@ -1176,6 +1180,146 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-ui-launch"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "interface-ficticia"
+            },
+            "preset": {
+              "enum": [
+                "revisao",
+                "organizar"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-glitch-cut"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "postal-ficticio"
+            },
+            "perfil": {
+              "enum": [
+                "retorno-esquerda",
+                "cruzada-esquerda",
+                "retorno-direita"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-aurora-glass"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "transferencia-decorativa"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sequencia"
+              ],
+              "properties": {
+                "sequencia": {
+                  "enum": [
+                    "cadencia-longa",
+                    "pulso-duplo",
+                    "tres-ondas"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-glow-particles"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "fonte-luz-ficticia"
+            },
+            "perfil": {
+              "enum": [
+                "arcos-curtos",
+                "arcos-altos",
+                "arcos-cruzados"
+              ]
+            }
+          }
         }
       ]
     }
@@ -2136,6 +2280,214 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ui-launch"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ui-launch"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "interface-ficticia"
+              },
+              "preset": {
+                "enum": [
+                  "revisao",
+                  "organizar"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glitch-cut"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glitch-cut"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "postal-ficticio"
+              },
+              "perfil": {
+                "enum": [
+                  "retorno-esquerda",
+                  "cruzada-esquerda",
+                  "retorno-direita"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-aurora-glass"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-aurora-glass"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "transferencia-decorativa"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sequencia"
+                ],
+                "properties": {
+                  "sequencia": {
+                    "enum": [
+                      "cadencia-longa",
+                      "pulso-duplo",
+                      "tres-ondas"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glow-particles"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-glow-particles"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "fonte-luz-ficticia"
+              },
+              "perfil": {
+                "enum": [
+                  "arcos-curtos",
+                  "arcos-altos",
+                  "arcos-cruzados"
+                ]
               }
             }
           }

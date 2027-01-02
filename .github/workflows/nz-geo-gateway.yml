@@ -97,7 +97,7 @@ jobs:
           python3 scripts/test_ascii.py
           PYTHONPATH=scripts python3 -m unittest test_nz_ascii_native
           python3 scripts/test_office_ascii.py
-          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office
+          PYTHONPATH=scripts python3 -m unittest test_dot test_office_dot test_hud test_hud_office test_probability test_fish test_nz_batch_office test_ui_launch test_ui_launch_office test_glitch test_office_glitch test_aurora test_aurora_office test_glow test_office_glow test_nz_wave2_office
       - name: Existing pinned runtime and mandatory native state/Chrome check
         if: env.NZ_NATIVE == '1' && env.NZ_MOTOR != 'reel-skills-logo-reveal' && env.NZ_CHECK_SCRIPT == ''
         run: |
@@ -180,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$NZ_CHECK_SCRIPT" in
-            scripts/nz_stat_office_check.sh|scripts/nz_kinetic_quote_office_check.sh|scripts/nz_ascii_office_check.sh|scripts/nz_dot_matrix_office_check.sh|scripts/nz_cyber_hud_office_check.sh) bash "$NZ_CHECK_SCRIPT";;
+            scripts/nz_stat_office_check.sh|scripts/nz_kinetic_quote_office_check.sh|scripts/nz_ascii_office_check.sh|scripts/nz_dot_matrix_office_check.sh|scripts/nz_cyber_hud_office_check.sh|scripts/nz_ui_launch_office_check.sh|scripts/nz_glitch_cut_office_check.sh|scripts/nz_aurora_office_check.sh|scripts/nz_glow_particles_office_check.sh) bash "$NZ_CHECK_SCRIPT";;
             *) exit 1;;
           esac
       - name: Manual renderers - explicit render and full export QA
@@ -190,7 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$NZ_RENDER_SCRIPT" in
-            scripts/nz_stat_office_render.sh|scripts/nz_kinetic_quote_office_render.sh|scripts/nz_ascii_office_render.sh|scripts/nz_dot_matrix_office_render.sh|scripts/nz_cyber_hud_office_render.sh) bash "$NZ_RENDER_SCRIPT";;
+            scripts/nz_stat_office_render.sh|scripts/nz_kinetic_quote_office_render.sh|scripts/nz_ascii_office_render.sh|scripts/nz_dot_matrix_office_render.sh|scripts/nz_cyber_hud_office_render.sh|scripts/nz_ui_launch_office_render.sh|scripts/nz_glitch_cut_office_render.sh|scripts/nz_aurora_office_render.sh|scripts/nz_glow_particles_office_render.sh) bash "$NZ_RENDER_SCRIPT";;
             *) exit 1;;
           esac
       - name: Preparar exatamente a peça validada
