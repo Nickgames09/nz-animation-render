@@ -1,0 +1,76 @@
+name: NZ isolated native SVG Graph calibration proof
+on:
+  push:
+    branches: [test/dot-graph-native-calibration-20270102]
+    paths: [geo/gateway/inbox/unit-graph-native-calibration-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.run_attempt == 1 && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            /engines/claude-native-graph-calibration/
+            /engines/reel/kinetic-quote-gateway/pinned/package.json
+            /engines/reel/kinetic-quote-gateway/pinned/package-lock.json
+            /.github/workflows/nz-native-graph-calibration-proof.yml
+            /geo/gateway/inbox/unit-graph-native-calibration-20270102.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact single standalone request and source checks
+        run: |
+          set -euo pipefail
+          cd engines/claude-native-graph-calibration
+          python3 prepare.py identity
+          python3 -m unittest test_prepare
+          node --check render.mjs
+          cp ../reel/kinetic-quote-gateway/pinned/package.json ../reel/kinetic-quote-gateway/pinned/package-lock.json .
+          test "$(sha256sum package.json | cut -d' ' -f1)" = 8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6
+          test "$(sha256sum package-lock.json | cut -d' ' -f1)" = 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Native paused GSAP plus exact licensed runtime, actual source and chart ROI capture
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          python3 engines/claude-native-graph-calibration/prepare.py prepare
+          CHROME="$(command -v google-chrome)" node engines/claude-native-graph-calibration/render.mjs 2>&1 | tee graph-proof-out/native.log
+      - name: Strict source, conversion and decoded cadence and data ROI
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 engines/claude-native-graph-calibration/qa.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-native-graph-calibration-proof
+          path: |
+            graph-proof-out/
+            graph-native-out/native.json
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-native-graph-calibration-diagnostic
+          path: |
+            graph-proof-out/*.json
+            graph-proof-out/*.log
+            graph-proof-out/*.md5
+            graph-native-out/native.json
+          retention-days: 3
+          if-no-files-found: warn
