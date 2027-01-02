@@ -1,0 +1,7 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import path from 'node:path';import {createRequire} from 'node:module';import {createHash} from 'node:crypto';import {compile,sceneAt,FPS,DURATION,FRAME_COUNT,PROFILES} from './timeline.mjs';
+const qpath=path.resolve(process.argv[2]||'');assert.equal(createHash('sha256').update(fs.readFileSync(qpath)).digest('hex'),'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa');const T=createRequire(import.meta.url)(qpath);
+assert.equal(FPS,30);assert.equal(DURATION,8);assert.equal(FRAME_COUNT,240);
+const c={THREE:T};vm.createContext(c);if(fs.existsSync(new URL('candidate.js',import.meta.url)))vm.runInContext(fs.readFileSync(new URL('candidate.js',import.meta.url),'utf8').replace('// SHADER_HELPERS_INSERT',fs.readFileSync(new URL('shader-helpers.js',import.meta.url),'utf8')),c);
+assert.ok(c.NZ_LP,'actual native mesh API');
+for(const profile of PROFILES){const p=compile({version:1,profile,fps:30,duration:8}),g=c.NZ_LP.build(p),q=c.NZ_LP.check(p,g,f=>sceneAt(f/FPS,profile));assert.equal(q.frames,240);assert.equal(q.reverse,240);assert.equal(q.occluded,0);assert.ok(q.maxLinkError<1e-6&&q.maxSupportError<1e-6&&q.maxRollError<1e-6&&q.minCrop>0&&q.minMotion15>8);console.log(JSON.stringify(q));}
+for(const x of [null,{}, {version:1,profile:'bloco',fps:60,duration:8},{version:1,profile:'old',fps:30,duration:8},{version:1,profile:'bloco',fps:30,duration:8,text:'no'}])assert.throws(()=>compile(x))

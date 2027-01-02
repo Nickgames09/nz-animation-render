@@ -1,0 +1,80 @@
+name: NZ native Claude low-poly standalone, 8s30
+on:
+  push:
+    branches: [test/dot-low-poly-native-20270102]
+    paths: [engines/claude-lowpoly-native-calibration/proof-request.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PROOF_PATH: engines/claude-lowpoly-native-calibration/proof-request.json
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact standalone branch and source-only proof request
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-low-poly-native-20270102
+          test "${GITHUB_RUN_ATTEMPT:-}" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          printf '%s  %s\n' cd66b217097775b0569a433af6bc7dfca493a53b4e27912144222fb7715c5304 "$PROOF_PATH" | sha256sum -c -
+          cd engines/claude-lowpoly-native-calibration
+          python3 -m unittest test_prepare
+      - name: Native 360x640, 1080x1920 nearest, strict 30fps review
+        run: |
+          set -euo pipefail
+          bash engines/claude-lowpoly-native-calibration/run.sh
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          o=Path('lowpoly-native-out');r=json.loads((o/'receipt.json').read_bytes());q=json.loads((o/'qa.json').read_bytes());converted=json.loads((o/'source-converted-evidence.json').read_bytes())
+          def sha(n):return hashlib.sha256((o/n).read_bytes()).hexdigest()
+          assert r['request_sha256']=='cd66b217097775b0569a433af6bc7dfca493a53b4e27912144222fb7715c5304' and r['origem_sha256']=='7b66cd8bbd1880ec0a623e5cd5a054ae081852358b9c3588cf1442433fa6864e'
+          assert r['motor']=='low-poly' and r['id']=='unit-low-poly-native-20270102' and r['git_commit']==os.environ['GITHUB_SHA']
+          assert r['config']=={'version':1,'profile':'prisma','fps':30,'duration':8} and r['frames']==240 and r['fps']==30 and r['native_raster']==[360,640] and r['layout']==[1080,1920] and r['audio']=='mudo'
+          assert r['publicacao'] is False and r['estado']=='rendered' and r['render_executado'] is True and r['qa_tecnico']=='PASS' and r['qa_artistico']=='PENDENTE'
+          assert all(v['proof_only'] is True and v['gateway_ready'] is False for v in (r,q,converted))
+          assert r['sheet_sha256']==q['sheet_sha256']==sha('sheet.jpg') and r['sheet_bytes']==q['sheet_bytes']==(o/'sheet.jpg').stat().st_size
+          assert r['review_mp4_sha256']==q['review_sha256']==sha('review.mp4') and r['evidence_sha256']==sha('qa.json')
+          assert r['source_converted_md5_sha256']==q['source_converted_md5_sha256']==converted['source_converted_md5_sha256']==sha('source-converted.md5') and q['source_converted_unique']==converted['source_converted_unique']==240
+          assert r['decoded_native_luma_sha256']==q['decoded_native_luma_sha256']==sha('decoded-native-luma.json') and len(q['decoded_native_luma'])==8
+          assert r['source_frame_list_sha256']==q['source_frame_list_sha256']==converted['source_frame_list_sha256'] and r['source_roi_sha256']==q['source_roi_sha256']==converted['source_roi_sha256']==sha('native-roi.json')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-low-poly-standalone-proof
+          path: lowpoly-native-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-low-poly-standalone-diagnostic
+          path: |
+            lowpoly-native-out/*.json
+            lowpoly-native-out/*.log
+            lowpoly-native-out/*.md5
+            lowpoly-native-stage/out/physical.json
+            lowpoly-native-stage/out/determinism.json
+            lowpoly-native-stage/out/frames.json
+            lowpoly-native-stage/out/roi.json
+          retention-days: 3
+          if-no-files-found: warn
