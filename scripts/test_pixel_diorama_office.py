@@ -8,7 +8,7 @@ def req(profile='quadrados',op='validar'):
  return dict(schema=2,destino='github-public-review',operacao=op,pedido=dict(schema=1,id='unit-pixel-diorama',peca='unit-pixel-diorama',motor=D.MOTOR,modo='prova'),peca=p,origem_sha256=G.digest(G.canonical(p)))
 class PixelDiorama(unittest.TestCase):
  def test_registry(self):
-  self.assertEqual(len(U.ROUTES),34);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES));self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
+  self.assertEqual(len(U.ROUTES),35);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES));self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text())
   self.assertEqual(set(schema['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
   self.assertEqual({m['properties']['motor']['const'] for m in schema['properties']['peca']['oneOf']},set(U.ROUTES))

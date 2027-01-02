@@ -93,7 +93,8 @@
             "reel-skills-variety-captions",
             "reel-skills-low-poly-city",
             "reel-skills-data-3d",
-            "reel-skills-pixel-diorama"
+            "reel-skills-pixel-diorama",
+            "reel-skills-collage-annotated"
           ]
         },
         "modo": {
@@ -2410,6 +2411,43 @@
                 "quadrados",
                 "retangulos"
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-collage-annotated"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "perfil"
+              ],
+              "properties": {
+                "perfil": {
+                  "enum": [
+                    "inclinado-acelera",
+                    "suave-freia"
+                  ]
+                }
+              }
             }
           }
         }
@@ -4880,6 +4918,60 @@
                   "quadrados",
                   "retangulos"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-collage-annotated"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-collage-annotated"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "perfil"
+                ],
+                "properties": {
+                  "perfil": {
+                    "enum": [
+                      "inclinado-acelera",
+                      "suave-freia"
+                    ]
+                  }
+                }
               }
             }
           }

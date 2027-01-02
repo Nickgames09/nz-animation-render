@@ -1,0 +1,18 @@
+{
+  "historical_pin": "3a701860e84f332c2beb6f4bdd9c9e92bf79e3b4",
+  "historical_run": 53028953053,
+  "historical_scene_blob": "de233e5725903144a69963b2f20f8e749731d321",
+  "source_sha256": "800e04a588c0afe2ab075ed3db40cdd898c989796d46717df1d77ffc009186d8",
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "upstream_blob": "a534ba8f5d6a3c0a3a4352ee6d225ee4ee2a0e0b",
+  "upstream_sha256": "4bf9292907ce8751ffb38e044964e4987b8009743dd6e40751d771aa98a9380e",
+  "skill_sha256": "77e32024bdfeef2fd2f03f665557a3472b4cdada1f0b716ee5017d2994d47148",
+  "license_blob": "bb58862b3ee49d80d51ec8b054cbd23a9f619087",
+  "frames": 576,
+  "fps": 60,
+  "historical_geometry": "wheel radius/normal/path/contact and maxstep<1.5, center\u00b1135; full fixed camera",
+  "new_qa": "actual browser exact reverse JPEG/RGBA/ROI/pose, moving discs+annotation geometry and detector text measurement; decoded fixed ROI and strict .5 motion gate",
+  "helpers.js_sha256": "1f140b51d1a6d939ea34bf4a363dc24a3e41830762388f7801edbf615a7135d6",
+  "geometry-native.js_sha256": "529490e582f7ece1961a2186d9b538ab4cbfaabbe9002a2dd2b9cf35ff537302",
+  "LICENSE-upstream.txt_sha256": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79"
+}
