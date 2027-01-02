@@ -3,9 +3,9 @@ from pathlib import Path
 import argparse,json,hashlib,os,subprocess,re,zipfile,math,shutil
 ROOT=Path(__file__).resolve().parents[1]
 MOTOR='reel-skills-tool-reel-host';FRAMES=540;FPS=60;PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
-BRANCH='refs/heads/test/dot-reel-tool-host-standalone-20270102';ID='unit-reel-tool-host-20270102'
+BRANCH='refs/heads/test/dot-reel-tool-host-standalone-v2-20270102';ID='unit-reel-tool-host-v2-20270102'
 REQUEST=Path('geo/proofs/standalone')/(ID+'.json')
-REQUEST_SHA='4a9ce84fa2b258223d101e003d66299c33a9d2b0043d314bdf2dc6e560978d9e';REQUEST_BLOB='06126dc49ab54fb8502622a8d085ae2457895d5b'
+REQUEST_SHA='02a7fed5038c87e2661a7c9a5ae5be79e929ac19c9118e429995593fba807d01';REQUEST_BLOB='278f393d84706d493464448a1d58aec36c11c518'
 HISTORICAL='01bbe6d35bc81c9c2e585afd720e2f4a1129612c';RUN=53030646776;ARTIFACT=18356787241
 REL=Path('engines/standalone/reel-tool-host-calibration');PROFILES=('curso-curto','curso-longo')
 STYLE='styles/flat-and-sticker/tool-reel-host/'
