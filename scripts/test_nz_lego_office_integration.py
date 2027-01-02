@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class BrickOffice(unittest.TestCase):
  def test_registry_and_blocked_routes(self):
-  self.assertEqual(len(U.ROUTES),37)
+  self.assertEqual(len(U.ROUTES),38)
   self.assertEqual(set(G.REEL_DATA),set(U.ROUTES))
   self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text())
