@@ -2,7 +2,7 @@
 
 Atualização 01/01/2027 (22h40 BRT), revisão candidata. Este arquivo **não habilita motores**. É o inventário de trabalho do gateway: escolher um ID, encontrar a família e implementar contrato declarativo fechado, validação, adaptação para o motor original e recibo de QA. Não aceitar código, comando, URL ou caminho arbitrário de um pedido. Não publicar nem agendar. Somente custo zero, sem I2V, sem novas dependências sem aprovação.
 
-Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com a oficina ativa; seis adicionais (Map Route, Logo Reveal, Stat Reveal, Kinetic Quote, ASCII Art, Math Manim) têm prova técnica e integram a candidata cumulativa PR42. Restam 71 IDs exatos para adaptação ou equivalência. São 12 motores/perfis ativos e 18 IDs na candidata, contando os seis perfis NZ de nomes distintos. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
+Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09/nz-animation-render/blob/test/nz-83-estilos-qa-20261231/docs/NZ-STYLE-TEMPLATES.json) e [provas históricas](https://github.com/Nickgames09/nz-animation-render/blob/geo-dot-conversa/NZ-GEO-HANDOFF-20270101.md). Dos 83 IDs, seis têm correspondência exata com a oficina ativa; sete adicionais (Map Route, Logo Reveal, Stat Reveal, Kinetic Quote, ASCII Art, Math Manim, Shape Morph) têm prova técnica e integram a candidata cumulativa sucessora da PR42. Restam 70 IDs exatos para adaptação ou equivalência. São 12 motores/perfis ativos e 19 IDs na candidata, contando os seis perfis NZ de nomes distintos. Os outros seis IDs aceitos na oficina são motores/perfis NZ de nomes distintos: Toon-POV, Roundfolk, Corpo por Dentro, Papel, Roblox nativo e PS1. Não inferir equivalência entre nome semelhante e ID do catálogo. A contagem de motores e estilos não é intercambiável.
 
 **Legenda**: operacional curto = contrato fechado com prova; candidato = comprovado em branch de testes, revisão/integração pendente; adaptar = a prova histórica existe, mas não há rota declarativa própria de produção comprovada. Nenhum estado significa revisão artística definitiva, nem episódio completo.
 
@@ -81,7 +81,7 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-cartoon-explainer` | adaptar |
 | `reel-skills-flat-vector` | adaptar |
 | `reel-skills-isometric-2-5d` | adaptar |
-| `reel-skills-shape-morph` | adaptar |
+| `reel-skills-shape-morph` | candidato comprovado 53231803470; sem ativação |
 | `reel-skills-sticker-explainer` | adaptar |
 | `reel-skills-stickman` | adaptar |
 | `reel-skills-tool-reel-host` | adaptar |
@@ -145,4 +145,4 @@ Fonte dos 83 IDs: [manifesto pinado de templates](https://github.com/Nickgames09
 | `reel-skills-pixel-science-3d` | adaptar |
 
 
-**Candidata cumulativa PR42:** as seis rotas adicionais já têm provas técnicas nativas; Math Manim passou o render 53209939285 e a regressão cumulativa check-only 53211886235 (186 testes aprovados, 2 skips opcionais). A oficina ativa permanece inalterada. Shape Morph passou check nativo isolado 53230880286: 576 JPEG distintos, 10 seeks exatos e movimento 575/575. A integração candidata e exportação permanecem em avaliação; não contar como rota ativa. Nenhuma ativação, publicação ou aprovação artística.
+**Candidata cumulativa PR42:** as seis rotas adicionais já têm provas técnicas nativas; Math Manim passou o render 53209939285 e a regressão cumulativa check-only 53211886235 (186 testes aprovados, 2 skips opcionais). A oficina ativa permanece inalterada. Shape Morph passou check nativo isolado 53230880286 e exportação pela oficina cumulativa 53231803470: 576 JPEG nativos e quadros decodificados distintos, 10 seeks exatos, movimento 575/575, sem freeze/black nos dois gates; 191 testes passaram e 2 skips opcionais. Candidata técnica, não rota ativa. Nenhuma ativação, publicação ou aprovação artística.
