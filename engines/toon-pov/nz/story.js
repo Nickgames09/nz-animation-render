@@ -55,16 +55,38 @@ function captionAnchorPreflight(S,p,actor,y){
   if(!Array.from(document.fonts).some(f=>f.family==='ToonHead'&&f.status==='loaded'))throw Error(p.id+': fonte ToonHead não carregada');
   const c=document.createElement('canvas').getContext('2d');
   if(!c)throw Error(p.id+': Canvas de métrica indisponível');
-  const cap=captionInkRect(c,p.texto.toLocaleUpperCase('pt-BR').split(' '),y);
-  if(cap[0]<W*.06||cap[2]>W*(cap[3]>H*.45?.86:.94)||cap[1]<H*.08||cap[3]>H*.8)throw Error(p.id+': legenda fora da área segura');
+  const words=p.texto.toLocaleUpperCase('pt-BR').split(' ');
+  const options=['inferior','superior'].map(anchor=>{
+    const cap=captionInkRect(c,words,H*(anchor==='superior'?.105:.763));
+    const inside=cap[0]>=W*.06&&cap[2]<=W*(cap[3]>H*.45?.86:.94)&&cap[1]>=H*.08&&cap[3]<=H*.8;
+    return {anchor,cap,inside,frames:0,below30:0,firstFailure:null,minActor:null,minHUD:null,worst:null,best:null,first:null};
+  });
+  const chosen=options.find(o=>o.anchor===p.legenda_ancora);
+  if(!chosen||y!==H*(chosen.anchor==='superior'?.105:.763))throw Error(p.id+': âncora diagnóstica incompatível');
   for(let n=0;n<p.frames;n++){
     const t=n/30,cam=S.cam.get(t),b=S.bounds(actor,t);
     if(!cam||![cam.x,cam.y,cam.h,cam.rot??0].every(Number.isFinite)||cam.h<=0||cam.rot||!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<=b[0]||b[3]<=b[1])throw Error(p.id+': geometria nativa inválida no quadro '+n);
     // Native raster bounds are measured in a 384px scratch surface; protect a further 10 screen px.
     const box=[(b[0]-cam.x)*H/cam.h+W/2-10,(b[1]-cam.y)*H/cam.h+H/2-10,(b[2]-cam.x)*H/cam.h+W/2+10,(b[3]-cam.y)*H/cam.h+H/2+10];
     const hb=actor.headBox(t),tag=nickAnchorLayout({...hb,x0:hb.x0-3,x1:hb.x1+3,y0:hb.y0-3,y1:hb.y1+3},cam,W,H),r=[tag.x-2,tag.y-2,tag.x+tag.w+2,tag.y+tag.h+2];
-    if(!r.every(Number.isFinite)||Math.min(captionClearance(cap,box),captionClearance(cap,r))<30)throw Error(p.id+': legenda sem 30px livres no quadro '+n);
+    if(!r.every(Number.isFinite))throw Error(p.id+': HUD inválido no quadro '+n);
+    for(const o of options){
+      const actorClearance=captionClearance(o.cap,box),hudClearance=captionClearance(o.cap,r),clearance=Math.min(actorClearance,hudClearance);
+      if(![actorClearance,hudClearance,clearance].every(Number.isFinite))throw Error(p.id+': distância inválida no quadro '+n);
+      const row={n,camera:{x:cam.x,y:cam.y,h:cam.h,rot:cam.rot??0},worldActor:b,screenActorPadded:box,screenHUDPadded:r,actorClearance,hudClearance,clearance};
+      o.frames++;
+      if(n===0)o.first=row;
+      if(!o.worst||clearance<o.worst.clearance)o.worst=row;
+      if(!o.best||clearance>o.best.clearance)o.best=row;
+      if(!o.minActor||actorClearance<o.minActor.actorClearance)o.minActor=row;
+      if(!o.minHUD||hudClearance<o.minHUD.hudClearance)o.minHUD=row;
+      if(clearance<30){o.below30++;if(!o.firstFailure)o.firstFailure=row}
+    }
   }
+  // Diagnostic evidence only. Never reselect an anchor or turn a failure into success.
+  console.warn('NZ_CAPTION_DIAGNOSTIC '+JSON.stringify({shot:p.id,requested:chosen.anchor,frames:p.frames,minClearance:30,options}));
+  if(!chosen.inside)throw Error(p.id+': legenda fora da área segura');
+  if(chosen.frames!==p.frames||chosen.firstFailure)throw Error(p.id+': legenda sem 30px livres no quadro '+(chosen.firstFailure?.n??0));
 }
 function ator(S,item,leverPhase=false,p={}){
   const lever=!!leverPhase;

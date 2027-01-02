@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV closed caption anchor native proof
+name: NZ Nick original caption anchor diagnostic check only
 on:
   push:
-    branches: [test/dot-nick-caption-anchor-proof-20270102]
+    branches: [test/dot-nick-caption-anchor-diagnostic-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo '93689a54614d943ddb87b48f1ec88a4e53663de64a0ac8e59c3d5c57b4a12088  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo '92affd64903f6e8a0f0d23b5dcf32b7001530eef0461656a2a639d2961914974  engines/toon-pov/nz/story.js' | sha256sum -c -
           echo 'f82fe280de632156169e16d146870379be4c074d74d256533815a304d63792ed  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
@@ -114,60 +114,15 @@ jobs:
           grep -Eq '^deterministic: true' proof-out/check.log
           if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/check.log; then exit 1; fi
           if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[page warning] toon-pov: no ' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
-      - name: One silent original-engine render, 225 frames at native 30
-        run: |
-          set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          fi
-          python3 scripts/test_nz_geo_color.py
-          test ! -e proof-piece/voice/voice.wav
-          node kit/bin/toon-pov.mjs export proof-piece proof-out/source.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee proof-out/render.log
-          if grep -Fq '[page error]' proof-out/render.log || grep -Fq '[local http failure]' proof-out/render.log || grep -Fq '[page warning] toon-pov: no ' proof-out/render.log; then exit 1; fi
-      - name: BT709 color and original strict decoded frame QA
-        run: |
-          set -euo pipefail
-          if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/render.log; then exit 1; fi
-          python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
-          ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
-          ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,25)+eq(n\,50)+eq(n\,75)+eq(n\,100)+eq(n\,125)+eq(n\,150)+eq(n\,170)+eq(n\,190)+eq(n\,210)+eq(n\,220)+eq(n\,224),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
-          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16 "$NZ/preparar.py" --caption-anchor-smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
+        if: always()
         with:
-          name: nick-caption-anchor-native-proof
+          name: nick-caption-anchor-native-diagnostic
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json
             proof-out/caption-mechanism.log
-            proof-out/source-tests.log
-            proof-out/patch.json
-            proof-out/resource-patch.json
-            proof-out/browser.json
             proof-out/check.log
-            proof-out/render.log
-            proof-out/qa-receipt.json
-            proof-out/*-freeze.log
-            proof-out/contact.jpg
-            proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
-          retention-days: 7
-          if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: failure()
-        with:
-          name: nick-orientation-compiler-diagnostic
-          path: |
-            proof-out/integration.json
-            proof-out/camera-preflight.json
-            proof-out/caption-mechanism.log
             proof-out/source-tests.log
-            proof-out/patch.json
-            proof-out/resource-patch.json
-            proof-out/browser.json
-            proof-out/check.log
-            proof-out/render.log
-            proof-out/qa-receipt.json
-            proof-out/*-freeze.log
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: warn
