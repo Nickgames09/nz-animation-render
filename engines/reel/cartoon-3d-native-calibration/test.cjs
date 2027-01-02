@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path'),crypto=require('crypto');
+const p=path.resolve(process.argv[2]);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa');const T=require(p),c={THREE:T,RS:{TAU:2*Math.PI}};c.window=c;vm.createContext(c);
+const here=__dirname;vm.runInContext(fs.readFileSync(path.join(here,'r3-helpers.js'),'utf8'),c);
+if(fs.existsSync(path.join(here,'candidate.js')))vm.runInContext(fs.readFileSync(path.join(here,'candidate.js'),'utf8').replace('// TOON_HELPERS_INSERT',fs.readFileSync(path.join(here,'toon-helpers.js'),'utf8')),c);
+assert.ok(c.NZ_ARM,'closed calibration API');
+for(const profile of ['bloco','cilindro']){const cfg={version:1,profile,fps:60,duration:9},p=c.NZ_ARM.compile(cfg),g=c.NZ_ARM.build(p,true),q=c.NZ_ARM.check(p,g);assert.equal(q.frames,540);assert.equal(q.reverse,540);assert.equal(q.occluded,0);assert.equal(q.celBands,4);assert.equal(q.outline,true);assert.ok(q.gripFrames>300&&q.supportFrames>180);assert.ok(q.maxLinkError<1e-6&&q.maxGripError<1e-6&&q.maxSupportError<1e-6&&q.maxGroundError<1e-6);console.log(JSON.stringify(q))}
+for(const x of [null,{}, {version:1,profile:'bloco',fps:30,duration:9},{version:1,profile:'unknown',fps:60,duration:9},{version:1,profile:'bloco',fps:60,duration:9,code:'no'}])assert.throws(()=>c.NZ_ARM.compile(x))

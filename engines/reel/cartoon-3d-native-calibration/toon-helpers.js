@@ -1,0 +1,4 @@
+  const toon = (c, o = {}) => (M[c + JSON.stringify(o)] ||= new T.MeshToonMaterial({ color: c, gradientMap: ramp, side: T.DoubleSide, ...o }));
+  const sph = (g, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = R3.mesh(new T.SphereGeometry(r, 32, 22), typeof c === 'string' ? toon(c) : c, x, y, z); m.scale.set(sx, sy, sz); g.add(m); return m; }, capsule = (g, r, h, c, x, y, z) => { const m = R3.mesh(new T.CapsuleGeometry(r, h, 8, 20), toon(c), x, y, z); g.add(m); return m; };
+const V=a=>new T.Vector3(...a);
+ function ik(a,b,L1,L2,pole){const A=V(a),B=V(b),d=B.clone().sub(A),len=d.length(),l=Math.max(.001,Math.min(len,L1+L2-.0001));d.normalize();const along=(L1*L1-L2*L2+l*l)/(2*l),offset=Math.sqrt(Math.max(0,L1*L1-along*along)),v=V(pole);v.addScaledVector(d,-v.dot(d)).normalize();return A.addScaledVector(d,along).addScaledVector(v,offset).toArray();}
