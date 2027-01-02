@@ -1,0 +1,25 @@
+gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | 1080x1920 30.75s, 10 shots, 26 caption chunks
+text: FAIL (123 samples)
+  - 0.30s caption "ATÉ MIL FILHOTES" outside the safe zone
+  - 0.55s caption "ATÉ MIL FILHOTES" outside the safe zone
+  - 0.80s caption "ATÉ MIL FILHOTES" outside the safe zone
+  - 1.05s caption "ATÉ MIL FILHOTES" outside the safe zone
+  - 1.30s caption "ATÉ MIL FILHOTES" outside the safe zone
+  - 1.55s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 1.80s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 2.05s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 2.30s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 2.55s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 2.80s caption "NASCEM DA BARRIGA DO" outside the safe zone
+  - 3.05s caption "PAI!" outside the safe zone
+  - 3.30s caption "PAI!" outside the safe zone
+  - 3.55s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 3.80s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 4.05s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 4.30s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 4.55s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 4.80s caption "NO CAVALO-MARINHO," outside the safe zone
+  - 5.05s caption "QUEM FICA GRÁVIDO É" outside the safe zone
+  ... 101 more
+layout: PASS (30 samples, 10 shots)
+deterministic: true (largest block difference 0.000/255)
