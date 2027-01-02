@@ -1,0 +1,68 @@
+name: NZ Liminal closed envelope2 native proof
+on:
+  push:
+    branches: [test/dot-liminal-office-proof-20270102]
+    paths: [geo/gateway/inbox/unit-liminal-office-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.run_attempt == 1 && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            /scripts/
+            /geo/gateway/
+            /engines/reel/liminal-neutral-proof/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact envelope2 only, shared history, staged source and selective dispatch
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -c 'import nz_liminal_neutral as n; print(n.runner_identity())'
+          PYTHONPATH=scripts python3 -m unittest test_nz_liminal_office_integration test_liminal_neutral
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-liminal-horror --out gateway-out
+          python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
+      - name: Actual native Reel source frames, physics and reverse reads
+        run: |
+          test "$NZ_MOTOR" = reel-skills-liminal-horror
+          test "$NZ_OPERATION" = render
+          test "$NZ_CHECK_SCRIPT" = scripts/nz_liminal_office_check.sh
+          bash scripts/nz_liminal_office_check.sh
+      - name: Same captured frames, real BT709 and all strict native and decoded gates
+        run: |
+          test "$NZ_RENDER_SCRIPT" = scripts/nz_liminal_office_render.sh
+          bash scripts/nz_liminal_office_render.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-liminal-office-proof
+          path: |
+            gateway-out/
+            liminal-out/receipt.json
+            liminal-out/*.log
+            liminal-out/*.md5
+            liminal-out/source-geometry.json
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-liminal-office-diagnostic
+          path: |
+            gateway-out/receipt.json
+            liminal-out/*.json
+            liminal-out/*.log
+            liminal-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn

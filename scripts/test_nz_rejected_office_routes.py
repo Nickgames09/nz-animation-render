@@ -16,7 +16,7 @@ def examples():
    x=fn();x["operacao"]=op;yield x
 class BlockedRoutes(unittest.TestCase):
  def test_registry_and_schema(self):
-  self.assertEqual(len(U.ROUTES),36)
+  self.assertEqual(len(U.ROUTES),37)
   self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
   self.assertFalse(BLOCKED.intersection(U.ROUTES))
   self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
