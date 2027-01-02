@@ -1,0 +1,38 @@
+{
+ "lead": 0.15,
+ "tail": 0.9,
+ "lines": [
+  {
+   "id": "gancho",
+   "text": "Até mil filhotes nascem da barriga do pai!"
+  },
+  {
+   "id": "macho",
+   "text": "No cavalo-marinho, quem fica grávido é o macho."
+  },
+  {
+   "id": "um",
+   "text": "Um: a fêmea coloca os ovos na bolsa dele."
+  },
+  {
+   "id": "dois",
+   "text": "Dois: por duas a quatro semanas, ele cuida de todos."
+  },
+  {
+   "id": "tres",
+   "text": "Três: a bolsa entrega oxigênio pros filhotinhos."
+  },
+  {
+   "id": "nasce",
+   "text": "Aí a barriga contrai... e eles nascem prontinhos!"
+  },
+  {
+   "id": "sobrevive",
+   "text": "Mas só meio por cento chega a adulto."
+  },
+  {
+   "id": "pai",
+   "text": "Pai grávido de verdade: comenta PAI!"
+  }
+ ]
+}
