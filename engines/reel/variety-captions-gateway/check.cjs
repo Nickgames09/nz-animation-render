@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const story=JSON.parse(fs.readFileSync(process.argv[2])),c={STORY:story,RS:{seg:()=>0,lerp:(a,b,u)=>a+(b-a)*u,clamp:x=>Math.max(0,Math.min(1,x)),hash:()=>0,E:{},disc:()=>{},define:d=>c.def=d},NZ_CAPTIONS_TEST:true};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(process.argv[3],'utf8'),c);
+const T=c.NZ_CAPTIONS_TEST,states=Array.from({length:576},(_,i)=>T.pose(i/60));
+assert.equal(story.duration,9.6);assert.equal(story.fps,60);assert.equal(story.beats.length,6);assert.equal(typeof c.def.caption,'function');
+let contacts=0,min=Infinity,max=0,captionChecks=0,shape=[[0,0],[-23,-38],[-23,-200],[23,-200],[23,-38]],ca=Math.cos(.90),sa=Math.sin(.90),bounds=[Infinity,Infinity,-Infinity,-Infinity];
+for(let i=0;i<576;i++){const q=states[i];for(const [x,y] of shape){const X=q.tip[0]+ca*x-sa*y,Y=q.tip[1]+sa*x+ca*y;assert(X>70&&X<700&&Y>200&&Y<890);bounds=[Math.min(bounds[0],X),Math.min(bounds[1],Y),Math.max(bounds[2],X),Math.max(bounds[3],Y)];}if(q.contact){contacts++;assert(Math.hypot(q.tip[0]-q.v.p[0],q.tip[1]-q.v.p[1])<1e-9);}if(i){const d=Math.hypot(q.tip[0]-states[i-1].tip[0],q.tip[1]-states[i-1].tip[1]);min=Math.min(min,d);max=Math.max(max,d);assert(q.q>=states[i-1].q&&d<6);}}
+assert.equal(contacts,482);assert.equal(T.V.length-1,10);assert.equal(states.at(-1).q,1);assert(states.at(-1).hover>.999&&min>.1);
+for(let i=0;i<6;i++){const beat=story.beats[i],w=beat.line.split(' '),words=beat.words;assert.equal(beat.seconds,1.6);assert.equal(T.phrases({words}).length,1);assert.equal(words.length,w.length);for(let j=0;j<w.length;j++){const q=words[j];assert.equal(q.word,w[j]);assert.equal(q.start,i*1.6+j*1.6/w.length);assert.equal(q.end,i*1.6+(j+1)*1.6/w.length);}
+ let old=words.map(()=>0);for(let f=0;f<96;f++){const h=T.highlight({words,t:i*1.6+f/60});assert.equal(h.s,beat.line);assert(h.progress.every((v,j)=>v>=old[j]-1e-9&&v>=0&&v<=1));old=h.progress;captionChecks++;}}
+for(let i=575;i>=0;i--)assert.equal(JSON.stringify(states[i]),JSON.stringify(T.pose(i/60)));
+assert.equal(new Set(states.map(s=>JSON.stringify(s))).size,576);
+console.log(JSON.stringify({states:576,reverse:576,unique:576,contacts,segments:10,captionChecks,pathLength:T.LEN,minTipStep:min,maxTipStep:max,bounds,state_sha256:crypto.createHash('sha256').update(states.map(s=>JSON.stringify(s)).join('\n')).digest('hex')}));
