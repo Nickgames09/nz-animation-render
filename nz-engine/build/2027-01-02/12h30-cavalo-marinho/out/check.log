@@ -20,6 +20,6 @@ text: FAIL (123 samples)
   - 4.55s caption "NO CAVALO-MARINHO," outside the safe zone
   - 4.80s caption "NO CAVALO-MARINHO," outside the safe zone
   - 5.05s caption "QUEM FICA GRÁVIDO É" outside the safe zone
-  ... 101 more
+  ... 115 more
 layout: PASS (30 samples, 10 shots)
 deterministic: true (largest block difference 0.000/255)
