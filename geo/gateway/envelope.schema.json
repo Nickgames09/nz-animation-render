@@ -98,7 +98,8 @@
             "reel-skills-lego-brick",
             "reel-skills-billboard-2-5d",
             "reel-skills-miniature-room",
-            "reel-skills-liminal-horror"
+            "reel-skills-liminal-horror",
+            "reel-skills-hero-object-doc"
           ]
         },
         "modo": {
@@ -2587,6 +2588,43 @@
             },
             "perfil": {
               "const": "depth-panel-v1"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-hero-object-doc"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ciclo"
+              ],
+              "properties": {
+                "ciclo": {
+                  "enum": [
+                    "avance-curto",
+                    "recuo-longo"
+                  ]
+                }
+              }
             }
           }
         }
@@ -5314,6 +5352,60 @@
               },
               "perfil": {
                 "const": "depth-panel-v1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-hero-object-doc"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-hero-object-doc"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ciclo"
+                ],
+                "properties": {
+                  "ciclo": {
+                    "enum": [
+                      "avance-curto",
+                      "recuo-longo"
+                    ]
+                  }
+                }
               }
             }
           }

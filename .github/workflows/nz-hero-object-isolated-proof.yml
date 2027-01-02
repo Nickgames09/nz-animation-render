@@ -1,0 +1,104 @@
+name: NZ Hero Object isolated native instrument proof
+on:
+  push:
+    branches: [test/dot-hero-object-native-20270102]
+    paths: [geo/gateway/inbox/unit-hero-object-native-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PROOF_PATH: geo/gateway/inbox/unit-hero-object-native-20270102.json
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact isolated request and closed route regressions
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-hero-object-native-20270102
+          test "${GITHUB_RUN_ATTEMPT:-1}" = 1
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          printf '%s  %s\n' 89dfde5a2a9b0bc4909fffe2914cd97cc2f4b2faab3a35f7181adc75700c7c07 "$PROOF_PATH" | sha256sum -c -
+          PYTHONPATH=scripts python3 -m unittest test_nz_hero_object_gateway test_nz_bar_gateway test_data3d_office test_nz_geo_unified test_nz_rejected_office_routes test_audio_viz_office test_boil_line_integration test_chalkboard_office test_low_poly_city_office test_stickman_integration test_variety_captions_office test_pixel_diorama_office
+          node --check engines/reel/hero-object-gateway/browser-check.mjs
+          bash -n scripts/nz_hero_object_office_encode.sh
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-hero-object-doc --out gateway-out
+          python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('gateway-out/receipt.json'))
+          assert r['id']==r['peca']=='unit-hero-object-native-20270102'
+          assert r['operacao']=='render' and r['motor']=='reel-skills-hero-object-doc'
+          assert r['parametros_normalizados']=={'ciclo':'avance-curto'}
+          assert r['frames']==480 and r['fps']==60 and not r['publicacao']
+          PY
+      - name: Pinned original native geometry and browser pixels
+        run: |
+          set -euo pipefail
+          test "$NZ_MOTOR" = reel-skills-hero-object-doc
+          test "$NZ_STYLE" = 3d-and-cinematic/hero-object-doc
+          test "$NZ_STAGE" = hero-object-stage
+          test "$NZ_FIXTURE" = nz_hero_object_fixture.py
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /kit/story-3d.js /kit/vendor/three.min.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/3d-and-cinematic/hero-object-doc/SKILL.md /styles/3d-and-cinematic/hero-object-doc/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_hero_object_fixture.py --kit kit --stage hero-object-stage --receipt gateway-out/receipt.json
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/reel/hero-object-gateway/browser-check.mjs
+          python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
+      - name: Exact native capture encoder and strict decoded gates
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir unified-work
+          bash scripts/nz_hero_object_office_encode.sh
+          python3 scripts/nz_hero_object_decoded_qa.py unified-work/candidate.mp4 gateway-out
+          test -s gateway-out/review.mp4
+          test -s gateway-out/folha.jpg
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-hero-object-native-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-hero-object-native-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/*.log
+            gateway-out/*.md5
+            gateway-out/native-hashes.txt
+            gateway-out/hero-native-diagnostic.json
+            gateway-out/hero-native-projection.json
+          retention-days: 3
+          if-no-files-found: warn

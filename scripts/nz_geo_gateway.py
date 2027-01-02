@@ -39,12 +39,13 @@ import nz_lego_brick_fixture as lego_brick
 import nz_pixel_diorama_fixture as pixel_diorama
 import nz_miniature_room_fixture as miniature_room
 import nz_liminal_fixture as liminal
+import nz_hero_object_fixture as hero
 import nz_billboard_fixture as billboard
 import nz_collage_annotated_fixture as collage
 import nz_boil_line_fixture as boil
 import nz_stickman_fixture as stickman
 import nz_audio_viz_fixture as audio_viz
-REEL_DATA={liminal.MOTOR:liminal,miniature_room.MOTOR:miniature_room,billboard.MOTOR:billboard,lego_brick.MOTOR:lego_brick,pixel_diorama.MOTOR:pixel_diorama,collage.MOTOR:collage,data3d.MOTOR:data3d,city.MOTOR:city,chalk.MOTOR:chalk,variety.MOTOR:variety,stickman.MOTOR:stickman,audio_viz.MOTOR:audio_viz,boil.MOTOR:boil,blueprint.MOTOR:blueprint,cartoon.MOTOR:cartoon,single_line.MOTOR:single_line,liquid.MOTOR:liquid,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
+REEL_DATA={hero.MOTOR:hero,liminal.MOTOR:liminal,miniature_room.MOTOR:miniature_room,billboard.MOTOR:billboard,lego_brick.MOTOR:lego_brick,pixel_diorama.MOTOR:pixel_diorama,collage.MOTOR:collage,data3d.MOTOR:data3d,city.MOTOR:city,chalk.MOTOR:chalk,variety.MOTOR:variety,stickman.MOTOR:stickman,audio_viz.MOTOR:audio_viz,boil.MOTOR:boil,blueprint.MOTOR:blueprint,cartoon.MOTOR:cartoon,single_line.MOTOR:single_line,liquid.MOTOR:liquid,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
 # Archived failed routes remain parseable only for immutable history/dedup.
 _ARCHIVED_REEL_DATA={iso.MOTOR:iso,pixel16.MOTOR:pixel16}
 ROOT=Path(__file__).resolve().parents[1]
@@ -196,7 +197,7 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
-  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR,single_line.MOTOR,cartoon.MOTOR,blueprint.MOTOR,boil.MOTOR,stickman.MOTOR,audio_viz.MOTOR,chalk.MOTOR,variety.MOTOR,city.MOTOR,data3d.MOTOR,pixel_diorama.MOTOR,collage.MOTOR,lego_brick.MOTOR,billboard.MOTOR,miniature_room.MOTOR,liminal.MOTOR) and oldh!=h:
+  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR,single_line.MOTOR,cartoon.MOTOR,blueprint.MOTOR,boil.MOTOR,stickman.MOTOR,audio_viz.MOTOR,chalk.MOTOR,variety.MOTOR,city.MOTOR,data3d.MOTOR,pixel_diorama.MOTOR,collage.MOTOR,lego_brick.MOTOR,billboard.MOTOR,miniature_room.MOTOR,liminal.MOTOR,hero.MOTOR) and oldh!=h:
    mod=REEL_DATA[r["motor"]];require(mod.signature(old)!=mod.signature(x),"Revisar originalidade: mesma trajetória")
   if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
    require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
