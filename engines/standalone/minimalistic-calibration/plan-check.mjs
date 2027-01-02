@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {state,audit,N,FPS,PRESETS} from './timeline.mjs';
+const sha=s=>createHash('sha256').update(s).digest('hex'),rows=[];
+for(const p of PRESETS){let states=[],maxError=0,maxContact=0,minClear=Infinity,minStep=Infinity,maxStep=0,minX=Infinity,maxX=0,minY=Infinity,maxY=0;for(let i=0;i<N;i++){const q=state(i/FPS,p),a=audit(q);assert.ok(a.error<1e-7&&a.contact<1e-7&&a.clearance>140&&a.bounds[0]>=20&&a.bounds[2]<=1060&&a.bounds[1]>=400&&a.bounds[3]<=1500,JSON.stringify({p,i,...a}));states.push(sha(JSON.stringify(q)));maxError=Math.max(maxError,a.error);maxContact=Math.max(maxContact,a.contact);minClear=Math.min(minClear,a.clearance);minX=Math.min(minX,a.bounds[0]);maxX=Math.max(maxX,a.bounds[2]);minY=Math.min(minY,a.bounds[1]);maxY=Math.max(maxY,a.bounds[3]);if(i){const b=state((i-1)/FPS,p),d=Math.hypot(q.mark[0]-b.mark[0],q.mark[1]-b.mark[1]);minStep=Math.min(minStep,d);maxStep=Math.max(maxStep,d);}}
+for(let i=N-1;i>=0;i--)assert.equal(sha(JSON.stringify(state(i/FPS,p))),states[i]);assert.equal(new Set(states).size,N);assert.ok(minStep>1&&maxStep<2);
+rows.push({profile:p,unique:N,reverse:N,contacts:N*4,maxError,maxContact,minClear,minStep,maxStep,minX,maxX,minY,maxY,state_sha256:sha(JSON.stringify(states))});}
+console.log(JSON.stringify(rows));
