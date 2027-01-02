@@ -1,7 +1,7 @@
-name: NZ native Toon-POV lever face and HUD proof
+name: NZ native Toon-POV contextual HUD proof
 on:
   push:
-    branches: [test/dot-alavanca-v3-face-hud-20270102]
+    branches: [test/dot-alavanca-v4-contextual-hud-20270102]
     paths: ['pipeline/qa/alavanca-v2-model1/RUN-ALAVANCA-MODEL1.txt']
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
-          test "$(cat "$QA/RUN-ALAVANCA-MODEL1.txt")" = 'run isolated native lever V3 face HUD proof'
+          test "$(cat "$QA/RUN-ALAVANCA-MODEL1.txt")" = 'run isolated native lever V4 contextual HUD proof'
           test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
           test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
           test "$(git hash-object "$NZ/preparar.py")" = a15df41c87de3e5f33c965fecfda442caff2156b
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: toon-alavanca-v3-face-hud-proof
+          name: toon-alavanca-v4-contextual-hud-proof
           path: |
             proof-out/source-tests.log
             proof-out/patch.json
@@ -117,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: failure()
         with:
-          name: toon-alavanca-v3-face-hud-diagnostics
+          name: toon-alavanca-v4-contextual-hud-diagnostics
           path: |
             proof-out/source-tests.log
             proof-out/patch.json
