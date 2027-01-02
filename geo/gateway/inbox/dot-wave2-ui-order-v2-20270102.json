@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave2-ui-order-v2-20270102",
+    "motor": "reel-skills-ui-launch",
+    "peca": "dot-wave2-ui-order-v2",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-ui-launch",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "interface-ficticia",
+    "preset": "revisao"
+  },
+  "origem_sha256": "290460db193fa370eb99118e9554859bec3d6d9adec5b98edfa90ac0efe77f98"
+}
