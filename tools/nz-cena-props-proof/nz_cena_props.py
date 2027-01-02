@@ -69,6 +69,20 @@ def prepare(p,origin,raw):
    if s.count(anchor)!=1:raise ValueError('base compiler API divergiu')
    s=s.replace(anchor,text+anchor)
   insert('const pedido=',PROP)
+  # Native pose keys only, opt-in via existing explicit gesture IDs.
+  s=s.replace("import {stateAt} from './timeline.mjs';","import {stateAt} from './timeline.mjs';\nimport {actingAt} from './acting.mjs';")
+  oldpose="pose(K,{...base,x,y:0,z:0,yaw:a.lugar==='esquerda'?12:-18,sq:1,"
+  newpose="const directed=actingAt(a.gesto,t,pedido.duracao_s);\n  pose(K,{...base,x,y:0,z:0,yaw:a.lugar==='esquerda'?12:-18,sq:1,"
+  if s.count(oldpose)!=1:raise ValueError('native pose anchor differs')
+  s=s.replace(oldpose,newpose)
+  oldface="face:a.gesto==='reacao'?'happy':'smile'});"
+  newface="face:a.gesto==='reacao'?'happy':'smile',...(directed??{})});"
+  if s.count(oldface)!=1:raise ValueError('native pose face anchor differs')
+  s=s.replace(oldface,newface)
+  # Native projected wrist/head and feet; no pixels claimed by this analytic gate.
+  s=s.replace("function seekCena(raw){","function actingProbes(){return cast.map(a=>{const K=a.K,point=(o,v)=>o.localToWorld(new THREE.Vector3(...v)).project(camera).toArray(),world=(o,v)=>o.localToWorld(new THREE.Vector3(...v)).toArray();return {head:point(K.head,[0,0,.72]),left:point(K.elbowL,[0,-.66,0]),right:point(K.elbowR,[0,-.66,0]),feetL:world(K.kneeL,[0,-.95,.05]),feetR:world(K.kneeR,[0,-.95,.05])}})}\nfunction seekCena(raw){")
+  files['acting.mjs']=Path(__file__).with_name('acting.mjs').read_bytes()
+
   # Fixed frontal camera preset: prop between the actors; no per-frame camera correction.
   oldcam='const baseCamera=[-6.506362579862037,5.5,16.914467174146353,0,3.05,0]';newcam='const baseCamera=[0,5.5,18.122,0,3.05,0]'
   if s.count(oldcam)!=1:raise ValueError('preset base divergente')
@@ -87,7 +101,7 @@ def prepare(p,origin,raw):
   anchor='const layoutProof=fitLayout();'
   if s.count(anchor)!=1:raise ValueError('layout base divergente')
   s=s.replace(anchor,anchor+'\n'+GATE)
-  s=s.replace('layout:layoutProof','layout:layoutProof,props:propsProof,propsFrame:propsAt(),threeRevision:THREE.REVISION')
+  s=s.replace('layout:layoutProof','layout:layoutProof,props:propsProof,propsFrame:propsAt(),threeRevision:THREE.REVISION,acting:actingProbes()')
   files['scene.mjs']=s.encode()
  receipt=json.loads(files['recibo.json'])
  receipt.update(versao=2,status='PREPARADO_CANDIDATO',props=p['props'],qa_geometria='PENDENTE_EXECUCAO',qa_artistico='PENDENTE',renderizado=False,publicacao=False,sha256_arquivos={k:base.sha(v) for k,v in files.items() if k!='recibo.json'})
