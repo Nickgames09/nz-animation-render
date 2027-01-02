@@ -1,0 +1,22 @@
+{
+  "historical_pin": "4934c2a2991c3742e4671e061674e6b77234431a",
+  "historical_run": 53020452853,
+  "historical_scene_blob": "9fd542a0eda7e7e74bf4e4def5e0460f97055241",
+  "scene_sha256": "e6935ecddd114ddba79b26786998e13072ea4eab59a78681bfc038f0d242a98f",
+  "timeline_sha256": "0a698568a0ef7e9de15e3d0040afdc13bab3449ad8386a88f71e25b0b685b4f2",
+  "upstream_pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "upstream_blob": "b1e3f23217d154427c687f70b607a5f72800924f",
+  "upstream_sha256": "51078d581eead5b58fcc2e47db431a69ddc8eb11bfc2274e4a8dca3be6ab4cc5",
+  "skill_sha256": "3aeeec729950729ab6524aa9b72b3babfe9b30fbe843762085f169aa4c3ef810",
+  "license_blob": "bb58862b3ee49d80d51ec8b054cbd23a9f619087",
+  "frames": 540,
+  "fps": 60,
+  "duration": 9,
+  "note": "historical prepare reported duration8 in receipt but qa/actual mp4 verified duration9; fixed contract explicitly9.",
+  "material-native.js_sha256": "26b673915a82c78ce2903fe137266b185222aaac61ae6c1688196bc494c2d2fa",
+  "glass-native.js_sha256": "2cd7b46b02a8c714b618c241e912fb41f07ebd18af64e21fa95cecbf66e258e4",
+  "kinematics-native.js_sha256": "083d21fc3fd23ffdde56ec42eef8d32595a9c08bee9fc65e182eedb1fea7d5e1",
+  "spatial-native.js_sha256": "c27897360c7a52efded0316af806a06dc70951637c8b1f50abe4e7fcc3fdfabc",
+  "warmup.js_sha256": "e5915806b84a28e3c0952f2b25ef45503a8b6099c6e3a2340b50112e3ea3a4e0",
+  "LICENSE-upstream.txt_sha256": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79"
+}

@@ -1,0 +1,128 @@
+name: NZ Process 3D Host isolated neutral calibration proof
+on:
+  push:
+    branches: [test/dot-process-3d-host-office-proof-20270102]
+    paths: [geo/gateway/inbox/unit-process3d-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-process-3d-host-office-proof-20270102'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      NZ_PUBLIC_REPO: ${{ github.event.repository.private == false }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Reject scope or source drift before executing candidate code
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$GITHUB_REPOSITORY" = Nickgames09/nz-animation-render
+          test "$GITHUB_REF" = refs/heads/test/dot-process-3d-host-office-proof-20270102
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$NZ_PUBLIC_REPO" = true
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$PREVIOUS"
+          REQ=geo/gateway/inbox/unit-process3d-proof-20270102.json
+          test "$(git diff --name-status --no-renames "$PREVIOUS" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$REQ")"
+          test -f "$REQ" && test ! -L "$REQ"
+          RAW_SHA=5ad591dd6f942dfeeaa45a025eb1de2ab2009a0684b765dc0ee407501ab56d55
+          printf '%s  %s\n' "$RAW_SHA" "$REQ" | sha256sum -c -
+          test "$(git show "$GITHUB_SHA:$REQ" | sha256sum | cut -d' ' -f1)" = "$RAW_SHA"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Closed neutral calibration regression and exact add-only request
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -m unittest test_process3d_fixture
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            test "$RUNNER_ENVIRONMENT" = github-hosted && test "$RUNNER_OS" = Linux && test "$NZ_PUBLIC_REPO" = true
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Pinned native MIT Reel kit and local physical state
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /kit/story-3d.js /kit/vendor/three.min.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/3d-and-cinematic/process-3d-host/SKILL.md /styles/3d-and-cinematic/process-3d-host/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_process3d_fixture.py prepare --kit kit
+          node --check kit/nz/story.js
+          google-chrome --version
+      - name: Native same-context WebGL, historical seek, actual geometry/source capture
+        run: |
+          set -euo pipefail
+          node engines/reel/process-3d-host-gateway/browser-check.mjs
+          python3 scripts/nz_process3d_fixture.py require-render
+      - name: Dedicated source-bound encode and strict decoded technical gate
+        run: |
+          set -euo pipefail
+          bash scripts/nz_process3d_office_encode.sh
+      - name: Verify final proof-only receipt and exact deliverable identity
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path('gateway-out')
+          r=json.loads((root/'receipt.json').read_bytes())
+          q=json.loads((root/'qa.json').read_bytes())
+          v=root/'review.mp4'
+          req=Path('geo/gateway/inbox/unit-process3d-proof-20270102.json')
+          raw_sha='5ad591dd6f942dfeeaa45a025eb1de2ab2009a0684b765dc0ee407501ab56d55'
+          piece_sha='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
+          assert r['motor']=='reel-skills-process-3d-host' and r['id']==r['peca']==req.stem
+          assert r['estado']=='rendered' and r['operacao']=='render' and r['modo']=='prova'
+          assert r['qa_tecnico']=='PASS' and r['qa_artistico']=='PENDENTE'
+          assert r['publicacao'] is False and r['master'] is False and r['render_executado'] is True and r['audio']=='mudo'
+          assert r['git_commit']==os.environ['GITHUB_SHA'] and r['previous_commit']==os.environ['PREVIOUS']
+          assert r['request_sha256']==r['sha256_envelope_canonico']==hashlib.sha256(req.read_bytes()).hexdigest()==raw_sha
+          assert r['origem_sha256_declarado']==r['sha256_peca_canonica']==piece_sha
+          assert r['layout']==[720,1280] and r['frames']==540 and r['fps']==60 and r['duration']==9
+          assert v.is_file() and not v.is_symlink() and 0<v.stat().st_size<=5000000
+          assert hashlib.sha256(v.read_bytes()).hexdigest()==r['review_mp4_sha256']==q['sha256']
+          assert q['frames']==q['unique']==q['source_decoded_unique']==540 and q['fps']==60 and q['duration']==9 and q['pts_maxerror']<=1e-6
+          assert q['width']==720 and q['height']==1280 and q['audio']=='mudo' and q['color']=='BT709 TV' and q['alerts']==[]
+          assert q['native_source_frame_list_sha256']==r['check_nativo_browser']['source_frame_list_sha256']
+          assert q['config_sha256']==r['config_sha256'] and q['origin_sha256']==piece_sha and q['derived_scene_sha256']==r['sha256_fonte_adaptada']
+          print('Proof-only identity and QA verified')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-process3d-office-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-process3d-office-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/*.log
+            gateway-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn

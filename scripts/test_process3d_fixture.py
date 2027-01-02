@@ -1,0 +1,51 @@
+"""Source-only local gates; no Chrome, network, ffmpeg or public Git."""
+import copy,json,subprocess,tempfile,unittest
+from pathlib import Path
+import nz_process3d_fixture as m
+from nz_process3d_office_qa import motion_metrics
+def envelope(op='render',perfil='serial'):
+ p={'motor':m.MOTOR,'tipo':'prova','fps':60,'parametros':{'perfil':perfil}}
+ return {'schema':2,'destino':'github-public-review','operacao':op,'pedido':{'schema':1,'id':m.REQUEST.stem,'motor':m.MOTOR,'peca':m.REQUEST.stem,'modo':'prova'},'peca':p,'origem_sha256':m.digest(m.canonical(p))}
+class Process3D(unittest.TestCase):
+ def test_exact_request(self):
+  x=envelope();self.assertEqual(m.digest(m.canonical(x)),m.REQUEST_SHA);self.assertEqual(x['origem_sha256'],m.PIECE_SHA)
+ def test_closed(self):
+  for p in m.PRESETS:self.assertEqual(m.signature(envelope(perfil=p)),(p,))
+  for p in ('bad',None,1):
+   with self.assertRaises(ValueError):m.decode(m.canonical(envelope(perfil=p)))
+  x=envelope();x['peca']['parametros']['script']='x';x['origem_sha256']=m.digest(m.canonical(x['peca']))
+  with self.assertRaises(ValueError):m.decode(m.canonical(x))
+  with self.assertRaises(ValueError):m.decode(b'{"schema":2,"schema":2}')
+ def test_stage_and_geometry(self):
+  x=envelope();r,f=m.build(x);q=m.local_check(x)
+  self.assertEqual(r['frames'],540);self.assertEqual(r['duration'],9);self.assertEqual(r['qa_artistico'],'PENDENTE');self.assertFalse(r['publicacao'])
+  self.assertEqual({c['reverse_seeks'] for c in q},{540});self.assertEqual({c['state_unique'] for c in q},{540});self.assertEqual(len({c['state_sha256'] for c in q}),2)
+  for c in q:self.assertLess(c['maxR'],3.05);self.assertLess(c['maxArmError'],1e-8);self.assertLess(c['dock'],c['clamp']);self.assertLess(c['clamp'],c['spin']);self.assertGreater(c['final_angle'],10)
+  self.assertNotIn(b'catavento',f['story.js'].lower());self.assertNotIn(b'rocket',f['story.js'].lower())
+ def test_exact_fragments(self):m.originals(m.ROOT);self.assertEqual(m.HASHES['LICENSE-upstream.txt'],m.LOCK['LICENSE'])
+ def test_guard_actual_temporary_git(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t)
+   git=lambda *a:subprocess.check_output(['git',*a],cwd=root,text=True).strip()
+   git('init','-q');git('config','user.name','NZ Local Test');git('config','user.email','nz-test@example.invalid')
+   (root/'base.txt').write_text('technical');git('add','base.txt');git('commit','-qm','base');before=git('rev-parse','HEAD')
+   f=root/m.REQUEST;f.parent.mkdir(parents=True);f.write_bytes(m.canonical(envelope()));git('add',str(m.REQUEST));git('commit','-qm','neutral request');head=git('rev-parse','HEAD')
+   env={'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux','GITHUB_REPOSITORY':'Nickgames09/nz-animation-render','GITHUB_REF':m.BRANCH,'GITHUB_RUN_ATTEMPT':'1','NZ_PUBLIC_REPO':'true','GITHUB_WORKSPACE':str(root),'GITHUB_SHA':head,'PREVIOUS':before}
+   x,h,b=m.guard(root,env);self.assertEqual((h,b),(head,before));self.assertEqual(x,envelope())
+   for k,v in [('GITHUB_REF','refs/heads/main'),('GITHUB_RUN_ATTEMPT','2'),('NZ_PUBLIC_REPO','false'),('GITHUB_SHA','0'*40)]:
+    with self.assertRaises(ValueError):m.guard(root,{**env,k:v})
+   f.write_bytes(b'bad')
+   with self.assertRaises(ValueError):m.guard(root,env)
+ def test_decoded_static_rejected(self):
+  with self.assertRaises(ValueError):motion_metrics(bytes(540*180*320))
+ def test_native_evidence_tamper(self):
+  x=envelope();r,f=m.build(x);cases=m.local_check(x);c=cases[0]
+  r.update(kit_lock='PASS',kit_checkout=True,index_sha256='a'*64,runtime_brief_sha256='b'*64)
+  bind={k:r[f] for k,f in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('brief_sha256','sha256_brief_canonica'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('warmup_sha256','warmup_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]}
+  r['check_nativo_estados']={**bind,'samples':540,'boundary_cases':2,'cases':cases}
+  b={**bind,'samples':540,'unique':540,'exact_rounds':2,'warmup_frames':16,'unique_seeks':8,'reverse_rgba_exact':8,'reverse_roi_exact':8,'geometry_contacts':2160,'host_overlap':0,'max_model_radius':2.9,'glass_radius':3.05,'min_cap_gap':0.0,'max_gap_error':1e-12,'max_arm_error':1e-12,'first_docked':c['dock'],'first_cap':c['clamp'],'first_spin':c['spin'],'final_angle':c['final_angle'],'screen_bounds':[20,270,700,1000],'geometry_changed':539,'physical_lag_samples':510,'physical_lag_min':.4,'canvas_readback_context':True,'chrome_backend':'swiftshader','chrome_product':'synthetic','source_frame_list_sha256':'c'*64}
+  r['check_nativo_browser']=b;m.native_evidence(r) # synthetic contract regression only
+  for k,v in [('unique',539),('warmup_frames',15),('reverse_rgba_exact',7),('geometry_contacts',2159),('host_overlap',1),('max_model_radius',3.05),('max_gap_error',1e-6),('first_spin',c['dock']),('physical_lag_min',.05),('source_sha256','d'*64)]:
+   y=copy.deepcopy(r);y['check_nativo_browser'][k]=v
+   with self.assertRaises(ValueError):m.native_evidence(y)
+if __name__=='__main__':unittest.main()
