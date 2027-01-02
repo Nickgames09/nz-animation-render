@@ -18,7 +18,7 @@ class Tests(unittest.TestCase):
   src=(n.ENGINE/'motion.mjs').as_uri()
   code="import {compile,state,topology,N} from "+json.dumps(src)+";const q=compile({profile:'branch-contact-v1',fps:60,duration:5.5});console.log(JSON.stringify({topology,rows:Array.from({length:N},(_,f)=>{let s=state(q,f);return {f,root:s.root,rootPixel:20,rows:s.rows.map(x=>({...x,samples:[20,20,20]}))}})}));"
   a=json.loads(subprocess.check_output(['node','--input-type=module','-e',code]));rows,top=a['rows'],a['topology']
-  self.assertEqual(n.geometry(rows,top)['parent_contacts'],4564)
+  self.assertEqual(n.geometry(rows,top)['parent_contacts'],8004)
   for k,v in [('tip',[0,0]),('parent',None),('samples',[255,20,20])]:
    old=rows[200]['rows'][1][k];rows[200]['rows'][1][k]=v
    with self.assertRaises(ValueError):n.geometry(rows,top)

@@ -3,11 +3,12 @@ import argparse,hashlib,json,math,os,re,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];REL=Path('engines/dan-koe-neutral-native');ENGINE=ROOT/REL
 OUT=ROOT/'dan-koe-native-out';QOUT=ROOT/'dan-koe-proof-out';N=330;FPS=60
-BASE='b2db22558bc6463b3c68cc39b0d05b5fe2c3ffff';PIN='e225238a715e5533c0c8f1579eb159a2b849760a'
-BRANCH='test/dot-dan-koe-neutral-proof-20270102';INBOX='geo/gateway/inbox/unit-dan-koe-neutral-proof-20270102.json'
-APPROVED=dict(schema=1,id='unit-dan-koe-neutral-proof-20270102',motor='dan-koe',modo='prova',destino='github-public-review',operacao='render',profile='branch-contact-v1',fps=60,duration=5.5)
+BASE='9929b57fc29ad29037a8983e19e4cdab7edcf6ff';PIN='e225238a715e5533c0c8f1579eb159a2b849760a'
+BRANCH='test/dot-dan-koe-neutral-v2-proof-20270102';INBOX='geo/gateway/inbox/unit-dan-koe-neutral-v2-proof-20270102.json'
+APPROVED=dict(schema=1,id='unit-dan-koe-neutral-v2-proof-20270102',motor='dan-koe',modo='prova',destino='github-public-review',operacao='render',profile='branch-contact-v1',fps=60,duration=5.5)
 SOURCES=('LICENSE-MIT.txt','package.json','package-lock.json','index.html','motion.mjs','scene.mjs','render.mjs','test-motion.mjs')
 ALLOWED=tuple(str(REL/k) for k in SOURCES)+('scripts/nz_dan_koe_neutral.py','scripts/nz_dan_koe_neutral_encode.py','scripts/test_dan_koe_neutral.py','.github/workflows/nz-dan-koe-neutral-isolated-proof.yml')
+V2_CHANGED=(str(REL/'motion.mjs'),str(REL/'test-motion.mjs'),'scripts/nz_dan_koe_neutral.py','scripts/test_dan_koe_neutral.py','.github/workflows/nz-dan-koe-neutral-isolated-proof.yml')
 BROAD=('.github/workflows/nz-geo-gateway.yml','.github/workflows/nz-geo-gateway-unified.yml','scripts/nz_bar_race_qa.py','scripts/nz_geo_gateway.py','scripts/nz_geo_unified.py','geo/gateway/envelope.schema.json')
 def need(v,m='isolated proof rejected'):
  if not v:raise ValueError(m)
@@ -24,20 +25,20 @@ def source_hashes():
  d={}
  for k in ALLOWED:
   p=ROOT/k;need(p.is_file() and not p.is_symlink(),'source path');d[k]=sha(p.read_bytes())
- need(d[str(REL/'motion.mjs')]=='746aba8ea798038744774749858ded4bf17d1c72b79d671056fa7ee77a768589','exact audited native branching adaptation')
+ need(d[str(REL/'motion.mjs')]=='b0159be0cda713173c5b82d3d4cdf8e3b0748584a53b0608b6c5c013b6a014e1','exact audited native branching adaptation')
  need(d[str(REL/'LICENSE-MIT.txt')]=='657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7','MIT source notice')
  need(blob((ENGINE/'package.json').read_bytes())=='baff2aaf783c9781f01fc330210eba260af616d9' and blob((ENGINE/'package-lock.json').read_bytes())=='0f5504a0218bc70074cc3972368cebf1f3eb6447','exact historical lock')
  return d
 def flags(r):need(r.get('proof_only') is True and r.get('gateway_ready') is False and r.get('can_export') is False and r.get('publicacao') is False,'proof-only flags')
 def source_receipt(q):
- request(canonical(q));return dict(motor='dan-koe',style='Dan Koe Canvas2D',state='source_only',proof_only=True,gateway_ready=False,can_export=False,publicacao=False,render_executado=False,qa_tecnico='PENDENTE',qa_artistico='PENDENTE',audio='mudo',fps=FPS,frames=N,duration=5.5,source_pin=PIN,base=BASE,request_sha256=sha(canonical(q)),historical_template_sha256='853e26e2c560c045dc6007858b97b5e8c691e279f587e25bccc1bc406ea139c6',historical_template_blob='abc27a528acc303648305ea723af20491e327393',native_renderer='Canvas2D direct CDP per-time draw',source_hashes=source_hashes())
+ request(canonical(q));return dict(motor='dan-koe',style='Dan Koe Canvas2D',state='source_only',proof_revision='v2-overlapping-branch-growth',proof_only=True,gateway_ready=False,can_export=False,publicacao=False,render_executado=False,qa_tecnico='PENDENTE',qa_artistico='PENDENTE',audio='mudo',fps=FPS,frames=N,duration=5.5,source_pin=PIN,base=BASE,request_sha256=sha(canonical(q)),historical_template_sha256='853e26e2c560c045dc6007858b97b5e8c691e279f587e25bccc1bc406ea139c6',historical_template_blob='abc27a528acc303648305ea723af20491e327393',native_renderer='Canvas2D direct CDP per-time draw',source_hashes=source_hashes())
 def git(*a):return subprocess.check_output(['git','-C',str(ROOT),*a],text=True).strip()
 def identity():
  e={'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux','GITHUB_REPOSITORY':'Nickgames09/nz-animation-render','GITHUB_REF':'refs/heads/'+BRANCH,'GITHUB_JOB':'proof','GITHUB_RUN_ATTEMPT':'1','GITHUB_EVENT_NAME':'push'}
  need(all(os.getenv(k)==v for k,v in e.items()),'official isolated hosted proof only')
  h=git('rev-parse','HEAD');need(h==os.getenv('GITHUB_SHA'));p=git('rev-list','--parents','-n','1','HEAD').split();need(len(p)==2 and p[1]==os.getenv('PREVIOUS'),'one request commit')
  need(git('rev-parse','HEAD~2')==BASE and git('diff-tree','--no-commit-id','--name-status','-r','HEAD')=='A\t'+INBOX)
- need(set(git('diff','--name-status','--no-renames',BASE,'HEAD^').splitlines())=={'A\t'+k for k in ALLOWED},'only new technical files')
+ need(set(git('diff','--name-status','--no-renames',BASE,'HEAD^').splitlines())=={'M\t'+k for k in V2_CHANGED},'only exact isolated V2 physical correction files')
  for k in BROAD:need(git('rev-parse',BASE+':'+k)==git('rev-parse','HEAD:'+k),'broad controls unchanged')
  f=ROOT/INBOX;need(f.is_file() and not f.is_symlink());raw=f.read_bytes();need(raw==canonical(APPROVED));request(raw);need(re.fullmatch('[0-9]+',os.getenv('GITHUB_RUN_ID','')))
  return dict(branch=BRANCH,head=h,parent=p[1],run=os.getenv('GITHUB_RUN_ID'),raw_sha256=sha(raw))
@@ -53,12 +54,12 @@ def num(x):return type(x) in (int,float) and math.isfinite(x)
 def expected(f,top):
  t=f/FPS;rows=[];d={}
  for b in top:
-  k=1-(1-max(0,min(1,(t-(-.15+b['depth']*.95))/1.64)))**3
+  k=1-(1-max(0,min(1,(t-(-1.8+b['depth']*.85))/3.9)))**3
   if k<=0:continue
-  dep=b['depth'];a=b['angle']+(.075*math.sin((t-dep*.082)*3.4)+.036*math.sin((t-dep*.129)*2.1))*dep*.35
+  dep=b['depth'];a=b['angle']+(.09*math.sin((t-dep*.082)*3.4)+.04*math.sin((t-dep*.129)*2.1))*dep*.35
   base=[540,1510] if b['parent'] is None else d[b['parent']]['tip']
   tip=[base[0]+math.cos(a)*b['len']*k,base[1]+math.sin(a)*b['len']*k]
-  q=dict(id=b['id'],parent=b['parent'],depth=dep,k=k,a=a,w=max(5,22-dep*3),base=base,tip=tip,len=b['len']*k);rows.append(q);d[b['id']]=q
+  q=dict(id=b['id'],parent=b['parent'],depth=dep,k=k,a=a,w=max(5,48-dep*7),base=base,tip=tip,len=b['len']*k);rows.append(q);d[b['id']]=q
  return rows
 def check_topology(top):
  need(type(top)is list and len(top)==31 and [b['id'] for b in top]==list(range(31)))
@@ -88,7 +89,7 @@ def geometry(rows,top):
     if a['parent']==b['id'] or b['parent']==a['id'] or a['parent']==b['parent']:continue
     need(not(orient(a['base'],a['tip'],b['base'])*orient(a['base'],a['tip'],b['tip'])<-1e-8 and orient(b['base'],b['tip'],a['base'])*orient(b['base'],b['tip'],a['tip'])<-1e-8),'actual segment crossing')
   old=current
- need(len(old)==31 and contacts==4564)
+ need(len(old)==31 and contacts==8004)
  return dict(frames=N,parent_contacts=contacts,painted_checks=painted,maxGap=maxgap,maxLengthError=maxerr,crossings=0)
 def roi_metrics(raw,size=75000):
  need(len(raw)==N*size,'actual ROI bytes');rows=[raw[i*size:(i+1)*size] for i in range(N)]

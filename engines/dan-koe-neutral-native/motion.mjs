@@ -11,7 +11,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const out3 = x => 1 - Math.pow(1 - clamp(x), 3);
 const inOut = x => .5 - .5 * Math.cos(Math.PI * clamp(x));
 // Exact native recursive binary tree, with neutral physical dimensions/timing.
-const T0 = -.15, STEP = .95, GROW = 1.64;
+const T0 = -1.8, STEP = .85, GROW = 3.9;
 const segs = [];
 (function grow(x, y, ang, len, d, parent) {
   const s = { x, y, ang, len, d, parent, kids: [] };
@@ -37,11 +37,11 @@ function draw(t,ctx){
     const k = out3((t - (T0 + s.d * STEP)) / GROW);
     if (k <= 0) continue;
     const base = s.parent ? pos.get(s.parent) : [s.x, s.y, s.ang];
-    const sway = .075*Math.sin((t-s.d*.082)*3.4)+.036*Math.sin((t-s.d*.129)*2.1);
+    const sway = .09*Math.sin((t-s.d*.082)*3.4)+.04*Math.sin((t-s.d*.129)*2.1);
     const a = s.ang + sway * s.d * .35;
     const ex = base[0] + Math.cos(a) * s.len * k, ey = base[1] + Math.sin(a) * s.len * k;
     pos.set(s, [ex, ey]);
-    const w=Math.max(5.0,22-s.d*3.0);
+    const w=Math.max(5.0,48-s.d*7.0);
     if(ctx){ctx.lineWidth=w;ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(base[0],base[1]);ctx.lineTo(ex,ey);ctx.stroke();}
     rows.push({id:ids.get(s),parent:s.parent?ids.get(s.parent):null,depth:s.d,k,a,w,base:[base[0],base[1]],tip:[ex,ey],len:s.len*k});
     if (k < 1 || s.d === DEPTH - 1) tips.push([ex, ey, s.d, k]);

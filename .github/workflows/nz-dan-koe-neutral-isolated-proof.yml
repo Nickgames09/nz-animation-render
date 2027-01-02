@@ -1,8 +1,8 @@
-name: NZ Dan Koe neutral native Canvas2D branching isolated native proof
+name: NZ Dan Koe neutral native Canvas2D branching V2 isolated native proof
 on:
   push:
-    branches: [test/dot-dan-koe-neutral-proof-20270102]
-    paths: [geo/gateway/inbox/unit-dan-koe-neutral-proof-20270102.json]
+    branches: [test/dot-dan-koe-neutral-v2-proof-20270102]
+    paths: [geo/gateway/inbox/unit-dan-koe-neutral-v2-proof-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
             /scripts/nz_dan_koe_neutral_encode.py
             /scripts/test_dan_koe_neutral.py
             /.github/workflows/nz-dan-koe-neutral-isolated-proof.yml
-            /geo/gateway/inbox/unit-dan-koe-neutral-proof-20270102.json
+            /geo/gateway/inbox/unit-dan-koe-neutral-v2-proof-20270102.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
