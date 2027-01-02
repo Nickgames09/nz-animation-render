@@ -1,8 +1,8 @@
-name: NZ Chalkboard isolated native data proof
+name: NZ Chalkboard isolated native data proof extraction V2
 on:
   push:
-    branches: [test/dot-chalkboard-office-proof-20270102]
-    paths: [geo/gateway/inbox/unit-chalkboard-proof-20270102.json]
+    branches: [test/dot-chalkboard-office-extract-v2-20270102]
+    paths: [geo/gateway/inbox/unit-chalkboard-extract-v2-20270102.json]
 permissions:
   contents: read
 jobs:

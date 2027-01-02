@@ -61,7 +61,7 @@ def plan(x):
 def extract_helpers(src):
  require(type(src)is bytes and digest(src)==UPSTREAM_SHA)
  s=src.decode();a,b,c,d=[s.index(k) for k in ('  const len = ','  const hero = ','  const draw = ','  const eraser = ')]
- v=("const {seg,lerp,clamp,hash,text,E,rng}=RS,F='Georgia, Times New Roman, serif',C={w:'#f1f3ea',y:'#f6dd7a',r:'#f39a86',b:'#9fd2ee'},GREEN='#b0daa1';let L;\n"+s[a:b].rstrip()+'\n'+s[c:d].rstrip()+'\n').encode()
+ v=("const {seg,lerp,clamp,hash,text,E,rng}=RS,F='Georgia, Times New Roman, serif',C={w:'#f1f3ea',y:'#f6dd7a',r:'#f39a86',b:'#9fd2ee'},GREEN='#b0daa1';let L;\n"+s[a:b].rstrip()+'\n'+s[c:d].rstrip()+'\n\n').encode()
  require(digest(v)==HELPERS_SHA);return v
 def compile_source(root,p):
  for n,h in [('helpers.js',HELPERS_SHA),('camera-frame.js',CAMERA_SHA),('LICENSE-upstream.txt',LOCK['LICENSE'])]:
