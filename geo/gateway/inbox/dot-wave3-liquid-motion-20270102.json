@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-liquid-motion-20270102",
+    "motor": "reel-skills-liquid-motion",
+    "peca": "dot-wave3-liquid-motion",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-liquid-motion",
+    "tipo": "prova",
+    "fps": 60,
+    "parametros": {
+      "sequencia": "fita-arqueada"
+    }
+  },
+  "origem_sha256": "8a608e87e709d8bf0207dede0bb756250e587ee202840333351c3ce0731b9e95"
+}
