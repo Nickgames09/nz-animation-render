@@ -56,7 +56,7 @@ function ator(S,item,leverPhase=false){
       c.save();c.translate(A.x+f.mx,A.y);c.scale(A.scale,A.scale*.21);
       const soft=c.createRadialGradient(0,0,3,0,0,38);
       soft.addColorStop(0,'rgba(26,34,27,.48)');soft.addColorStop(.55,'rgba(26,34,27,.24)');soft.addColorStop(1,'rgba(26,34,27,0)');
-      c.fillStyle=soft;c.beginPath();c.ellipse(0,0,38,38,0,Math.PI*2);c.fill();c.restore();
+      c.fillStyle=soft;c.beginPath();c.ellipse(0,0,38,38,0,0,Math.PI*2);c.fill();c.restore();
       return;
     }
     c.save();c.globalAlpha=.46;c.fillStyle='#1d1532';

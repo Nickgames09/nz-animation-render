@@ -1,7 +1,7 @@
 name: NZ native Toon-POV lever V2 Model1 art revision
 on:
   push:
-    branches: [test/dot-alavanca-v2-model1-art-20270102]
+    branches: [test/dot-alavanca-v2-model1-ellipse-fix-20270102]
     paths: ['pipeline/qa/alavanca-v2-model1/RUN-ALAVANCA-MODEL1.txt']
 permissions:
   contents: read
@@ -40,6 +40,7 @@ jobs:
           for f in ('story.js','arte.js','lever.mjs'):
               assert hashlib.sha256((nz/f).read_bytes()).hexdigest()==m[f]['candidate_sha256'],f
           PY
+          NZ_STORY_FILE="$PWD/$NZ/story.js" node --test "$QA/ellipse-contract.test.mjs"
       - name: Prepare exact existing piece, no voice or soundtrack
         run: |
           set -euo pipefail
