@@ -1,7 +1,9 @@
 // Uma instância do mesmo adaptador por peça. O JSON escolhe o elenco e a montagem.
 import {stage,props,effect} from './arte.js';
 import {drawRpgUI} from './rpg-ui.mjs';
-import {leverBody,leverCamera,drawLeverHud} from './lever.mjs';
+import {leverBody,leverCamera,drawLeverHud,nickAnchorLayout} from './lever.mjs';
+import {orientationOptions} from './orientation.mjs';
+import {ALLOW_REAR} from './orientation-policy.mjs';
 import {follow,bounce} from './nz-motion.mjs';
 import {blocking,framing,sceneObject,propGrip,propPose} from './direction.mjs';
 const {scenes,W,H,core}=TOON;
@@ -22,15 +24,17 @@ function textLine(c,words,y,size,highlight,center=W*.47){
   });
   c.restore()
 }
-function ator(S,item,leverPhase=false){
+function ator(S,item,leverPhase=false,p={}){
   const lever=!!leverPhase;
   item=propPose(item);
   const base=cast[item.id];
   if(!base)throw Error('Ficha ausente');
   const {id,x=0,turn=0,pose='down',expr='neutral',gaze,escala=1,objeto}=item;
-  const look=lever&&id==='nick'?{...base,outfit:'farmerVest',colors:{...base.colors,vest:'#294f52',shoeColor:'#714936'}}:base;
-  const A=S.char({...look,x,y:0,turn:leverPhase==='aproximar'?.9:turn,pose,expr,gaze,headScale:lever?1.24:2.04,scale:escala,
-    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13,...(lever?{idle:leverPhase==='aproximar'?.12:0,spring:leverPhase==='aproximar'}:{})});
+  const namedNick=id==='nick'&&Object.hasOwn(item,'orientacao');
+  const look=(lever||namedNick)&&id==='nick'?{...base,outfit:'farmerVest',colors:{...base.colors,vest:'#294f52',shoeColor:'#714936'}}:base;
+  const native={...look,x,y:0,turn:leverPhase==='aproximar'?.9:turn,pose,expr,gaze,headScale:lever||namedNick?1.24:2.04,scale:escala,
+    poseOpts:item.opcoes||{},mouthSize:.8,blush:.13,...(lever?{idle:leverPhase==='aproximar'?.12:0,spring:leverPhase==='aproximar'}:namedNick?{idle:.16,spring:false}:{})};
+  const A=S.char(orientationOptions(item,p,native,ALLOW_REAR));
   for(const [at,key,value,d=.3,opts={}] of item.atuacao||[]){
     switch(key){
       case 'pose': A.pose(value,at,d,opts);break;
@@ -55,11 +59,15 @@ function ator(S,item,leverPhase=false){
   // Sombra no piso acompanha o centro real e a mudança de escala.
   S.draw((c,t)=>{
     const f=A.frame(t);
-    if(lever){
+    if(lever||namedNick){
       c.save();c.translate(A.x+f.mx,A.y);c.scale(A.scale,A.scale*.21);
       const soft=c.createRadialGradient(0,0,3,0,0,38);
       soft.addColorStop(0,'rgba(26,34,27,.48)');soft.addColorStop(.55,'rgba(26,34,27,.24)');soft.addColorStop(1,'rgba(26,34,27,0)');
       c.fillStyle=soft;c.beginPath();c.ellipse(0,0,38,38,0,0,Math.PI*2);c.fill();c.restore();
+      if(namedNick&&f.rearStride)for(const foot of Object.values(f.rearStride.feet))if(foot.planted){
+        const px=A.x+f.mx+f.sway*.5+f.tremble*.6+foot.ank[0]*A.scale*(f.mirror?-1:1);
+        c.save();c.fillStyle='rgba(26,34,27,.34)';c.fill(core.ellipse(px,A.y,7*A.scale,1.6*A.scale).p);c.restore();
+      }
       return;
     }
     c.save();c.globalAlpha=.46;c.fillStyle='#1d1532';
@@ -71,7 +79,7 @@ for(const p of plan.planos){
   scenes[p.id]=S=>{
     S.look(p.look);stage(S,p,plan.tipo==='episodio'||!!p.alavanca);
     const staged=blocking(p.atores,p.acao);
-    const people=staged.map(a=>ator(S,a,p.alavanca||false));
+    const people=staged.map(a=>ator(S,a,p.alavanca||false,p));
     if(p.alavanca)leverBody(S,p,people[0]);
     if(p.queda)S.every(t=>{people[0].y=follow(t,0,S.dur*.82,-100,p.queda)+bounce(t,S.dur*.82,8,2.5)});
     const object=sceneObject(p);
@@ -100,6 +108,13 @@ for(const p of plan.planos){
     effect(S,p);S.captions({hide:true});
     S.layer(3,(c,t)=>{
       if(p.alavanca)drawLeverHud(c,t,S.dur,p.alavanca,W,H,people[0],leverCamera(p.alavanca,t,S.dur));
+      else if(staged.length===1&&staged[0].id==='nick'&&Object.hasOwn(staged[0],'orientacao')){
+        const tag=nickAnchorLayout(people[0].headBox(t),S.cam.get(t),W,H);
+        c.save();c.strokeStyle='#95b195';c.fillStyle='#222e2bea';c.lineWidth=3;
+        c.beginPath();c.roundRect(tag.x,tag.y,tag.w,tag.h,12);c.fill();c.stroke();
+        c.textAlign='center';c.textBaseline='middle';c.font='43px ToonHead';c.fillStyle='#fff7da';
+        c.fillText('NICK · NV.1',tag.x+tag.w/2,tag.y+tag.h/2,tag.w-14);c.restore();
+      }
       if(p.rpg_ui)drawRpgUI(c,t,S.dur,p.rpg_ui,W,H,props);
       if(p.nivel && !p.rpg_ui){
         const n=Math.round(follow(t,.19,.8,p.nivel[0],p.nivel[1]??p.nivel[0]));

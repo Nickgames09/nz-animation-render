@@ -1,0 +1,164 @@
+--- a/engine/kit/char.js
++++ b/engine/kit/char.js
+@@ -291,7 +291,17 @@
+   };
+ }
+ 
++// Opt-in rear-view painter. Restricted to the existing Nick rig and clothing, with no front-held props.
++const NZ_REAR=Object.freeze({'costas':0,'costas-3-4-direita':.5,'costas-3-4-esquerda':-.5});
++function rearOptions(o){
++  if(o.nzRearView===undefined)return o;
++  const k=o.nzRearView;
++  if(typeof k!=='string'||!Object.hasOwn(NZ_REAR,k)||o.seed!=='nz-nick-sol'||o.hair!=='messy'||o.hairColor!=='#432032'||o.skin!=='#f7b276'||o.height!==169||o.outfit!=='farmerVest'||o.hat!==null||o.fem||(o.body&&o.body!=='average')||o.colors?.shirt!=='#147382'||o.colors?.pants!=='#283351'||o.colors?.vest!=='#294f52'||o.colors?.shoeColor!=='#714936'||o.headScale!==1.24||
++    (o.pose&&o.pose!=='down')||Object.keys(o.poseOpts||{}).length||(o.stance&&o.stance!=='stand')||o.turn!==undefined||o.headTurn!==undefined||o.flip)throw Error('NZ rear view: unsupported rig, pose, or orientation');
++  return {...o,turn:NZ_REAR[k],headTurn:NZ_REAR[k],spring:false};
++}
+ function makePerson(S, o) {
++  o=rearOptions(o);
+   const L = resolveLook(o);
+   const seed = o.seed ?? o.name ?? `${o.outfit}-${o.hair}-${o.x ?? 0}`;
+   const R0 = RNG('char', seed);
+@@ -306,15 +316,15 @@
+   A.isActor = true; A.seed = seed; A.depth = o.depth ?? 1;
+   // ---- API ----
+   A.expr = (name, at = 0, blend = 0.25) => { ex.add(tt(at), name, blend); return A; };
+-  A.pose = (name, at = 0, blend = 0.35, op = {}) => { if (!POSES[name]) console.warn('toon-pov: no pose', name); po.add(tt(at), { name, op }, blend); return A; };
+-  A.stance = (name, at = 0, blend = 0.4) => { st.add(tt(at), stanceVals(name), blend); return A; };
+-  A.look = (gx, gy = 0, at = 0, blend = 0.18) => { gz.add(tt(at), { gx, gy }, blend); return A; };
+-  A.turn = (v, at = 0, blend = 0.4) => { tn.add(tt(at), { body: v, head: v }, blend); return A; };
+-  A.turnHead = (v, at = 0, blend = 0.3) => { tn.add(tt(at), { head: v }, blend); return A; };
+-  A.head = (o2 = {}, at = 0, blend = 0.3) => { hd.add(tt(at), { ...o2 }, blend); return A; };
+-  A.move = (m) => { const mm = { ...m, t0: tt(m.t0, 0), t1: tt(m.t1, S.dur), from: m.from || null, gait: m.gait || 'walk' }; A.moves.push(mm); A.moves.sort((a, b) => a.t0 - b.t0); return A; };
++  A.pose = (name, at = 0, blend = 0.35, op = {}) => { if(o.nzRearView&&(name!=='down'||Object.keys(op).length))throw Error('NZ rear pose unsupported'); if (!POSES[name]) console.warn('toon-pov: no pose', name); po.add(tt(at), { name, op }, blend); return A; };
++  A.stance = (name, at = 0, blend = 0.4) => { if(o.nzRearView&&name!=='stand')throw Error('NZ rear stance unsupported'); st.add(tt(at), stanceVals(name), blend); return A; };
++  A.look = (gx, gy = 0, at = 0, blend = 0.18) => { if(o.nzRearView)throw Error('NZ rear gaze unsupported'); gz.add(tt(at), { gx, gy }, blend); return A; };
++  A.turn = (v, at = 0, blend = 0.4) => { if(o.nzRearView)throw Error('NZ rear turn transition unsupported'); tn.add(tt(at), { body: v, head: v }, blend); return A; };
++  A.turnHead = (v, at = 0, blend = 0.3) => { if(o.nzRearView)throw Error('NZ rear head turn unsupported'); tn.add(tt(at), { head: v }, blend); return A; };
++  A.head = (o2 = {}, at = 0, blend = 0.3) => { if(o.nzRearView)throw Error('NZ rear head gesture unsupported'); hd.add(tt(at), { ...o2 }, blend); return A; };
++  A.move = (m) => { if(o.nzRearView&&(o.nzRearView==='costas'||A.moves.length||m.from||m.gait&&m.gait!=='walk'||!Array.isArray(m.to)||m.to.length!==2||!m.to.every(Number.isFinite)||m.to[1]!==A.y||!Number.isFinite(m.t0)||!Number.isFinite(m.t1)||m.t1<=m.t0||Math.sign(m.to[0]-A.x)!==Math.sign(NZ_REAR[o.nzRearView])))throw Error('NZ rear walk unsupported'); const mm = { ...m, t0: tt(m.t0, 0), t1: tt(m.t1, S.dur), from: m.from || null, gait: m.gait || 'walk' }; A.moves.push(mm); A.moves.sort((a, b) => a.t0 - b.t0); return A; };
+   A.place = (x, y) => { A.x = x; if (y != null) A.y = y; return A; };
+-  A.talk = (t0, t1, amt = 1) => { A.talks.push([tt(t0), tt(t1, S.dur), amt]); return A; };
++  A.talk = (t0, t1, amt = 1) => { if(o.nzRearView)throw Error('NZ rear lip sync unsupported'); A.talks.push([tt(t0), tt(t1, S.dur), amt]); return A; };
+   // hold(draw(ctx, t, info), opts) -> the item handle (set .hidden later). The prop is parented to the hand: it is drawn in
+   // grip space (see GRIPS) and moves and turns with the wrist. opts:
+   //   hand 'R' | 'L' | 'both' (screen side); grip 'wrap' (default one hand) | 'pinch' (default both) | 'hook' | 'rest'
+@@ -326,7 +336,7 @@
+   //   at, until (seconds or words), dx, dy (nudge), mirror (draw mirrored with a mirrored character; default keeps text readable)
+   //   crop: the prop may run off the frame (a rope, a long pole): framing ignores it and the check allows it
+   //   name: what the check calls it;  box [x0, y0, x1, y1]: its extent in its own units (when it draws nothing measurable)
+-  A.hold = (draw, ho = {}) => {
++  A.hold = (draw, ho = {}) => { if(o.nzRearView)throw Error('NZ rear props unsupported before grip/occlusion QA');
+     const hand = ho.hand || 'R', grip = ho.grip || (hand === 'both' ? 'pinch' : 'wrap'), G = GRIPS[grip] || GRIPS.wrap;
+     if (!GRIPS[grip]) console.warn('toon-pov: no grip', grip);
+     const it = { draw, hand, grip, t0: tt(ho.at, -1e9), t1: tt(ho.until, 1e9), anchor: ho.anchor || [0, 0], anchors: ho.anchors || null, axis: ho.axis ?? -90, tilt: ho.tilt || 0, ha: ho.ha ?? null, angle: ho.angle ?? null, upright: ho.upright ?? !!G.upright, swing: ho.swing ?? 1, rotate: ho.rotate ?? true, dx: ho.dx || 0, dy: ho.dy || 0, mirror: !!ho.mirror, box: ho.box || null, crop: !!ho.crop, hidden: false, name: ho.name || 'prop' };
+@@ -409,7 +419,7 @@
+     const BB = B2(B, L, hs, drop, lean, breath, bob, E, HD, sit, P0.shrug); Object.assign(B, BB);
+     const phi = ta * 82 * D2R;
+     let talkAmt = 0; for (const [a0, a1, amt] of A.talks) if (t >= a0 && t < a1) talkAmt = Math.max(talkAmt, amt * Math.max(0, 0.18 + 0.32 * noise1(t * 9, 'tk' + seed)) * smooth((t - a0) / 0.08) * smooth((a1 - t) / 0.08));
+-    return { E, SV, TN, GZ, HD, B, P: P0, L, armK: L.body.arm, blinkList: blinks, talkAmt, mirror, ta, hta, headFlip, phi, mx, my: my - bob * 0.5, phase, walk, run, sit, crouch, lean, breath, tremble, sway, hx: B.hx + sway * 0.4 + tremble, hy: B.headCY, t, grip, held, wdir: wdir * (mirror ? -1 : 1), dirX, cycleL, idle, seed };
++    return { ...(o.nzRearView?{nzRearView:o.nzRearView}:{}), E, SV, TN, GZ, HD, B, P: P0, L, armK: L.body.arm, blinkList: blinks, talkAmt, mirror, ta, hta, headFlip, phi, mx, my: my - bob * 0.5, phase, walk, run, sit, crouch, lean, breath, tremble, sway, hx: B.hx + sway * 0.4 + tremble, hy: B.headCY, t, grip, held, wdir: wdir * (mirror ? -1 : 1), dirX, cycleL, idle, seed };
+   };
+   // ---- drawing ----
+   // part: 'all' | 'body' (everything but the near arms, hands and held props) | 'arms' (just those) |
+@@ -417,6 +427,7 @@
+   A.draw = (ctx, t, part = 'all') => {
+     if (A.hidden || A.alpha <= 0) return;
+     const F = A.frame(t);
++    if(o.nzRearView&&A.rot)throw Error('NZ rear rotation unsupported');
+     ctx.save();
+     if (A.alpha < 1) ctx.globalAlpha *= A.alpha;
+     ctx.translate(A.x + F.mx + F.sway * 0.5 + F.tremble * 0.6, A.y + F.my);
+@@ -462,7 +473,7 @@
+   // map a point on the torso front surface (lateral x0 at height y) to the turned view
+   const TX = (x0, y) => { const [a, d] = levAt(y); return x0 * c + sn * d * Math.sqrt(Math.max(0, 1 - (x0 / Math.max(1, a)) ** 2)); };
+   F.TX = TX;
+-  const torsoPts = [...lev.map(([y, a, df]) => [ext(a, df), y]), [TX(0, B.hipY + 7 * hs), B.hipY + (7 + 5 * B.belly) * hs], ...[...lev].reverse().map(([y, a, , db]) => [-ext(a, db), y])];
++  const torsoPts = F.nzRearView ? [...lev.map(([y,a,,db])=>[ext(a,db),y]),[0,B.hipY+7*hs],...[...lev].reverse().map(([y,a,df])=>[-ext(a,df),y])] : [...lev.map(([y, a, df]) => [ext(a, df), y]), [TX(0, B.hipY + 7 * hs), B.hipY + (7 + 5 * B.belly) * hs], ...[...lev].reverse().map(([y, a, , db]) => [-ext(a, db), y])];
+   const torso = curve(torsoPts, true, 0.5);
+   // shoulder joints (L = screen-left, s = -1)
+   const joint = (s) => [s * B.sx * c - 0.12 * B.sw * sn, B.shJ];
+@@ -478,6 +489,19 @@
+     return;
+   }
+   const bodyPart = part === 'all' || part === 'body', armPart = part === 'all' || part === 'arms';
++  if(F.nzRearView){
++    // Native rig: same skeleton, capsules, feet, hand shapes and native split draw order.
++    // No simultaneous front-facing surface and no props: rejected by API before frame generation.
++    if(bodyPart){
++      if(farSide){ drawArm(ctx,L,F,arms[farSide],true); drawHands(ctx,F,[farSide],hands,[],t); }
++      drawLegs(ctx,L,F,skin);
++      drawRearTorso(ctx,L,F,torso,TX);
++      drawRearNeck(ctx,L,F,skin);
++      headSpace(ctx,F,()=>drawRearHead(ctx,L,F,skin));
++    }
++    if(armPart)for(const sd of ['L','R'])if(sd!==farSide){drawArm(ctx,L,F,arms[sd],false);drawHands(ctx,F,[sd],hands,[],t);}
++    return;
++  }
+   if (bodyPart) {
+     // 1) long hair behind everything
+     if (L.hair === 'long') headSpace(ctx, F, () => drawHairBack(ctx, L, F));
+@@ -685,7 +709,7 @@
+ }
+ function drawShoe(ctx, L, F, a, s) {
+   const O = L.outfit, hs = F.B.hs, sn = Math.sin(F.phi), col = O.shoeColor || '#3b271b';
+-  const w = 6.3 * hs * (L.body.leg * 0.5 + 0.5), toe = 8.5 * hs * sn, y0 = a[1] - 3.5 * hs, y1 = a[1] + 7 * hs;
++  const w = 6.3 * hs * (L.body.leg * 0.5 + 0.5), toe = (F.nzRearView?2.2:8.5) * hs * sn, y0 = a[1] - 3.5 * hs, y1 = a[1] + 7 * hs;
+   const sh = curve([[a[0] - w, y0], [a[0] + w * 0.9, y0 - 0.4 * hs], [a[0] + w + toe, y1 - 3 * hs], [a[0] + w * 0.8 + toe, y1], [a[0] - w * 1.05, y1], [a[0] - w * 1.15, y1 - 3.5 * hs]], true, 0.45);
+   paint(ctx, sh, { fill: col, ink: INK, shade: 0.35, soft: 0, gloss: O.shoes === 'shoes' ? 0.5 : 0.15 });
+   if (O.shoes === 'sneakers') { const sole = rrect(a[0] - w * 1.08, y1 - 1.8 * hs, w * 2.1 + toe, 1.8 * hs, 0.8 * hs); paint(ctx, sole, { fill: '#f6f3ee', ink: INK * 0.6, shade: 0.1, soft: 0 }); }
+@@ -758,6 +782,36 @@
+     }
+     for (let k = 0; k < 2; k++) paint(ctx, circle(fx(-open * 1.3, B.waistY - 2 * hs + k * 6 * hs), B.waistY - 2 * hs + k * 6 * hs, 0.9 * hs), { fill: darken(O.coat, 0.2), ink: INK * 0.4, shade: 0.2, soft: 0 });
+   }
++}
++// Rear layers use the actual native torso silhouette, outfit palette and painter.
++// Closed vest back replaces front buttons, lapels and brass buckle.
++function drawRearTorso(ctx,L,F,torso,TX){
++  const B=F.B,O=L.outfit,hs=B.hs,c=Math.cos(F.phi),sn=Math.sin(F.phi);
++  paint(ctx,torso,{fill:O.shirt,ink:INK*1.05,shade:.36,soft:0,rim:LIGHT.rimAmt*.8});
++  const rw=(x,y)=>[x*c-sn*B.sw*.45*Math.sqrt(Math.max(0,1-(x/Math.max(B.sw,1))**2)),y];
++  const y0=B.shY;
++  const vest=curve([rw(-B.sw+4.6*hs,y0+1.5*hs),rw(-B.neckW-2.4*hs,y0+.6*hs),rw(0,y0+4.1*hs),rw(B.neckW+2.4*hs,y0+.6*hs),rw(B.sw-4.6*hs,y0+1.5*hs),rw(B.sw-1.6*hs,y0+17*hs),rw(B.ww+.4*hs,B.waistY),rw(B.hw-.4*hs,B.hipY+1*hs),rw(0,B.hipY+4*hs),rw(-B.hw+.4*hs,B.hipY+1*hs),rw(-B.ww-.4*hs,B.waistY),rw(-B.sw+1.6*hs,y0+17*hs)],true,.3);
++  ctx.save();ctx.clip(torso.p);paint(ctx,vest,{fill:O.vest,ink:INK*.9,shade:.36,soft:0});
++  // Fabric back seam and two waist darts, no buckle/fasteners/class sigil.
++  ink(ctx,[rw(0,y0+4.1*hs),rw(0,B.waistY),rw(0,B.hipY+4*hs)],.4,darken(O.vest,.35),.7,false);
++  for(const q of [-1,1])ink(ctx,[rw(q*B.ww*.55,B.waistY-8*hs),rw(q*B.ww*.4,B.hipY+1*hs)],.35,darken(O.vest,.3),.65);
++  ctx.restore();
++}
++function drawRearNeck(ctx,L,F,skin){
++  const B=F.B,O=L.outfit,hs=B.hs,nx=F.hx+Math.sin(F.phi)*1.2*hs,n=B.neckW,y=B.shY;
++  const neck=rrect(nx-n,B.chinY-7*B.headS,n*2,y-B.chinY+9*hs,n*.6);
++  sil(ctx,[neck]);fill(ctx,neck,skin,{shade:.35});
++  const col=ribbon(thru([nx-n-1.2*hs,y-1.6*hs],[nx,y+.4*hs],[nx+n+1.2*hs,y-1.6*hs],10),()=>2.2*hs);
++  paint(ctx,col,{fill:O.shirt,ink:INK*.8,shade:.25,soft:0});
++}
++function drawRearHead(ctx,L,F,skin){
++  // Rear cranial contour comes from same native jaw/head widths, no profile nose or face painter.
++  const m=F.hta,phi=m*80*D2R,R=12.4*L.headW,pts=headPts(L,0).map(([x,y])=>[x*(1-.04*m),y]);
++  const hs=curve(pts,true,.5),X=x=>x*(1-.08*m)-Math.sin(phi)*2.1;
++  // Visible outer ear(s), no eyes, nose, mouth or brow; actual back of head above nape.
++  for(const q of [-1,1])if(!m||q<0)paint(ctx,ellipse(q*12.1*L.headW,2,2.3,3.9),{fill:skin,ink:INK,shade:.35,soft:0});
++  paint(ctx,hs,{fill:skin,ink:INK*1.1,shade:.42,soft:F.far?0:.6*SOFTK,rim:LIGHT.rimAmt*.55});
++  drawHair(ctx,L,F,pts,X,0,false,F.far);
+ }
+ function drawNeck(ctx, L, F, skin) {
+   const B = F.B, O = L.outfit, hs = B.hs, nx = F.hx + Math.sin(F.phi) * 1.2 * hs;
+@@ -1069,7 +1123,8 @@
+   };
+   if (st === 'curly' || st === 'messy' || st === 'short') {
+     const curly = st === 'curly', messy = st === 'messy';
+-    const cap = capShape(pts, X, fy, curly ? 1.9 : messy ? 1.3 : 1.1, HAIRLINES.short);
++    const rearLine=[[-10.9,1.0],[-10.4,5.9],[-8.7,9.7],[-5.8,11.7],[-1.8,12.4],[2.2,12.4],[6.3,11.3],[9.0,8.6],[10.9,2.4]];
++    const cap = capShape(pts, X, fy, curly ? 1.9 : messy ? 1.3 : 1.1, F.nzRearView?rearLine:HAIRLINES.short);
+     const dk = darken(hc, 0.14);
+     // volume locks sticking out of the outer edge (drawn behind the cap)
+     if (curly || messy) {
+@@ -1089,6 +1144,8 @@
+     ink(ctx, cap.outer, 0.85);
+     if (curly && !far) { ctx.save(); ctx.clip(cap.shape.p); for (let i = 0; i < 16; i++) { const x = RR.r(-11, 11), y = RR.r(-17, -9); ink(ctx, thru([x, y], [x + 1.2, y - 1.1], [x + 2.0, y + 0.4], 6), 0.32, i % 2 ? darken(hc, 0.4) : lighten(hc, 0.3), 0.7); } ctx.restore(); }
+     if (!curly && !messy && !far) strokeStrands(cap.shape, 8, 3, darken(hc, 0.35));
++    // No forehead fringe in rear view: native seeded crown and side tufts only.
++    if(F.nzRearView){ctx.restore();return;}
+     // fringe + temple locks
+     const FR = messy ? [[-10.6, -7.4, -0.9, 7.2, 3.0, -1], [10.6, -7.4, 0.9, 7.2, 3.0, 1], [-9.2, -10.4, 0.4, 6.0, 3.0, -1], [-6.6, -12.0, 2.0, 6.6, 3.2, 1], [-3.6, -12.6, 2.6, 6.9, 3.3, -1], [-0.6, -12.8, 3.0, 7.0, 3.3, 1], [2.6, -12.6, 3.2, 6.4, 3.2, -1], [5.4, -12.0, 3.0, 5.9, 3.1, 1], [8.0, -10.8, 2.2, 5.6, 3.0, 1], [-1.8, -13.2, -1.6, 5.2, 2.8, -1]]
+       : curly ? [[-10.8, -7.0, -1.0, 7.6, 4.0, -1], [10.8, -7.0, 1.0, 7.6, 4.0, 1], [-8.6, -10.6, -1.2, 4.6, 4.6, -1], [-4.6, -12.3, -0.4, 4.9, 5.0, 1], [-0.4, -12.7, 0.6, 5.1, 5.2, -1], [3.8, -12.3, 1.2, 4.7, 5.0, 1], [7.8, -10.7, 1.6, 4.3, 4.6, 1]]

@@ -1,0 +1,152 @@
+name: NZ Nick original Toon-POV orientation compiler proof
+on:
+  push:
+    branches: [test/dot-nick-orientation-integration-20270102]
+    paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      BASE: bd780760352a343881d0d23619161a124400f909
+      ADAPTER: pipeline/qa/alavanca-v2-model1/provisioned-chrome
+      QA: pipeline/qa/nick-orientation-integration
+      NZ: engines/toon-pov/nz
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify fixed source and trusted smoke contract
+        run: |
+          set -euo pipefail
+          node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
+          test "$(cat "$QA/RUN-ORIENTATION-PROOF.txt")" = 'isolated original compiler orientation smoke only'
+          test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
+          test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
+          test "$(git hash-object "$NZ/direction.mjs")" = d8fffdafcbe648b38f8700cdb856d7ff6fffd172
+          test "$(git hash-object "$NZ/arte.js")" = b1cefd47abb50f89516d4eb7a2ba45c3a45d5a36
+          test "$(git hash-object "$NZ/rpg-ui.mjs")" = b3929567cb7ff6d3732cdebb5e84179bfcf46bd2
+          test "$(git hash-object engines/shared/nz-motion.mjs)" = 120c7324507f9f4e840f2fe14028cac8966b4bcd
+          test "$(git hash-object pipeline/scripts/nz_originalidade.py)" = 66427f12eb8bcae40f413a41d8197c79f83709be
+          test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
+          test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
+          test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
+          echo '6000954a9f2dc93c78c1877138b4171154774fc3fb9c7880fc47884d76633cd0  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo '4421c5accbd8bcf6f370088d2d5cd6ab7f9a7016ecfcf211a6a1df516eee4439  engines/toon-pov/nz/preparar.py' | sha256sum -c -
+          echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
+          echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
+          echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
+          python3 "$QA/test-compile.py" "$PWD"
+      - name: Compile real legacy and reserved orientation pieces
+        run: |
+          set -euo pipefail
+          mkdir legacy-root
+          git archive "$BASE" "$NZ/preparar.py" "$NZ/story.js" "$NZ/arte.js" "$NZ/elenco.json" "$NZ/direction.mjs" "$NZ/rpg-ui.mjs" "$NZ/lever.mjs" "$NZ/geo-alavanca-prova.json" engines/shared/nz-motion.mjs pipeline/scripts/nz_originalidade.py docs/NZ-REFERENCIAS.json | tar -x -C legacy-root
+          python3 "legacy-root/$NZ/preparar.py" "legacy-root/$NZ/geo-alavanca-prova.json" legacy-baseline
+          python3 "$NZ/preparar.py" "$NZ/geo-alavanca-prova.json" legacy-candidate
+          python3 "$NZ/preparar.py" "$QA/orientation-smoke.json" proof-piece --orientation-smoke
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          a=Path('legacy-baseline');b=Path('legacy-candidate');c=Path('proof-piece')
+          for n in ['piece.json','roteiro.json','voice.json','elenco.json','arte.js','lever.mjs','direction.mjs','rpg-ui.mjs','nz-motion.mjs']:
+              assert (a/n).read_bytes()==(b/n).read_bytes(),n
+          assert (b/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = false;\n'
+          assert (c/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\n'
+          v=json.loads((c/'voice.json').read_text());p=json.loads((c/'piece.json').read_text())
+          assert v['duration']==7.5 and v['estimated'] and p['fps']==30 and not p['music'] and not(c/'voice.wav').exists()
+          PY
+      - name: Restore same original native kit and apply opt-in patches
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          test "$(git hash-object kit/engine/kit/char.js)" = 2d55d267f5fec9d7e5755c3de1a45dc101c61463
+          test "$(git hash-object kit/engine/kit/core.js)" = c023c2ec3fcb05a8c19bebb62fb13bf3582b255d
+          cp kit/engine/kit/char.js kit/engine/kit/char-original.js
+          git -C kit apply --check "../$QA/rear-native.patch"
+          git -C kit apply "../$QA/rear-native.patch"
+          echo 'b561fd12ddfb6eaa8baa27ee245d6c2ef6ccf84be35232ec5ff98b0cf6c4c164  kit/engine/kit/char.js' | sha256sum -c -
+          git -C kit apply --check "../$QA/gait-native.patch"
+          git -C kit apply "../$QA/gait-native.patch"
+          echo '3d2696acdee7a150ed3203a7c356e56c97def4f44c5398b3ebb0da1f274069fb  kit/engine/kit/char.js' | sha256sum -c -
+          cd kit
+          echo '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4  package-lock.json' | sha256sum -c -
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Actual prepared-story native frames and original provisioned Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p proof-out
+          node "$QA/integration-smoke.mjs" "$PWD/proof-piece" "$PWD/legacy-candidate" "$PWD/legacy-baseline" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/char-original.js" "$PWD/kit/engine/kit/core.js" | tee proof-out/integration.json
+          NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
+          node "$ADAPTER/patch-kit.mjs" kit | tee proof-out/patch.json
+          node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
+          node --check kit/tools/render.mjs
+          node kit/tools/nz-provisioned-chrome.mjs | tee proof-out/browser.json
+      - name: Original native check
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check proof-piece 2>&1 | tee proof-out/check.log
+          grep -Eq '^text: PASS' proof-out/check.log
+          grep -Eq '^layout: PASS' proof-out/check.log
+          grep -Eq '^deterministic: true' proof-out/check.log
+          if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[page warning] toon-pov: no ' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
+      - name: One silent original-engine render, 225 frames at native 30
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/test_nz_geo_color.py
+          test ! -e proof-piece/voice/voice.wav
+          node kit/bin/toon-pov.mjs export proof-piece proof-out/source.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee proof-out/render.log
+          if grep -Fq '[page error]' proof-out/render.log || grep -Fq '[local http failure]' proof-out/render.log || grep -Fq '[page warning] toon-pov: no ' proof-out/render.log; then exit 1; fi
+      - name: BT709 color and original strict decoded frame QA
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
+          ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
+          ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,25)+eq(n\,50)+eq(n\,75)+eq(n\,100)+eq(n\,125)+eq(n\,150)+eq(n\,170)+eq(n\,190)+eq(n\,210)+eq(n\,220)+eq(n\,224),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
+          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nick-orientation-compiler-review-only
+          path: |
+            proof-out/integration.json
+            proof-out/source-tests.log
+            proof-out/patch.json
+            proof-out/resource-patch.json
+            proof-out/browser.json
+            proof-out/check.log
+            proof-out/render.log
+            proof-out/qa-receipt.json
+            proof-out/contact.jpg
+            proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nick-orientation-compiler-diagnostic
+          path: |
+            proof-out/integration.json
+            proof-out/source-tests.log
+            proof-out/patch.json
+            proof-out/resource-patch.json
+            proof-out/browser.json
+            proof-out/check.log
+            proof-out/render.log
+            proof-out/qa-receipt.json
+          retention-days: 7
+          if-no-files-found: warn

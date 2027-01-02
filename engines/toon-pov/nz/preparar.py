@@ -1,5 +1,6 @@
 """Compila a direção da Geo para o contrato piece/voice/story do Toon-POV NZ."""
 import argparse
+import hashlib
 import json
 import math
 import runpy
@@ -8,8 +9,23 @@ import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+validate_orientation = runpy.run_path(str(HERE/'orientation.py'))['validate_orientation']
 ROOT = HERE.parents[2]
 FPS = 30
+ORIENTATION_PROFILE = 'orientacao-neutra-nick-v1'
+ORIENTATION_PIN = 'ba80bd59836da6c73110cb90f77dd4ba0fd33c575e8f168389c1afe0d44557f3'
+
+
+def orientation_authorized(plan, requested):
+    # The producer's JSON never enables rear rendering. Only this exact neutral test plus a trusted CLI flag.
+    if not requested:
+        require(plan.get('perfil') != ORIENTATION_PROFILE, 'Perfil reservado para prova de orientação')
+        return False
+    require(requested is True, 'Prova de orientação exige autorização técnica explícita')
+    canonical=json.dumps(plan,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
+    require(hashlib.sha256(canonical).hexdigest()==ORIENTATION_PIN and plan.get('perfil')==ORIENTATION_PROFILE,
+            'Prova de orientação fora do pin aprovado')
+    return True
 
 
 def read(path):
@@ -81,7 +97,8 @@ def validate_rpg_ui(ui, dur, tag):
            and integer(ui['valor'],1,9999))
 
 
-def validate(plan):
+def validate(plan, orientation_smoke=False):
+    rear_allowed=orientation_authorized(plan,orientation_smoke)
     require(plan['tipo'] in ('prova','episodio') and plan['motor'] == 'toon-pov', 'Adaptador Toon-POV de prova ou episódio em revisão')
     shots = plan['planos']
     if plan.get('perfil') == 'acao-curta-portao':
@@ -90,6 +107,10 @@ def validate(plan):
                 all(p.get('fundo')=='portal' and len(p.get('atores',[]))==1 and p['atores'][0].get('id')=='nick' for p in shots) and
                 all(type(p.get('frames')) is int and 45<=p['frames']<=105 for p in shots) and
                 240<=sum(p['frames'] for p in shots)<=360, 'Prova mecânica exige as quatro fases contínuas, 8–12s, sem episódio')
+    elif rear_allowed:
+        require(plan['tipo']=='prova' and [p['id'] for p in shots]==['frente_tres_quartos','perfil_direito','posterior_caminhada']
+                and all(p['frames']==75 and len(p['atores'])==1 and p['atores'][0]['id']=='nick' and not p.get('alavanca') for p in shots),
+                'Prova reservada de orientação: três planos técnicos de 75 quadros')
     else:
         require(not any('alavanca' in p for p in shots), 'Alavanca exige perfil de prova')
         require(len(shots) >= 6 and len({p['fundo'] for p in shots}) > 1, 'Variar planos e cenários')
@@ -136,6 +157,7 @@ def validate(plan):
                 require(last <= start < end <= dur, tag+' boca fora do plano')
                 last = end
         for a in p['atores']:
+            validate_orientation(a,p,rear_allowed)
             require(a['id'] in cast and a.get('objeto') in (None,'chave','luneta','chave_roxa','pocao','mapa','simbolo'),tag+' ficha/objeto')
             for at,key,v,*opt in a['atuacao']:
                 require(key in ('rosto','pose','virar','cabeca','olhar','postura','andar','correr'),tag+' movimento')
@@ -165,8 +187,8 @@ def compare(plan, previous):
     print('Comparação estrutural com',result['comparados'],'referências. Arte pendente.')
 
 
-def prepare(plan, dest, previous=()):
-    frames = validate(plan)
+def prepare(plan, dest, previous=(), orientation_smoke=False):
+    frames = validate(plan,orientation_smoke)
     compare(plan,list(previous))
     lines,offset = [],0
     for p in plan['planos']:
@@ -179,9 +201,10 @@ def prepare(plan, dest, previous=()):
         words = [dict(w=w,t0=times[i],t1=times[i+1]) for i,w in enumerate(tokens)]
         lines.append(dict(id=p['id'],text=p['texto'],t0=start,t1=end,words=words))
     dest.mkdir(parents=True,exist_ok=False)
-    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs','lever.mjs'):
+    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs','lever.mjs','orientation.mjs'):
         shutil.copyfile(HERE/f,dest/f)
     shutil.copyfile(ROOT/'engines/shared/nz-motion.mjs',dest/'nz-motion.mjs')
+    (dest/'orientation-policy.mjs').write_text('export const ALLOW_REAR = '+('true' if orientation_smoke else 'false')+';\n',encoding='utf8')
     piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)
     for name,obj in [('piece',piece), ('roteiro',plan), ('voice',dict(duration=frames/FPS,lines=lines,estimated=True))]:
         (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False),encoding='utf8')
@@ -194,6 +217,7 @@ if __name__ == '__main__':
     ap.add_argument('destino',type=Path)
     ap.add_argument('--anterior',type=Path,action='append',default=[])
     ap.add_argument('--historico-publico',action='store_true')
+    ap.add_argument('--orientation-smoke',action='store_true',help='Prova neutra pinada; nunca usar no inbox da Geo')
     a=ap.parse_args()
     previous = historico(a.plano) if a.historico_publico else []
-    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior])
+    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior],orientation_smoke=a.orientation_smoke)
