@@ -12,10 +12,11 @@ import nz_kinetic_black_fixture as kinetic
 import nz_map_route_fixture as map_route
 import nz_logo_reveal_fixture as logo
 import nz_math_manim_fixture as math_manim
+import nz_shape_morph_fixture as morph
 import nz_stat_reveal_fixture as stat
 import nz_kinetic_quote_fixture as quote
 import nz_ascii_fixture as ascii_route
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim}
+REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -162,6 +163,8 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
+  if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
+   require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
   if q["motor"]==r["motor"]==logo.MOTOR and oldh!=h:
    require((old["peca"]["forma"],old["peca"]["paleta"])!=(x["peca"]["forma"],x["peca"]["paleta"]),"Revisar originalidade: preset geométrico e paleta Logo já recebidos; mudar número não basta")
   if q["peca"]==r["peca"] or oldh==h:

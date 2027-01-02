@@ -1,4 +1,4 @@
-"""Closed twelve-motor dispatch for the unified public-review gateway.
+"""Closed thirteen-motor dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -32,11 +32,13 @@ ROUTES = MappingProxyType({
     'reel-skills-kinetic-quote': Route('ui-type-abstract/kinetic-quote','nz_kinetic_quote_fixture.py','kinetic-quote-stage','kinetic_quote_ready','scripts/nz_kinetic_quote_office_check.sh','scripts/nz_kinetic_quote_office_render.sh'),
     'reel-skills-ascii-art': Route('pixel-dot-ascii/ascii-art','nz_ascii_fixture.py','ascii-art-stage','ascii_ready','scripts/nz_ascii_office_check.sh','scripts/nz_ascii_office_render.sh'),
     'reel-skills-math-manim': Route('data-and-charts/math-manim','nz_math_manim_fixture.py','math-manim-stage','math_manim_ready'),
+    'reel-skills-shape-morph': Route('flat-and-sticker/shape-morph','nz_shape_morph_fixture.py','shape-morph-stage','shape_morph_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
 LOGO='reel-skills-logo-reveal'
 MATH='reel-skills-math-manim'
+MORPH='reel-skills-shape-morph'
 STAT='reel-skills-stat-reveal'
 QUOTE='reel-skills-kinetic-quote'
 ASCII='reel-skills-ascii-art'
@@ -69,7 +71,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -89,6 +91,23 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==MORPH:
+        import nz_shape_morph_fixture as m
+        cases=checks.get('cases')
+        require(type(cases) is list and len(cases)==6 and checks.get('boundary_cases')==6)
+        require({(c['trilha'],c['paleta']) for c in cases}=={(t,p) for t in m.TRAILS for p in m.PALETTES})
+        for c in cases:
+            require(all(type(c.get(k)) is int and c[k]==v for k,v in (('frames',576),('moving',575),('reverse',576),('intersections',0),('vertices',160))))
+            require(all(type(c.get(k)) in (int,float) and math.isfinite(c[k]) for k in ('maxAreaError','minGap','maxStep','minx','maxx','miny','maxy')))
+            require(0<=c['maxAreaError']<1e-8 and .005<c['minGap'] and 0<c['maxStep']<12 and 38<=c['minx']<=c['maxx']<=682 and 190<=c['miny']<=c['maxy']<=910)
+        browser=r.get('check_nativo_browser')
+        require(type(browser) is dict and all(type(browser.get(k)) is int and browser[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(browser.get('geometry_changed')) is int and 550<=browser['geometry_changed']<=575)
+        require(browser.get('canvas_readback_context') is True and type(browser.get('canvas_contexts')) is int and browser['canvas_contexts']==3)
+        require(type(browser.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',browser['source_frame_list_sha256']))
+        require(r.get('helpers_sha256')==m.HELPERS_SHA and r.get('sha256_fonte_historica')==m.SOURCE_SHA)
+        for key,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(key)==browser.get(key)==r[field])
     if r['motor']==MATH:
         require(all(type(checks.get(k)) is int and checks[k]==v for k,v in (('areaChecks',576),('reverseChecks',576),('state_unique',576),('collision',0),('boundary_cases',9))))
         require(type(checks.get('introFrames')) is int and checks['introFrames']==165 and type(checks.get('introDisplacement')) is int and checks['introDisplacement']==120 and type(checks.get('maxIntroStep')) in (int,float) and math.isfinite(checks['maxIntroStep']) and 0<checks['maxIntroStep']<1)
