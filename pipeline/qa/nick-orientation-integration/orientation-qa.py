@@ -3,10 +3,11 @@
 import ast,hashlib,json,pathlib,re,subprocess,sys
 out=pathlib.Path(sys.argv[1])
 expected=225
-if len(sys.argv) not in (4,5) or (len(sys.argv)==5 and sys.argv[4]!='--caption-anchor-smoke'):raise ValueError('trusted receipt mode invalid')
+if len(sys.argv) not in (4,5) or (len(sys.argv)==5 and sys.argv[4] not in ('--caption-anchor-smoke','--camera-motion-smoke')):raise ValueError('trusted receipt mode invalid')
+CAMERA_MOTION_MODE=len(sys.argv)==5 and sys.argv[4]=='--camera-motion-smoke'
 CAPTION_ANCHOR_MODE=len(sys.argv)==5
-PIN_NAME='CAPTION_ANCHOR_PIN' if CAPTION_ANCHOR_MODE else 'ORIENTATION_PIN'
-EXPECTED_PIECE_PIN='e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b0599b0b2' if CAPTION_ANCHOR_MODE else '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
+PIN_NAME='CAMERA_MOTION_PIN' if CAMERA_MOTION_MODE else 'CAPTION_ANCHOR_PIN' if CAPTION_ANCHOR_MODE else 'ORIENTATION_PIN'
+EXPECTED_PIECE_PIN='bea254ee63717fc8bb0e191ed839d092905233a3f0f2528f45f06fab57ed6ce6' if CAMERA_MOTION_MODE else 'e6fa8e616e611e74c02b24a41c0d2e8c27bb8158c9a1eb982f460a8b0599b0b2' if CAPTION_ANCHOR_MODE else '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
 receipt={'kind':'native_orientation_compiler_proof','approval':False,'publication':False,'audio':False,'visual_QA':'PENDING_ARTISTIC','native_fps':30,'expected_frames':expected,'duration':7.5,'checks':{},'failures':[]}
 receipt['source_piece_expected_sha256']=EXPECTED_PIECE_PIN
 if CAPTION_ANCHOR_MODE:receipt['source_compiler_pin_name']=PIN_NAME
@@ -34,6 +35,7 @@ def verify_piece(plan_path,compiler_path):
         receipt['source_caption_anchors']=[p['legenda_ancora'] for p in plan['planos']]
         if receipt['source_caption_anchors']!=['inferior','superior','inferior']:raise ValueError('caption anchor proof modes mismatch')
     receipt['source_camera_modes']=[{'id':p['id'],'plano':p['camera']['plano'],'move':p['camera']['move'],'forca':p['camera']['forca'],'fill':p['camera']['fill']} for p in plan['planos']]
+    if CAMERA_MOTION_MODE and [(c['plano'],c['move'],c['forca']) for c in receipt['source_camera_modes']]!=[('ws','in',.08),('ms','in',0),('fs','in',0)]:raise ValueError('camera motion proof modes mismatch')
 def call(args):
     return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT)
 def fail(msg):receipt['failures'].append(msg)
@@ -90,7 +92,7 @@ receipt['native_pin']='2cd881e91c67aa8e9ecacf529e33a2cb36778ba9'
 receipt['original_story_unchanged']=False
 receipt['neutral_test_only']=True
 receipt['office_route_active']=False
-receipt['camera']='requested native WS / MS / FS, fixed per shot; visual QA pending'
+receipt['camera']='requested native WS zoom-in 8%, MS / FS fixed; visual QA pending' if CAMERA_MOTION_MODE else 'requested native WS / MS / FS, fixed per shot; visual QA pending'
 receipt['status']='technical_pass' if not receipt['failures'] else 'blocked'
 (out/'qa-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(json.dumps(receipt))

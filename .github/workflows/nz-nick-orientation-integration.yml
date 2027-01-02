@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV closed caption anchor native proof
+name: NZ Nick original Toon-POV closed camera motion proof
 on:
   push:
-    branches: [test/dot-nick-caption-anchor-slot-v2-20270102]
+    branches: [test/dot-nick-camera-motion-v1-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -38,18 +38,22 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo 'e9c410fef2c7d35adde84d2f576ea15bd844b26bfb336e13d9a99b2c1cc7694c  engines/toon-pov/nz/story.js' | sha256sum -c -
-          echo 'f82fe280de632156169e16d146870379be4c074d74d256533815a304d63792ed  engines/toon-pov/nz/preparar.py' | sha256sum -c -
+          echo '98129d17955a3f26fffe65e2d5cd829a65fd28da3b34e65cb1de8f727005e459  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo 'baf3256e0076b0242a034956a0c6f2c2bacd2c262a271bed4dcc46de002f4491  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
           echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
           echo 'e8e8a1ee77815c8db5ed1b8ae9c2c4c2088dfa9cc2cf2f1ae81e6b2d803bdf3a  pipeline/qa/nick-orientation-integration/camera-preflight.mjs' | sha256sum -c -
           echo 'a6bf35ed0057f535ffc652821e431fc2b7027c11cf634c3844e969f40a592f02  pipeline/qa/nick-orientation-integration/integration-smoke.mjs' | sha256sum -c -
-          echo '4ff7711102afdea0d8d0b71e4e5857e182294efab61edbe0b43a76a9eb2c6fb8  pipeline/qa/nick-orientation-integration/orientation-qa.py' | sha256sum -c -
+          echo '2f8700e7673dd774ca8760fa55bbff8f6ca5d5d35049034f289d09bb1c8b923d  pipeline/qa/nick-orientation-integration/orientation-qa.py' | sha256sum -c -
           echo '430b839560520b81c6a928d3e14861596eef11588bdb5a1e279585b0204bf079  pipeline/qa/nick-orientation-integration/caption-mechanism.test.mjs' | sha256sum -c -
           echo 'c7424f95d0b1e05fca75468d95490f82f29cfac6da7e8aa4f5d76686242c0b84  pipeline/qa/nick-orientation-integration/test-caption-compile.py' | sha256sum -c -
           python3 "$QA/test-compile.py" "$PWD"
           python3 "$QA/test-caption-compile.py" "$PWD"
+          echo '70a26e764ce09bdddbd249810e21494135a79053929561e142b7bbb9253adb9a  pipeline/qa/nick-orientation-integration/camera-motion-preflight.mjs' | sha256sum -c -
+          echo '4c7e9297b213c5d1b8de65419f7810f0bc3895cdfd2baffd14263c1f6767982a  pipeline/qa/nick-orientation-integration/camera-motion-smoke.json' | sha256sum -c -
+          echo '6f1022427ddc86415f004a0d0f08ee2d2600f28dde94ea5f6ed2bcfb6aec7aae  pipeline/qa/nick-orientation-integration/test-camera-motion-compile.py' | sha256sum -c -
+          python3 "$QA/test-camera-motion-compile.py" "$PWD"
       - name: Compile real legacy and reserved orientation pieces
         run: |
           set -euo pipefail
@@ -60,7 +64,8 @@ jobs:
           python3 "legacy-root/$NZ/preparar.py" "legacy-root/$NZ/geo-alavanca-prova.json" legacy-baseline
           python3 "$NZ/preparar.py" "$NZ/geo-alavanca-prova.json" legacy-candidate
           python3 "$NZ/preparar.py" "$QA/orientation-smoke.json" v4-proof-piece --orientation-smoke
-          python3 "$NZ/preparar.py" "$QA/caption-anchor-smoke.json" proof-piece --orientation-smoke --caption-anchor-smoke
+          python3 "$NZ/preparar.py" "$QA/caption-anchor-smoke.json" anchor-proof-piece --orientation-smoke --caption-anchor-smoke
+          python3 "$NZ/preparar.py" "$QA/camera-motion-smoke.json" proof-piece --orientation-smoke --caption-anchor-smoke --camera-motion-smoke
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -69,7 +74,8 @@ jobs:
               assert (a/n).read_bytes()==(b/n).read_bytes(),n
           assert (b/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = false;\n'
           assert (c/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\n'
-          assert (d/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\n'
+          assert (Path('anchor-proof-piece')/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\n'
+          assert (d/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\nexport const ALLOW_CAMERA_MOTION = true;\n'
           v=json.loads((c/'voice.json').read_text());p=json.loads((c/'piece.json').read_text())
           assert v['duration']==7.5 and v['estimated'] and p['fps']==30 and not p['music'] and not(c/'voice.wav').exists()
           PY
@@ -99,7 +105,8 @@ jobs:
           node "$QA/integration-smoke.mjs" "$PWD/v4-proof-piece" "$PWD/legacy-candidate" "$PWD/legacy-baseline" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/char-original.js" "$PWD/kit/engine/kit/core.js" | tee proof-out/integration.json
           echo '112e49c84167104e3911971b89d912a8f173051218b7ea2bd83846ebd28ffe3b  kit/engine/runtime.js' | sha256sum -c -
           node "$QA/camera-preflight.mjs" "$PWD/v4-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-preflight.json
-          node "$QA/caption-mechanism.test.mjs" "$QA/camera-preflight.mjs" "$PWD/proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/caption-mechanism.log
+          node "$QA/caption-mechanism.test.mjs" "$QA/camera-preflight.mjs" "$PWD/anchor-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/caption-mechanism.log
+          node "$QA/camera-motion-preflight.mjs" "$PWD/proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-motion-preflight.json
           NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
           node "$ADAPTER/patch-kit.mjs" kit | tee proof-out/patch.json
           node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
@@ -132,14 +139,15 @@ jobs:
           python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
           ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
           ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,25)+eq(n\,50)+eq(n\,75)+eq(n\,100)+eq(n\,125)+eq(n\,150)+eq(n\,170)+eq(n\,190)+eq(n\,210)+eq(n\,220)+eq(n\,224),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
-          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16 "$NZ/preparar.py" --caption-anchor-smoke
+          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16 "$NZ/preparar.py" --camera-motion-smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-caption-anchor-slot-v2
+          name: nick-camera-motion-v1
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json
+            proof-out/camera-motion-preflight.json
             proof-out/caption-mechanism.log
             proof-out/source-tests.log
             proof-out/patch.json
@@ -160,6 +168,7 @@ jobs:
           path: |
             proof-out/integration.json
             proof-out/camera-preflight.json
+            proof-out/camera-motion-preflight.json
             proof-out/caption-mechanism.log
             proof-out/source-tests.log
             proof-out/patch.json
