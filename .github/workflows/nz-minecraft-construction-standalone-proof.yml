@@ -1,0 +1,97 @@
+name: NZ Minecraft standalone abstract voxel construction proof
+on:
+  push:
+    branches: [test/dot-minecraft-construction-standalone-20270102]
+    paths: [geo/proofs/standalone/unit-minecraft-construction-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PAPER_PIN: e225238a715e5533c0c8f1579eb159a2b849760a
+      PREVIOUS: ${{ github.event.before }}
+      PROOF_PATH: geo/proofs/standalone/unit-minecraft-construction-20270102.json
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact add-only proof and protected baseline
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-minecraft-construction-standalone-20270102
+          test "${GITHUB_RUN_ATTEMPT:-1}" = 1
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          test "$(git hash-object scripts/nz_geo_gateway.py)" = e479995b3bb4e60bc9c077d7f49f3925543b3092
+          test "$(git hash-object scripts/nz_geo_unified.py)" = 722cd252acff19b56eadadb915844c2a81685dd6
+          test "$(git hash-object geo/gateway/envelope.schema.json)" = 72800c3328bf26ba7841df123bfa54c69c6ba202
+          printf '%s  %s\n' 65308967aea006ad4d7d5e4fec6d4bf72b940303cb62245351f632de19099144 "$PROOF_PATH" | sha256sum -c -
+          PYTHONPATH=scripts python3 -m unittest test_minecraft_standalone
+          node --check engines/standalone/minecraft-construction/browser-check.mjs
+          bash -n scripts/nz_minecraft_standalone_encode.sh
+      - name: Verified existing native kit and physical geometry
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit remote add origin https://github.com/artemnovitckii/claude-animation-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /skills/minecraft/SKILL.md /skills/minecraft/template.html /kit/package.json /kit/package-lock.json
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          PYTHONPATH=scripts python3 - <<'PY_CHECK'
+          from pathlib import Path
+          import nz_minecraft_standalone as m
+          m.identity()
+          m.check_upstream(m.originals(),kit=Path('kit'))
+          PY_CHECK
+          printf '%s  %s\n' 8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6 engines/standalone/minecraft-construction/package.json | sha256sum -c -
+          printf '%s  %s\n' 1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f engines/standalone/minecraft-construction/package-lock.json | sha256sum -c -
+          npm ci --prefix engines/standalone/minecraft-construction --ignore-scripts --no-audit --no-fund
+          python3 scripts/nz_minecraft_standalone.py --kit kit --out standalone-out
+          command -v google-chrome
+          google-chrome --version
+          CHROME="$(command -v google-chrome)" node engines/standalone/minecraft-construction/browser-check.mjs
+      - name: Exact native frame conversion and strict isolated decoded gates
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          mkdir unified-work
+          bash scripts/nz_minecraft_standalone_encode.sh
+          python3 scripts/nz_minecraft_standalone_qa.py --candidate unified-work/candidate.mp4 --out standalone-out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-minecraft-construction-standalone-proof
+          path: standalone-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-minecraft-construction-standalone-diagnostic
+          path: |
+            standalone-out/receipt.json
+            standalone-out/*.log
+            standalone-out/*.md5
+            standalone-out/*-hashes.txt
+            standalone-out/native-diagnostic.json
+            standalone-out/controls.json
+          retention-days: 3
+          if-no-files-found: warn

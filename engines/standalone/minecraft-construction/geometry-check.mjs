@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import * as THREE from 'three';import {state,plan,PRESETS,N,FPS} from './timeline.mjs';import {audit,cameraPose,actualMatrices,blockMatrix} from './geometry.mjs';
+const out=[];
+for(const p of PRESETS){let contacts=0,pairs=0,maxGap=0,maxOverlap=0,minX=Infinity,maxX=0,minY=Infinity,maxY=0;const c=new THREE.PerspectiveCamera(45,720/1280,.3,1400),box=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshBasicMaterial();const ids=plan(p).map(b=>b.i),im=new THREE.InstancedMesh(box,mat,ids.length);im.userData.ids=ids;
+ for(let i=0;i<N;i++){const q=state(i/FPS,p);cameraPose(c,q);for(const id of ids)im.setMatrixAt(id,blockMatrix(q.blocks[id]));const a=audit(q,c,actualMatrices(q,[im]));assert.ok(a.maxGap<1e-7&&a.maxOverlap<1e-9&&a.bounds[0]>=20&&a.bounds[2]<=700&&a.bounds[1]>=100&&a.bounds[3]<=1100,JSON.stringify({p,i,...a}));contacts+=a.contacts;pairs+=a.pairs;maxGap=Math.max(maxGap,a.maxGap);maxOverlap=Math.max(maxOverlap,a.maxOverlap);minX=Math.min(minX,a.bounds[0]);maxX=Math.max(maxX,a.bounds[2]);minY=Math.min(minY,a.bounds[1]);maxY=Math.max(maxY,a.bounds[3]);}
+ out.push({profile:p,frames:N,contacts,pairs,maxGap,maxOverlap,minX,maxX,minY,maxY});}
+console.log(JSON.stringify(out));
