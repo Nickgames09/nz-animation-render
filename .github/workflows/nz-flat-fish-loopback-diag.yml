@@ -1,0 +1,41 @@
+name: NZ • Flat Fish • diagnóstico HTTP loopback sem render
+on:
+  push:
+    branches: [test/dot-nz-flat-fish-loopback-diag-20270102]
+    paths: ['engines/reel/flat-fish-gateway/technical-render.json']
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare same exact pinned runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir gateway-out
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/flat-and-sticker/flat-vector/SKILL.md /styles/flat-and-sticker/flat-vector/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 engines/reel/flat-fish-gateway/prepare.py | tee gateway-out/prepare.log
+          google-chrome --version
+      - name: Verify loopback HTTP minimal and application contexts
+        run: |
+          set -euo pipefail
+          node engines/reel/flat-fish-gateway/loopback-context.mjs | tee gateway-out/diagnosis.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-flat-fish-loopback-diagnosis
+          path: gateway-out/
+          retention-days: 1
