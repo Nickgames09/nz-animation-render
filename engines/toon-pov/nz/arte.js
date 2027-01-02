@@ -510,6 +510,8 @@ function leverPortal(S,p){
   forest(S,p);
   S.draw((c,t)=>{
     const x=49,y=-218,k=leverState(p.alavanca,t,S.dur).gate;
+    // Native world-space masonry thickness, lit left bevel and shaded right return.
+    box(c,x-72,y+5,162,213,'#34433e',42,.85);
     // Uneven stone lintel, individual blocks, arch and a forest seen inside the opening.
     box(c,x-78,y,156,218,'#384743',44,1.25);
     box(c,x-68,y+11,136,207,'#8a9684',41,1.0);
@@ -522,10 +524,20 @@ function leverPortal(S,p){
     for(let row=0;row<7;row++){const by=yy+row*29;for(let i=0;i<3;i++){const xx=x-52+i*36;box(c,xx,by,35,27,(row+i)%3?'#65776a':'#798477',2,.43);stroke(c,[[xx+5,by+24],[xx+26,by+24]],'#46544b',.9)}}
     for(let i=0;i<13;i++){let a=idle(t,2.3,1.7,i);disc(c,x+(i*23%98)-49,-7-k*7-a,1.6+(i%3)*.6,'#c8b58c',.2)}
     c.restore();
-    for(const side of [-1,1])for(let i=0;i<6;i++){const xx=x+side*64,by=y+i*35+8;stroke(c,[[xx-8,by],[xx+8,by+2]],'#45534c',1.4)}
+    for(const side of [-1,1])for(let i=0;i<6;i++){const xx=x+side*64,by=y+i*35+8;stroke(c,[[xx-8,by],[xx+8,by+2]],'#45534c',1.4);
+      stroke(c,[[xx-7,by-2],[xx+5,by-1]],side<0?'#b2b7a1':'#66776c',.95);
+    }
+    stroke(c,[[x-72,y+55],[x-72,-3]],'#a3ad98',3);
+    stroke(c,[[x+73,y+58],[x+73,-3]],'#2e3f37',4);
     for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4;disc(c,x+65*Math.cos(a),y+57+39*Math.sin(a),2.6,k>.5?'#efca7c':'#a39c7d',.4)}
   },{depth:.72});
   S.draw((c,t)=>{
+    // Near-world pathway, bathed in warm forest light. Edges converge into the gate.
+    shape(c,poly([[-230,80],[-38,-8],[102,-8],[270,80]]),'#9b9a78',.19);
+    for(const side of [-1,1])for(let j=0;j<5;j++){
+      const xx=side*(83+j*22)+22,yy=8+j*8;
+      shape(c,ellipse(xx,yy,9+j*2,3+j*.6),j%2?'#56674e':'#71866b',.22);
+    }
     // Trail stones and contact details live near the actual actor plane; no repeated flat plate.
     for(let i=-9;i<=9;i++){const x=i*28;shape(c,poly([[x-12,-5],[x+9,-8],[x+15,7],[x-17,11]]),i%2?'#9a9b87':'#777e6d',.48);}
     for(let i=-5;i<=5;i++){const x=i*41;shape(c,ellipse(x,14+Math.sin(i)*3,17,4),'#596551',.28)}

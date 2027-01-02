@@ -1,0 +1,129 @@
+name: NZ native Toon-POV lever V2 Model1 art revision
+on:
+  push:
+    branches: [test/dot-alavanca-v2-model1-art-20270102]
+    paths: ['pipeline/qa/alavanca-v2-model1/RUN-ALAVANCA-MODEL1.txt']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      ADAPTER: pipeline/qa/alavanca-v2-model1/provisioned-chrome
+      QA: pipeline/qa/alavanca-v2-model1
+      NZ: engines/toon-pov/nz
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate fixed revision and original piece
+        run: |
+          set -euo pipefail
+          node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
+          test "$(cat "$QA/RUN-ALAVANCA-MODEL1.txt")" = 'run approved original lever V2 art revision'
+          test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
+          test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
+          test "$(git hash-object "$NZ/preparar.py")" = a15df41c87de3e5f33c965fecfda442caff2156b
+          test "$(git hash-object "$NZ/direction.mjs")" = d8fffdafcbe648b38f8700cdb856d7ff6fffd172
+          test "$(git hash-object "$NZ/rpg-ui.mjs")" = b3929567cb7ff6d3732cdebb5e84179bfcf46bd2
+          test "$(git hash-object engines/shared/nz-motion.mjs)" = 120c7324507f9f4e840f2fe14028cac8966b4bcd
+          test "$(git hash-object pipeline/scripts/nz_originalidade.py)" = 66427f12eb8bcae40f413a41d8197c79f83709be
+          test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
+          test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
+          test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
+          python - "$NZ" "$QA/manifest.json" <<'PY'
+          import hashlib,json,pathlib,sys
+          nz=pathlib.Path(sys.argv[1]); m=json.load(open(sys.argv[2]))
+          for f in ('story.js','arte.js','lever.mjs'):
+              assert hashlib.sha256((nz/f).read_bytes()).hexdigest()==m[f]['candidate_sha256'],f
+          PY
+      - name: Prepare exact existing piece, no voice or soundtrack
+        run: |
+          set -euo pipefail
+          python3 "$NZ/preparar.py" "$NZ/geo-alavanca-prova.json" proof-piece
+          test ! -e proof-piece/voice/voice.wav
+          python3 - <<'PY'
+          import json
+          p=json.load(open('proof-piece/piece.json')); v=json.load(open('proof-piece/voice.json')); r=json.load(open('proof-piece/roteiro.json'))
+          assert p['fps']==30 and p['music'] is False and v['duration']==10 and v['estimated'] is True
+          assert [s['frames'] for s in r['planos']]==[75]*4
+          assert [s['alavanca'] for s in r['planos']]==['aproximar','hesitar','puxar','abrir']
+          PY
+      - name: Restore same audited native kit lock without browser download
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          cd kit
+          echo '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4  package-lock.json' | sha256sum -c -
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Existing provisioned Chromium pin and resource checks
+        run: |
+          set -euo pipefail
+          mkdir -p proof-out
+          NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
+          node "$ADAPTER/patch-kit.mjs" kit | tee proof-out/patch.json
+          node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
+          node --check kit/tools/render.mjs
+          node kit/tools/nz-provisioned-chrome.mjs | tee proof-out/browser.json
+      - name: Strict original native check
+        run: |
+          set -euo pipefail
+          node kit/bin/toon-pov.mjs check proof-piece 2>&1 | tee proof-out/check.log
+          grep -Eq '^text: PASS' proof-out/check.log
+          grep -Eq '^layout: PASS' proof-out/check.log
+          grep -Eq '^deterministic: true' proof-out/check.log
+          if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[page warning] toon-pov: no ' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
+      - name: One native silent render (original thirty samples per second)
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/test_nz_geo_color.py
+          test ! -e proof-piece/voice/voice.wav
+          node kit/bin/toon-pov.mjs export proof-piece proof-out/source.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee proof-out/render.log
+          if grep -Fq '[page error]' proof-out/render.log || grep -Fq '[local http failure]' proof-out/render.log || grep -Fq '[page warning] toon-pov: no ' proof-out/render.log; then exit 1; fi
+      - name: Real BT709 conversion and strict actual-pixel QA
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
+          ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Alavanca-V2-Modelo1-30fps.mp4
+          ffmpeg -v error -nostdin -i proof-out/NZ-Alavanca-V2-Modelo1-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,37)+eq(n\,74)+eq(n\,75)+eq(n\,112)+eq(n\,149)+eq(n\,150)+eq(n\,187)+eq(n\,224)+eq(n\,225)+eq(n\,262)+eq(n\,299),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
+          python3 "$QA/lever-qa.py" proof-out proof-piece/frames-9x16
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: toon-alavanca-v2-model1-art-proof
+          path: |
+            proof-out/source-tests.log
+            proof-out/patch.json
+            proof-out/resource-patch.json
+            proof-out/browser.json
+            proof-out/check.log
+            proof-out/render.log
+            proof-out/qa-receipt.json
+            proof-out/contact.jpg
+            proof-out/NZ-Alavanca-V2-Modelo1-30fps.mp4
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: toon-alavanca-v2-model1-diagnostics
+          path: |
+            proof-out/source-tests.log
+            proof-out/patch.json
+            proof-out/resource-patch.json
+            proof-out/browser.json
+            proof-out/check.log
+            proof-out/render.log
+            proof-out/qa-receipt.json
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,37 @@
+{
+  "story.js": {
+    "base_git_blob": "85ca595f983420813355065d1d6ef6435ce6f5dd",
+    "candidate_sha256": "3d698c99bc644fed28a3e6e054976087680fd2154fc7ed494017c75fb85e183e"
+  },
+  "arte.js": {
+    "base_git_blob": "d47b165d8d8255516e20e9b2e30c21a11b2c1f4f",
+    "candidate_sha256": "81c3a4491117d2994f7ad9b0f7793ae9fc609ae6f9eba5729608e84dde21d21e"
+  },
+  "lever.mjs": {
+    "base_git_blob": "f8aac4d9be94432b7beeb849cb0c3a25feecb5a5",
+    "candidate_sha256": "61fcffb6f4ea6420552d8d29645f62f509f25017fa11653a95c579cbadcc2016"
+  },
+  "piece_unchanged_git_blob": "af40c5fcfc43d09a5b7905e9a4ef580c0ba59962",
+  "cast_unchanged_git_blob": "c9332eb11b31d8ac0639704c266aecc27c0a73b5",
+  "native_char_git_blob": "2d55d267f5fec9d7e5755c3de1a45dc101c61463",
+  "native_core_git_blob": "c023c2ec3fcb05a8c19bebb62fb13bf3582b255d",
+  "baseline_commit": "16f5621dbb9b85399ef6a304229785609d637cd3",
+  "native_pin": "2cd881e91c67aa8e9ecacf529e33a2cb36778ba9",
+  "publication": false,
+  "rendered": false,
+  "metrics": {
+    "frames": 300,
+    "contactFrames": 87,
+    "maxGripError": 3.552713678800501e-15,
+    "maxShaftError": 1.4210854715202004e-14,
+    "maxHandSpanError": 3.552713678800501e-15,
+    "minElbowAngle": 20.174997823787248,
+    "maxArmLengthError": 2.4868995751603507e-14,
+    "headOrHandClipped": 0,
+    "hudOverlap": 0,
+    "lateralTags": 0,
+    "standingFootGroundError": 0,
+    "walkSupportGroundError": 1.055544207746166,
+    "walkingPlantDriftPerFrame": 5.896181016894346
+  }
+}
