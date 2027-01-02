@@ -41,6 +41,9 @@ try{
   const c=await page.evaluate(`window.__stickerCapture(${i},'${set.has(i)?'save':'none'}')`);
   assert.ok(c.jpeg.startsWith('data:image/jpeg;base64,'));hashes.push(hash(Buffer.from(c.jpeg.split(',')[1],'base64')));roi.push(hash(Buffer.from(c.roi,'base64')));states.push(c.state);
  }
+ const duplicates=[];const seenHashes=new Map();
+ for(let i=0;i<hashes.length;i++){if(seenHashes.has(hashes[i]))duplicates.push([seenHashes.get(hashes[i]),i]);else seenHashes.set(hashes[i],i);}
+ if(duplicates.length)console.log('Sticker duplicate native JPEG frame index pairs:',JSON.stringify(duplicates));
  assert.equal(new Set(hashes).size,576);assert.equal(new Set(states.map(x=>JSON.stringify(x))).size,576);
  const moving=roi.slice(1).filter((x,i)=>x!==roi[i]).length;
  console.log('Sticker Explainer principal ROI changed pairs',moving,'/575');

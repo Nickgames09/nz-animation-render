@@ -6,7 +6,7 @@ const gradient={addColorStop(){}},g={
  fillRect(x,y,w,h){assert([x,y,w,h].every(v=>Number.isFinite(v)&&v%5===0),'native grid');assert(w>0&&h>0);if(PAL.includes(this.fillStyle)){count++;draws++}},
  createRadialGradient(){return gradient}
 };
-const sandbox={RS:{story:brief,seg:()=>0,lerp:(a,b,t)=>a+(b-a)*t,clamp:x=>Math.max(0,Math.min(1,x)),hash:x=>{let n=Math.sin(x*12.9898)*43758.5453;return n-Math.floor(n)},fbm:(x,y,seed)=>Math.sin(x+seed)*.3,vgrad:()=>gradient,disc:(g,x,y,r,c)=>{assert(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(r)&&r>0);assert(x%5===0&&y%5===0)},define:d=>sandbox.def=d,palettize:(c,p,n)=>{assert.equal(p.length,16);assert.equal(n,34)},pixelCaption:()=>{}}};
+const sandbox={RS:{story:brief,seg:()=>0,lerp:(a,b,t)=>a+(b-a)*t,clamp:x=>Math.max(0,Math.min(1,x)),hash:x=>{let n=Math.sin(x*12.9898)*43758.5453;return n-Math.floor(n)},fbm:(x,y,seed)=>Math.sin(x+seed)*.3,vgrad:()=>gradient,disc:(g,x,y,r,c)=>{assert(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(r)&&r>0);assert(x%5===0&&y%5===0)},define:d=>sandbox.def=d,palettize:(c,p,n)=>{assert.equal(p.length,16);assert.equal(n,34)},pixelCaption:(_g,k)=>{assert(k.words.length>0,"empty words must not reach original boxed pixelCaption (story-kit.js:272)");}}};
 vm.runInNewContext(source,sandbox);const d=sandbox.def,proof=sandbox.nzPixelProof,state=sandbox.nzPixelState;
 assert.equal(d.step,60);assert.deepEqual(Array.from(d.res),[144,256]);assert.equal(d.scenes.length,6);assert.equal(brief.fps,60);assert.equal(Math.round(brief.beats.reduce((s,b)=>s+b.seconds,0)*60),660);
 const cp=brief.pixel;assert.equal(proof.START_X,cp.start_x);assert.equal(proof.LAMP_X,cp.lamp_x);assert.equal(proof.POST_X,cp.post_x);assert.equal(proof.PICK_T,cp.pick_t);assert.equal(proof.HANG_T,cp.hang_t);
@@ -19,7 +19,7 @@ function checkAt(t,draw=false){
  assert(h.feet.some(f=>f.planted),'um pé em contato');
  for(const f of h.feet)if(f.planted){assert(Math.abs(f.y-proof.footGround(f.x))<1e-6,'contato pé/chão');contacts++;if(f.y===187)wet_planted++}
  if(t>=proof.PICK_T&&t<proof.HANG_T){assert(Math.hypot(a.hand.x-l.x,a.hand.y-l.y)<1e-6,'prop acompanha mão');carry_contacts++}
- if(draw){let k=Math.min(5,Math.floor(t/1.8));count=0;d.scenes[k](g,{t,p:0,u:0,i:k});assert(count>100,'enough native grid palette draws');}
+ if(draw){let k=Math.min(5,Math.floor(t/1.8));count=0;d.scenes[k](g,{t,p:0,u:0,i:k});assert.equal(brief.beats[k].words.length,0);d.caption(g,{t,words:brief.beats[k].words});assert(count>100,'enough native grid palette draws');}
  return a;
 }
 for(let i=0;i<660;i++){

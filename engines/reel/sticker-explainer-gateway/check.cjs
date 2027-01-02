@@ -7,5 +7,9 @@ for(let i=0;i<576;i++){const p=states[i];assert(p.bagY>=725&&p.bagY<=804&&p.sett
  if(step>1e-9)moving++;if(p.settle>0){assert(p.items.every(v=>v.alpha===0));closure++}prev=p;}
 assert.equal(j(stored),j(b.sticker.order));assert(prev.items.every(v=>v.alpha===0)&&prev.settle===1&&prev.lift>.99&&moving>=300);
 for(let i=575;i>=0;i--)assert.equal(j(states[i]),j(pose(i/60)));
-assert.equal(new Set(states.map(j)).size,576);const hash=crypto.createHash('sha256').update(states.map(j).join('\n')).digest('hex');
-console.log(j({frames:576,reverse:576,intersections:0,pair_checks:pairs,moving,max_step:max,stored:stored.length,stored_order:stored,closure_frames:closure,state_sha256:hash,seek_states:Array.from({length:10},(_,i)=>Math.round(575*i/9)).map(f=>({f,state:states[f]}))}));
+assert.equal(new Set(states.map(j)).size,576);// Closing hands transition into lifting without a dead beat; retain movement through final frame.
+const liftBridge=Array.from({length:31},(_,k)=>460+k),liftTail=Array.from({length:16},(_,k)=>560+k);
+for(const i of liftBridge.concat(liftTail))assert.ok(Math.abs(states[i].bagY-states[i-1].bagY)>.1,'Bag movement stalls at frame '+i);
+const minBagBridge=Math.min(...liftBridge.map(i=>Math.abs(states[i].bagY-states[i-1].bagY))),minBagTail=Math.min(...liftTail.map(i=>Math.abs(states[i].bagY-states[i-1].bagY)));
+const hash=crypto.createHash('sha256').update(states.map(j).join('\n')).digest('hex');
+console.log(j({frames:576,reverse:576,intersections:0,pair_checks:pairs,moving,max_step:max,stored:stored.length,stored_order:stored,closure_frames:closure,min_bag_bridge:minBagBridge,min_bag_tail:minBagTail,state_sha256:hash,seek_states:Array.from({length:10},(_,i)=>Math.round(575*i/9)).map(f=>({f,state:states[f]}))}));

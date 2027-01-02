@@ -64,6 +64,10 @@ def compile_source(src,helpers):
  replace('x=26+138*easeAt(t,0,3.25);feet=walkingFeet(x,26)','x=START_X+(164-START_X)*easeAt(t,0,3.25);feet=walkingFeet(x,START_X)')
  replace('Math.sin((x-26)*pi/9)','Math.sin((x-START_X)*pi/9)')
  replace('Math.sin((h.x-26)*pi/9)','Math.sin((h.x-START_X)*pi/9)',4)
+ # Pinned pixelCaption assumes nonempty words when a box is present. This
+ # technical movement library deliberately has none: preserve its native
+ # caption helper for words, but skip it when the closed brief is silent.
+ replace('caption:(g,k)=>RS.pixelCaption(g,k,','caption:(g,k)=>k.words.length&&RS.pixelCaption(g,k,')
  replace('RS.define({res:[144,256]',"""globalThis.nzPixelState=t=>{const h=heroAt(t),camera=cameraAt(t),lamp=lanternAt(t,h),hand=handAt(t,h);return {hero:h,camera,lamp,hand,level:payoffLevel(t),ground_at_feet:h.feet.map(f=>footGround(f.x))}};
 globalThis.nzPixelProof={heroAt,cameraAt,lanternAt,handAt,footGround,payoffLevel,PICK_T,HANG_T,POST_X,LAMP_X,START_X};
 RS.define({res:[144,256]""")

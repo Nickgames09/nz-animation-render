@@ -85,6 +85,8 @@ def compile_source(src,helpers,piece):
  replace("const labels=['MAPA','ÁGUA','LUZ']","const labels="+json.dumps(cfg['labels'],ensure_ascii=False,separators=(',',':')))
  first=cfg['order'][0];bend=((166,225,280),(360,360,360),(554,495,440))[first]
  replace('166,535,225,600,280,655',f'{bend[0]},535,{bend[1]},600,{bend[2]},655')
+ # Start the supported bag lift before the closure eases to a halt; finish the natural lift just after the last sample.
+ replace('lift=ph(t,8.05,9.58)','lift=ph(t,7.55,9.68)')
  replace('return {bagY,settle,lift,items:','return {bagY,settle,lift,frogRot:-.04+.04*Math.sin(t*1.8),cameraZoom:1+.02*ph(t,0,6.4)+.035*lift,items:')
  replace('z=1+.02*ph(t,0,6.4)+.035*p.lift','z=p.cameraZoom')
  replace('rot:-.04+.04*Math.sin(t*1.8)','rot:p.frogRot')
@@ -153,7 +155,7 @@ def check_kit(kit,archive,stage,receipt):
     _,ff=build({**x,'peca':p,'origem_sha256':digest(canonical(p))},src,helpers)
     for n in ('story.js','brief.json'):(t/n).write_bytes(ff[n])
     q=json.loads(subprocess.check_output(['node',str(ROOT/REL/'check.cjs'),str(t/'story.js'),str(t/'brief.json')],text=True,timeout=45))
-    require(q['frames']==576 and q['reverse']==576 and q['intersections']==0 and q['stored']==3 and q['moving']>=300 and q['max_step']<=11)
+    require(q['frames']==576 and q['reverse']==576 and q['intersections']==0 and q['stored']==3 and q['moving']>=300 and q['max_step']<=11 and q['min_bag_bridge']>.1 and q['min_bag_tail']>.1)
     state.append({'perfil':perfil,**q})
  if kit:
   materialize_kit(kit,f['story.js'],f['brief.json'])
