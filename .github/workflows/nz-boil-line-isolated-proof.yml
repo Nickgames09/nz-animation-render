@@ -1,7 +1,7 @@
 name: NZ Boil Line isolated native data proof
 on:
   push:
-    branches: [test/dot-boil-line-office-proof-20270102]
+    branches: [test/dot-boil-line-office-hash-v2-20270102]
     paths: [geo/gateway/inbox/unit-boil-line-proof-20270102.json]
 permissions:
   contents: read
