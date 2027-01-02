@@ -50,6 +50,8 @@ jobs:
       - name: Compile real legacy and reserved orientation pieces
         run: |
           set -euo pipefail
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then git fetch --no-tags --depth=1 origin "$BASE"; fi
+          git cat-file -e "$BASE^{commit}"
           mkdir legacy-root
           git archive "$BASE" "$NZ/preparar.py" "$NZ/story.js" "$NZ/arte.js" "$NZ/elenco.json" "$NZ/direction.mjs" "$NZ/rpg-ui.mjs" "$NZ/lever.mjs" "$NZ/geo-alavanca-prova.json" engines/shared/nz-motion.mjs pipeline/scripts/nz_originalidade.py docs/NZ-REFERENCIAS.json | tar -x -C legacy-root
           python3 "legacy-root/$NZ/preparar.py" "legacy-root/$NZ/geo-alavanca-prova.json" legacy-baseline
