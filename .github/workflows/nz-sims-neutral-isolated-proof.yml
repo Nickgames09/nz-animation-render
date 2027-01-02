@@ -1,0 +1,76 @@
+name: NZ Sims neutral anchored gesture isolated native proof
+on:
+  push:
+    branches: [test/dot-sims-neutral-proof-20270102]
+    paths: [geo/gateway/inbox/unit-sims-neutral-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.run_attempt == 1 && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            /engines/sims-neutral-native/
+            /scripts/nz_sims_neutral.py
+            /scripts/nz_sims_neutral_encode.py
+            /scripts/test_sims_neutral.py
+            /.github/workflows/nz-sims-neutral-isolated-proof.yml
+            /geo/gateway/inbox/unit-sims-neutral-proof-20270102.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact standalone request and unchanged protected controls
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_sims_neutral.py identity
+          PYTHONPATH=scripts python3 -m unittest test_sims_neutral
+          node engines/sims-neutral-native/test-motion.mjs
+          PYTHONPATH=scripts python3 -c 'import nz_sims_neutral as n; print(n.source_hashes())'
+      - name: Same audited pinned historical dependency lock and native Chrome render
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          (cd engines/sims-neutral-native && npm ci --ignore-scripts --no-audit --no-fund)
+          python3 scripts/nz_sims_neutral.py prepare
+          node engines/sims-neutral-native/test-motion.mjs > sims-proof-out/source-geometry.json
+          CHROME="$(command -v google-chrome)" node engines/sims-neutral-native/render.mjs 2>&1 | tee sims-proof-out/native.log
+          python3 scripts/nz_sims_neutral.py finish
+      - name: Same native capture once and native/source/decoded strict plus historical gates
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/nz_sims_neutral_encode.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-sims-neutral-native-proof
+          path: |
+            sims-proof-out/
+            sims-native-out/native.json
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-sims-neutral-native-diagnostic
+          path: |
+            sims-proof-out/*.json
+            sims-proof-out/*.log
+            sims-proof-out/*.md5
+            sims-native-out/native.json
+          retention-days: 3
+          if-no-files-found: warn

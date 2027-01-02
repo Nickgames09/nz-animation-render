@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {compile,state,checkAnalytical} from './motion.mjs';
+const p=compile({profile:'anchored-gesture-v1',fps:30,duration:9});
+assert.throws(()=>compile({profile:'other',fps:30,duration:9}));
+assert.throws(()=>compile({profile:'anchored-gesture-v1',fps:60,duration:9}));
+assert.throws(()=>compile({profile:'anchored-gesture-v1',fps:30,duration:9,src:'x'}));
+for(const f of [-1,270,NaN,1.2])assert.throws(()=>state(p,f));
+const q=checkAnalytical(p);
+assert.equal(q.frames,270);assert.equal(q.reverse,270);assert.equal(q.unique,270);assert.equal(q.halfFrames,539);
+assert(q.maxLegReach<.841&&q.maxArmReach<.536&&q.minArmReach>.05);
+assert(q.minStanceMargin>.05&&q.maxFootDrift===0&&q.minHandSeparation>.55);
+assert(q.maxWristStep<.08&&q.minLag15>.065);
+console.log(JSON.stringify(q));
