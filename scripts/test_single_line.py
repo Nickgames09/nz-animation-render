@@ -26,6 +26,21 @@ class SingleLine(unittest.TestCase):
    b,s=m.plan(request(preset))
    self.assertEqual(b['fps'],60);self.assertEqual(len(b['beats']),6);self.assertEqual([q['start_frame'] for q in s],[0,96,192,288,384,480]);self.assertEqual([q['frames'] for q in s],[96]*6)
    self.assertNotIn('UM LAR',str(b).upper());self.assertEqual(b['beats'][0]['words'][0]['start'],0);self.assertEqual(b['beats'][0]['words'][0]['end'],.85)
+ def test_dark_palette_has_margin_above_full_black_gate(self):
+  # Conservative source-color model, not a substitute for decoded pixel QA.
+  # FFmpeg blackdetect pix_th=.10 in TV range means Y <= 16+219*.10.
+  import re
+  def y709(rgb):
+   srgb=[int(rgb[i:i+2],16)/255 for i in (0,2,4)]
+   linear=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in srgb]
+   bt=[4.5*v if v<.018 else 1.099*v**.45-.099 for v in linear]
+   return 16+219*sum(v*k for v,k in zip(bt,(.2126,.7152,.0722)))
+  original,helpers=m.originals(ROOT)
+  source=m.compile_source(original,helpers).decode()
+  bg=lambda s:re.search(r"g.fillStyle='#([0-9a-f]{6})';g.fillRect\(0,0,720,1280\);",s).group(1)
+  self.assertLess(y709(bg(original.decode())),16+219*.10)
+  self.assertGreater(y709(bg(source)),16+219*.10+8)
+  self.assertLess(y709(bg(source)),64) # retain charcoal appearance
  def test_stage_and_fail_closed(self):
   with tempfile.TemporaryDirectory() as tmp:
    d=pathlib.Path(tmp);r=m.stage(request(),ROOT,d/'gateway-out');self.assertEqual(r['estado'],'validated');self.assertFalse((d/m.STAGE).exists())

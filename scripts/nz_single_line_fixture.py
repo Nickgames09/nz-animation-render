@@ -111,6 +111,9 @@ def compile_source(src,helpers):
  s=s[:s.index(a)]+INIT+s[s.index(b):]
  s=once(s,"const ids=['inicio','montanha','casa','arvore','flor','lar'];","const ids=['entrada','curva','figura','detalhe','espiral','saida'];")
  s=once(s,"text(g,'UM TRAÇO, UM LAR',360,135","text(g,RS.story.title,360,135")
+ # Preserve low-key charcoal while keeping the full artwork above the TV-range black gate.
+ # Exact historical scene remains pinned; no clock, noise, geometry or threshold changes.
+ s=once(s,"g.fillStyle='#0b0b0c';g.fillRect(0,0,720,1280);","g.fillStyle='#343438';g.fillRect(0,0,720,1280);")
  s+="\nglobalThis.nzSingleLineState=(t)=>{const q=progress(t),p=point(q),c=camera(t);return{q,p,c,length:pathLen,breaks:breaks.slice(),count:pts.length}};\n"
  result="RS.cues = () => [];\n(() => {\n"+helpers.decode()+"\n"+s+"\n})();\n"
  require(result.count('RS.define(')==1 and 'RS.rocket(' not in result and 'telemetry' not in result.lower())
