@@ -106,7 +106,15 @@ class Oficina(unittest.TestCase):
         fixtures.append(g.canonical(logo_envelope()))
         fixtures.append(g.canonical(math_envelope()))
         fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope))
+        rejected=set()
+        blocked={'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}
         for raw in fixtures:
+            raw_motor=json.loads(raw)['pedido']['motor']
+            if raw_motor in blocked:
+                with self.assertRaisesRegex(ValueError,'Motor bloqueado após QA técnico'):
+                    g.decode(raw)
+                rejected.add(raw_motor)
+                continue
             x=g.decode(raw)
             motor=x['pedido']['motor']
             if motor not in ROUTES or motor in done: continue
@@ -122,6 +130,7 @@ class Oficina(unittest.TestCase):
                 grid,_,_=edit_grid(x['peca'],r)
                 self.assertEqual(grid['planos'][-1]['ate_exclusivo'],r['frames'])
         self.assertEqual(done,set(ROUTES))
+        self.assertEqual(rejected,blocked)
 
     def test_map_receipt_hash_and_edit_kit(self):
         from test_nz_map_route_gateway import env as map_envelope
