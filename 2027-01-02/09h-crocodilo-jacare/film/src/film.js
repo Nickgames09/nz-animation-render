@@ -2,8 +2,16 @@
 // X_VS_Y de animais, toonshorts roundfolk (sannatkrdev-art/toonshorts-skill,
 // MIT, commit 7d6d0cf9154a4eb5a5037a30d80e40e0e0557886). Só film.js/film.html
 // são nossos; motor/base original via GitHub Actions, nunca local.
-// Margem de rio/manguezal própria, cenário muda por microcena (pântano de
-// ciprestes p/ o jacaré, manguezal p/ o crocodilo, dourado no recorde),
+// v3 (QA 2027-01-02): correção SÓ de cenário/composição — 14 planos de
+// <=2,92s com enquadramento/luminância/fundo reais diferentes por plano
+// (aberto, close focinhos na sombra, close lateral bayou escuro, aberto
+// baixo na água, close casco, close manguezal claro, aberto alto, halo
+// dourado, recorde aberto, V/U close split, V/U aberto, troféu close,
+// checklist aberto, CTA entardecer, CTA close). Tint sozinho não contava:
+// céu/chão/água mudam de LUMINÂNCIA e as massas claro/escuro invertem de
+// lado/altura entre planos; câmera com push/pan dentro de cada plano e
+// corte seco entre eles. Checklist/título/medidores/placar/casco/legenda
+// do v2 intactos. Margem de rio/manguezal própria,
 // animais grandes articulados (mandíbula com dobradiça, dentes assentados,
 // focinho fino em V x largo em U), placar mudando, vencedor só no fim,
 // checklist fotografável no veredito/CTA, sem pill/barra no topo.
@@ -45,6 +53,7 @@ scene.add(sun, sun.target);
 // ------------------------------------------------ cenário: margem de rio
 const groundY = -1.55;
 const skyMats = [], groundMats = [];
+const setRefs = { hills: [] }; // dressing por plano (v3)
 {
   const gm = toon('#c9b078'); groundMats.push(gm);
   const ground = mesh(new THREE.CircleGeometry(18, 40), gm, { parent: scene, pos: [0, groundY, -2], rot: [-Math.PI / 2, 0, 0], shadow: false });
@@ -53,20 +62,24 @@ const skyMats = [], groundMats = [];
   const back = mesh(new THREE.PlaneGeometry(70, 34), backM, { parent: scene, pos: [0, 5, -15], shadow: false, receive: false });
   back.userData.noOutline = true;
   // água em primeiro plano (faixa inferior, ondulação por anéis em draw)
-  const water = mesh(new THREE.PlaneGeometry(30, 7), toon('#2e8a7a'),
+  const waterMat = toon('#2e8a7a');
+  const water = mesh(new THREE.PlaneGeometry(30, 7), waterMat,
     { parent: scene, pos: [0, groundY - 0.04, 4.6], rot: [-Math.PI / 2, 0, 0], shadow: false });
   water.userData.noOutline = true;
+  setRefs.water = water; setRefs.waterMat = waterMat;
   // sol da manhã com halo
   const sunBall = mesh(new THREE.SphereGeometry(1.05, 24, 16), toon('#fff3a0', { emissive: '#ffd94a', emissiveIntensity: 1.0 }),
     { parent: scene, pos: [-2.6, 3.1, -10], shadow: false });
   sunBall.userData.noOutline = true;
+  setRefs.sunBall = sunBall;
   const halo = mesh(new THREE.SphereGeometry(1.5, 24, 16),
     new THREE.MeshBasicMaterial({ color: '#ffe98a', transparent: true, opacity: 0.35 }),
     { parent: scene, pos: [-2.6, 3.1, -10.4], shadow: false, receive: false });
   halo.userData.noOutline = true;
+  setRefs.halo = halo;
   for (const [x, s, col] of [[-5.5, 3.0, '#3f7a52'], [5.8, 3.4, '#356b48'], [0.5, 2.2, '#4a8a5c']]) {
     const hill = mesh(new THREE.SphereGeometry(s, 18, 12), toon(col), { parent: scene, pos: [x, groundY - s * 0.35, -8.5], scale: [1.35, 0.6, 1], shadow: false });
-    hill.userData.noOutline = true;
+    hill.userData.noOutline = true; setRefs.hills.push(hill);
   }
 }
 // árvores de margem (fundo) + juncos que balançam (frente): 3 profundidades
@@ -81,8 +94,8 @@ function marginTree(x, z, s, dark) {
   }
   return g;
 }
-marginTree(-3.9, -3.8, 1.25, true); marginTree(4.0, -4.2, 1.45, true);
-marginTree(-4.3, 0.9, 0.62, false); marginTree(4.4, 1.1, 0.55, false);
+const marginTrees = [marginTree(-3.9, -3.8, 1.25, true), marginTree(4.0, -4.2, 1.45, true),
+  marginTree(-4.3, 0.9, 0.62, false), marginTree(4.4, 1.1, 0.55, false)];
 const swayers = [];
 for (let i = 0; i < 30; i++) {
   const x = -4.4 + i * 0.31 + Math.sin(i * 7.3) * 0.13, z = -2.6 + (i % 4) * 1.5, h = 0.75 + (i % 4) * 0.22;
@@ -100,7 +113,7 @@ for (let i = 0; i < 30; i++) {
 const ripples = [];
 for (const [x, z, s] of [[-2.4, 3.1, 0.5], [2.2, 3.4, 0.62], [0.4, 4.2, 0.44], [-3.6, 4.4, 0.7]]) {
   const pad = mesh(new THREE.CircleGeometry(s, 18), toon('#3f9a52'),
-    { parent: scene, pos: [x, groundY + 0.015, z], rot: [-Math.PI / 2, 0, x], shadow: false });
+    { parent: scene, pos: [x, groundY + 0.03, z], rot: [-Math.PI / 2, 0, x], shadow: false });
   pad.userData.noOutline = true;
   mesh(new THREE.SphereGeometry(0.11, 10, 8), toon('#ffb8d8'), { parent: scene, pos: [x + s * 0.3, groundY + 0.09, z], scale: [1, 0.7, 1], shadow: false });
 }
@@ -182,6 +195,53 @@ const crab = new THREE.Group(); scene.add(crab);
         { parent: crab, pos: [side * (0.28 + i * 0.05), -0.10, -0.08 + i * 0.11], rot: [0.5 - i * 0.4, 0, side * 0.9], shadow: false });
     }
   }
+}
+
+// --- fundos de plano (v3): massas claro/escuro que invertem entre planos ---
+// dossel de sombra p/ o close dos focinhos: painel escuro + copas por cima
+const canopy = new THREE.Group(); scene.add(canopy);
+{
+  const panel = mesh(new THREE.PlaneGeometry(20, 11), toon('#1e4636'),
+    { parent: canopy, pos: [0, 1.8, -4.6], shadow: false, receive: false });
+  panel.userData.noOutline = true;
+  for (const [x, y, r, col] of [[-3.4, 4.6, 2.2, '#17382a'], [3.4, 4.6, 2.2, '#17382a'],
+      [0, 5.4, 2.6, '#1c4030'], [-4.6, 2.2, 1.7, '#1c4030'], [4.6, 2.2, 1.7, '#1c4030'],
+      [-1.8, 5.0, 1.6, '#26503c'], [1.9, 5.1, 1.5, '#26503c']]) {
+    const blob = mesh(new THREE.SphereGeometry(r, 16, 10), toon(col),
+      { parent: canopy, pos: [x, y, -4.2], scale: [1.3, 0.62, 0.7], shadow: false });
+    blob.userData.noOutline = true;
+  }
+  canopy.visible = false;
+}
+// split de comparacao V/U: metade escura (crocodilo) x metade clara (jacare)
+const splitBg = new THREE.Group(); scene.add(splitBg);
+{
+  const left = mesh(new THREE.PlaneGeometry(9, 12), toon('#23483c'),
+    { parent: splitBg, pos: [-4.5, 1.9, -5.5], shadow: false, receive: false });
+  left.userData.noOutline = true;
+  const right = mesh(new THREE.PlaneGeometry(9, 12), toon('#f2e8c8'),
+    { parent: splitBg, pos: [4.5, 1.9, -5.5], shadow: false, receive: false });
+  right.userData.noOutline = true;
+  for (const [x, y, r, col] of [[-3.6, 5.2, 1.9, '#17382a'], [3.8, 5.3, 1.8, '#d8c898'],
+      [-4.4, 3.4, 1.3, '#1c4030'], [4.5, 3.2, 1.25, '#e2d4a8']]) {
+    const blob = mesh(new THREE.SphereGeometry(r, 16, 10), toon(col),
+      { parent: splitBg, pos: [x, y, -5.1], scale: [1.3, 0.6, 0.7], shadow: false });
+    blob.userData.noOutline = true;
+  }
+  splitBg.visible = false;
+}
+// disco dourado do recorde (halo atras do crocodilo, S8a)
+const goldenDisc = new THREE.Group(); scene.add(goldenDisc);
+{
+  const disc = mesh(new THREE.CircleGeometry(2.45, 36),
+    new THREE.MeshBasicMaterial({ color: '#ffe98a' }),
+    { parent: goldenDisc, pos: [0, 0, 0], shadow: false, receive: false });
+  disc.userData.noOutline = true;
+  const ring = mesh(new THREE.TorusGeometry(2.45, 0.09, 8, 40), toon('#ffb52a'),
+    { parent: goldenDisc, pos: [0, 0, 0.05], shadow: false });
+  ring.userData.noOutline = true;
+  goldenDisc.position.set(-1.6, 0.9, -6);
+  goldenDisc.visible = false;
 }
 
 // ------------------------------------------------ crocodiliano articulado
@@ -285,9 +345,9 @@ function makeCroc(o) {
   }
   return { g, body, head, jaw, legs, tail };
 }
-const croc = makeCroc({ skin: '#5f7a3a', pale: '#d8dfa8', dark: '#2e4020', snoutR: 0.20, snoutLen: 0.58, snoutZ: 0.82, pointed: true });
+const croc = makeCroc({ skin: '#5f7a3a', pale: '#d8dfa8', dark: '#2e4020', snoutR: 0.20, snoutLen: 0.58, snoutZ: 0.74, pointed: true });
 croc.g.name = 'crocodilo';
-const jac = makeCroc({ skin: '#46584a', pale: '#cfd4b8', dark: '#24302a', snoutR: 0.26, snoutLen: 0.44, snoutZ: 1.22, pointed: false });
+const jac = makeCroc({ skin: '#46584a', pale: '#cfd4b8', dark: '#24302a', snoutR: 0.26, snoutLen: 0.44, snoutZ: 1.30, pointed: false });
 jac.g.name = 'jacare';
 // jacaré espelhado (scale.x negativo em poseCroc) p/ encarar o crocodilo
 
@@ -362,37 +422,128 @@ post.finalMat.uniforms.uSat.value = 1.16;
 // cena do casco). Insere chave de espera 0,03s antes de cada troca.
 const holdKeys = (keys) => keys.flatMap((k, i) =>
   i === 0 ? [k] : [[k[0] - 0.03, ...keys[i - 1].slice(1)], k]);
+// [t, x, y, escala, angulo, z] por plano (v3); y = groundY + 0,85*escala
+// (patas no chao). Posicao/escala/lado mudam a cada corte seco.
 const CROC_KEYS = holdKeys([
-  [0, -1.28, -0.60, 1.12, 1.02], [4.20, -1.68, -0.77, 0.92, 0.98],
-  [9.61, -1.72, -0.79, 0.90, 0.98], [12.35, -1.08, -0.41, 1.34, 1.00],
-  [18.07, -1.22, -0.55, 1.18, 1.02], [21.31, -1.30, -0.60, 1.12, 0.94],
-  [25.50, -1.20, -0.53, 1.20, 1.02], [28.85, -1.28, -0.60, 1.12, 1.02],
-  [33.029, -1.28, -0.60, 1.12, 1.02],
+  [0, -1.28, -0.598, 1.12, 1.02, 0.25], [2.10, -1.22, -0.547, 1.18, 1.12, 0.40],
+  [4.20, -1.08, -0.887, 0.78, 0.90, -1.30], [6.90, -1.35, -0.768, 0.92, 1.00, -0.60],
+  [9.61, -2.35, -0.955, 0.70, 0.90, -1.00], [12.35, -0.85, -0.462, 1.28, 0.80, 0.30],
+  [15.15, -0.75, -0.547, 1.18, 0.85, 0.25], [18.07, -0.55, -0.403, 1.35, 0.90, 0.30],
+  [19.70, -1.05, -0.462, 1.28, 0.95, 0.30], [21.31, -1.35, -0.462, 1.28, 1.05, 0.35],
+  [23.40, -1.38, -0.683, 1.02, 0.90, 0.25], [25.50, -0.85, -0.428, 1.32, 0.95, 0.30],
+  [27.20, -1.25, -0.581, 1.14, 1.00, 0.25], [28.85, -1.28, -0.564, 1.16, 1.02, 0.25],
+  [31.00, -1.22, -0.445, 1.30, 1.00, 0.35], [33.029, -1.22, -0.445, 1.30, 1.00, 0.35],
 ]);
 const JAC_KEYS = holdKeys([
-  [0, 1.28, -0.60, 1.12, 1.02], [4.20, 1.08, -0.41, 1.34, 1.00],
-  [9.61, 1.04, -0.39, 1.36, 1.00], [12.35, 1.68, -0.77, 0.92, 0.98],
-  [18.07, 1.45, -0.68, 1.02, 1.00], [21.31, 1.30, -0.60, 1.12, 0.94],
-  [25.50, 1.42, -0.66, 1.05, 1.00], [28.85, 1.28, -0.60, 1.12, 1.02],
-  [33.029, 1.28, -0.60, 1.12, 1.02],
+  [0, 1.28, -0.598, 1.12, 1.02, 0.25], [2.10, 1.22, -0.547, 1.18, 1.12, 0.40],
+  [4.20, 0.85, -0.462, 1.28, 0.80, 0.30], [6.90, 0.95, -0.598, 1.12, 0.95, 0.25],
+  [9.61, 0.95, -0.343, 1.42, 0.85, 0.30], [12.35, 1.08, -0.887, 0.78, 0.90, -1.30],
+  [15.15, 1.25, -0.743, 0.95, 0.95, -0.40], [18.07, 1.55, -0.828, 0.85, 0.95, -0.80],
+  [19.70, 1.45, -0.768, 0.92, 0.98, -0.50], [21.31, 1.35, -0.462, 1.28, 1.05, 0.35],
+  [23.40, 1.38, -0.683, 1.02, 0.90, 0.25], [25.50, 1.05, -0.802, 0.88, 0.95, -0.60],
+  [27.20, 1.30, -0.683, 1.02, 0.98, -0.20], [28.85, 1.28, -0.564, 1.16, 1.02, 0.25],
+  [31.00, 1.22, -0.445, 1.30, 1.00, 0.35], [33.029, 1.22, -0.445, 1.30, 1.00, 0.35],
 ]);
 const at = (keys, t, i) => kf(keys.map(k => [k[0], k[i]]), t);
-// céu por microcena (cenário muda de verdade entre atos)
-const SKY = ['#a8e6d8', '#4f9a8c', '#3f8a7c', '#b8ecd0', '#f7d98a', '#c8d8f2', '#98e0c8', '#f2e2b8'];
-const GROUND = ['#c9b078', '#8a9a62', '#7a8a58', '#b8a878', '#e0b878', '#a8b098', '#c9b078', '#d8bc88'];
-const SKY_T = [0, 4.20, 9.61, 12.35, 18.07, 21.31, 25.50, 28.85];
-function skyAt(t) {
-  let i = 0; while (i < SKY_T.length - 1 && t >= SKY_T[i + 1]) i++;
-  const c = new THREE.Color(SKY[i]);
+// 14 planos (v3): camera push/pan dentro do plano, corte seco entre planos.
+// sky/ground/water mudam de LUMINANCIA (nao so tint); trees = indices das
+// arvores de margem visiveis; sun = [x,y,z,escala] ou null; bayou/mangrove =
+// deslocamento x do grupo ou null; bg = 'canopy'|'split'|'disc'|null;
+// crab = [x,z] ou null.
+const SHOTS = [
+  { t0: 0, t1: 2.10, cam0: [0, 0.55, 11.6], cam1: [0, 0.45, 10.7], tgt0: [0, 0.05, 0], tgt1: [0, 0, 0], fov: [46, 46],
+    sky: '#8fd8c8', ground: '#c9b078', water: null, trees: [0, 1, 2, 3], hills: true, clouds: true,
+    sun: [-2.6, 3.1, -10, 1], bayou: null, mangrove: null, bg: null, crab: null },
+  { t0: 2.10, t1: 4.20, cam0: [0, -0.10, 7.2], cam1: [0, -0.20, 6.3], tgt0: [0, -0.35, 0], tgt1: [0, -0.35, 0], fov: [48, 48],
+    sky: '#1e4636', ground: '#7a8a5c', water: null, trees: [], hills: false, clouds: false,
+    sun: null, bayou: null, mangrove: null, bg: 'canopy', crab: null },
+  { t0: 4.20, t1: 6.90, cam0: [0.26, 0, 8.4], cam1: [0.05, -0.10, 7.6], tgt0: [0.45, -0.40, 0], tgt1: [0.35, -0.40, 0], fov: [48, 48],
+    sky: '#2e5a48', ground: '#4c5e3a', water: '#1e4a3e', trees: [], hills: false, clouds: false,
+    sun: null, bayou: -4.2, mangrove: null, bg: null, crab: null },
+  { t0: 6.90, t1: 9.61, cam0: [-0.70, -0.80, 11.0], cam1: [-0.30, -0.65, 10.2], tgt0: [0.25, -0.10, 0], tgt1: [0.25, -0.10, 0], fov: [46, 46],
+    sky: '#b8e0cc', ground: '#a8a878', water: '#7ad8c8', trees: [1], hills: true, clouds: true,
+    sun: [3.2, 3.4, -10, 0.9], bayou: 2.6, mangrove: null, bg: null, crab: null },
+  { t0: 9.61, t1: 12.35, cam0: [0.70, 0.80, 8.2], cam1: [0.55, 0.60, 7.4], tgt0: [0.45, -0.30, 0], tgt1: [0.45, -0.30, 0], fov: [47, 47],
+    sky: '#5f9a80', ground: '#c2a878', water: null, trees: [1, 3], hills: false, clouds: false,
+    sun: [-3.4, 2.2, -10, 0.95], bayou: 1.2, mangrove: null, bg: null, crab: null },
+  { t0: 12.35, t1: 15.15, cam0: [-0.26, 0, 8.4], cam1: [-0.05, -0.10, 7.6], tgt0: [-0.45, -0.40, 0], tgt1: [-0.35, -0.40, 0], fov: [48, 48],
+    sky: '#c8e8bc', ground: '#d8bc88', water: '#8ae0d0', trees: [], hills: false, clouds: false,
+    sun: [3.6, 3.8, -10, 0.85], bayou: null, mangrove: -0.6, bg: null, crab: [0.95, 1.85] },
+  { t0: 15.15, t1: 18.07, cam0: [-1.10, 2.60, 10.6], cam1: [-0.70, 2.30, 9.8], tgt0: [-0.20, -0.75, 0], tgt1: [-0.20, -0.75, 0], fov: [46, 46],
+    sky: '#7ab89c', ground: '#8a9a68', water: '#6fc8b2', trees: [], hills: false, clouds: true,
+    sun: null, bayou: null, mangrove: 0.4, bg: null, crab: [-2.35, 1.85] },
+  { t0: 18.07, t1: 19.70, cam0: [-0.50, 0.30, 8.6], cam1: [-0.35, 0.20, 7.9], tgt0: [-0.35, -0.35, 0], tgt1: [-0.35, -0.35, 0], fov: [47, 47],
+    sky: '#2a4a42', ground: '#3c4a34', water: null, trees: [], hills: false, clouds: false,
+    sun: null, bayou: null, mangrove: null, bg: 'disc', crab: null },
+  { t0: 19.70, t1: 21.31, cam0: [-0.45, 0.55, 11.4], cam1: [-0.30, 0.45, 10.6], tgt0: [-0.25, -0.05, 0], tgt1: [-0.25, -0.05, 0], fov: [45, 45],
+    sky: '#ffe2a0', ground: '#6b5638', water: null, trees: [0], hills: true, clouds: false,
+    sun: [-2.2, 1.6, -9, 1.5], bayou: null, mangrove: null, bg: null, crab: [1.50, 1.85] },
+  { t0: 21.31, t1: 23.40, cam0: [0, 0.25, 8.0], cam1: [0, 0.15, 7.3], tgt0: [0, -0.30, 0], tgt1: [0, -0.30, 0], fov: [47, 47],
+    sky: '#8aa88e', ground: '#8a9a72', water: null, trees: [], hills: false, clouds: false,
+    sun: null, bayou: null, mangrove: null, bg: 'split', crab: null },
+  { t0: 23.40, t1: 25.50, cam0: [0, 1.60, 12.4], cam1: [0, 1.40, 11.6], tgt0: [0, -0.10, 0], tgt1: [0, -0.10, 0], fov: [44, 44],
+    sky: '#aebfe0', ground: '#4a6b4a', water: null, trees: [0, 1, 2, 3], hills: true, clouds: true,
+    sun: null, bayou: null, mangrove: null, bg: null, crab: null },
+  { t0: 25.50, t1: 27.20, cam0: [-0.65, 0.75, 9.0], cam1: [-0.50, 0.60, 8.2], tgt0: [-0.35, -0.25, 0], tgt1: [-0.35, -0.25, 0], fov: [46, 46],
+    sky: '#f2d894', ground: '#54452e', water: null, trees: [1, 3], hills: false, clouds: false,
+    sun: [-3.0, 3.6, -10, 1.1], bayou: null, mangrove: null, bg: null, crab: [-1.55, 0.90] },
+  { t0: 27.20, t1: 28.85, cam0: [0.55, 0.95, 11.0], cam1: [0.40, 0.85, 10.3], tgt0: [0.10, -0.15, 0], tgt1: [0.10, -0.15, 0], fov: [46, 46],
+    sky: '#92c8b2', ground: '#7d8a5e', water: null, trees: [0, 2], hills: true, clouds: true,
+    sun: [3.4, 3.2, -10, 0.9], bayou: null, mangrove: null, bg: null, crab: [1.80, 1.85] },
+  { t0: 28.85, t1: 31.00, cam0: [0, 0.80, 11.2], cam1: [0, 0.70, 10.5], tgt0: [0, -0.05, 0], tgt1: [0, -0.05, 0], fov: [45, 45],
+    sky: '#2c3a5c', ground: '#e0c898', water: null, trees: [0, 1, 2, 3], hills: true, clouds: false,
+    sun: [3.8, 2.6, -10, 0.75], bayou: null, mangrove: null, bg: null, crab: [-1.85, 1.85] },
+  { t0: 31.00, t1: 33.029, cam0: [0, 0.15, 8.4], cam1: [0, 0.05, 7.6], tgt0: [0, -0.35, 0], tgt1: [0, -0.35, 0], fov: [47, 47],
+    sky: '#5f9a7c', ground: '#9aa878', water: '#82d8c2', trees: [], hills: false, clouds: false,
+    sun: null, bayou: null, mangrove: null, bg: null, crab: [-1.05, 0.90] },
+];
+function shotAt(t) {
+  let i = 0; while (i < SHOTS.length - 1 && t >= SHOTS[i + 1].t0) i++;
+  return { shot: SHOTS[i], idx: i };
+}
+const setMatColor = (m, hex) => {
+  const c = new THREE.Color(hex);
+  if (m.color) m.color.copy(c);
+  if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.copy(c);
+};
+let dressedIdx = -1;
+function applyShot(t) {
+  const { shot, idx } = shotAt(t);
+  if (idx === dressedIdx) return shot;
+  dressedIdx = idx;
+  const c = new THREE.Color(shot.sky);
   scene.background.copy(c); scene.fog.color.copy(c);
-  for (const m of skyMats) { if (m.color) m.color.copy(c); if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.copy(c); }
-  const gc = new THREE.Color(GROUND[i]);
-  for (const m of groundMats) { if (m.color) m.color.copy(gc); if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.copy(gc); }
+  for (const m of skyMats) setMatColor(m, shot.sky);
+  for (const m of groundMats) setMatColor(m, shot.ground);
+  if (shot.water) {
+    setRefs.water.visible = true;
+    setRefs.water.position.y = groundY + 0.014; // margem: agua na frente
+    setMatColor(setRefs.waterMat, shot.water);
+  } else setRefs.water.visible = false;
+  marginTrees.forEach((g, i) => { g.visible = shot.trees.includes(i); });
+  for (const h of setRefs.hills) h.visible = shot.hills;
+  for (const cl of clouds) cl.visible = shot.clouds;
+  if (shot.sun) {
+    setRefs.sunBall.visible = true; setRefs.halo.visible = true;
+    setRefs.sunBall.position.set(shot.sun[0], shot.sun[1], shot.sun[2]);
+    setRefs.sunBall.scale.setScalar(shot.sun[3]);
+    setRefs.halo.position.set(shot.sun[0], shot.sun[1], shot.sun[2] - 0.4);
+    setRefs.halo.scale.setScalar(shot.sun[3]);
+  } else { setRefs.sunBall.visible = false; setRefs.halo.visible = false; }
+  bayou.visible = shot.bayou !== null;
+  if (shot.bayou !== null) bayou.position.x = shot.bayou;
+  mangrove.visible = shot.mangrove !== null;
+  if (shot.mangrove !== null) mangrove.position.x = shot.mangrove;
+  canopy.visible = shot.bg === 'canopy';
+  splitBg.visible = shot.bg === 'split';
+  goldenDisc.visible = shot.bg === 'disc';
+  return shot;
 }
 function poseCroc(q, keys, t, opt) {
   const x = at(keys, t, 1), y = at(keys, t, 2), s = at(keys, t, 3), ry = at(keys, t, 4);
   const bounce = Math.abs(Math.sin(t * opt.bounceHz + opt.phase)) * opt.bounceAmp;
-  q.g.position.set(x + (opt.lunge || 0), y + bounce, opt.z || 0);
+  const z = at(keys, t, 5);
+  q.g.position.set(x + (opt.lunge || 0), y + bounce, z);
   // crocodilo (sem espelho): rotation.y = -ângulo → focinho p/ direita e p/
   // câmera. jacaré (espelhado scale.x<0): rotation.y = +ângulo → focinho p/
   // esquerda e p/ câmera, lado das manchas visível.
@@ -415,24 +566,17 @@ function poseCroc(q, keys, t, opt) {
   q.head.rotation.z = (opt.headTilt || 0) + Math.sin(t * 2.2 + opt.phase) * 0.04;
   // mandíbula: abre e fecha na mordida (dobradiça), abertura LIMITADA
   q.jaw.rotation.z = -clamp(opt.jawOpen || 0, 0, 0.42);
-  return { x, s, angle: ry };
+  return { x, s, angle: ry, z };
 }
-const CAM_KEYS = holdKeys([ // corte seco por fala; câmera recuada p/ os dois inteiros
-  [0, [0, 0.55, 11.6], [0, 0.05, 0], 46],
-  [4.20, [0.55, 0.05, 10.7], [0.25, -0.10, 0], 48],
-  [9.61, [0.45, 0.95, 11.2], [0.15, 0.30, 0], 45],
-  [12.35, [-0.55, 0.05, 10.7], [-0.25, -0.10, 0], 48],
-  [18.07, [-0.20, 0.60, 11.5], [-0.05, 0.15, 0], 46],
-  [21.31, [0, 1.05, 11.4], [0, 0.40, 0], 44],
-  [25.50, [-0.15, 0.60, 11.5], [-0.05, 0.15, 0], 46],
-  [28.85, [0, 0.55, 11.6], [0, 0.05, 0], 46],
-  [33.029, [0, 0.55, 11.3], [0, 0.05, 0], 46],
-]);
 function shotCam(t) {
-  let i = 0; while (i < CAM_KEYS.length - 2 && t >= CAM_KEYS[i + 1][0]) i++;
-  const a = CAM_KEYS[i], b = CAM_KEYS[i + 1];
-  const u = clamp((t - a[0]) / Math.max(0.001, b[0] - a[0]), 0, 1);
-  return { pos: [a[1][0] + Math.sin(t * 0.9) * 0.08, a[1][1] + Math.sin(t * 1.3) * 0.05, a[1][2] - 0.4 * u], tgt: a[2], fov: a[3] };
+  const { shot } = shotAt(t);
+  const u0 = clamp((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0), 0, 1);
+  const u = u0 * u0 * (3 - 2 * u0); // push/pan suave dentro do plano
+  const lerp3 = (a, b) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * u);
+  const pos = lerp3(shot.cam0, shot.cam1);
+  pos[0] += Math.sin(t * 0.9) * 0.05; pos[1] += Math.sin(t * 1.3) * 0.035;
+  return { pos, tgt: lerp3(shot.tgt0, shot.tgt1),
+           fov: shot.fov[0] + (shot.fov[1] - shot.fov[0]) * u };
 }
 
 // ------------------------------------------------ overlay: placar/medidor/checklist
@@ -527,8 +671,9 @@ function drawOverlay(t) {
   if (t >= T.l3[0] && t < T.l4[0]) pillText('ESMAGA ATÉ CASCO!', W / 2, 1280, 58, '#ffffff', 'rgba(18,72,52,0.94)');
   if (t >= T.l5[0] && t < T.l6[0]) pillText('RECORDE ANIMAL VIVO!', W / 2, 1280, 58, '#123a26', '#ffe45c', 1 + pulse(t, 20.4, 0.6) * 0.12);
   if (t >= T.l6[0] && t < T.l7[0]) {
-    bigText('V', 268, 810, 140, '#ffe45c');
-    bigText('U', 812, 810, 140, '#d8f2e2');
+    const vuClose = t < 23.40; // letras coladas nas cabecas de cada plano
+    bigText('V', vuClose ? 400 : 390, vuClose ? 625 : 800, 140, '#ffe45c');
+    bigText('U', vuClose ? 680 : 690, vuClose ? 625 : 800, 140, '#d8f2e2');
     pillText('FINO = CROCODILO · LARGO = JACARÉ', W / 2, 1280, 50, '#ffffff', 'rgba(18,72,52,0.94)');
   }
   if (t >= T.l7[0]) checklist(t);
@@ -543,7 +688,7 @@ function drawOverlay(t) {
 
 const _headW = new THREE.Vector3();
 function draw(t) {
-  skyAt(t);
+  const shot = applyShot(t);
   // mordidas sincronizadas às falas (abertura contida, ver poseCroc)
   const jacChomp = (t > 5.4 && t < 12.0) ? (0.5 + 0.5 * Math.sin(t * 8.5)) * 0.40
     : 0.10 + pulse(t, 1.6, 0.7) * 0.26 + pulse(t, 29.6, 0.8) * 0.20;
@@ -553,26 +698,28 @@ function draw(t) {
   const cp = poseCroc(croc, CROC_KEYS, t, {
     phase: 0, bounceHz: 2.8, bounceAmp: 0.028, trot: 0.55,
     jawOpen: crocChomp, headTilt: snoutUp * 0.30 + pulse(t, 18.6, 1.6) * 0.16,
-    lean: pulse(t, 0.5, 1.2) * 0.06, z: 0.25,
+    lean: pulse(t, 0.5, 1.2) * 0.06,
   });
   const jp = poseCroc(jac, JAC_KEYS, t, {
     phase: 2.1, bounceHz: 3.0, bounceAmp: 0.028, trot: 0.55,
     jawOpen: jacChomp, headTilt: snoutUp * 0.30 + pulse(t, 10.0, 1.4) * 0.12,
-    lean: pulse(t, 1.5, 1.2) * 0.06, z: 0.25,
+    lean: pulse(t, 1.5, 1.2) * 0.06,
   });
-  crocShadow.position.set(cp.x, groundY + 0.02, 0.35);
+  crocShadow.position.set(cp.x, groundY + 0.02, cp.z + 0.10);
   crocShadow.scale.set(1.55 * cp.s, 0.55 * cp.s, 1);
-  jacShadow.position.set(jp.x, groundY + 0.02, 0.35);
+  jacShadow.position.set(jp.x, groundY + 0.02, jp.z + 0.10);
   jacShadow.scale.set(1.55 * jp.s, 0.55 * jp.s, 1);
-  // props por microcena
-  bayou.visible = t >= T.l2[0] && t < T.l4[0];
-  mangrove.visible = t >= T.l4[0] && t < T.l6[0];
-  crab.visible = (t >= T.l4[0] && t < T.l6[0]) || t >= T.l7[0];
-  crab.position.set(-2.20 + Math.sin(t * 1.7) * 0.30, groundY + 0.16 + Math.abs(Math.sin(t * 7)) * 0.03, 1.85);
+  // props por plano (bayou/mangrove/fundos em applyShot); caranguejo
+  // posicionado dentro do quadro de cada plano (QA: encostava na borda)
+  crab.visible = shot.crab !== null;
+  if (shot.crab) crab.position.set(shot.crab[0] + Math.sin(t * 1.7) * 0.15,
+    groundY + 0.16 + Math.abs(Math.sin(t * 7)) * 0.03, shot.crab[1]);
   crab.rotation.y = Math.cos(t * 1.7) * 0.5;
   // sensor só no frame 1 (prova entre os dois), agulha tremendo no número
   sensor.visible = t < T.l2[0];
-  sensor.position.set(0, groundY + 1.02, 1.05);
+  const sensorClose = t >= 2.10; // close dos focinhos: sensor maior/perto
+  sensor.position.set(0, groundY + 1.02, sensorClose ? 1.35 : 1.05);
+  sensor.scale.setScalar(sensorClose ? 1.30 : 1);
   needle.rotation.z = -0.9 + pulse(t, 0.6, 1.4) * 1.5 + Math.sin(t * 9) * 0.05;
   // casco: descansando no tronco; na rodada do jacaré ele morde a borda e o
   // casco racha em duas metades que caem na margem (sem gore)
