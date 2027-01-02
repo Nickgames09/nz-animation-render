@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1];REL=Path('engines/reel/crt-matrix-gatew
 MOTOR='reel-skills-crt-matrix';STAGE='crt-matrix-stage';READY='crt_matrix_ready';FRAMES=540;FPS=60
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079';PROOF='9b72293a18bc8b9dd767072614cf132cae6c72ed';RUN=53020789465;STYLE='styles/game-and-retro/crt-matrix/'
 HISTORICAL_SCENE_SHA='ab64675a6e5ad57c99b25607b9d1b2e247df937bc902ab6675a6860639501723'
-HASHES={'compositor-native.js':'624a23fa95dcd249e61b271aeb4adc367df6c723b009c2699c85e5fc6e619505','after-native.js':'22c563c75a17afaf23d7484efe38fffc10baa0d523f365e22359c887c09a3285','bezel-native.js':'a775f9a9d4460cc80cd667995a143ee72a13298af4a6f49278f524600cb5ccac','plan-engine.cjs':'d200682fc7dcc81cc03b231f68335a4faf05cda9feb8e2db894b557d5794ad16','mask-engine.js':'abb661dbb970283e27aa6720f7b80931b829cdf0b5ec98e161380bfc0435241e','check.cjs':'cfe0878b895a7ec043643c9526b8ff60caeadfe3cf2d7acf0ce42714f8b47fde'}
+HASHES={'compositor-native.js':'624a23fa95dcd249e61b271aeb4adc367df6c723b009c2699c85e5fc6e619505','after-native.js':'22c563c75a17afaf23d7484efe38fffc10baa0d523f365e22359c887c09a3285','bezel-native.js':'a775f9a9d4460cc80cd667995a143ee72a13298af4a6f49278f524600cb5ccac','plan-engine.cjs':'802801d1197ef69b927e9a8eda26609a648c95ad0f719acf43d33c6c1969e076','mask-engine.js':'abb661dbb970283e27aa6720f7b80931b829cdf0b5ec98e161380bfc0435241e','check.cjs':'cfe0878b895a7ec043643c9526b8ff60caeadfe3cf2d7acf0ce42714f8b47fde'}
 PRESETS={'barras-moveis':dict(mode='bars',x0=235,dx=245,y0=620,amp=108,freq=.74,r=100,rate=1.28),'aneis-moveis':dict(mode='rings',x0=254,dx=205,y0=600,amp=126,freq=.59,r=112,rate=1.65)}
 SLUG=re.compile(r'[a-z][a-z0-9_-]{0,45}\Z');HEX=re.compile(r'[0-9a-f]{64}\Z')
 def require(ok,msg='Contrato CRT rejeitado'):
