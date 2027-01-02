@@ -29,7 +29,7 @@ for(const p of plan.planos){
   const hb=A.headBox(t),tag=v4.nickAnchorLayout({...hb,x0:hb.x0-3,x1:hb.x1+3,y0:hb.y0-3,y1:hb.y1+3},q,W,H),r=[tag.x,tag.y,tag.x+tag.w,tag.y+tag.h];
   assert(r[0]>=W*.06&&r[2]<=W*.94+1e-6&&r[1]>=H*.06&&r[3]<=H*.7&&[h,...hands].every(x=>!over(r,x)),p.id+' tag '+n);
   const tagClear=Math.min(...[h,...hands].map(x=>sep(r,x)));minTag=Math.min(minTag,tagClear);minTagMargin=Math.min(minTagMargin,tagClear);
-  const y=H*(p.legenda_ancora==='superior'?.105:.770),rCap=[W*.47-W*.775/2-5,y-52,W*.47+W*.775/2+5,y+52];
+  const y=H*(p.legenda_ancora==='superior'?.105:.770)+(p.legenda_ancora==='superior'?2:0),rCap=[W*.47-W*.775/2-5,y-52,W*.47+W*.775/2+5,y+52];
   const gap=Math.min(sep(rCap,body),sep(rCap,r));assert(gap>=30,p.id+' caption gap '+gap+' '+n);minCap=Math.min(minCap,gap);minCaptionGap=Math.min(minCaptionGap,gap);
   if(follow){const err=Math.abs(q.x-base.x-(F.mx-15)*.5);maxTrackError=Math.max(maxTrackError,err);assert(err<1e-8);if(lastRoot!==null)assert(Math.abs(q.x-lastCam.x-(F.mx-lastRoot)*.5)<1e-8);lastRoot=F.mx;lastCam=q}
   if(!walking){const feet=native.probeLegs(A,t);for(let k=0;k<2;k++){staticGround=Math.max(staticGround,Math.abs(feet[k].sole[1]));if(lastFeet)staticStep=Math.max(staticStep,Math.abs(feet[k].sole[0]-lastFeet[k].sole[0]))}lastFeet=feet}if(walking){const feet=native.probeLegs(A,t).map((j,k)=>({...j,planted:F.rearStride.feet[k?1:-1].planted}));assert(feet.some(f=>f.planted));for(let k=0;k<2;k++)if(feet[k].planted){plants++;maxGroundError=Math.max(maxGroundError,Math.abs(feet[k].sole[1]));if(lastFeet?.[k].planted)maxPlantDrift=Math.max(maxPlantDrift,Math.abs(feet[k].sole[0]-lastFeet[k].sole[0]))}lastFeet=feet}

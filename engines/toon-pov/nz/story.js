@@ -39,7 +39,8 @@ function captionAnchorY(p,allowed){
     ok(ALLOW_CAMERA_FOLLOW===true&&ALLOW_CAMERA_MOTION===true&&p.camera.seguir===true&&p.camera.plano==='fs'&&p.camera.forca===0&&p.frames===75&&a.orientacao==='costas-3-4-direita'&&Number.isFinite(a.x)&&(a.escala??1)===1&&ev.length===1&&step.length===4&&step[0]===.1&&step[1]==='andar'&&step[2]===a.x+30&&step[3]===2,'seguimento traseiro não registrado');
   }
   ok(Object.keys(p.camera).every(k=>['plano','move','forca','fill','seguir'].includes(k))&&['ws','ms','fs'].includes(p.camera.plano)&&p.camera.move==='in'&&(p.camera.forca===0||(ALLOW_CAMERA_MOTION===true&&p.camera.plano==='ws'&&p.camera.forca===.08)),'câmera não registrada para legenda');
-  return H*(p.legenda_ancora==='superior'?.105:.770);
+  // Real native ToonHead metric diagnostic: +2px only in reserved long technical proof, retains all safe-area/clearance checks.
+  return H*(p.legenda_ancora==='superior'?.105:.770)+(ALLOW_LONG_CALIBRATION===true&&plan.perfil==='calibracao-tecnica-nick-60-v1'&&p.legenda_ancora==='superior'?2:0);
 }
 function captionInkRect(c,words,y){
   c.font='74px ToonHead';c.textBaseline='middle';c.textAlign='left';c.direction='ltr';
