@@ -1,0 +1,32 @@
+{
+  "schema": "nz-cena-pilot-offline/1",
+  "proof_commit": "c4ab98cf145582c5371f239fe0779b82f416d29f",
+  "models": [
+    "bob-verde",
+    "moletom-azul"
+  ],
+  "stage": "galeria-bairro",
+  "gestures": [
+    "apontar",
+    "reacao"
+  ],
+  "props": [
+    {
+      "modelo": "mesa-globo",
+      "lugar": "fundo-centro",
+      "contact": "static-no-grasp"
+    }
+  ],
+  "slots": [
+    "direita",
+    "esquerda"
+  ],
+  "seconds": 4,
+  "fps": 60,
+  "frames": 240,
+  "actual_verified_example_sha256": "5988550fcbabb67ee8506d2e73babde0094f5006393663c7333cb94b000de5b9",
+  "actual_verified_run": 53253806647,
+  "other_combinations": "AUTHORING_CANDIDATE_NO_RENDER",
+  "office_route_active": false,
+  "publication": false
+}
