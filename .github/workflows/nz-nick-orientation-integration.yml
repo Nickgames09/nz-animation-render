@@ -1,8 +1,8 @@
-name: NZ Nick original Toon-POV isolated 60s technical calibration
+name: NZ Nick original Toon-POV native caption diagnostic only
 on:
   push:
-    branches: [test/dot-nick-long-calibration-v2-20270102]
-    paths: ['pipeline/qa/nick-orientation-integration/RUN-LONG-CALIBRATION-V2.txt']
+    branches: [test/dot-nick-caption-diagnostic-20270102]
+    paths: ['pipeline/qa/nick-orientation-integration/RUN-CAPTION-DIAGNOSTIC.txt']
 permissions:
   contents: read
 jobs:
@@ -28,11 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
-          test "$GITHUB_REF" = refs/heads/test/dot-nick-long-calibration-v2-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-nick-caption-diagnostic-20270102
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
-          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$QA/RUN-LONG-CALIBRATION-V2.txt")"
-          test "$(cat "$QA/RUN-LONG-CALIBRATION-V2.txt")" = 'isolated neutral 60 second calibration v2 only'
-          test "$(git rev-parse HEAD~2)" = 950467e586d1b2932e3f4369b76a1dcdbe67e735
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$QA/RUN-CAPTION-DIAGNOSTIC.txt")"
+          test "$(cat "$QA/RUN-CAPTION-DIAGNOSTIC.txt")" = 'isolated caption diagnostic only no export'
+          test "$(git rev-parse HEAD~2)" = 1b80d0ee420739e8540c5f3921512d4f18ce3f9e
           test "$(git hash-object "$NZ/geo-alavanca-prova.json")" = af40c5fcfc43d09a5b7905e9a4ef580c0ba59962
           test "$(git hash-object "$NZ/elenco.json")" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
           test "$(git hash-object "$NZ/direction.mjs")" = d8fffdafcbe648b38f8700cdb856d7ff6fffd172
@@ -43,7 +43,7 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo '5f2596551c68f10b10ad02c5dfc655641aa8cee7d5877e22124d338bc4657bc4  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo '7c38a3d322fecfcddc189a1549f5b46f04417c8f882eb102d3364eef8d8dd854  engines/toon-pov/nz/story.js' | sha256sum -c -
           echo '24e2dcf8ac858e90098a04e40a3366e821f5195903c8a06c241d8a529d5d3a6d  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
@@ -68,38 +68,13 @@ jobs:
           echo '60701eddc24543b61919df15c54cd65a8250c244334fd36f5dc5ffe47cefb53f  pipeline/qa/nick-orientation-integration/long-calibration-qa.py' | sha256sum -c -
           echo '57903752904650992cebd49e6876881b104a4a46350e17352df19d1f4502dcc9  pipeline/qa/nick-orientation-integration/test-long-calibration-compile.py' | sha256sum -c -
           python3 "$QA/test-long-calibration-compile.py"
-      - name: Compile real legacy and reserved orientation pieces
+      - name: Compile exact V2 neutral calibration for diagnosis only
         run: |
           set -euo pipefail
-          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then git fetch --no-tags --depth=1 origin "$BASE"; fi
-          git cat-file -e "$BASE^{commit}"
-          mkdir legacy-root
-          git archive "$BASE" "$NZ/preparar.py" "$NZ/story.js" "$NZ/arte.js" "$NZ/elenco.json" "$NZ/direction.mjs" "$NZ/rpg-ui.mjs" "$NZ/lever.mjs" "$NZ/geo-alavanca-prova.json" engines/shared/nz-motion.mjs pipeline/scripts/nz_originalidade.py docs/NZ-REFERENCIAS.json | tar -x -C legacy-root
-          python3 "legacy-root/$NZ/preparar.py" "legacy-root/$NZ/geo-alavanca-prova.json" legacy-baseline
-          python3 "$NZ/preparar.py" "$NZ/geo-alavanca-prova.json" legacy-candidate
-          python3 "$NZ/preparar.py" "$QA/orientation-smoke.json" v4-proof-piece --orientation-smoke
-          python3 "$NZ/preparar.py" "$QA/caption-anchor-smoke.json" anchor-proof-piece --orientation-smoke --caption-anchor-smoke
-          python3 "$NZ/preparar.py" "$QA/camera-motion-smoke.json" motion-proof-piece --orientation-smoke --caption-anchor-smoke --camera-motion-smoke
-          python3 "$NZ/preparar.py" "$QA/camera-follow-smoke.json" proof-piece --orientation-smoke --caption-anchor-smoke --camera-motion-smoke --camera-follow-smoke
-          python3 "$NZ/preparar.py" "$QA/long-calibration-smoke.json" long-proof-piece --orientation-smoke --caption-anchor-smoke --camera-motion-smoke --camera-follow-smoke --long-calibration-smoke
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          a=Path('legacy-baseline');b=Path('legacy-candidate');c=Path('v4-proof-piece');d=Path('proof-piece')
-          for n in ['piece.json','roteiro.json','voice.json','elenco.json','arte.js','lever.mjs','direction.mjs','rpg-ui.mjs','nz-motion.mjs']:
-              assert (a/n).read_bytes()==(b/n).read_bytes(),n
-          assert (b/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = false;\n'
-          assert (c/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\n'
-          assert (Path('anchor-proof-piece')/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\n'
-          assert (Path('motion-proof-piece')/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\nexport const ALLOW_CAMERA_MOTION = true;\n'
-          assert (d/'orientation-policy.mjs').read_text()=='export const ALLOW_REAR = true;\nexport const ALLOW_CAPTION_ANCHOR = true;\nexport const ALLOW_CAMERA_MOTION = true;\nexport const ALLOW_CAMERA_FOLLOW = true;\n'
-          long=Path('long-proof-piece')
-          assert (long/'orientation-policy.mjs').read_text()==(d/'orientation-policy.mjs').read_text()+'export const ALLOW_LONG_CALIBRATION = true;\n'
-          l=json.loads((long/'roteiro.json').read_text());assert len(l['planos'])==18 and sum(s['frames'] for s in l['planos'])==1800
-          assert not (long/'voice.wav').exists()
-          v=json.loads((c/'voice.json').read_text());p=json.loads((c/'piece.json').read_text())
-          assert v['duration']==7.5 and v['estimated'] and p['fps']==30 and not p['music'] and not(c/'voice.wav').exists()
-          PY
+          python3 "$NZ/preparar.py" "$QA/long-calibration-smoke.json" proof-piece --orientation-smoke --caption-anchor-smoke --camera-motion-smoke --camera-follow-smoke --long-calibration-smoke
+          test "$(sha256sum proof-piece/roteiro.json | cut -d' ' -f1)" = 52837a449f82e430f201b6e330be2f469740d0dfcd367937c75374ff991ba859
+          test "$(sha256sum proof-piece/story.js | cut -d' ' -f1)" = 7c38a3d322fecfcddc189a1549f5b46f04417c8f882eb102d3364eef8d8dd854
+          test ! -e proof-piece/voice/voice.wav
       - name: Restore same original native kit and apply opt-in patches
         run: |
           set -euo pipefail
@@ -119,91 +94,40 @@ jobs:
           cd kit
           echo '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4  package-lock.json' | sha256sum -c -
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Actual prepared-story native frames and original provisioned Chromium
+      - name: Restore existing provisioned Chromium without rendering
         run: |
           set -euo pipefail
           mkdir -p proof-out
-          node "$QA/integration-smoke.mjs" "$PWD/v4-proof-piece" "$PWD/legacy-candidate" "$PWD/legacy-baseline" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/char-original.js" "$PWD/kit/engine/kit/core.js" | tee proof-out/integration.json
           echo '112e49c84167104e3911971b89d912a8f173051218b7ea2bd83846ebd28ffe3b  kit/engine/runtime.js' | sha256sum -c -
-          node "$QA/camera-preflight.mjs" "$PWD/v4-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-preflight.json
-          node "$QA/caption-mechanism.test.mjs" "$QA/camera-preflight.mjs" "$PWD/anchor-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/caption-mechanism.log
-          node "$QA/camera-motion-preflight.mjs" "$PWD/motion-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-motion-preflight.json
-          node "$QA/camera-follow-preflight.mjs" "$PWD/proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-follow-preflight.json
-          node "$QA/long-calibration-preflight.mjs" "$PWD/long-proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/long-calibration-preflight.json
           NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
           node "$ADAPTER/patch-kit.mjs" kit | tee proof-out/patch.json
           node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
           node --check kit/tools/render.mjs
           node kit/tools/nz-provisioned-chrome.mjs | tee proof-out/browser.json
-      - name: Original native check
+      - name: Measure real caption and actor bounds for all 18 scenes, fail closed
         run: |
           set -euo pipefail
-          node kit/bin/toon-pov.mjs check long-proof-piece 2>&1 | tee proof-out/check.log
-          grep -Eq '^text: PASS' proof-out/check.log
-          grep -Eq '^layout: PASS' proof-out/check.log
-          grep -Eq '^deterministic: true' proof-out/check.log
+          echo '60643926c87d8689d68a10c65e3d06cab8b0e382150b39411331b8daa8ffe0b7  pipeline/qa/nick-orientation-integration/caption-diagnostic-tail.mjs' | sha256sum -c -
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          src=Path('kit/tools/render.mjs').read_text()
+          anchor="if (cmd === 'still') {"
+          assert src.count(anchor)==1
+          tail=Path('pipeline/qa/nick-orientation-integration/caption-diagnostic-tail.mjs').read_text()
+          Path('kit/tools/nz-caption-diagnostic.mjs').write_text(src.split(anchor)[0]+tail)
+          PYTHON
+          node --check kit/tools/nz-caption-diagnostic.mjs
+          node kit/tools/nz-caption-diagnostic.mjs caption-diagnostic proof-piece 2>&1 | tee proof-out/check.log
           if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/check.log; then exit 1; fi
-          if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[page warning] toon-pov: no ' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
-      - name: One silent original-engine render, 1800 frames at native 30
-        run: |
-          set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          fi
-          python3 scripts/test_nz_geo_color.py
-          test ! -e long-proof-piece/voice/voice.wav
-          node kit/bin/toon-pov.mjs export long-proof-piece proof-out/source.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee proof-out/render.log
-          if grep -Fq '[page error]' proof-out/render.log || grep -Fq '[local http failure]' proof-out/render.log || grep -Fq '[page warning] toon-pov: no ' proof-out/render.log; then exit 1; fi
-      - name: BT709 color and original strict decoded frame QA
-        run: |
-          set -euo pipefail
-          if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/render.log; then exit 1; fi
-          python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
-          ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Calibracao-60s-30fps.mp4
-          ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Calibracao-60s-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,160)+eq(n\,320)+eq(n\,480)+eq(n\,640)+eq(n\,800)+eq(n\,960)+eq(n\,1120)+eq(n\,1280)+eq(n\,1440)+eq(n\,1575)+eq(n\,1725),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
-          python3 "$QA/long-calibration-qa.py" proof-out long-proof-piece/frames-9x16 "$NZ/preparar.py" --long-calibration-smoke
+          if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
+        if: always()
         with:
-          name: nick-long-calibration-v2
+          name: nick-caption-metrics-diagnostic
           path: |
-            proof-out/integration.json
-            proof-out/camera-preflight.json
-            proof-out/camera-motion-preflight.json
-            proof-out/camera-follow-preflight.json
-            proof-out/long-calibration-preflight.json
-            proof-out/caption-mechanism.log
-            proof-out/source-tests.log
-            proof-out/patch.json
-            proof-out/resource-patch.json
-            proof-out/browser.json
+            proof-out/caption-diagnostic.json
             proof-out/check.log
-            proof-out/render.log
-            proof-out/qa-receipt.json
-            proof-out/*-freeze.log
-            proof-out/contact.jpg
-            proof-out/NZ-Nick-Calibracao-60s-30fps.mp4
-          retention-days: 7
-          if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: failure()
-        with:
-          name: nick-long-calibration-diagnostic
-          path: |
-            proof-out/integration.json
-            proof-out/camera-preflight.json
-            proof-out/camera-motion-preflight.json
-            proof-out/camera-follow-preflight.json
-            proof-out/long-calibration-preflight.json
-            proof-out/caption-mechanism.log
-            proof-out/source-tests.log
-            proof-out/patch.json
-            proof-out/resource-patch.json
             proof-out/browser.json
-            proof-out/check.log
-            proof-out/render.log
-            proof-out/qa-receipt.json
-            proof-out/*-freeze.log
-          retention-days: 7
+            proof-out/source-tests.log
+          retention-days: 3
           if-no-files-found: warn
