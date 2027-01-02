@@ -1,0 +1,90 @@
+# CANDIDATE ONLY. Install explicitly on isolated test branch, never on live office or main.
+name: NZ Cena isolated Roblox sequence
+on:
+  push:
+    branches: ['test/dot-nz-cena-sequence-20270102']
+    paths: ['tools/nz-cena-sequence-candidate/requests/*.json']
+permissions:
+  contents: read
+concurrency:
+  group: nz-cena-office-pilot-test
+  cancel-in-progress: false
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NZ_CENA_TEST_ONLY: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test-only one new JSON and validate source/identity before setup
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          cd tools/nz-cena-sequence-candidate
+          test "$(git hash-object base_cena.py)" = bbfda88727120c8bc0eae0633b5b80b7107faa0d
+          test "$(git hash-object acting.mjs)" = 94c7e2dd5412a6317f68ca171a29f450db464ce1
+          PYTHONPATH=. python3 -m unittest discover -s tests -v
+          python3 intake.py --root "$GITHUB_WORKSPACE" --before "$BEFORE" --out "$RUNNER_TEMP/nz-cena-stage"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Camera continuity regressions
+        working-directory: tools/nz-cena-sequence-candidate
+        run: node --test tests/shot.test.mjs
+      - name: Existing audited runner kit
+        working-directory: engines/claude-roblox-gallery
+        run: |
+          set -euo pipefail
+          [[ "$(git hash-object package.json)" == baff2aaf783c9781f01fc330210eba260af616d9 ]]
+          [[ "$(git hash-object package-lock.json)" == 0f5504a0218bc70074cc3972368cebf1f3eb6447 ]]
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          command -v google-chrome
+          command -v ffmpeg
+          command -v ffprobe
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test timeline.test.mjs motion-proxy.test.mjs reaction-proxy.test.mjs
+          python3 -m unittest discover -s tests -v
+          cd "$GITHUB_WORKSPACE/tools/nz-cena-props-proof"
+          python3 -m unittest discover -s tests -v
+          node --test tests/gate.test.mjs tests/acting.test.mjs tests/motion-gate.test.mjs
+          curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o "$RUNNER_TEMP/nz-cena-template.html"
+          [[ "$(git hash-object "$RUNNER_TEMP/nz-cena-template.html")" == b2cc58b0ddff32bf39087e473e6dd9e41be960e4 ]]
+      - name: Run existing native proof gates with validated JSON
+        run: |
+          set -euo pipefail
+          C="$GITHUB_WORKSPACE/tools/nz-cena-sequence-candidate"
+          export NZ_VALIDATED_STAGE="$RUNNER_TEMP/nz-cena-stage"
+          cp "$C/run-validated.sh" "$NZ_VALIDATED_STAGE/runtime/run-proof.sh"
+          cp "$C/provenance-validated.py" "$NZ_VALIDATED_STAGE/runtime/provenance.py"
+          export NZ_ENGINE_DIR="$GITHUB_WORKSPACE/engines/claude-roblox-gallery"
+          export NZ_TEMPLATE="$RUNNER_TEMP/nz-cena-template.html"
+          export NZ_PROOF_WORK="$RUNNER_TEMP/nz-cena-work"
+          export NZ_PROOF_REVIEW="$RUNNER_TEMP/nz-cena-review"
+          export NZ_PROOF_FAILURE="$RUNNER_TEMP/nz-cena-failure"
+          export CHROME="$(command -v google-chrome)"
+          bash "$NZ_VALIDATED_STAGE/runtime/run-proof.sh"
+          python3 "$C/bundle.py" --stage "$NZ_VALIDATED_STAGE" --review "$NZ_PROOF_REVIEW" --out "$RUNNER_TEMP/nz-cena-bundle" --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-cena-sequence-test-review
+          path: ${{ runner.temp }}/nz-cena-bundle/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-cena-sequence-test-failure
+          path: ${{ runner.temp }}/nz-cena-failure/
+          retention-days: 3
+          if-no-files-found: warn

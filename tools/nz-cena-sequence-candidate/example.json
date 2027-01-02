@@ -1,0 +1,42 @@
+{
+  "versao": 3,
+  "motor": "roblox-nativo",
+  "cenario": "cafe-bairro",
+  "duracao_s": 4,
+  "fps": 60,
+  "atores": [
+    {
+      "personagem": "cacheado-ciano",
+      "lugar": "esquerda",
+      "gesto": "apontar"
+    },
+    {
+      "personagem": "coques-rosa",
+      "lugar": "direita",
+      "gesto": "encolher-ombros"
+    }
+  ],
+  "props": [
+    {
+      "modelo": "mesa-livros",
+      "lugar": "fundo-centro"
+    }
+  ],
+  "planos": [
+    {
+      "camera": "obliquo-esq",
+      "inicio": 0,
+      "fim": 80
+    },
+    {
+      "camera": "geral-frente",
+      "inicio": 80,
+      "fim": 160
+    },
+    {
+      "camera": "obliquo-dir",
+      "inicio": 160,
+      "fim": 240
+    }
+  ]
+}
