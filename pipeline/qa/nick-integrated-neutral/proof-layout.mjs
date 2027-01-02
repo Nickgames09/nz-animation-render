@@ -43,3 +43,9 @@ export function assertOverlayBox(layout,actualCaption,actualTag,frame){
  if(clear(actualCaption,actualTag)<GAP)throw Error('overlay collides');
  return true;
 }
+
+// Native portrait layout requires the head-centre in [.30,.70]. Keep head at .65 and reserve the left lane.
+export function rearTrackingCamera(hb){
+ if(!hb||!finite(hb.cx))throw Error('native rear head centre unavailable');
+ const h=295;return {x:hb.cx-(.65-.5)*W*h/H,y:-87,h,rot:0};
+}

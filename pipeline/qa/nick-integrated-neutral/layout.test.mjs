@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {chooseTextLayout,assertOverlayBox} from './proof-layout.mjs';
+import {chooseTextLayout,assertOverlayBox,rearTrackingCamera} from './proof-layout.mjs';
 const frames=[{actor:[620,320,1010,1630],head:[710,320,930,600]},{actor:[570,280,1030,1600],head:[690,280,950,580]}];
 const cap=[-190,-60,190,60],tag=[-150,-35,150,35];
 let c=chooseTextLayout(frames,cap,tag);
@@ -14,3 +14,17 @@ assert.throws(()=>assertOverlayBox(c,[500,550,600,650],c.tag.box,frames[0]),/saf
 assert.throws(()=>assertOverlayBox(c,c.tag.box,c.tag.box,frames[0]),/measured ink|collides/);
 assert.throws(()=>chooseTextLayout([{actor:frames[0].actor,head:frames[0].head,prop:[0,231,540,1536]}],cap,tag),/no clear/);
 console.log('9 deterministic source-only proof layout checks passed');
+// Replay the five observed V1 failed centre values at the same 295cm framing.
+for(const oldCentre of [.78,.71,.70,.78,.79]){
+ const oldCam=-40,h=295,W=1080,H=1920,hb={cx:oldCam+(oldCentre-.5)*W*h/H};
+ const cam=rearTrackingCamera(hb),centre=.5+(hb.cx-cam.x)*H/(W*cam.h);
+ assert(Math.abs(centre-.65)<1e-12&&centre>=.30&&centre<=.70);
+ assert.equal(cam.h,h);assert.equal(cam.y,-87);assert.equal(cam.rot,0);
+}
+// Both 30cm paths: test all 75 frames at a representative native head-box centre trajectory.
+for(const sign of [-1,1])for(let n=0;n<75;n++){
+ const hb={cx:sign*(-15+30*n/74)},cam=rearTrackingCamera(hb);
+ assert(Math.abs(.5+(hb.cx-cam.x)*1920/(1080*cam.h)-.65)<1e-12);
+}
+assert.throws(()=>rearTrackingCamera({cx:NaN}),/centre unavailable/);
+console.log('rear tracked-head replay and 150 trajectory states passed (source-only; actual native bounds pending)');

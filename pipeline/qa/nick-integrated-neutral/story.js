@@ -2,7 +2,7 @@
 import {leverPose,baselineHandle} from './lever-calibration.mjs';
 import {drawNeutralGripHandle} from './grip-contact-shadow.mjs';
 import {orientationOptions} from './orientation.mjs';
-import {chooseTextLayout,assertOverlayBox} from './proof-layout.mjs';
+import {chooseTextLayout,assertOverlayBox,rearTrackingCamera} from './proof-layout.mjs';
 const {scenes,W,H,core}=TOON;
 if(W!==1080||H!==1920)throw Error('integrated proof closed dimensions');
 const cast=await (await fetch('/piece/elenco.json')).json();
@@ -60,7 +60,7 @@ for(const row of rows){row.start=offset;offset+=row.n;scenes[row.key]=S=>{
   S.cam.keys([[0,{x:-40,y:-83,h:245,rot:0}],[1.5,{x:-37,y:-101,h:230,rot:0}],[3,{x:-35,y:-110,h:220,rot:0}]]);
  }else if(rear){
   A.move({to:[row.x+row.dx,0],t0:.1,t1:2.1,gait:'walk'});
-  S.cam.fn(t=>({x:-40+(A.frame(t).mx-row.dx/2)*.5,y:-87,h:295,rot:0}));
+  S.cam.fn(t=>rearTrackingCamera(A.headBox(t)));
  }else{
   A.pose('hips',.1,.75);A.pose('down',.95,.8);A.head({tilt:-5},0,.8);A.head({tilt:4},1,.8);
   S.cam.keys([[0,{x:-6,y:-90,h:350,rot:0}],[2,{x:-6,y:-90,h:322,rot:0}]])
@@ -70,7 +70,9 @@ for(const row of rows){row.start=offset;offset+=row.n;scenes[row.key]=S=>{
  const geom=t=>{
   const cam=S.cam.get(t),b=S.bounds(A,t);
   if(!Array.isArray(b)||b.length!==4)throw Error('native subject bounds unavailable');
-  return {actor:screen(cam,b,10),head:screen(cam,boxOf(A.headBox(t)),10)}
+  const head=screen(cam,boxOf(A.headBox(t)),10),centre=(head[0]+head[2])/(2*W);
+  if(rear&&(centre<.30||centre>.70))throw Error('native rear head off-centre');
+  return {actor:screen(cam,b,10),head}
  };
  e.geom=geom;
  if(!Array.from(document.fonts).some(f=>f.family==='ToonHead'&&f.status==='loaded'))throw Error('font ToonHead absent');
