@@ -1,0 +1,1 @@
+isolated registry check only; no dispatch or rendering
