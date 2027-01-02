@@ -12,6 +12,7 @@ const rows=[
  {key:'rear_right',n:75,o:'costas-3-4-direita',x:-15,dx:30,mode:'FS',words:['PASSO','DIREITO']},
  {key:'grip_action',n:90,x:-14,mode:'MS',words:['PEGA','FIRME']}
 ];
+window.NZLayoutDiagnostic=Object.create(null);
 const entries=new Map(),target=t=>({x:-5-8*(1-Math.cos(Math.PI*t/3))/2,y:-104+4*(1-Math.cos(Math.PI*t/3))/2});
 let shadow=true,offset=0;
 const clip=(r)=>[Math.max(0,Math.floor(r[0])),Math.max(0,Math.floor(r[1])),Math.min(W,Math.ceil(r[2])),Math.min(H,Math.ceil(r[3]))];
@@ -77,7 +78,14 @@ for(const row of rows){row.start=offset;offset+=row.n;scenes[row.key]=S=>{
  e.geom=geom;
  if(!Array.from(document.fonts).some(f=>f.family==='ToonHead'&&f.status==='loaded'))throw Error('font ToonHead absent');
  const c=makeCanvas().getContext('2d');core.setLook(S.lookName,S.lookOver);
- try{S.cam.get(0);e.layout=chooseTextLayout(Array.from({length:row.n},(_,n)=>geom(n/30)),ink(c,row.words),tagInk)}finally{core.setLook('day')}
+ try{
+  S.cam.get(0);
+  const frames=Array.from({length:row.n},(_,n)=>geom(n/30)),captionInk=ink(c,row.words);
+  const at={x:W/2,y:H/2},dummy={row,layout:{caption:at,tag:at}},raster=which=>{const z=makeCanvas();paint(z.getContext('2d'),dummy,which);const r=bbox(readCanvas(z));if(!r)throw Error('empty diagnostic overlay');return r.map((v,i)=>v-(i%2?at.y:at.x))};
+  const diag={frames:frames.map((f,n)=>({...f,n,cam:S.cam.get(n/30),headCentre:(f.head[0]+f.head[2])/(2*W)})),captionInk,tagInk,rasterCaption:raster('caption'),rasterTag:raster('tag')};
+  window.NZLayoutDiagnostic[row.key]=diag;
+  e.layout=chooseTextLayout(frames,captionInk,tagInk,grid=>{diag.grid=grid});
+ }finally{core.setLook('day')}
  entries.set(row.key,e);S.layer(3,c=>paint(c,e),{screen:true,post:true})
 }}
 if(offset!==300)throw Error('integrated native timeline mismatch');

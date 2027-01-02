@@ -13,7 +13,7 @@ export function assertScreenFrame(actor,head){
  if(!rect(actor)||!rect(head)||!fitIn(head,[0,0,W,H]))throw Error('native head/clipping outside render');
  if(clear(actor,[0,0,W,H])>=0)throw Error('native actor absent');
 }
-export function chooseTextLayout(frames,captionInk,tagInk){
+export function chooseTextLayout(frames,captionInk,tagInk,diagnose){
  if(!Array.isArray(frames)||!frames.length||!rect(captionInk)||!rect(tagInk))throw Error('invalid native proof geometry');
  for(const f of frames)assertScreenFrame(f.actor,f.head);
  // Explicit single stable placement over ALL actual frames in a shot, or fail; no per-frame jitter.
@@ -26,8 +26,13 @@ export function chooseTextLayout(frames,captionInk,tagInk){
    return ys.flatMap(y=>xs.map(x=>({x:x-r[0],y:y-r[1],box:[x,y,x+width,y+height]}))).filter(v=>fitIn(v.box,LEFT));
  };
  const free=r=>frames.every(f=>clear(r,f.actor)>=GAP&&clear(r,f.head)>=GAP&&(f.prop===undefined||(rect(f.prop)&&clear(r,f.prop)>=GAP)));
- const cap=boxes(captionInk).filter(v=>free(v.box)),tag=boxes(tagInk).filter(v=>free(v.box));
+ const capAll=boxes(captionInk),tagAll=boxes(tagInk);
+ const cap=capAll.filter(v=>free(v.box)),tag=tagAll.filter(v=>free(v.box));
  const candidates=cap.flatMap(c=>tag.filter(t=>clear(c.box,t.box)>=GAP).map(t=>({caption:c,tag:t})));
+ if(typeof diagnose==='function'){
+  const stats=all=>all.map(v=>({box:v.box,rejected:frames.flatMap((f,n)=>clear(v.box,f.actor)<GAP||clear(v.box,f.head)<GAP||(f.prop!==undefined&&(!rect(f.prop)||clear(v.box,f.prop)<GAP))?[n]:[])}));
+  diagnose({lane:LEFT,gap:GAP,caption:{total:capAll.length,free:cap.length,grid:stats(capAll)},tag:{total:tagAll.length,free:tag.length,grid:stats(tagAll)},pairs:candidates.length});
+ }
  if(!candidates.length)throw Error('no clear left text placement for all native frames');
  // Caption lower, name/level higher. Geometry chooses a single deterministic pair; no claim of official right margin.
  candidates.sort((a,b)=>(b.caption.box[3]-a.caption.box[3])||(a.tag.box[1]-b.tag.box[1])||(a.caption.box[0]-b.caption.box[0])||(a.tag.box[0]-b.tag.box[0]));

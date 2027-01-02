@@ -1,8 +1,8 @@
-name: NZ Nick isolated integrated neutral proof, review only
+name: NZ Nick isolated native layout diagnostic only
 on:
   push:
-    branches: [test/dot-nick-integrated-neutral-v2-20270102]
-    paths: ['pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V2.txt']
+    branches: [test/dot-nick-integrated-neutral-v3-diagnostic-20270102]
+    paths: ['pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V3-DIAGNOSTIC.txt']
 permissions:
   contents: read
 jobs:
@@ -29,12 +29,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true && test "$RUNNER_ENVIRONMENT" = github-hosted && test "$RUNNER_OS" = Linux
-          test "$GITHUB_REF" = refs/heads/test/dot-nick-integrated-neutral-v2-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-nick-integrated-neutral-v3-diagnostic-20270102
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
-          test "$(git rev-parse HEAD~2)" = 349a6f07443287a00fa342beba32f569cad51bbd
-          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$INTEGRATED/RUN-INTEGRATED-V2.txt")"
+          test "$(git rev-parse HEAD~2)" = 59fc1292d8d75a283cf0564fd9dcbed89e67eea6
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$INTEGRATED/RUN-INTEGRATED-V3-DIAGNOSTIC.txt")"
           test ! -e .github/workflows/nz-geo-gateway.yml
           test ! -e .github/workflows/nz-geo-gateway-unified.yml
           test ! -e scripts/nz_bar_race_qa.py
@@ -49,14 +49,15 @@ jobs:
           test "$(git hash-object "$ADAPTER/provisioned-chrome.test.mjs")" = 9da5f9f1c3e3761a6276aa457ff9928cace44277
           test "$(git hash-object "$ADAPTER/resource-qa.test.mjs")" = 908c9c4859dcd0ca6b838192daec568020b1b32c
           sha256sum -c <<'PINS'
-          b8d4b2e0a5ebd5e2b0f45c7375b75449dad04de1e71ebfeb4346cbb127d72fb5  pipeline/qa/nick-integrated-neutral/story.js
-          5384b02f6872b2d3bd4bcefeed256ff8f402be387baeff9a57387e84f5c98281  pipeline/qa/nick-integrated-neutral/proof-layout.mjs
+          cef71c5037212a381cad082c0e3824d6cff75b6889bc2c921e5e92bf57ac91fa  pipeline/qa/nick-integrated-neutral/story.js
+          88d27c312bb83fa5e36498f5cdb70abe7ee38d6afa30159eb52433216c73e3dd  pipeline/qa/nick-integrated-neutral/proof-layout.mjs
           55d34e237e9b8b012befe4191b4932543d1693c18c1338a070ad00d2f9c45110  pipeline/qa/nick-integrated-neutral/layout.test.mjs
           e803604edb5502061fa766a23875201b80b0df30289606e4a761f274312553a7  pipeline/qa/nick-integrated-neutral/piece.json
           192c2c528163f649f5d8daeff8f1ddab7a3e99871129d0c905b1bf07b1d3cfe9  pipeline/qa/nick-integrated-neutral/voice.json
           16e7d09f9f64aaea9cf1dc6fd0c1055ef740ea3bbf035c1b0714b91ffa33e096  pipeline/qa/nick-integrated-neutral/browser-audit-block.mjs
           ff9edcf11664c7320bdb13fa2c3fb707d071e3e76af88f4cef81fdce97563117  pipeline/qa/nick-integrated-neutral/qa.py
-          bc45fa72222d37a3d2af359b6d21ebecf1ce7b297dcfceda1543d081e24d6e14  pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V2.txt
+          7671a686d648cd65855dae948853410011fa5bccc1242ec668344f9fc12a83d4  pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V3-DIAGNOSTIC.txt
+          cce9df63853f49d24530da1f311de24d20a9946ebc4142fea1072a841564ab8f  pipeline/qa/nick-integrated-neutral/browser-layout-diagnostic.mjs
           PINS
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
           mkdir proof-out nick-integrated-piece
@@ -86,7 +87,7 @@ jobs:
           cd kit
           echo '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4  package-lock.json' | sha256sum -c -
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Native check, actual frame witness and full encoded proof
+      - name: Native exact layout diagnostic, no media export
         run: |
           set -euo pipefail
           NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
@@ -94,55 +95,25 @@ jobs:
           node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
           node --check kit/tools/render.mjs
           node kit/tools/nz-provisioned-chrome.mjs | tee proof-out/browser.json
-          node kit/bin/toon-pov.mjs check nick-integrated-piece 2>&1 | tee proof-out/check.log
-          grep -Eq '^text: PASS' proof-out/check.log
-          grep -Eq '^layout: PASS' proof-out/check.log
-          grep -Eq '^deterministic: true' proof-out/check.log
-          if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/check.log; then exit 1; fi
-          if grep -Fq '[page error]' proof-out/check.log || grep -Fq '[page warning] toon-pov: no ' proof-out/check.log || grep -Fq '[local http failure]' proof-out/check.log; then exit 1; fi
-          python3 - <<'PY'
+          python3 - <<'PY2'
           from pathlib import Path
           native=Path('kit/tools/render.mjs').read_text()
           marker="if (cmd === 'still') {"
           assert native.count(marker)==1
-          block=Path('pipeline/qa/nick-integrated-neutral/browser-audit-block.mjs').read_text()
-          Path('kit/tools/nz-integrated-witness.mjs').write_text(native.split(marker,1)[0]+block)
-          PY
-          node --check kit/tools/nz-integrated-witness.mjs
-          node kit/tools/nz-integrated-witness.mjs integrated-neutral-witness nick-integrated-piece 2>&1 | tee proof-out/integrated-witness.log
-          if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/integrated-witness.log; then exit 1; fi
-          if grep -Fq '[page error]' proof-out/integrated-witness.log || grep -Fq '[page warning] toon-pov: no ' proof-out/integrated-witness.log || grep -Fq '[local http failure]' proof-out/integrated-witness.log; then exit 1; fi
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
-          fi
-          test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
-          test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          python3 scripts/test_nz_geo_color.py
-          node kit/bin/toon-pov.mjs export nick-integrated-piece proof-out/source.mp4 --workers 2 --no-audio --keep-frames 2>&1 | tee proof-out/render.log
-          if grep -Eq '\[page warning\] (measure:|font ToonHead)' proof-out/render.log; then exit 1; fi
-          if grep -Fq '[page error]' proof-out/render.log || grep -Fq '[page warning] toon-pov: no ' proof-out/render.log || grep -Fq '[local http failure]' proof-out/render.log; then exit 1; fi
-          python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
-          ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Integrado-10s-30fps.mp4
-          ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Integrado-10s-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,29)+eq(n\,59)+eq(n\,60)+eq(n\,97)+eq(n\,134)+eq(n\,135)+eq(n\,172)+eq(n\,209)+eq(n\,225)+eq(n\,255)+eq(n\,285),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
-          python3 "$INTEGRATED/qa.py" proof-out nick-integrated-piece/frames-9x16
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
-        with:
-          name: nz-nick-integrated-neutral-review-only
-          path: |
-            proof-out/NZ-Nick-Integrado-10s-30fps.mp4
-            proof-out/NZ-Nick-Integrado-10s-Recibo-QA.json
-            proof-out/contact.jpg
-            proof-out/*.png
-            proof-out/*.json
-            proof-out/*.log
-          retention-days: 3
-          if-no-files-found: error
+          block=Path('pipeline/qa/nick-integrated-neutral/browser-layout-diagnostic.mjs').read_text()
+          Path('kit/tools/nz-layout-diagnostic.mjs').write_text(native.split(marker,1)[0]+block)
+          PY2
+          node --check kit/tools/nz-layout-diagnostic.mjs
+          node kit/tools/nz-layout-diagnostic.mjs integrated-layout-diagnostic nick-integrated-piece 2>&1 | tee proof-out/layout-diagnostic.log
+          node kit/bin/toon-pov.mjs check nick-integrated-piece 2>&1 | tee proof-out/check.log
+          grep -Eq '^text: PASS' proof-out/check.log
+          grep -Eq '^layout: PASS' proof-out/check.log
+          grep -Eq '^deterministic: true' proof-out/check.log
+          exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: failure()
         with:
-          name: nz-nick-integrated-neutral-diagnostic
+          name: nz-nick-integrated-layout-diagnostic-v3
           path: |
             proof-out/*.json
             proof-out/*.log
