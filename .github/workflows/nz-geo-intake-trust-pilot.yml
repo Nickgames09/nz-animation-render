@@ -1,0 +1,56 @@
+name: NZ | isolated intake trust pilot (CHECK ONLY)
+on:
+  push:
+    branches: [test/nz-geo-intake-trust-pilot-20270102]
+    paths: [geo/gateway/inbox/*.json]
+permissions:
+  contents: read
+concurrency:
+  group: nz-geo-intake-trust-pilot-20270102
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.ref == 'refs/heads/test/nz-geo-intake-trust-pilot-20270102'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: nz-geo-intake-protected
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Owner-protected source attestation, then check-only intake
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          NZ_INTAKE_ENABLED: ${{ vars.NZ_INTAKE_ENABLED }}
+          NZ_INTAKE_RULES_VERIFIED: ${{ vars.NZ_INTAKE_RULES_VERIFIED }}
+          NZ_APPROVED_ACTOR_ID: ${{ vars.NZ_APPROVED_ACTOR_ID }}
+          NZ_APPROVED_PARENT_SHA: ${{ vars.NZ_APPROVED_PARENT_SHA }}
+          NZ_TRUSTED_TREE_SHA256: ${{ vars.NZ_TRUSTED_TREE_SHA256 }}
+          NZ_APPROVED_REQUEST_SHA256: ${{ vars.NZ_APPROVED_REQUEST_SHA256 }}
+          NZ_APPROVED_ENVELOPE_SHA256: ${{ vars.NZ_APPROVED_ENVELOPE_SHA256 }}
+          NZ_APPROVED_PIECE_SHA256: ${{ vars.NZ_APPROVED_PIECE_SHA256 }}
+        run: |
+          set -euo pipefail
+          # Bootstrap with only trusted workflow inline code and stdlib.
+          python3 -I - <<'PY'
+          import os, subprocess, hashlib, re
+          def need(ok):
+              if not ok: raise SystemExit('CHECK-ONLY PILOT: BLOCKED (owner trust not configured)')
+          need(os.getenv('NZ_INTAKE_ENABLED')=='1' and os.getenv('NZ_INTAKE_RULES_VERIFIED')=='1')
+          actor=os.getenv('NZ_APPROVED_ACTOR_ID','')
+          need(re.fullmatch(r'[1-9][0-9]{0,19}',actor) and actor!='124002028' and actor==os.getenv('GITHUB_ACTOR_ID'))
+          need(os.getenv('GITHUB_REPOSITORY_ID')=='1499276798' and os.getenv('GITHUB_EVENT_NAME')=='push' and os.getenv('GITHUB_RUN_ATTEMPT')=='1')
+          need(os.getenv('GITHUB_REF')=='refs/heads/test/nz-geo-intake-trust-pilot-20270102')
+          tree=subprocess.check_output(['git','ls-tree','-r','-z','HEAD']);need(tree.endswith(b'\0'))
+          records=[]
+          for row in tree[:-1].split(b'\0'):
+              meta,path=row.split(b'\t',1);mode,kind,oid=meta.split(b' ')
+              if path.startswith(b'geo/gateway/inbox/'):
+                  need(re.fullmatch(rb'geo/gateway/inbox/[a-z][a-z0-9_-]{0,45}\.json',path) and mode==b'100644' and kind==b'blob')
+              else: records.append(row)
+          got=hashlib.sha256(b'\0'.join(sorted(records))+b'\0').hexdigest()
+          need(got==os.getenv('NZ_TRUSTED_TREE_SHA256'))
+          PY
+          python3 -B scripts/test_nz_geo_intake_trust_pilot.py
+          python3 -B scripts/nz_geo_intake_trust_pilot.py
