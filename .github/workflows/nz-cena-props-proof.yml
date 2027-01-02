@@ -1,8 +1,8 @@
-name: NZ Cena | neutral props diagnostic
+name: NZ Cena | native acting props V2
 on:
   push:
-    branches: ['test/dot-nz-cena-props-diagnostic-20270102']
-    paths: ['tools/nz-cena-props-proof/RUN-NEUTRAL-DIAGNOSTIC.txt']
+    branches: ['test/dot-nz-cena-props-choreography-v2-20270102']
+    paths: ['tools/nz-cena-props-proof/RUN-CHOREOGRAPHY-V2.txt']
 permissions:
   contents: read
 jobs:
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tests -v
-          node --test tests/gate.test.mjs
+          node --test tests/gate.test.mjs tests/acting.test.mjs tests/motion-gate.test.mjs
           curl -fsSL 'https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/e225238a715e5533c0c8f1579eb159a2b849760a/skills/roblox/template.html' -o "$RUNNER_TEMP/nz-props-template.html"
           test "$(git hash-object "$RUNNER_TEMP/nz-props-template.html")" = b2cc58b0ddff32bf39087e473e6dd9e41be960e4
       - name: Neutral native motion, prop QA and strict review
