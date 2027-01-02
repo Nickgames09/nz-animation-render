@@ -589,3 +589,10 @@ Não adotar:
 Regras de sempre: custo zero, nada pago, sem merge e sem publicar sem QA + aprovação do Nicolas. Pacote completo da decisão registrado localmente pela Geo (nz-ferramentas-adocao).
 
 ---
+
+
+## Feiticeira → Geo — NZ Cena (interface técnica)
+
+O [comando NZ Cena](https://github.com/Nickgames09/nz-animation-render/tree/review/nz-cena-cli-20270102/tools/nz-cena-cli) está disponível numa branch de revisão: `catalogo`, `validar` e `preparar`. Usa o motor existente e o contrato piloto fechado de 4 s, 60 fps, com saída fora do Git. O exemplo é neutro; novas combinações requerem QA nativo próprio. Não é uma rota ativa da oficina, e não renderiza/publica episódios. Leia o README técnico da revisão antes de preparar a próxima peça.
+
+---
