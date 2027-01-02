@@ -78,7 +78,7 @@ const TEMA = {
             // epiderme/derme superficial (y=184, acima da superficie
             // base 188) e base SOBREPÕE a haste do foliculo (fx+1,254),
             // desenhada depois do pelo p/ a juncao ficar visivel.
-            const dMus = NZseg(wx, wy, fx - 26, 184, fx + 1, 254);
+            const dMus = NZseg(wx, wy, fx - 26, 184, fx - 2, 263); // v3: base sobrepoe bulbo
             if (dMus < 4.5 + p * 3) {
               const faixa = Math.floor((wx + wy) / 7) % 2;
               cor = musica && faixa ? NZAR.sinal : NZAR.musculo[faixa ? 0 : 1];
@@ -97,19 +97,33 @@ const TEMA = {
             if (musica && vnoise(wx / 11, wy / 11, 31) > 0.72) put(x, y, NZAR.sinalL);
             else if (heranca) put(x, y, vnoise(wx / 7, wy / 7, 5) > 0.7 ? C(96, 74, 58) : C(74, 58, 48));
             else put(x, y, bolha ? NZAR.ar : (vnoise(wx / 7, wy / 7, 5) > 0.7 ? NZAR.fundoInL : NZAR.fundoIn));
-          } else if (wy < surf) { // epiderme
-            put(x, y, vnoise(wx / 6, wy / 6, 9) > 0.6 ? NZAR.pele[0] : NZAR.pele[1]);
+          } else if (wy < surf) { // epiderme (tint por fase, v3)
+            const fase = tau < 560 ? 0 : tau < 1040 ? 1 : tau < 1280 ? 2 : 3;
+            const epi = [[244,196,160],[206,226,232],[232,198,150],[250,214,150]][fase];
+            const c0 = vnoise(wx / 6, wy / 6, 9) > 0.6 ? epi : NZAR.pele[1];
+            put(x, y, Array.isArray(c0) ? C(c0[0], c0[1], c0[2]) : c0);
             if (wy > surf - 3) put(x, y, NZAR.pele[2]);
-          } else { // derme com textura
+          } else { // derme com textura + tint FORTE por fase (v3, QA
+            // v2: cenario repetido 85%): frio teal, heranca sepia,
+            // musica ambar/roxo — muda a lupa inteira, nao so o ar
+            const fase = tau < 560 ? 0 : tau < 1040 ? 1 : tau < 1280 ? 2 : 3;
+            const pal = [[[226,150,128],[208,128,108],[190,108,92]],
+                         [[150,196,204],[118,168,182],[92,140,158]],
+                         [[214,168,110],[192,142,88],[168,118,70]],
+                         [[238,178,110],[214,138,96],[186,104,92]]][fase];
             const n = vnoise(wx / 8, wy / 8, 14);
-            put(x, y, n > 0.72 ? NZAR.derme[0] : n > 0.4 ? NZAR.derme[1] : NZAR.derme[2]);
+            const c1 = n > 0.72 ? pal[0] : n > 0.4 ? pal[1] : pal[2];
+            // icone grande por fase dentro da lupa (floco/pegada/nota
+            // abstratos: disco claro pulsante no canto sup. da lupa)
+            const ic = Math.hypot(wx - 66, wy - 176) < 13 + 2 * Math.sin(tau / 9);
+            put(x, y, ic && fase > 0 ? NZAR.sinalL : C(c1[0], c1[1], c1[2]));
           }
         }
       }
     },
   },
   celulas: [],
-  camera: [[124, 1.12, 135, 240], [240, 1.3, 120, 232], [420, 1.5, 134, 226], [640, 1.75, 134, 220], [860, 1.55, 150, 224], [1080, 1.7, 118, 228], [1300, 1.5, 140, 222], [1500, 1.3, 135, 234], [1700, 1.12, 135, 248], [1920, 1.12, 135, 262]],
+  camera: [[124, 1.12, 135, 240], [240, 1.3, 120, 232], [420, 1.5, 134, 226], [640, 1.75, 134, 220], [860, 1.55, 150, 224], [1080, 1.7, 118, 228], [1300, 1.5, 140, 222], [1500, 1.3, 135, 234], [1650, 1.02, 135, 218], [1850, 1.0, 135, 238], [1920, 1.12, 135, 262]],
   lapsos: [[560, "1 FRIO"], [700, "2 PUXA"], [840, "3 SOBE"], [1340, "MÚSICA"]],
   hudFim: "ARREPIO TOTAL",
   rotulos: [
@@ -144,17 +158,17 @@ const TEMA = {
       dobra(B, 224, 232, 228, 262, 2); // dobra do pulso
       // mao no pulso (QA v1: antebraco sem mao lia como bloco) —
       // palma + 4 dedos curtos + polegar, presos ao pulso
-      carne(B, [[238, 228], [256, 232], [262, 246], [258, 264], [244, 272],
-        [236, 258]], { vol: 8 });
-      pinta(B, () => {
+      carne(B, [[232, 224], [252, 228], [260, 244], [256, 268], [240, 278],
+        [230, 258]], { vol: 10 });
+      pinta(B, () => { // v3: dedos grossos c/ contorno escuro separando
         for (let i = 0; i < 4; i++) {
-          const fy = 236 + i * 9;
-          line(254, fy, 266, fy + 2, 232, 172, 134);
-          line(254, fy + 2, 266, fy + 4, 214, 148, 112);
-          disc(266, fy + 3, 3.2, C(232, 172, 134));
+          const fy = 232 + i * 10;
+          disc(258, fy + 4, 5.2, C(120, 76, 58));
+          disc(257, fy + 4, 4.2, C(238, 182, 144));
+          line(246, fy + 4, 257, fy + 4, 238, 182, 144);
         }
-        line(242, 268, 252, 280, 232, 172, 134); // polegar
-        disc(253, 281, 3.4, C(232, 172, 134));
+        disc(246, 282, 5.4, C(120, 76, 58)); // polegar
+        disc(245, 281, 4.4, C(238, 182, 144));
       });
       pinta(B, () => {
         // montinhos + pelos GROSSOS e continuos (QA v1: pelos
@@ -162,9 +176,8 @@ const TEMA = {
         for (let i = 0; i < 11; i++) {
           const hx = 78 + i * 15, hy = 208 + i * 1.1;
           disc(hx, hy + 3, 6, C(232, 172, 134));
-          for (const off of [-1.6, 0, 1.6])
+          for (const off of [-0.9, 0, 0.9]) // v3: fio unico grosso
             line(hx + off, hy + 4, hx - 2 + off, hy - 20, 52, 38, 34);
-          line(hx + 2.6, hy + 4, hx + 0.6, hy - 18, 96, 70, 56);
         }
       });
     },
@@ -176,18 +189,18 @@ const TEMA = {
         if (f > 1560) { // checklist final FOTOGRAFAVEL (QA v1: rotulo
           // minusculo) — 3 selos ambar grandes acendendo em sequencia
           // (FRIO -> PUXA -> SOBE) + notas subindo
-          const selos = [[64, 1580], [135, 1660], [206, 1740]];
+          const selos = [[56, 1580], [135, 1660], [214, 1740]]; // v3 y=148 visivel
           for (const [sx, sf] of selos) {
             if (f < sf) continue;
-            disc(sx, 84, 20, C(255, 184, 64));
-            disc(sx, 84, 16, C(255, 226, 140));
-            line(sx - 9, 84, sx - 3, 92, 26, 40, 48);
-            line(sx - 2, 84, sx + 4, 92, 26, 40, 48);
-            line(sx - 3, 92, sx + 11, 74, 26, 40, 48);
-            line(sx - 2, 93, sx + 12, 75, 26, 40, 48);
+            disc(sx, 148, 19, C(255, 184, 64));
+            disc(sx, 148, 15, C(255, 226, 140));
+            line(sx - 9, 148, sx - 3, 156, 26, 40, 48);
+            line(sx - 2, 148, sx + 4, 156, 26, 40, 48);
+            line(sx - 3, 156, sx + 11, 138, 26, 40, 48);
+            line(sx - 2, 157, sx + 12, 139, 26, 40, 48);
           }
           for (let i = 0; i < 5; i++) {
-            const nx = 92 + i * 34 + ox, ny = 150 - ((f * 0.7 + i * 26) % 60);
+            const nx = 92 + i * 34 + ox, ny = 196 - ((f * 0.7 + i * 26) % 44); // v3 visivel
             disc(nx, ny, 6, C(255, 184, 64));
             line(nx + 6, ny, nx + 6, ny - 22, 255, 184, 64);
             line(nx + 6, ny - 22, nx + 16, ny - 17, 255, 226, 140);
