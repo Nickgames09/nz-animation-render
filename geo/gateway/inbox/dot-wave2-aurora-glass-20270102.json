@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave2-aurora-glass-20270102",
+    "motor": "reel-skills-aurora-glass",
+    "peca": "dot-wave2-aurora-glass",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-aurora-glass",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "transferencia-decorativa",
+    "parametros": {
+      "sequencia": "cadencia-longa"
+    }
+  },
+  "origem_sha256": "28323ecd4cf93002f51c4be803e749b0a365075bf0df8dd30e578376128b93ff"
+}
