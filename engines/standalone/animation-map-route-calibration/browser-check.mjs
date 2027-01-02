@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import path from 'node:path';import {pathToFileURL} from 'node:url';import {chromium} from 'playwright';
 const sha=b=>createHash('sha256').update(b).digest('hex'),rp=path.resolve('standalone-out/receipt.json'),r=JSON.parse(fs.readFileSync(rp)),N=270,FPS=30;
-assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.env.GITHUB_REPOSITORY,'Nickgames09/nz-animation-render');assert.equal(process.env.GITHUB_REF,'refs/heads/test/dot-animation-map-route-standalone-20270102');
+assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.env.GITHUB_REPOSITORY,'Nickgames09/nz-animation-render');assert.equal(process.env.GITHUB_REF,'refs/heads/test/dot-animation-map-route-standalone-v2-20270102');
 assert.equal(r.motor,'map-route');assert.equal(r.estado,'state_checked');assert.equal(r.proof_only,true);assert.equal(r.gateway_ready,false);
 const root=path.resolve('engines/standalone/animation-map-route-calibration'),allowed=pathToFileURL(root+'/').href,chrome=process.env.CHROME;assert.ok(chrome&&fs.existsSync(chrome));
 for(const [n,h] of Object.entries(r.source_hashes))assert.equal(sha(fs.readFileSync(path.join(root,n))),h);

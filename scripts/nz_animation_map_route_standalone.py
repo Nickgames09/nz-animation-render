@@ -3,13 +3,13 @@ from pathlib import Path
 import argparse,json,hashlib,os,subprocess,re,zipfile,math
 ROOT=Path(__file__).resolve().parents[1]
 MOTOR='map-route';FRAMES=270;FPS=30;PIN='e225238a715e5533c0c8f1579eb159a2b849760a'
-BRANCH='refs/heads/test/dot-animation-map-route-standalone-20270102';ID='unit-animation-map-route-20270102'
+BRANCH='refs/heads/test/dot-animation-map-route-standalone-v2-20270102';ID='unit-animation-map-route-v2-20270102'
 REQUEST=Path('geo/proofs/standalone')/(ID+'.json')
-REQUEST_SHA='2013d1a0fabaee6025ac5f1e8df3b1ad8acb42f59bb6ac7c894c5aa479828ae2';REQUEST_BLOB='9c7b76f95538e9a455a91788a479a400f2d0c367'
+REQUEST_SHA='1814f14899f6284397db45bdeeaea0af8f82227542f3e8a2fd07d705ece441bd';REQUEST_BLOB='26ce956e723c9a61ae0e63815715c0295870d747'
 HISTORICAL='bb6f8c8ee5e490eab8fbae023dbab30a5188418a';RUN=52982910145;ARTIFACT=18337353041
 REL=Path('engines/standalone/animation-map-route-calibration');PROFILES=('ida','volta')
 UPSTREAM={'LICENSE':'657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7','skills/map-route/template.html':'a86f7faa7eeb82e201fb242c89c32822e72b28a8a59de548d20cda70db34bdc7','skills/map-route/SKILL.md':'4d87472c022889d1a39384ef5629bbb5fa21f35ff0776bd5435eb5980bd0a335','skills/map-route/build.py':'2de4db4c146cae9a16767ba64cf7498e9fc38339ff88f169a0223469d2c1301a','kit/package.json':'8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6','kit/package-lock.json':'1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f'}
-SRC_HASHES={'plan-check.mjs': 'ea08c7e7ebe6232a0858f5a8b48b6cf712de3db594fb9858530d9a449b925da2', 'scene.html': 'b3da9a21d21767b19d287d26e6a50714e4952ab4809c581ed6c9e5ab0d3bcae2', 'package.json': '8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6', 'geometry.mjs': '4a6cf55018a38f3f93dfcd2f88d3964e60dc706bb2c86c42482c0c24e98f6d8d', 'timeline.mjs': 'aff4083038d0f59348986948e9eac2f871f84a40b63c846f306b6d59175acd34', 'native-route.mjs': '5d194994a98a3a02f308978b8e644d1be9adcc105ac8b2453be39aea08a75353', 'LICENSE-MIT.txt': '657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7', 'browser-check.mjs': '0e530e068d264bbbdbab8071e20fe90c7913b99714456d54fe459ebb3fec4f07', 'package-lock.json': '1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f', 'geometry-check.mjs': '03013efa1f95ea5b3bcc3ec8b784d7cd6f579c9ccd39d714372023ba84661fab', 'scene.mjs': 'cccf36dfd19b35868921a005c9004a263e34a4fadcbdf8e502f9163dcfc2bdcb'}
+SRC_HASHES={'plan-check.mjs': 'b3859a161d655d63e6e0f053b5de4a8d7b94f8c7be04cec465a07d8fdfa5a5be', 'scene.html': 'b3da9a21d21767b19d287d26e6a50714e4952ab4809c581ed6c9e5ab0d3bcae2', 'package.json': '8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6', 'geometry.mjs': '48f626f82598dad290ad639f73043a66a149da82382679c7580c693c72d8269b', 'timeline.mjs': 'bfba90f29b76bb5c10f95b116b80eedbe88db6067e36f726b37055f044e61e68', 'native-route.mjs': '5d194994a98a3a02f308978b8e644d1be9adcc105ac8b2453be39aea08a75353', 'LICENSE-MIT.txt': '657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7', 'browser-check.mjs': '82275e3dd5948ad2df9a1c5ecb58cfac4f29821e012ffbb089c096442e4776da', 'package-lock.json': '1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f', 'geometry-check.mjs': '03013efa1f95ea5b3bcc3ec8b784d7cd6f579c9ccd39d714372023ba84661fab', 'scene.mjs': 'cccf36dfd19b35868921a005c9004a263e34a4fadcbdf8e502f9163dcfc2bdcb'}
 def require(ok):
  if not ok:raise ValueError('Standalone animation-skills Map Route rejected')
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -52,7 +52,7 @@ def check_upstream(src,kit=None,archive=None):
  lock=json.loads(src['package-lock.json']);require(lock['packages']['node_modules/three']['version']=='0.169.0' and lock['packages']['node_modules/playwright']['version']=='1.49.1' and all(v.get('integrity','').startswith('sha512-') for k,v in lock['packages'].items() if k))
 def plan_cases():
  rows=json.loads(run(['node',str(ROOT/REL/'plan-check.mjs')]));require(type(rows) is list and len(rows)==2 and {a['profile'] for a in rows}==set(PROFILES))
- for a in rows:require(a['unique']==a['reverse']==FRAMES and a['path_samples']>600 and a['supportSamples']==FRAMES*9 and .07<a['minStep']<=a['maxStep']<.3 and a['minClear']>.65 and a['trackClear']>.65 and re.fullmatch('[a-f0-9]{64}',a['state_sha256']))
+ for a in rows:require(a['unique']==a['reverse']==FRAMES and a['path_samples']>600 and a['supportSamples']==FRAMES*9 and a['visibleSamples']==FRAMES and a['minBarycentric']>.3 and .07<a['minStep']<=a['maxStep']<.3 and a['minClear']>.65 and a['trackClear']>.65 and re.fullmatch('[a-f0-9]{64}',a['state_sha256']))
  return rows
 def geometry_cases(plan):
  require(json.loads(regular(ROOT/REL/'node_modules/three/package.json'))['version']=='0.169.0' and json.loads(regular(ROOT/REL/'node_modules/playwright/package.json'))['version']=='1.49.1')

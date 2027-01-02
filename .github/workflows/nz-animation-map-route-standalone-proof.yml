@@ -1,8 +1,8 @@
 name: NZ animation-skills 3D map-route standalone neutral proof
 on:
   push:
-    branches: [test/dot-animation-map-route-standalone-20270102]
-    paths: [geo/proofs/standalone/unit-animation-map-route-20270102.json]
+    branches: [test/dot-animation-map-route-standalone-v2-20270102]
+    paths: [geo/proofs/standalone/unit-animation-map-route-v2-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
     env:
       PAPER_PIN: e225238a715e5533c0c8f1579eb159a2b849760a
       PREVIOUS: ${{ github.event.before }}
-      PROOF_PATH: geo/proofs/standalone/unit-animation-map-route-20270102.json
+      PROOF_PATH: geo/proofs/standalone/unit-animation-map-route-v2-20270102.json
       PYTHONDONTWRITEBYTECODE: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Exact add-only request and protected baseline
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/test/dot-animation-map-route-standalone-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-animation-map-route-standalone-v2-20270102
           test "${GITHUB_RUN_ATTEMPT:-1}" = 1
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
           test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
@@ -37,7 +37,7 @@ jobs:
           test "$(git hash-object scripts/nz_geo_gateway.py)" = e479995b3bb4e60bc9c077d7f49f3925543b3092
           test "$(git hash-object scripts/nz_geo_unified.py)" = 722cd252acff19b56eadadb915844c2a81685dd6
           test "$(git hash-object geo/gateway/envelope.schema.json)" = 72800c3328bf26ba7841df123bfa54c69c6ba202
-          printf '%s  %s\n' 2013d1a0fabaee6025ac5f1e8df3b1ad8acb42f59bb6ac7c894c5aa479828ae2 "$PROOF_PATH" | sha256sum -c -
+          printf '%s  %s\n' 1814f14899f6284397db45bdeeaea0af8f82227542f3e8a2fd07d705ece441bd "$PROOF_PATH" | sha256sum -c -
           PYTHONPATH=scripts python3 -m unittest test_animation_map_route_standalone
           node --check engines/standalone/animation-map-route-calibration/browser-check.mjs
           bash -n scripts/nz_animation_map_route_standalone_encode.sh

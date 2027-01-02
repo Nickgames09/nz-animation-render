@@ -17,7 +17,7 @@ class Test(unittest.TestCase):
  def test_source(self):
   s=m.originals();self.assertIn(b'function roundedPath',s['native-route.mjs']);self.assertIn(b'function routeRibbon',s['native-route.mjs']);self.assertIn(b'const pathAt',s['native-route.mjs']);self.assertNotIn(b'Biblioteca',s['scene.mjs'])
   c=m.plan_cases();self.assertEqual(len(c),2)
-  for case in c:self.assertEqual(case['unique'],270);self.assertEqual(case['supportSamples'],2430);self.assertGreater(case['trackClear'],.65)
+  for case in c:self.assertEqual(case['unique'],270);self.assertEqual(case['supportSamples'],2430);self.assertGreater(case['trackClear'],.65);self.assertEqual(case['visibleSamples'],270);self.assertGreater(case['minBarycentric'],.3)
  def test_archive_exact(self):
   a=os.getenv('NZ_MAP_ROUTE_ARCHIVE')
   if not a:self.skipTest('Optional pinned source archive; runner exact checkout mandatory')

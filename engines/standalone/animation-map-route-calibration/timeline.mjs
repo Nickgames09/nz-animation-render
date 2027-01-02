@@ -11,3 +11,6 @@ export function state(native,i){if(!Number.isInteger(i)||i<0||i>=FRAMES)throw Er
  return {i,p:R(p),x:R(hp.x),z:R(hp.y),segment:Math.floor(p*(native.N-1)),camera,target};
 }
 export function clearance(x,z,hw=MARKER_RADIUS){return Math.min(...OBSTACLES.map(([bx,bz,w,d])=>Math.hypot(Math.max(0,Math.abs(x-bx)-w/2),Math.max(0,Math.abs(z-bz)-d/2))-hw));}
+// Centroid of one actual 48-segment CylinderGeometry top fan triangle.
+// Avoid projecting the shared cap-center vertex, whose triangle edge ray test is numerically ambiguous.
+export function capFaceSample(q,y){const a=2*Math.PI/48;return [q.x+MARKER_RADIUS*Math.sin(a)/3,y,q.z+MARKER_RADIUS*(1+Math.cos(a))/3];}
