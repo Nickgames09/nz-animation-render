@@ -41,6 +41,15 @@ def compile_timeline(raw,p):
  a,b,c,d,w,r,n,at,dt=PRESETS[p]
  s=raw.decode()
  for old,new in [('potX:1.27',f'potX:{d}'),('START=-1.25,STOP=.16,END=-.94',f'START={a},STOP={b},END={c}'),('j,0,W1,6,initial,1',f'j,0,W1,{w},initial,1'),('FINAL-W2,4,p.x,-1',f'FINAL-W2,{r},p.x,-1'),('length:44',f'length:{n}'),('4.25+i*.041',f'{at}+i*{dt}')]:s=once(s,old,new)
+ if p=='passos-curtos':
+  # Carry the initial lift into the actual forward weight transfer, rather
+  # than holding both upper body and tool still between lift and pour.
+  # Preserve the 6.20s lean endpoint, stance, IK lengths and event cadence.
+  s=once(s,'ease((t-4.50)/1.70)','ease((t-4.05)/2.15)')
+  # The carrying lift and second-hand grip blend MUST share this timing.
+  # 0.90s lift ends at 4.50s; uninterrupted lean is already in progress.
+  require(s.count('ease((t-3.6)/.62)')==2,'Native lift/grip timing anchors')
+  s=s.replace('ease((t-3.6)/.62)','ease((t-3.6)/.90)')
  return s.encode()
 def extract_helpers(raw):
  require(digest(raw)==UPSTREAM_SHA)

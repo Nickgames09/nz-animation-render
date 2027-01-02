@@ -1,7 +1,7 @@
 name: NZ Stickman isolated native data proof
 on:
   push:
-    branches: [test/dot-stickman-office-proof-20270102]
+    branches: [test/dot-stickman-office-anticipation-v2-20270102]
     paths: [geo/gateway/inbox/unit-stickman-proof-20270102.json]
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - name: Closed original route and blocked routes regressions
         run: |
           set -euo pipefail
-          PYTHONPATH=scripts python3 -m unittest test_stickman_technical test_stickman_integration test_nz_rejected_office_routes test_nz_geo_unified
+          PYTHONPATH=scripts python3 -m unittest test_stickman_technical test_stickman_anticipation test_stickman_integration test_nz_rejected_office_routes test_nz_geo_unified
           bash scripts/test_blueprint_encode_size.sh
           bash scripts/test_boil_line_encode_size.sh
           python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-stickman --out gateway-out
