@@ -8,7 +8,7 @@ HELPERS_SHA='e4960bbb72c04e794f87b81e1e357cf6e7f7dcf49760310bcfbb045c4e77b440'
 LOCK={k:v for k,v in BAR_LOCK.items() if not k.startswith('styles/')}
 LOCK.update({STYLE+'story.js':UPSTREAM_SHA,STYLE+'SKILL.md':'b0ddc976106a9bd925bb511d28f0cd7f92f63460f160fd1136958f54f66ad214','kit/story-3d.js':'e70049d840bf8e20c7ea8ad068512bc236e48546922b48de5d45665eed255577','kit/vendor/three.min.js':'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa'})
 PRESETS=('deriva-paralela','deriva-obliqua')
-SRC_HASHES={'scene.js': '0c8ad6902bab8ceb307d2deacf11bb867bf4a40196e1da0394ac31c80e71ab29', 'helpers.js': 'e4960bbb72c04e794f87b81e1e357cf6e7f7dcf49760310bcfbb045c4e77b440', 'timeline.cjs': '724161035bd2a50899c27ad8bfe1c9e0c75ee481b613246f9fc7a6e6abe43240', 'ray.cjs': '59ced39e05bedd0d98d5eacbd4e98b330c60f1c8716c2b519294c057c5e735cc', 'check.cjs': 'f10a506ad0792c7c64443a9fedaa965d6e35c53917476b4c89366ba4c104a0a8', 'geometry.cjs': '87453df3075e768edee0eb2916e63b1a46dd9cbe527d21d4677868e17185b3b4', 'LICENSE-MIT.txt': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79'}
+SRC_HASHES={'scene.js': '0c8ad6902bab8ceb307d2deacf11bb867bf4a40196e1da0394ac31c80e71ab29', 'helpers.js': 'e4960bbb72c04e794f87b81e1e357cf6e7f7dcf49760310bcfbb045c4e77b440', 'timeline.cjs': '10df550aa69d7f693108db55caedbe3718b7f064208abba516e0c5cecf065656', 'ray.cjs': 'b51bb512c2bc3a3bd4e6ef4cd665b6d9d5ca2865cff071955ced99e7658bfbef', 'check.cjs': 'f10a506ad0792c7c64443a9fedaa965d6e35c53917476b4c89366ba4c104a0a8', 'geometry.cjs': '87453df3075e768edee0eb2916e63b1a46dd9cbe527d21d4677868e17185b3b4', 'LICENSE-MIT.txt': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'motion-projection.cjs': '22142b21d7a518877c076af25543c8fe7d4f91cad0fce11c2315f325e910b59f'}
 def decode(raw,stem=None):
  require(type(raw) is bytes and 1<=len(raw)<=8192)
  x=json.loads(raw,object_pairs_hook=unique,parse_constant=const);fields(x,('schema','destino','operacao','pedido','peca','origem_sha256'))
@@ -118,10 +118,16 @@ def check_kit(kit,archive,stage,receipt):
   for n in ('helpers.js','timeline.cjs','ray.cjs'):(t/n).write_bytes(src[n])
   result=subprocess.check_output(['node',str(ROOT/REL/'geometry.cjs'),str(t/'three.min.js'),str(t/'story-3d.js'),str(t/'helpers.js'),str(t/'timeline.cjs'),str(t/'ray.cjs')],text=True,timeout=60);geometry=json.loads(result)
   require(geometry['native_materials']==4 and geometry['projection_checks']==34560 and geometry['max_screen']<.98 and geometry['opaque_ray_checks']>240 and all(v>120 for v in geometry['groups']))
+  motions=[]
+  for v in PRESETS:
+   mv=json.loads(subprocess.check_output(['node',str(ROOT/REL/'motion-projection.cjs'),str(t/'three.min.js'),str(t/'timeline.cjs'),v],text=True,timeout=60))
+   require(mv['key']==v and mv['projected_center_30']['min']>=30 and mv['projected_kinetic_area_30']['min']>=1200 and mv['adjacent_center']['min']>=1)
+   motions.append(mv)
+
  if kit:
   materialize_kit(kit,f['story.js'],f['brief.json']);r['index_sha256']=digest((kit/'nz/index.html').read_bytes());r['runtime_brief_sha256']=digest((kit/'nz/brief.js').read_bytes())
  binds={'config_sha256':r['config_sha256'],'source_sha256':r['sha256_fonte_adaptada'],'origin_sha256':r['origem_sha256_declarado'],'timeline_sha256':r['timeline_sha256'],'ray_sha256':r['ray_sha256'],'helpers_sha256':r['helpers_sha256'],'index_sha256':r.get('index_sha256'),'runtime_brief_sha256':r.get('runtime_brief_sha256')}
- q={'samples':540,'boundary_cases':2,'cases':cases,'selected':selected,'geometry':geometry,**binds}
+ q={'samples':540,'boundary_cases':2,'cases':cases,'selected':selected,'geometry':geometry,'motion_projection':motions,**binds}
  r.update(estado='state_checked',kit_lock='PASS',kit_checkout=bool(kit),check_nativo_estados=q,render_executado=False);receipt.write_bytes(canonical(r));return q
 def native_evidence(r):
  import math
@@ -138,6 +144,10 @@ def native_evidence(r):
  selected=c.get('selected');require(type(selected) is dict and selected in cases and r.get('parametros_normalizados')=={'deriva':selected['deriva']})
  g=c.get('geometry');require(type(g) is dict);eq(g,'native_materials',4);eq(g,'projection_checks',34560)
  require(type(g.get('opaque_ray_checks')) is int and g['opaque_ray_checks']>240 and type(g.get('groups')) is list and len(g['groups'])==2 and all(type(v) is int and v>120 for v in g['groups']) and 0<finite(g,'max_screen')<.98)
+ motion=c.get('motion_projection');require(type(motion) is list and len(motion)==2 and {v['key'] for v in motion}==set(PRESETS))
+ for v in motion:
+  require(finite(v['projected_center_30'],'min')>=30 and finite(v['projected_kinetic_area_30'],'min')>=1200 and finite(v['adjacent_center'],'min')>=1)
+
  for k,v in (('samples',540),('unique',540),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10),('projection_checks',2160),('controls',16),('restored_exact',16)):eq(b,k,v)
  require(type(b.get('opaque_ray_checks')) is int and b['opaque_ray_checks']>120 and type(b.get('control_groups')) is list and b['control_groups']==[8,8] and all(type(v) is int for v in b['control_groups']) and type(b.get('min_control_pixels')) is int and b['min_control_pixels']>=12 and type(b.get('min_control_delta')) is int and b['min_control_delta']>=8)
  require(type(b.get('geometry_changed')) is int and 530<=b['geometry_changed']<=539 and type(b.get('max_static_frames')) is int and 0<=b['max_static_frames']<=12)

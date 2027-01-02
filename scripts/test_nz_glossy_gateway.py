@@ -36,7 +36,7 @@ class Glossy(unittest.TestCase):
   r.update(kit_lock='PASS',kit_checkout=True,index_sha256='b'*64,runtime_brief_sha256='c'*64)
   cases=m.check_boundaries(m.originals(ROOT))
   binds={k:r[f] for k,f in [('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('timeline_sha256','timeline_sha256'),('ray_sha256','ray_sha256'),('helpers_sha256','helpers_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')]}
-  r['check_nativo_estados']={'samples':540,'boundary_cases':2,'cases':cases,'selected':cases[0],'geometry':{'native_materials':4,'projection_checks':34560,'opaque_ray_checks':1184,'groups':[490,694],'max_screen':.92},**binds}
+  r['check_nativo_estados']={'samples':540,'boundary_cases':2,'cases':cases,'selected':cases[0],'geometry':{'native_materials':4,'projection_checks':34560,'opaque_ray_checks':1184,'groups':[490,694],'max_screen':.92},'motion_projection':[{'key':v,'projected_center_30':{'min':34},'projected_kinetic_area_30':{'min':1369},'adjacent_center':{'min':1.16}} for v in m.PRESETS],**binds}
   # Synthetic receipt exercises contract only; not actual native browser proof.
   r['check_nativo_browser']={'samples':540,'unique':540,'seek_pass':10,'native_1to1_rgba_seek_exact':10,'scaled_roi_rgba_seek_exact':10,'projection_checks':2160,'opaque_ray_checks':580,'controls':16,'restored_exact':16,'control_groups':[8,8],'min_control_pixels':12,'min_control_delta':8,'geometry_changed':539,'max_static_frames':0,'state_sha256':cases[0]['state_sha256'],'source_frame_list_sha256':'d'*64,'control_sha256':'e'*64,**binds}
   m.native_evidence(r)
@@ -48,7 +48,7 @@ class Glossy(unittest.TestCase):
   self.assertRaises(ValueError,validate_scope,{'motor':'reel-skills-unknown'})
   self.assertRaises(ValueError,validate_scope,{'motor':'reel-skills-glossy-space','estado':'checked','operacao':'render','frames':539})
   self.assertRaises(ValueError,validate_scope,{'motor':'reel-skills-glossy-space','estado':'validated','operacao':'render','frames':540})
-  r={'motor':'reel-skills-glossy-space','estado':'checked','operacao':'render','frames':540,'fps':60,'id':'unit-glossy-space-native-20270102','peca':'unit-glossy-space-native-20270102','parametros_normalizados':{'deriva':'deriva-paralela'},'publicacao':False,'qa_artistico':'PENDENTE'}
+  r={'motor':'reel-skills-glossy-space','estado':'checked','operacao':'render','frames':540,'fps':60,'id':'unit-glossy-space-native-v3-20270102','peca':'unit-glossy-space-native-v3-20270102','parametros_normalizados':{'deriva':'deriva-paralela'},'publicacao':False,'qa_artistico':'PENDENTE'}
   validate_scope(r)
   for k,v in [('frames',539),('fps',60.0),('publicacao',True),('id','other-request'),('parametros_normalizados',{'deriva':'deriva-obliqua'})]:
    with self.assertRaises(ValueError):validate_scope({**r,k:v})
@@ -58,5 +58,5 @@ class Glossy(unittest.TestCase):
   if not archive:self.skipTest('Optional archived native kit; CI exact checkout mandatory')
   with tempfile.TemporaryDirectory() as t:
    p=Path(t);out=p/'gateway-out';out.mkdir();x=request();r=m.stage(x,ROOT,out);rec=out/'receipt.json';rec.write_bytes(m.canonical(r));q=m.check_kit(None,Path(archive),p/'glossy-space-stage',rec)
-   self.assertEqual(q['geometry']['projection_checks'],34560);self.assertFalse(json.loads(rec.read_text())['kit_checkout'])
+   self.assertEqual(q['geometry']['projection_checks'],34560);self.assertEqual(len(q['motion_projection']),2);self.assertTrue(all(v['projected_center_30']['min']>=30 and v['projected_kinetic_area_30']['min']>=1200 and v['adjacent_center']['min']>=1 for v in q['motion_projection']));self.assertFalse(json.loads(rec.read_text())['kit_checkout'])
 if __name__=='__main__':unittest.main()

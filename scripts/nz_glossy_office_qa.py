@@ -5,8 +5,8 @@ from nz_glossy_decoded_qa import verify_controls
 
 MOTOR='reel-skills-glossy-space'
 FRAMES=540
-BRANCH='refs/heads/test/dot-glossy-space-native-20270102'
-REQUEST='unit-glossy-space-native-20270102'
+BRANCH='refs/heads/test/dot-glossy-space-native-v3-20270102'
+REQUEST='unit-glossy-space-native-v3-20270102'
 def require(ok):
  if not ok:raise ValueError('Glossy QA técnico bloqueado')
 def run(args):return subprocess.check_output(args)
