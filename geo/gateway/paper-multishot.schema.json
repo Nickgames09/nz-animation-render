@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 2
+    },
+    "destino": {
+      "const": "github-public-review"
+    },
+    "operacao": {
+      "enum": [
+        "validar",
+        "check",
+        "render"
+      ]
+    },
+    "pedido": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "type": "integer",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$",
+          "not": {
+            "const": "ambas"
+          }
+        },
+        "motor": {
+          "const": "reel-recorte-papel"
+        },
+        "peca": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$",
+          "not": {
+            "const": "ambas"
+          }
+        },
+        "modo": {
+          "const": "episodio-autonomia"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "motor",
+        "peca",
+        "modo"
+      ]
+    },
+    "peca": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "motor": {
+          "const": "reel-recorte-papel"
+        },
+        "tipo": {
+          "const": "episodio-autonomia"
+        },
+        "perfil": {
+          "const": "paper-object-multishot-v1"
+        },
+        "tema": {
+          "const": "composicao-neutra"
+        },
+        "fps": {
+          "const": 30,
+          "type": "integer"
+        },
+        "total_frames": {
+          "type": "integer",
+          "minimum": 1800,
+          "maximum": 2700
+        },
+        "atores": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "a",
+                      "b"
+                    ]
+                  },
+                  "kind": {
+                    "const": "star"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "enum": [
+                      32,
+                      40,
+                      48
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "a",
+                      "b"
+                    ]
+                  },
+                  "kind": {
+                    "const": "mail"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "enum": [
+                      25,
+                      30,
+                      35,
+                      40
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "a",
+                      "b"
+                    ]
+                  },
+                  "kind": {
+                    "const": "bird"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "enum": [
+                      25,
+                      30,
+                      35,
+                      40
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "size"
+                ]
+              }
+            ]
+          }
+        },
+        "planos": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 18,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 18
+              },
+              "frames": {
+                "type": "integer",
+                "minimum": 90,
+                "maximum": 240,
+                "multipleOf": 30
+              },
+              "fundo": {
+                "enum": [
+                  "mesa",
+                  "noite"
+                ]
+              },
+              "poses": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "enum": [
+                        "a",
+                        "b"
+                      ]
+                    },
+                    "de": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 20,
+                          "maximum": 700
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 190,
+                          "maximum": 1000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": -45,
+                          "maximum": 45
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      ],
+                      "items": false
+                    },
+                    "para": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 20,
+                          "maximum": 700
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 190,
+                          "maximum": 1000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": -45,
+                          "maximum": 45
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      ],
+                      "items": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "de",
+                    "para"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "frames",
+              "fundo",
+              "poses"
+            ]
+          }
+        }
+      },
+      "required": [
+        "motor",
+        "tipo",
+        "perfil",
+        "tema",
+        "fps",
+        "total_frames",
+        "atores",
+        "planos"
+      ]
+    },
+    "origem_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "destino",
+    "operacao",
+    "pedido",
+    "peca",
+    "origem_sha256"
+  ]
+}

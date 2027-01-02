@@ -37,6 +37,7 @@ import nz_low_poly_city_fixture as city
 import nz_boil_line_fixture as boil
 import nz_stickman_fixture as stickman
 import nz_audio_viz_fixture as audio_viz
+import nz_paper_multishot_fixture as paper_multi
 REEL_DATA={city.MOTOR:city,chalk.MOTOR:chalk,variety.MOTOR:variety,stickman.MOTOR:stickman,audio_viz.MOTOR:audio_viz,boil.MOTOR:boil,blueprint.MOTOR:blueprint,cartoon.MOTOR:cartoon,single_line.MOTOR:single_line,liquid.MOTOR:liquid,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
 # Archived failed routes remain parseable only for immutable history/dedup.
 _ARCHIVED_REEL_DATA={iso.MOTOR:iso,pixel16.MOTOR:pixel16}
@@ -137,6 +138,9 @@ def pilot_inputs(x):
  raise ValueError("Plano não localizado")
 def decode(raw):
  x=read(raw)
+ if paper_multi.is_profile(x):
+  clean(x)
+  return paper_multi.decode(raw)
  if isinstance(x,dict) and isinstance(x.get("pedido"),dict):
   m=x["pedido"].get("motor")
   require(not isinstance(m,str) or m not in _ARCHIVED_REEL_DATA,"Motor bloqueado após QA técnico")
@@ -183,6 +187,7 @@ def changed_request(diff):
  return m.group(1)
 def history_gate(x,previous):
  r=x["pedido"];h=digest(canonical(x["peca"]))
+ if paper_multi.is_profile(x):paper_multi.history_gate(x,previous)
  for old in previous:
   q=old["pedido"];oldh=digest(canonical(old["peca"]))
   require(q["id"]!=r["id"],"ID já recebido")
@@ -239,8 +244,8 @@ def _resolve_request(raw, previous, *, history):
  seed=refs[0]
  permitted=set(REEL_DATA)|(_ARCHIVED_REEL_DATA.keys() if history else set())
  require((op=="piloto" and seed["pedido"]["motor"]=="reel-recorte-papel") or
-         (op=="check" and seed["pedido"]["motor"] in {"toon-pov"}|permitted) or
-         (op=="render" and seed["pedido"]["motor"] in NATIVE|permitted),"Operação sem executor")
+         (op=="check" and (seed["pedido"]["motor"] in {"toon-pov"}|permitted or paper_multi.is_profile(seed))) or
+         (op=="render" and (seed["pedido"]["motor"] in NATIVE|permitted or paper_multi.is_profile(seed))),"Operação sem executor")
  target={**seed,"operacao":op,"pedido":{**seed["pedido"],"id":x["id"]}}
  if op=="piloto":target["plano_id"]=x["plano_id"]
  return (_decode_history if history else decode)(canonical(target))
@@ -285,6 +290,7 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
+ if paper_multi.is_profile(x):return paper_multi.stage(x,root,out)
  require(x["pedido"]["motor"] not in _ARCHIVED_REEL_DATA,"Motor bloqueado após QA técnico")
  for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud'),(ui_launch,'ui-launch'),(glitch,'glitch-cut'),(aurora,'aurora-glass'),(glow,'glow-particles')):
   if x["pedido"]["motor"]==mod.MOTOR:
@@ -329,8 +335,9 @@ def stage(x,root,out):
    rec["estado"]="native_ready"
  return rec
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--unified",action="store_true");ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
- if a.unified and (a.only_motor is not None or a.normalize):ap.error("--unified is exclusive")
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--normalize",type=Path);ap.add_argument("--id");ap.add_argument("--slug");ap.add_argument("--before");ap.add_argument("--only-motor",choices=sorted(REEL_DATA));ap.add_argument("--only-paper-multishot",action="store_true");ap.add_argument("--unified",action="store_true");ap.add_argument("--out",type=Path,default=Path("gateway-out"));a=ap.parse_args()
+ if a.unified and (a.only_motor is not None or a.normalize or a.only_paper_multishot):ap.error("--unified is exclusive")
+ if a.only_paper_multishot and (a.only_motor is not None or a.normalize):ap.error("--only-paper-multishot is exclusive")
  if a.normalize:
   print(canonical(normalize_proposal(a.normalize.read_bytes(),a.id,a.slug)).decode(),end="");return
  out=a.out;out.mkdir(parents=True,exist_ok=True);target=out/"receipt.json"
@@ -353,6 +360,7 @@ def main():
   previous,invalid_history=parse_history(past_records())
   x=resolve_request(raw,previous);require(p.stem==x["pedido"]["id"],"Nome do arquivo deve coincidir com ID")
   require(a.only_motor is None or x["pedido"]["motor"]==a.only_motor,"Motor fora da rota isolada")
+  if a.only_paper_multishot:require(paper_multi.is_profile(x) and x["operacao"]=="render","Perfil papel técnico isolado exige render explícito")
   if a.unified:
    from nz_geo_unified import admit
    admit(x)

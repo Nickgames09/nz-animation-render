@@ -1,0 +1,67 @@
+name: NZ Paper multishot isolated neutral native proof
+on:
+  push:
+    branches: [test/dot-paper-multishot-proof-20270102]
+    paths: [geo/gateway/inbox/unit-paper-multishot-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Closed new profile and legacy blocked route regressions
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -m unittest test_paper_multishot_runner test_nz_geo_gateway test_nz_geo_unified test_nz_rejected_office_routes
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-paper-multishot --out gateway-out
+      - name: Existing pinned native kit exact source and state preflight
+        run: |
+          set -euo pipefail
+          git init -q paper-multishot-kit
+          git -C paper-multishot-kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C paper-multishot-kit sparse-checkout init --no-cone
+          git -C paper-multishot-kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /styles/paper-and-print/cut-paper/SKILL.md /styles/paper-and-print/cut-paper/story.js
+          git -C paper-multishot-kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C paper-multishot-kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_paper_multishot_runner.py prepare
+          command -v google-chrome
+          google-chrome --version
+      - name: 1800 actual native frames, alpha bounds, actor ROI and exact seeks
+        run: |
+          set -euo pipefail
+          node engines/reel/paper-multishot-gateway/browser-capture.mjs
+          python3 scripts/nz_paper_multishot_runner.py verify
+      - name: Capture-once strict source and decoded proof gates
+        run: bash scripts/nz_paper_multishot_office_encode.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-paper-multishot-isolated-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-paper-multishot-isolated-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/paper-*.json
+            gateway-out/paper-*.log
+            gateway-out/paper-*.txt
+            gateway-out/paper-*.md5
+          retention-days: 3
+          if-no-files-found: warn

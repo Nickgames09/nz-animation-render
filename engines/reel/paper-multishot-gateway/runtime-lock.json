@@ -1,0 +1,16 @@
+{
+  "pin": "abb8f8b0849714fe220bf7a8c49b4e00b6e96079",
+  "files": {
+    "LICENSE": "a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79",
+    "template/index.html": "30cf2d3b5296e4b50f625f50b415def3bedf83381b5dede7e386040a29614b70",
+    "kit/story-kit.js": "c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71",
+    "kit/word-captions.js": "c335fd6175b3236d1d0129b56a8f9c88aaf7df2b3de37cbdfb71140ae4e05bec",
+    "kit/pixel-font.js": "c99b85e8fcd6e001b01c8a22a8d79c33778536956c619cbfb37986b293010eea",
+    "scripts/render-video.mjs": "81627e26eff9e7ef520e697972cebd5eddaf25e323ac15edadbd15b9ea7cf428",
+    "scripts/lib/chrome.mjs": "1a991aa33fe04c5dd834ea37033482755e1e1cb42b648a85009799e8c52eb5be",
+    "scripts/lib/encode.mjs": "ec4b46cf30b5178ac518113e18259dce541cef704bcad6ed03fbb7bf56ce5c33",
+    "scripts/lib/sfx.mjs": "58c73101537cb130483105c2218c42501cc5554cce03325e357f68237a8656bf",
+    "styles/paper-and-print/cut-paper/SKILL.md": "cc36daec008ae2b67828785e57c907e790f8967665387fdb7d289d8e691cf81a",
+    "styles/paper-and-print/cut-paper/story.js": "6bc49ac8f05bc73f0c651915893643c4f4c05f77929fe101a8652b9fad6878d3"
+  }
+}
