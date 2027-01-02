@@ -1,9 +1,32 @@
 #!/usr/bin/env python3
 """Strict decoded QA for the isolated 7.5s native Toon orientation proof. No image generation or interpolation."""
-import hashlib,json,pathlib,re,subprocess,sys
+import ast,hashlib,json,pathlib,re,subprocess,sys
 out=pathlib.Path(sys.argv[1])
 expected=225
+EXPECTED_PIECE_PIN='3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
 receipt={'kind':'native_orientation_compiler_proof','approval':False,'publication':False,'audio':False,'visual_QA':'PENDING_ARTISTIC','native_fps':30,'expected_frames':expected,'duration':7.5,'checks':{},'failures':[]}
+receipt['source_piece_expected_sha256']=EXPECTED_PIECE_PIN
+receipt['source_piece_canonical_sha256']=None
+receipt['source_piece_file_sha256']=None
+receipt['source_camera_modes']=None
+receipt['source_compiler_pin_sha256']=None
+receipt['source_compiler_file_sha256']=None
+def verify_piece(plan_path,compiler_path):
+    raw=plan_path.read_bytes()
+    receipt['source_piece_file_sha256']=hashlib.sha256(raw).hexdigest()
+    plan=json.loads(raw.decode('utf8'))
+    canonical=json.dumps(plan,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
+    actual=hashlib.sha256(canonical).hexdigest()
+    receipt['source_piece_canonical_sha256']=actual
+    src=compiler_path.read_bytes()
+    receipt['source_compiler_file_sha256']=hashlib.sha256(src).hexdigest()
+    tree=ast.parse(src.decode('utf8'))
+    pins=[n.value.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='ORIENTATION_PIN' for t in n.targets) and isinstance(n.value,ast.Constant) and isinstance(n.value.value,str)]
+    if len(pins)!=1 or not re.fullmatch('[0-9a-f]{64}',pins[0]):raise ValueError('trusted compiler orientation pin missing or ambiguous')
+    receipt['source_compiler_pin_sha256']=pins[0]
+    if pins[0]!=EXPECTED_PIECE_PIN or actual!=pins[0]:
+        raise ValueError('prepared roteiro.json / compiler ORIENTATION_PIN / independent QA pin mismatch')
+    receipt['source_camera_modes']=[{'id':p['id'],'plano':p['camera']['plano'],'move':p['camera']['move'],'forca':p['camera']['forca'],'fill':p['camera']['fill']} for p in plan['planos']]
 def call(args):
     return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT)
 def fail(msg):receipt['failures'].append(msg)
@@ -34,6 +57,7 @@ try:
     # Original renderer's independent native JPEG samples retained only on ephemeral runner.
     # Both source file hashes and decoded native raster hashes must be unique; no interpolation.
     fr=pathlib.Path(sys.argv[2])
+    verify_piece(fr.parent/'roteiro.json',pathlib.Path(sys.argv[3]))
     expected_names=[f'f{i:05d}.jpg' for i in range(expected)]
     if [p.name for p in sorted(fr.glob('f*.jpg'))]!=expected_names:raise ValueError('native source sequence mismatched')
     source_sha=[hashlib.sha256((fr/name).read_bytes()).hexdigest() for name in expected_names]
@@ -55,12 +79,11 @@ try:
     if len(rh)!=expected or len(set(rh))!=expected:fail('subject ROI decoded repeated frames')
 except Exception as e:fail('QA error '+str(e)[:350])
 # Native check is an independent prerequisite; receipt does not claim visual/artistic approval.
-receipt['source_piece_canonical_sha256']='ba80bd59836da6c73110cb90f77dd4ba0fd33c575e8f168389c1afe0d44557f3'
 receipt['native_pin']='2cd881e91c67aa8e9ecacf529e33a2cb36778ba9'
 receipt['original_story_unchanged']=False
 receipt['neutral_test_only']=True
 receipt['office_route_active']=False
-receipt['camera']='fixed FS per orientation proof, not three camera types'
+receipt['camera']='requested native WS / MS / FS, fixed per shot; visual QA pending'
 receipt['status']='technical_pass' if not receipt['failures'] else 'blocked'
 (out/'qa-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(json.dumps(receipt))

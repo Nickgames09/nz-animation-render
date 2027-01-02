@@ -13,7 +13,7 @@ validate_orientation = runpy.run_path(str(HERE/'orientation.py'))['validate_orie
 ROOT = HERE.parents[2]
 FPS = 30
 ORIENTATION_PROFILE = 'orientacao-neutra-nick-v1'
-ORIENTATION_PIN = 'eeb8b711f1033ea1fa43c719cd96ab7a6a05d13495c8d530234fcce50da1e918'
+ORIENTATION_PIN = '3eb310432b840f3a3716adf428b6922c973c60a80bdaa487cdef452053ce2921'
 
 
 def orientation_authorized(plan, requested):

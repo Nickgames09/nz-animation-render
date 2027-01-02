@@ -109,7 +109,8 @@ for(const p of plan.planos){
     S.layer(3,(c,t)=>{
       if(p.alavanca)drawLeverHud(c,t,S.dur,p.alavanca,W,H,people[0],leverCamera(p.alavanca,t,S.dur));
       else if(staged.length===1&&staged[0].id==='nick'&&Object.hasOwn(staged[0],'orientacao')){
-        const tag=nickAnchorLayout(people[0].headBox(t),S.cam.get(t),W,H);
+        const hb=people[0].headBox(t);
+        const tag=nickAnchorLayout({...hb,x0:hb.x0-3,x1:hb.x1+3,y0:hb.y0-3,y1:hb.y1+3},S.cam.get(t),W,H);
         c.save();c.strokeStyle='#95b195';c.fillStyle='#222e2bea';c.lineWidth=3;
         c.beginPath();c.roundRect(tag.x,tag.y,tag.w,tag.h,12);c.fill();c.stroke();
         c.textAlign='center';c.textBaseline='middle';c.font='43px ToonHead';c.fillStyle='#fff7da';

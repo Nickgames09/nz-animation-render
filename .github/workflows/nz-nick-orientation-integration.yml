@@ -1,7 +1,7 @@
-name: NZ Nick original Toon-POV posture corrective proof
+name: NZ Nick original Toon-POV three native camera framings
 on:
   push:
-    branches: [test/dot-nick-orientation-posture-v2-20270102]
+    branches: [test/dot-nick-orientation-camera-v3-20270102]
     paths: ['pipeline/qa/nick-orientation-integration/RUN-ORIENTATION-PROOF.txt']
 permissions:
   contents: read
@@ -38,11 +38,14 @@ jobs:
           test "$(git hash-object docs/NZ-REFERENCIAS.json)" = 53c63c3ed510e5c004afb6e9526fbf8d00b0c577
           test "$(git hash-object scripts/nz_geo_color.py)" = 9c18ab5b1f10cc70eddc80257e1f552399492cc0
           test "$(git hash-object scripts/test_nz_geo_color.py)" = 8e3dd70815e6bc1842a594fc38966c97042e834f
-          echo '6000954a9f2dc93c78c1877138b4171154774fc3fb9c7880fc47884d76633cd0  engines/toon-pov/nz/story.js' | sha256sum -c -
-          echo '69f5fcf926bda2f76e7a9a932d870e8f15d3277a34d17352f8aff491a13dcb4a  engines/toon-pov/nz/preparar.py' | sha256sum -c -
+          echo '8ce65ef7689b45227e0845c67b6d9860d21b95bf1ad23c759412295a32463019  engines/toon-pov/nz/story.js' | sha256sum -c -
+          echo '2f45376cefe22b22546180bd59c820f9a15e146710c5cf6e4116c1220e77c252  engines/toon-pov/nz/preparar.py' | sha256sum -c -
           echo '49e45d2abd01a9db56a9c2cd70c50f5a8baee138b10707f84177d44b5e105aaf  engines/toon-pov/nz/lever.mjs' | sha256sum -c -
           echo '4dd7fa612dfdee4bb3368ec726c16fe4f408c4196d71265d965373d811380315  engines/toon-pov/nz/orientation.mjs' | sha256sum -c -
           echo 'c0246b566be61274443423434b84a54091b12beb4fd64a19cbbc3a23e9f63cca  engines/toon-pov/nz/orientation.py' | sha256sum -c -
+          echo '4922b712f435f0e9f6f4a061ce23b073d0311bccf62375d975c4d5090d749d16  pipeline/qa/nick-orientation-integration/camera-preflight.mjs' | sha256sum -c -
+          echo 'a6bf35ed0057f535ffc652821e431fc2b7027c11cf634c3844e969f40a592f02  pipeline/qa/nick-orientation-integration/integration-smoke.mjs' | sha256sum -c -
+          echo '0c63d55e0df2b3200d7ff03dd3f4de769474ea4c4a0d1d8cc2685b086be66f5b  pipeline/qa/nick-orientation-integration/orientation-qa.py' | sha256sum -c -
           python3 "$QA/test-compile.py" "$PWD"
       - name: Compile real legacy and reserved orientation pieces
         run: |
@@ -87,6 +90,8 @@ jobs:
           set -euo pipefail
           mkdir -p proof-out
           node "$QA/integration-smoke.mjs" "$PWD/proof-piece" "$PWD/legacy-candidate" "$PWD/legacy-baseline" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/char-original.js" "$PWD/kit/engine/kit/core.js" | tee proof-out/integration.json
+          echo '112e49c84167104e3911971b89d912a8f173051218b7ea2bd83846ebd28ffe3b  kit/engine/runtime.js' | sha256sum -c -
+          node "$QA/camera-preflight.mjs" "$PWD/proof-piece" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/engine/runtime.js" | tee proof-out/camera-preflight.json
           NZ_TOON_SOURCE_ROOT=kit node --test "$ADAPTER/provisioned-chrome.test.mjs" "$ADAPTER/resource-qa.test.mjs" | tee proof-out/source-tests.log
           node "$ADAPTER/patch-kit.mjs" kit | tee proof-out/patch.json
           node "$ADAPTER/resource-patch.mjs" kit | tee proof-out/resource-patch.json
@@ -117,13 +122,14 @@ jobs:
           python3 scripts/nz_geo_color.py proof-out/source.mp4 proof-out/master.mp4
           ffmpeg -v error -nostdin -i proof-out/master.mp4 -map 0:v:0 -vf 'scale=720:1280:flags=lanczos,setsar=1' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -fps_mode passthrough -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4
           ffmpeg -v error -nostdin -i proof-out/NZ-Nick-Orientacao-Integrada-30fps.mp4 -vf 'select=eq(n\,0)+eq(n\,25)+eq(n\,50)+eq(n\,75)+eq(n\,100)+eq(n\,125)+eq(n\,150)+eq(n\,170)+eq(n\,190)+eq(n\,210)+eq(n\,220)+eq(n\,224),scale=216:384,tile=4x3' -frames:v 1 proof-out/contact.jpg
-          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16
+          python3 "$QA/orientation-qa.py" proof-out proof-piece/frames-9x16 "$NZ/preparar.py"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: nick-orientation-compiler-posture-v2
+          name: nick-orientation-compiler-camera-v3
           path: |
             proof-out/integration.json
+            proof-out/camera-preflight.json
             proof-out/source-tests.log
             proof-out/patch.json
             proof-out/resource-patch.json
@@ -142,6 +148,7 @@ jobs:
           name: nick-orientation-compiler-diagnostic
           path: |
             proof-out/integration.json
+            proof-out/camera-preflight.json
             proof-out/source-tests.log
             proof-out/patch.json
             proof-out/resource-patch.json
