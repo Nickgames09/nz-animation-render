@@ -17,6 +17,12 @@ class Fish(unittest.TestCase):
   workflow=HERE/'workflow.yml' if (HERE/'workflow.yml').is_file() else HERE.parents[2]/'.github/workflows/nz-flat-fish-library.yml'
   w=workflow.read_text();self.assertGreater(w.index('sudo apt-get install'),w.index('node engines/reel/flat-fish-gateway/browser-render.mjs'))
   js=(HERE/'browser-render.mjs').read_text();self.assertIn('probeNativeCanvas',js);self.assertIn("page.goto('./kit/nz/index.html'",js)
+ def test_context_forwards_type_and_options_exactly(self):
+  import ast
+  code=(HERE/'prepare.py').read_text();node=next(x for x in ast.parse(code).body if isinstance(x,ast.Assign) and any(isinstance(a,ast.Name) and a.id=='CONTEXT' for a in x.targets))
+  wrapper=ast.literal_eval(node.value).decode()
+  js="""const assert=require('node:assert/strict');global.window=global;global.HTMLCanvasElement=class{getContext(type,options){assert.equal(type,'2d');assert.equal(options.willReadFrequently,true);assert.equal(options.alpha,false);return {ok:true}}};"""+wrapper+"""assert.equal(new HTMLCanvasElement().getContext('2d',{alpha:false}).ok,true);"""
+  p=subprocess.run(['node','-e',js],capture_output=True,text=True);self.assertEqual(p.returncode,0,p.stderr)
  def test_closed_request(self):
   for trail in F.TRACKS:
    x=request(trail);self.assertEqual(F.decode(F.canonical(x)),x)

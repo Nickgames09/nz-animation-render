@@ -1,7 +1,7 @@
 name: NZ • Biblioteca peixe Flat Vector • prova nativa
 on:
   push:
-    branches: [test/dot-nz-flat-fish-library-proof-v4-20270102]
+    branches: [test/dot-nz-flat-fish-library-proof-v5-20270102]
     paths: ['engines/reel/flat-fish-gateway/technical-render.json']
 permissions:
   contents: read

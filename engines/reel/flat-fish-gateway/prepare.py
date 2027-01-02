@@ -10,7 +10,7 @@ CONTEXT=b'''(function preferReadback(){
  const native=HTMLCanvasElement.prototype.getContext;
  const seen=new WeakSet();window.__fishReadbackContexts=0;
  HTMLCanvasElement.prototype.getContext=function(type,options){
-  const result=native.call(this,type==='2d'?{...(options||{}),willReadFrequently:true}:options);
+  const result=native.call(this,type,type==='2d'?{...(options||{}),willReadFrequently:true}:options);
   if(type==='2d'&&!result)throw Error('Native 2D context unavailable: '+(this.id||'offscreen')+' '+JSON.stringify(options||{}));
   if(type==='2d'&&result&&!seen.has(result)){seen.add(result);window.__fishReadbackContexts++;}
   return result;
