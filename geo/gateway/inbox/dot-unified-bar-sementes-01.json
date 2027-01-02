@@ -1,0 +1,81 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-unified-bar-sementes-01",
+    "peca": "dot-unified-cinco-sementes-01",
+    "motor": "reel-skills-bar-race",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-bar-race",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "sementes",
+    "series": [
+      {
+        "id": "manga",
+        "valores": [
+          620,
+          800,
+          1060,
+          1460,
+          1820,
+          2330,
+          2710
+        ]
+      },
+      {
+        "id": "ceu",
+        "valores": [
+          240,
+          610,
+          1000,
+          1730,
+          2150,
+          2610,
+          3080
+        ]
+      },
+      {
+        "id": "lilas",
+        "valores": [
+          430,
+          900,
+          1380,
+          1740,
+          2060,
+          2460,
+          2890
+        ]
+      },
+      {
+        "id": "menta",
+        "valores": [
+          520,
+          740,
+          1270,
+          1620,
+          2170,
+          2560,
+          2950
+        ]
+      },
+      {
+        "id": "coral",
+        "valores": [
+          180,
+          470,
+          850,
+          1510,
+          1980,
+          2700,
+          3200
+        ]
+      }
+    ]
+  },
+  "origem_sha256": "1a9e97ea6828ed5a66a3b02193639dd05a1d897c807bcbd71b4a2f9cabfbaca1"
+}

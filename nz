@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Entrada local NZ. Não dispara Actions, não autoriza publicação."""
+import json, runpy, sys, subprocess, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SCRIPTS = ROOT/'scripts'
+sys.path.insert(0,str(SCRIPTS))
+
+def catalogo():
+    m = runpy.run_path(str(SCRIPTS/'nz-engine-manager.py'))
+    motors = m['registry']()
+    rows = []
+    for key, family, kind, profile in m['inventory']():
+        if kind != 'estilo':
+            continue
+        origin = m['origem'](key)
+        if not origin or not re.fullmatch('[0-9a-f]{64}',origin['sha256']):
+            raise ValueError('Revisar manifesto de '+key)
+        rows.append(dict(id=key,familia=family,perfil=profile,fonte=origin['url'],
+                         manifesto_sha256=origin['sha256'],
+                         motores=[k for k,v in motors.items() if v['skill']==key],
+                         arte='pendente',rotacao=False))
+    if len(rows)!=83 or len({r['id'] for r in rows})!=83:
+        raise ValueError('Revisar cobertura do catálogo')
+    return rows
+
+def main(action,*args):
+    if action=='catalogo':
+        return catalogo()
+    if action=='cena':
+        if len(args)!=2:
+            raise ValueError('cena PEDIDO.json PASTA_NOVA')
+        sys.path.insert(0,str(ROOT/'tools/nz-cena-office-candidate'))
+        import intake
+        out=Path(args[1]).resolve()
+        if out.is_relative_to(ROOT):
+            raise ValueError('Use saída privada fora do projeto')
+        return intake.stage(intake.load_regular(Path(args[0])),ROOT/'tools/nz-cena-props-proof',
+                            ROOT/'engines/claude-roblox-gallery',out)
+    if action=='conferir-cena':
+        from nz_cena_revisao import revisar
+        return revisar(*args)
+    if action=='qa':
+        raise SystemExit(subprocess.call([sys.executable,SCRIPTS/'nz_entrega.py',*args]))
+    if action in ('montar','continuar','status','receber'):
+        raise SystemExit(subprocess.call([sys.executable,SCRIPTS/'nz_geo_oficina.py',action,*args]))
+    if action=='validar' and len(args)==1:
+        import nz_geo_oficina as office
+        request=office.validate(office.checked_bytes(Path(args[0])))
+        return dict(id=request['pedido']['id'],motor=request['pedido']['motor'],enviado=False)
+    raise ValueError(__doc__+' Opções: catalogo, montar, continuar, validar, cena, conferir-cena, status, receber, qa.')
+
+if __name__=='__main__':
+    try:
+        print(json.dumps(main(*sys.argv[1:]),ensure_ascii=False,indent=2))
+    except (ValueError,OSError,KeyError,TypeError) as exc:
+        raise SystemExit('BLOQUEADO • '+str(exc))

@@ -1,0 +1,9 @@
+{
+  "alarme": ["Nick solta os braços e freia. Conferir quadris, botas e contato.", [104, 608, 872, 884]],
+  "pedido": ["Mira pede um minuto. Conferir olhar, boca e mão.", [106, 382, 778, 852]],
+  "chave": ["Observar a chave entre os dedos e a rotação do pulso.", [410, 550, 484, 586]],
+  "disparo": ["Verificar o pivô e a leitura do recuo dos ponteiros.", [138, 318, 800, 830]],
+  "recuo": ["O nível desce e Nick encolhe. Conferir a placa e a silhueta.", [188, 82, 700, 1344]],
+  "tamanho": ["Comparar o apoio dos pés dos dois e a escala.", [78, 804, 798, 592]],
+  "resposta": ["Conferir a fala final de Mira e a posição dos braços.", [126, 502, 774, 984]]
+}

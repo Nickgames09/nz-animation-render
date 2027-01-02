@@ -1,0 +1,199 @@
+"""Compila a direção da Geo para o contrato piece/voice/story do Toon-POV NZ."""
+import argparse
+import json
+import math
+import runpy
+import re
+import shutil
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+FPS = 30
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf8'))
+
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+
+RPG_CLASSES = ('guerreiro','mago','arqueiro','ladino','curandeiro','paladino','oculta')
+RPG_ITEMS = ('chave','chave_roxa','pocao','mapa','simbolo','luneta','moeda')
+RPG_FIELDS = {
+    'ficha': ({'classes','selecionar'}, {'bloqueadas'}),
+    'xp': ({'nivel','atual','ganho','meta'}, set()),
+    'item': ({'item'}, {'quantidade'}),
+    'inventario': ({'slots'}, {'selecionar'}),
+    'custo': ({'item','recurso','valor'}, set()),
+    'missao': ({'evento','titulo'}, {'atual','meta'}),
+}
+
+
+def validate_rpg_ui(ui, dur, tag):
+    def ok(condition): require(condition, tag+' RPG UI inválida')
+    def integer(v, lo, hi): return type(v) is int and lo <= v <= hi
+    def number(v): return type(v) in (int,float) and math.isfinite(v)
+    def item(v): return isinstance(v,str) and v in RPG_ITEMS
+    def classes(v): return isinstance(v,list) and all(isinstance(x,str) and x in RPG_CLASSES for x in v)
+    ok(isinstance(ui,dict) and isinstance(ui.get('tipo'),str) and ui['tipo'] in RPG_FIELDS)
+    kind=ui['tipo']
+    required,optional=RPG_FIELDS[kind]
+    ok(required<=set(ui) and set(ui)<={'tipo','entrada','saida'}|required|optional)
+    start,end=ui.get('entrada',0),ui.get('saida',dur)
+    ok(number(start) and number(end) and 0<=start<end<=dur+1e-6 and end-start>=1.4)
+    if kind=='ficha':
+        cs,locked=ui['classes'],ui.get('bloqueadas',[])
+        ok(classes(cs) and 2<=len(cs)<=4 and len(set(cs))==len(cs))
+        ok(classes(locked) and set(locked)<=set(cs) and len(set(locked))==len(locked))
+        ok('oculta' not in cs or 'oculta' in locked)
+        ok(isinstance(ui['selecionar'],str) and ui['selecionar'] in cs)
+        # Tempo mínimo por cartão, para seleção legível.
+        ok(end-start>=max(2.4,.65*len(cs)))
+    elif kind=='xp':
+        level,current,gain,target=(ui[x] for x in ('nivel','atual','ganho','meta'))
+        ok(integer(level,0,999) and integer(target,1,9999)
+           and integer(current,0,target-1) and integer(gain,1,target)
+           and (level<999 or current+gain<target))
+    elif kind=='item':
+        ok(item(ui['item']) and integer(ui.get('quantidade',1),1,99))
+    elif kind=='inventario':
+        slots=ui['slots']
+        ok(isinstance(slots,list) and 1<=len(slots)<=4)
+        for slot in slots:
+            ok(slot is None or (isinstance(slot,dict) and 'item' in slot and set(slot)<={'item','quantidade'}
+               and item(slot['item']) and integer(slot.get('quantidade',1),1,99)))
+        if 'selecionar' in ui:
+            sel=ui['selecionar']
+            ok(integer(sel,0,len(slots)-1) and slots[sel] is not None)
+    elif kind=='missao':
+        ok(ui['evento'] in ('nova','etapa','area','concluida') and isinstance(ui['titulo'],str)
+           and re.fullmatch(r'[A-Za-zÀ-ÿ0-9 !?.,’\-]{1,32}',ui['titulo']) and ui['titulo'].strip()==ui['titulo'] and bool(ui['titulo'].strip()))
+        ok(('atual' in ui)==('meta' in ui))
+        if 'meta' in ui:
+            ok(integer(ui['meta'],1,99) and integer(ui['atual'],0,ui['meta']))
+    else: # custo
+        ok(item(ui['item']) and isinstance(ui['recurso'],str) and ui['recurso'] in ('nivel','xp','moeda')
+           and integer(ui['valor'],1,9999))
+
+
+def validate(plan):
+    require(plan['tipo'] in ('prova','episodio') and plan['motor'] == 'toon-pov', 'Adaptador Toon-POV de prova ou episódio em revisão')
+    shots = plan['planos']
+    if plan.get('perfil') == 'acao-curta-portao':
+        require(plan['tipo']=='prova' and len(shots)==4 and
+                [p.get('alavanca') for p in shots]==['aproximar','hesitar','puxar','abrir'] and
+                all(p.get('fundo')=='portal' and len(p.get('atores',[]))==1 and p['atores'][0].get('id')=='nick' for p in shots) and
+                all(type(p.get('frames')) is int and 45<=p['frames']<=105 for p in shots) and
+                240<=sum(p['frames'] for p in shots)<=360, 'Prova mecânica exige as quatro fases contínuas, 8–12s, sem episódio')
+    else:
+        require(not any('alavanca' in p for p in shots), 'Alavanca exige perfil de prova')
+        require(len(shots) >= 6 and len({p['fundo'] for p in shots}) > 1, 'Variar planos e cenários')
+    ids = set()
+    cast = read(HERE/'elenco.json')
+    for p in shots:
+        tag = p['id']
+        require(re.fullmatch('[a-z][a-z0-9_]{0,40}',tag) and tag not in ids and
+                tag not in ('constructor', 'prototype'), 'ID de plano inválido')
+        ids.add(tag)
+        require(type(p['frames']) is int and p['frames'] > 0, tag+' duração')
+        dur = p['frames']/FPS
+        require(p['acao'].strip() and p['fundo'] in ('telhados','torre','baia','olho','nuvens','galeria','selo','ponte','mercado','bosque','portal'), tag+' cenário ou ação')
+        words = p['texto'].split()
+        require(2 <= len(words) <= 5 and 0 <= p['destaque'] < len(words), tag+' legenda')
+        require(p['camera']['plano'] in ('fs','ms','cu','mcu','ws','xcu') and
+                p['camera']['move'] in ('in','out','left','right'), tag+' câmera')
+        if 'fill' in p['camera']:
+            require(type(p['camera']['fill']) in (int,float) and .10 <= p['camera']['fill'] <= .75, tag+' câmera fill')
+        if 'hud' in p:
+            hud=p['hud']
+            require(isinstance(hud,list) and 1 <= len(hud) <= 3 and all(isinstance(w,str) and 0 < len(w) <= 10 for w in hud),tag+' HUD')
+        if 'rpg_ui' in p:
+            require('escolha' not in p, tag+' RPG UI não concorre com voto final')
+            validate_rpg_ui(p['rpg_ui'],dur,tag)
+        if 'queda' in p:
+            require(type(p['queda']) in (int,float) and 0 < p['queda'] <= 180 and len(p['atores'])==1,tag+' queda')
+        if 'objeto_cena' in p:
+            obj = p['objeto_cena']
+            require(isinstance(obj,dict) and set(obj)=={'nome','x','y','escala'} and obj['nome'] in ('sino','chave','luneta')
+                    and all(type(obj[k]) in (int,float) for k in ('x','y','escala'))
+                    and -200 <= obj['x'] <= 200 and -320 <= obj['y'] <= 0 and .3 <= obj['escala'] <= 2,tag+' objeto de cena')
+        actors = [a['id'] for a in p['atores']]
+        require((actors or 'caixa' in p['camera']) and len(set(actors)) == len(actors), tag+' elenco')
+        if 'escolha' in p:
+            require(p is shots[-1] and p['escolha']==['USAR','GUARDAR'] and not p.get('nivel')
+                    and (not p.get('fala') or (plan['tipo']=='episodio' and type(p.get('escolha_entrada')) in (int,float)
+                         and p['boca'][-1][1] <= p['escolha_entrada'] <= dur-1.1)),
+                    tag+' voto somente no fim, após a fala, sem placa concorrente')
+        if p.get('fala'):
+            require(p['fala'] in actors and p.get('boca'),tag+' sem intérprete/tempos')
+            last = 0
+            for start,end in p['boca']:
+                require(last <= start < end <= dur, tag+' boca fora do plano')
+                last = end
+        for a in p['atores']:
+            require(a['id'] in cast and a.get('objeto') in (None,'chave','luneta','chave_roxa','pocao','mapa','simbolo'),tag+' ficha/objeto')
+            for at,key,v,*opt in a['atuacao']:
+                require(key in ('rosto','pose','virar','cabeca','olhar','postura','andar','correr'),tag+' movimento')
+                require(0 <= at < dur and (not opt or 0 < opt[0] <= dur-at+1e-6),tag+' gesto fora de tempo')
+    frames=sum(p['frames'] for p in shots)
+    minimum, maximum = (1, 900) if plan['tipo'] == 'prova' else (1800, 3600)
+    require(minimum <= frames <= maximum, 'Duração fora do limite de prova (até 30s) ou episódio (60–120s)')
+    return frames
+
+
+def historico(current):
+    """Todas as peças declarativas irmãs, exceto a própria e arquivos de apoio."""
+    out = []
+    for path in sorted(current.parent.glob('*.json')):
+        if path == current or path.name == 'elenco.json' or path.name.endswith('-areas.json'):
+            continue
+        data = read(path)
+        if isinstance(data,dict) and data.get('motor') == 'toon-pov' and 'planos' in data:
+            out.append(data)
+    return out
+
+
+def compare(plan, previous):
+    mod=runpy.run_path(str(ROOT/'pipeline/scripts/nz_originalidade.py'))
+    result=mod['comparar'](plan,mod['bases']()+previous)
+    require(not result['alertas'], 'Revisar semelhanças '+str(result['alertas']))
+    print('Comparação estrutural com',result['comparados'],'referências. Arte pendente.')
+
+
+def prepare(plan, dest, previous=()):
+    frames = validate(plan)
+    compare(plan,list(previous))
+    lines,offset = [],0
+    for p in plan['planos']:
+        start = offset/FPS
+        offset += p['frames']
+        end = offset/FPS
+        tokens = p['texto'].split()
+        # Marcas editoriais da legenda, sem alegar alinhamento de áudio.
+        times = [start+(end-start)*i/len(tokens) for i in range(len(tokens)+1)]
+        words = [dict(w=w,t0=times[i],t1=times[i+1]) for i,w in enumerate(tokens)]
+        lines.append(dict(id=p['id'],text=p['texto'],t0=start,t1=end,words=words))
+    dest.mkdir(parents=True,exist_ok=False)
+    for f in ('story.js','arte.js','elenco.json','direction.mjs','rpg-ui.mjs','lever.mjs'):
+        shutil.copyfile(HERE/f,dest/f)
+    shutil.copyfile(ROOT/'engines/shared/nz-motion.mjs',dest/'nz-motion.mjs')
+    piece = dict(formats=['9:16'],title=plan['titulo'],fps=FPS,cutLead=0,music=False,crf=16)
+    for name,obj in [('piece',piece), ('roteiro',plan), ('voice',dict(duration=frames/FPS,lines=lines,estimated=True))]:
+        (dest/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False),encoding='utf8')
+    print(f"{plan['titulo']} | {frames} quadros | {len(lines)} planos | guia sem voz")
+
+
+if __name__ == '__main__':
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('plano',type=Path)
+    ap.add_argument('destino',type=Path)
+    ap.add_argument('--anterior',type=Path,action='append',default=[])
+    ap.add_argument('--historico-publico',action='store_true')
+    a=ap.parse_args()
+    previous = historico(a.plano) if a.historico_publico else []
+    prepare(read(a.plano),a.destino,previous+[read(path) for path in a.anterior])

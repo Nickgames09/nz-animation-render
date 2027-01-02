@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NZ Gateway unified v2 — 5 public-review data modes",
+  "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "destino",
+    "operacao",
+    "origem_sha256",
+    "pedido",
+    "peca"
+  ],
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "destino": {
+      "const": "github-public-review"
+    },
+    "operacao": {
+      "enum": [
+        "validar",
+        "check",
+        "render"
+      ]
+    },
+    "origem_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pedido": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "peca",
+        "motor",
+        "modo"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$",
+          "not": {
+            "const": "ambas"
+          }
+        },
+        "peca": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,45}$",
+          "not": {
+            "const": "ambas"
+          }
+        },
+        "motor": {
+          "enum": [
+            "reel-skills-bar-race",
+            "reel-skills-line-graph",
+            "reel-skills-timeline-rail",
+            "reel-skills-versus",
+            "reel-skills-code-live-split",
+            "reel-skills-kinetic-black"
+          ]
+        },
+        "modo": {
+          "const": "prova"
+        }
+      }
+    },
+    "peca": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "series"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-bar-race"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "enum": [
+                "paginas",
+                "sementes",
+                "pecas"
+              ]
+            },
+            "series": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "valores"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "manga"
+                    },
+                    "valores": {
+                      "type": "array",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3200
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "valores"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "ceu"
+                    },
+                    "valores": {
+                      "type": "array",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3200
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "valores"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "lilas"
+                    },
+                    "valores": {
+                      "type": "array",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3200
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "valores"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "menta"
+                    },
+                    "valores": {
+                      "type": "array",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3200
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "valores"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": "coral"
+                    },
+                    "valores": {
+                      "type": "array",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3200
+                      }
+                    }
+                  }
+                }
+              ],
+              "items": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "curvas"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-line-graph"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "temperaturas-ficticias"
+            },
+            "curvas": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "A",
+                "B"
+              ],
+              "properties": {
+                "A": {
+                  "type": "array",
+                  "minItems": 9,
+                  "maxItems": 9,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 40
+                  }
+                },
+                "B": {
+                  "type": "array",
+                  "minItems": 9,
+                  "maxItems": 9,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 40
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "duracoes_frames",
+            "acabamento"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-timeline-rail"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "ceramica-ilustrativa"
+            },
+            "duracoes_frames": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "integer",
+                "minimum": 72,
+                "maximum": 120
+              }
+            },
+            "acabamento": {
+              "enum": [
+                "terracota",
+                "azul",
+                "verde"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "raios",
+            "voltas_maior"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-versus"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "rodas-ilustrativas"
+            },
+            "raios": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "enum": [
+                    60,
+                    72,
+                    84
+                  ]
+                },
+                {
+                  "enum": [
+                    96,
+                    108,
+                    120
+                  ]
+                }
+              ],
+              "items": false
+            },
+            "voltas_maior": {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "parametros",
+            "paleta"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-code-live-split"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "tema": {
+              "const": "desenho-restrito"
+            },
+            "parametros": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "enum": [
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "enum": [
+                    144,
+                    150,
+                    156
+                  ]
+                }
+              ],
+              "items": false
+            },
+            "paleta": {
+              "enum": [
+                "mint",
+                "sky",
+                "rose"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-kinetic-black"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "angle0",
+                "damping",
+                "length"
+              ],
+              "properties": {
+                "angle0": {
+                  "type": "number",
+                  "minimum": 0.48,
+                  "maximum": 0.54
+                },
+                "damping": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 0.12
+                },
+                "length": {
+                  "type": "integer",
+                  "minimum": 390,
+                  "maximum": 410
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-bar-race"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-bar-race"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-line-graph"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-line-graph"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-timeline-rail"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-timeline-rail"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-versus"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-versus"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-code-live-split"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-code-live-split"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-black"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-kinetic-black"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "nick": {
+    "seed": "nz-nick-sol",
+    "height": 169,
+    "skin": "#f7b276",
+    "outfit": "shirt",
+    "colors": {
+      "shirt": "#147382",
+      "pants": "#283351",
+      "shoeColor": "#713535",
+      "sash": "#ff4c27"
+    },
+    "hair": "messy",
+    "hairColor": "#432032",
+    "eyes": "amber",
+    "nose": "button",
+    "hat": null
+  },
+  "mira": {
+    "seed": "nz-mira-lua",
+    "height": 164,
+    "fem": true,
+    "skin": "#b97152",
+    "outfit": "shirt",
+    "colors": {
+      "shirt": "#773fa3",
+      "pants": "#452b65",
+      "shoeColor": "#42253d",
+      "sash": "#21e4ca"
+    },
+    "hair": "bun",
+    "hairColor": "#281937",
+    "eyes": "green",
+    "hat": null
+  },
+  "nilo": {
+    "seed": "nz-nilo",
+    "height": 170,
+    "skin": "#78452e",
+    "outfit": "hoodie",
+    "colors": {
+      "shirt": "#f59d1f",
+      "pants": "#2c3153",
+      "sash": "#b22328"
+    },
+    "hair": "curly",
+    "hairColor": "#24192b",
+    "hat": "cap",
+    "hatColor": "#e64133",
+    "eyes": "brown",
+    "brows": 1.2
+  }
+}

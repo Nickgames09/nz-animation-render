@@ -1,0 +1,81 @@
+{
+  "titulo": "Correio da Lua",
+  "tema": "Uma carta sem endereço vira uma ave de papel e encontra a Lua",
+  "estilo": "reel-skills-cut-paper",
+  "motor": "reel-skills",
+  "tipo": "prova",
+  "planos": [
+    {
+      "id": "carta",
+      "acao": "extraviar_carta",
+      "texto": "Sem endereço?",
+      "destaque": 1,
+      "fundo": "cidade",
+      "frames": 39,
+      "camera": {
+        "plano": "carta",
+        "move": "in"
+      }
+    },
+    {
+      "id": "dobra",
+      "acao": "dobrar_papel",
+      "texto": "Dobre as pontas.",
+      "destaque": 0,
+      "fundo": "mesa",
+      "frames": 39,
+      "camera": {
+        "plano": "dobra",
+        "move": "out"
+      }
+    },
+    {
+      "id": "asas",
+      "acao": "voar",
+      "texto": "Ganhe asas.",
+      "destaque": 1,
+      "fundo": "cidade",
+      "frames": 39,
+      "camera": {
+        "plano": "asas",
+        "move": "right"
+      }
+    },
+    {
+      "id": "chuva",
+      "acao": "desviar_da_chuva",
+      "texto": "Fuja da chuva!",
+      "destaque": 2,
+      "fundo": "temporal",
+      "frames": 39,
+      "camera": {
+        "plano": "chuva",
+        "move": "left"
+      }
+    },
+    {
+      "id": "lua",
+      "acao": "entregar_carta",
+      "texto": "Destino: a Lua.",
+      "destaque": 2,
+      "fundo": "ceu",
+      "frames": 48,
+      "camera": {
+        "plano": "lua",
+        "move": "in"
+      }
+    },
+    {
+      "id": "estrela",
+      "acao": "responder_com_estrelas",
+      "texto": "Ela respondeu!",
+      "destaque": 1,
+      "fundo": "cidade",
+      "frames": 48,
+      "camera": {
+        "plano": "estrela",
+        "move": "out"
+      }
+    }
+  ]
+}
