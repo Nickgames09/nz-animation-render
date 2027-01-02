@@ -94,7 +94,8 @@
             "reel-skills-low-poly-city",
             "reel-skills-data-3d",
             "reel-skills-pixel-diorama",
-            "reel-skills-collage-annotated"
+            "reel-skills-collage-annotated",
+            "reel-skills-lego-brick"
           ]
         },
         "modo": {
@@ -2445,6 +2446,43 @@
                   "enum": [
                     "inclinado-acelera",
                     "suave-freia"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-lego-brick"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "montagem"
+              ],
+              "properties": {
+                "montagem": {
+                  "enum": [
+                    "ponte-estreita",
+                    "ponte-larga"
                   ]
                 }
               }
@@ -4969,6 +5007,60 @@
                     "enum": [
                       "inclinado-acelera",
                       "suave-freia"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-lego-brick"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-lego-brick"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "montagem"
+                ],
+                "properties": {
+                  "montagem": {
+                    "enum": [
+                      "ponte-estreita",
+                      "ponte-larga"
                     ]
                   }
                 }
