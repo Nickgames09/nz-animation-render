@@ -1,8 +1,8 @@
 name: NZ Geo | oficina de revisão
 on:
   push:
-    branches: [integration/nz-geo-oficina]
-    paths: [geo/gateway/inbox/*.json]
+    branches: [test/dot-nz-office-wave3-pixel-caption-v2-20270102]
+    paths: [geo/gateway/inbox/dot-wave3-pixel-caption-v2-20270102.json]
 permissions:
   contents: read
 concurrency:
