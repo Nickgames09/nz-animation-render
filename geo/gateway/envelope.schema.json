@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 27 public-review candidate proof routes",
+  "title": "NZ Gateway unified v2 — 28 public-review candidate proof routes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -86,7 +86,8 @@
             "reel-skills-single-line-art",
             "reel-skills-cartoon-explainer",
             "reel-skills-blueprint",
-            "reel-skills-boil-line"
+            "reel-skills-boil-line",
+            "reel-skills-stickman"
           ]
         },
         "modo": {
@@ -1523,6 +1524,38 @@
               "enum": [
                 "leve",
                 "denso"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-stickman"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "ensaio-cinematico"
+            },
+            "preset": {
+              "enum": [
+                "passos-curtos",
+                "passos-alternados"
               ]
             }
           }
@@ -2995,6 +3028,55 @@
                 "enum": [
                   "leve",
                   "denso"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-stickman"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-stickman"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "ensaio-cinematico"
+              },
+              "preset": {
+                "enum": [
+                  "passos-curtos",
+                  "passos-alternados"
                 ]
               }
             }

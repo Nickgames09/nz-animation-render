@@ -12,7 +12,7 @@ jobs:
   gateway:
     if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 28
     env:
       PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
       PREVIOUS: ${{ github.event.before }}
@@ -47,7 +47,11 @@ jobs:
           git init -q kit
           git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
           git -C kit sparse-checkout init --no-cone
-          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs "/styles/$NZ_STYLE/SKILL.md" "/styles/$NZ_STYLE/story.js"
+          EXTRA=()
+          if [[ "$NZ_MOTOR" == reel-skills-stickman ]]; then
+            EXTRA=(/kit/story-3d.js /kit/vendor/three.min.js)
+          fi
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs "/styles/$NZ_STYLE/SKILL.md" "/styles/$NZ_STYLE/story.js" "${EXTRA[@]}"
           git -C kit fetch -q --filter=blob:none --depth=1 origin "$PIN"
           git -C kit checkout -q --detach FETCH_HEAD
           python3 "scripts/$NZ_FIXTURE" --kit kit --stage "$NZ_STAGE" --receipt gateway-out/receipt.json
@@ -56,6 +60,8 @@ jobs:
           google-chrome --version
           if [[ "$NZ_MOTOR" == 'reel-skills-kinetic-black' ]]; then
             node engines/reel/kinetic-black-gateway/browser-check.mjs
+          elif [[ "$NZ_MOTOR" == reel-skills-stickman ]]; then
+            node engines/reel/stickman-gateway/browser-check.mjs
           else
           node --input-type=module <<'JS'
           import {openPage} from './kit/scripts/lib/chrome.mjs';
@@ -80,8 +86,13 @@ jobs:
           command -v ffmpeg
           command -v ffprobe
           mkdir unified-work
-          node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee gateway-out/render.log
-          python3 scripts/nz_bar_race_qa.py --motor "$NZ_MOTOR" --candidate unified-work/candidate.mp4 --out gateway-out
+          if [[ "$NZ_MOTOR" == reel-skills-stickman ]]; then
+            bash scripts/nz_stickman_office_encode.sh
+            python3 scripts/nz_stickman_office_qa.py --candidate unified-work/candidate.mp4 --out gateway-out
+          else
+            node kit/scripts/render-video.mjs kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --crf 18 --no-audio --out unified-work/candidate.mp4 2>&1 | tee gateway-out/render.log
+            python3 scripts/nz_bar_race_qa.py --motor "$NZ_MOTOR" --candidate unified-work/candidate.mp4 --out gateway-out
+          fi
       - name: Failure receipt with no payload echo
         if: failure()
         run: |

@@ -1,0 +1,78 @@
+name: NZ Stickman isolated native data proof
+on:
+  push:
+    branches: [test/dot-stickman-office-proof-20270102]
+    paths: [geo/gateway/inbox/unit-stickman-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Closed original route and blocked routes regressions
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -m unittest test_stickman_technical test_stickman_integration test_nz_rejected_office_routes test_nz_geo_unified
+          bash scripts/test_blueprint_encode_size.sh
+          bash scripts/test_boil_line_encode_size.sh
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-stickman --out gateway-out
+          python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
+          test "$(python3 -c 'import json;print(json.load(open("gateway-out/receipt.json"))["operacao"])')" = render
+      - name: Pinned original Reel kit and native state
+        run: |
+          set -euo pipefail
+          test "$NZ_MOTOR" = reel-skills-stickman
+          git init -q kit
+          git -C kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C kit sparse-checkout init --no-cone
+          git -C kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/word-captions.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs /kit/story-3d.js /kit/vendor/three.min.js /styles/flat-and-sticker/stickman/SKILL.md /styles/flat-and-sticker/stickman/story.js
+          git -C kit fetch -q --filter=blob:none --depth=1 origin "$PAPER_PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_stickman_fixture.py --kit kit --stage "$NZ_STAGE" --receipt gateway-out/receipt.json
+          node --check kit/nz/story.js
+          command -v google-chrome
+          google-chrome --version
+          node engines/reel/stickman-gateway/browser-check.mjs
+          python3 scripts/nz_geo_unified.py browser-checked --receipt gateway-out/receipt.json
+      - name: Native single capture, encode and strict decoded gates
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_geo_unified.py require-render --receipt gateway-out/receipt.json
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          mkdir unified-work
+          bash scripts/nz_stickman_office_encode.sh
+          python3 scripts/nz_stickman_office_qa.py --candidate unified-work/candidate.mp4 --out gateway-out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-stickman-office-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-stickman-office-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/*.log
+            gateway-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn
