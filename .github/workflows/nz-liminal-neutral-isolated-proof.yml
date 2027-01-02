@@ -1,0 +1,77 @@
+name: NZ Liminal neutral depth and occlusion isolated proof
+on:
+  push:
+    branches: [test/dot-liminal-neutral-proof-20270102]
+    paths: [geo/gateway/inbox/unit-liminal-neutral-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.run_attempt == 1 && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            /engines/reel/liminal-neutral-proof/
+            /scripts/nz_liminal_neutral.py
+            /scripts/nz_liminal_neutral_encode.py
+            /scripts/test_liminal_neutral.py
+            /geo/gateway/inbox/unit-liminal-neutral-proof-20270102.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate exact isolated request and unchanged broad controls
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -c 'import nz_liminal_neutral as n; print(n.runner_identity())'
+          PYTHONPATH=scripts python3 -m unittest test_liminal_neutral
+      - name: Existing pinned Reel kit and native geometry
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          git init -q liminal-kit
+          git -C liminal-kit remote add origin https://github.com/satyaxbt/reel-skills.git
+          git -C liminal-kit sparse-checkout init --no-cone
+          git -C liminal-kit sparse-checkout set --no-cone /LICENSE /template/index.html /kit/story-kit.js /kit/story-3d.js /kit/vendor/three.min.js /kit/pixel-font.js /scripts/render-video.mjs /scripts/lib/chrome.mjs /scripts/lib/encode.mjs /scripts/lib/sfx.mjs
+          git -C liminal-kit fetch -q --filter=blob:none --depth=1 origin abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+          git -C liminal-kit checkout -q --detach FETCH_HEAD
+          python3 scripts/nz_liminal_neutral.py prepare
+          cp liminal-kit/kit/vendor/three.min.js liminal-kit/three-r160.cjs
+          node engines/reel/liminal-neutral-proof/preflight.cjs liminal-kit/three-r160.cjs > liminal-out/source-geometry.json
+          rm liminal-kit/three-r160.cjs
+          node --check liminal-kit/scripts/nz-liminal-neutral-native.mjs
+          node liminal-kit/scripts/nz-liminal-neutral-native.mjs liminal-kit/nz/index.html --size 720x1280 --query scale=1 --fps 60 --no-audio --nz-neutral-capture 2>&1 | tee liminal-out/native.log
+          python3 scripts/nz_liminal_neutral.py finish
+      - name: Existing free runner codec and strict source plus decoded checks
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/nz_liminal_neutral_encode.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-liminal-neutral-proof
+          path: liminal-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-liminal-neutral-diagnostic
+          path: |
+            liminal-out/*.json
+            liminal-out/*.log
+            liminal-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn

@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypto');
+const file=process.argv[2];assert(file,'exact Three r160 file required');assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),'170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa');
+const T=require(path.resolve(file));assert.equal(T.REVISION,'160');
+const c={THREE:T,RS:{TAU:Math.PI*2},window:null};c.window=c;vm.createContext(c);
+for(const f of ['r3-builders.js','candidate.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),c);
+const L=c.NZ_LIMINAL;
+assert.throws(()=>L.compile({profile:'anything'}));
+assert.throws(()=>L.compile({profile:'depth-panel-v1',fps:60,duration:9,src:'javascript:'}));
+const cfg=L.compile({profile:'depth-panel-v1',fps:60,duration:9}),g=L.build(cfg),q=L.check(cfg,g);
+assert.equal(q.frames,540);assert.equal(q.reverse,540);assert.equal(q.unique,540);assert(q.contactGap<=1e-7);assert.equal(q.wallCollisions,0);assert(q.minVisible>=3);assert(q.occlusionFrames>=100);assert(q.depthRange>8);assert(q.maxCameraStep<.05);assert(q.maxPanelStep<.01);
+assert.throws(()=>L.state(cfg,-1));assert.throws(()=>L.state(cfg,540));assert.throws(()=>L.state(cfg,1.2));
+console.log(JSON.stringify(q));
