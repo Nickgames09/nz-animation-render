@@ -92,6 +92,9 @@ class Oficina(unittest.TestCase):
         from test_glitch import env as glitch_envelope
         from test_aurora import req as aurora_envelope
         from test_glow import env as glow_envelope
+        from test_nz_sticker_fixture import env as sticker_envelope
+        from test_iso import envelope as iso_envelope
+        from test_liquid import req as liquid_envelope
         done=set()
         # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
         # Never create an inbox request merely to make unit tests pass.
@@ -99,7 +102,7 @@ class Oficina(unittest.TestCase):
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
         fixtures.append(g.canonical(logo_envelope()))
         fixtures.append(g.canonical(math_envelope()))
-        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,glow_envelope))
+        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,glow_envelope))
         for raw in fixtures:
             x=g.decode(raw)
             motor=x['pedido']['motor']

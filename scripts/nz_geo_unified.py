@@ -41,6 +41,9 @@ ROUTES = MappingProxyType({
     'reel-skills-glitch-cut': Route('ui-type-abstract/glitch-cut','nz_glitch_cut_fixture.py','glitch-cut-stage','glitch_ready','scripts/nz_glitch_cut_office_check.sh','scripts/nz_glitch_cut_office_render.sh'),
     'reel-skills-aurora-glass': Route('ui-type-abstract/aurora-glass','nz_aurora_glass_fixture.py','aurora-glass-stage','aurora_glass_ready','scripts/nz_aurora_office_check.sh','scripts/nz_aurora_office_render.sh'),
     'reel-skills-glow-particles': Route('ui-type-abstract/glow-particles','nz_glow_particles_fixture.py','glow-particles-stage','glow_particles_ready','scripts/nz_glow_particles_office_check.sh','scripts/nz_glow_particles_office_render.sh'),
+    'reel-skills-sticker-explainer': Route('flat-and-sticker/sticker-explainer','nz_sticker_fixture.py','sticker-explainer-stage','sticker_ready'),
+    'reel-skills-isometric-2-5d': Route('flat-and-sticker/isometric-2-5d','nz_isometric_fixture.py','isometric-stage','isometric_ready','scripts/nz_isometric_office_check.sh','scripts/nz_isometric_office_render.sh'),
+    'reel-skills-liquid-motion': Route('ui-type-abstract/liquid-motion','nz_liquid_motion_fixture.py','liquid-motion-stage','liquid_motion_ready'),
 })
 KINETIC='reel-skills-kinetic-black'
 MAP_ROUTE='reel-skills-map-route'
@@ -58,9 +61,12 @@ UI='reel-skills-ui-launch'
 GLITCH='reel-skills-glitch-cut'
 AURORA='reel-skills-aurora-glass'
 GLOW='reel-skills-glow-particles'
-MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
+STICKER='reel-skills-sticker-explainer'
+ISO='reel-skills-isometric-2-5d'
+LIQUID='reel-skills-liquid-motion'
+MANUAL=(ISO,STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 570 if motor==PROB else 540 if motor in (KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -87,7 +93,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -107,6 +113,52 @@ def native_evidence(r):
     checks=r.get('check_nativo_estados')
     require(r.get('kit_lock') == 'PASS' and r.get('kit_checkout') is True
             and type(checks) is dict and type(checks.get('samples')) is int and checks['samples']==frames_for(r['motor']))
+    if r['motor']==LIQUID:
+        cases=checks.get('cases');require(type(cases) is list and len(cases)==2 and checks.get('boundary_cases')==2)
+        require({c.get('sequencia') for c in cases}=={'fita-arqueada','fita-diagonal'})
+        def num(v):return type(v) in (int,float) and math.isfinite(v)
+        def hx(v):return type(v) is str and re.fullmatch(r'[0-9a-f]{64}',v)
+        def contacts(v):return type(v) is list and len(v)==4 and all(type(i) is int for i in v) and v[:3]==[5,1,1] and v[3]>=4
+        def bounds(v):return type(v) is list and len(v)==4 and all(num(i) for i in v) and -3.35<v[0]<=v[2]<3.35 and -3.6<v[1]<=v[3]<4.15
+        def travel(v):return type(v) is list and len(v)==9 and all(num(i) and i>.35 for i in v)
+        for c in cases:
+            require(all(type(c.get(k)) is int and c[k]==540 for k in ('frames','unique','reverse')))
+            require(all(num(c.get(k)) for k in ('maxErr','maxStep','minR','maxR','minWidth')))
+            require(0<=c['maxErr']<.03 and 0<c['maxStep']<.25 and .55<c['minR']<=c['maxR']<1.10 and c['minWidth']>3)
+            require(travel(c.get('travel')) and contacts(c.get('contacts')) and bounds(c.get('bounds')) and hx(c.get('state_sha256')) and hx(c.get('geometry_sha256')))
+        require(len({c['state_sha256'] for c in cases})==len({c['geometry_sha256'] for c in cases})==2)
+        selected=[c for c in cases if c['sequencia']==r['parametros_normalizados']['sequencia']]
+        require(len(selected)==1 and checks.get('selected')==selected[0])
+        b=r.get('check_nativo_browser')
+        require(type(b) is dict and all(type(b.get(k)) is int and b[k]==v for k,v in (('samples',540),('unique_seeks',8),('exact_rounds',2),('warmup_frames',16))) and b.get('deterministic') is True)
+        require(b.get('state_sha256')==selected[0]['state_sha256'] and b.get('geometry_sha256')==selected[0]['geometry_sha256'] and hx(b.get('raw_evidence_sha256')))
+        p=b.get('physical');require(type(p) is dict and all(type(p.get(k)) is int and p[k]==v for k,v in (('poses',540),('fps',60),('unique_seeks',8),('exact_rounds',2),('warmup_frames',16))) and p.get('deterministic') is True)
+        require(num(p.get('camera_error')) and p['camera_error']==0 and num(p.get('uniform_error')) and 0<=p['uniform_error']<=1e-8 and num(p.get('max_audit_volume_error')) and 0<=p['max_audit_volume_error']<.03 and num(p.get('max_world_step')) and 0<p['max_world_step']<.25)
+        require(travel(p.get('world_travel_per_second')) and contacts(p.get('contact_components')) and bounds(p.get('world_bounds')))
+        v=p.get('radius_range');require(type(v) is list and len(v)==2 and all(num(i) for i in v) and .55<v[0]<=v[1]<1.1)
+        require(num(p.get('min_shape_width')) and p['min_shape_width']>3 and p.get('source_raster')==[360,640])
+        z=b.get('roi');require(type(z) is dict and z.get('roi')==[12,40,156,232] and type(z.get('samples')) is int and z['samples']==19 and type(z.get('deltas')) is list and len(z['deltas'])==18 and all(num(v) and v>=0 for v in z['deltas']))
+        import statistics
+        require(num(z.get('median')) and z['median']>=.25 and abs(z['median']-statistics.median(z['deltas']))<1e-8 and num(z.get('tail_median')) and z['tail_median']>=.30 and abs(z['tail_median']-statistics.median(z['deltas'][-2:]))<1e-8)
+        for k,field in (('source_sha256','sha256_fonte_adaptada'),('config_sha256','config_sha256'),('origin_sha256','origem_sha256_declarado'),('warmup_sha256','warmup_sha256'),('timeline_sha256','timeline_sha256'),('index_sha256','index_sha256'),('runtime_brief_sha256','runtime_brief_sha256')):
+            require(hx(r.get(field)) and checks.get(k)==b.get(k)==r[field])
+    if r['motor']==STICKER:
+        cases=checks.get('cases')
+        require(type(cases) is list and len(cases)==3 and checks.get('boundary_cases')==3)
+        profiles={'escola':[1,0,2],'lanche':[2,1,0],'atelie':[0,2,1]}
+        require({c['perfil'] for c in cases}==set(profiles))
+        for c in cases:
+            require(all(type(c.get(k)) is int and c[k]==v for k,v in (('frames',576),('reverse',576),('intersections',0),('stored',3))))
+            require(type(c.get('moving')) is int and 300<=c['moving']<=575 and type(c.get('closure_frames')) is int and c['closure_frames']>0 and type(c.get('pair_checks')) is int and c['pair_checks']>0)
+            require(c.get('stored_order')==profiles[c['perfil']] and type(c.get('max_step')) in (int,float) and math.isfinite(c['max_step']) and 0<=c['max_step']<=11)
+            require(type(c.get('state_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',c['state_sha256']))
+        selected=[c for c in cases if c['perfil']==r['parametros_normalizados']['perfil']]
+        b=r.get('check_nativo_browser')
+        require(len(selected)==1 and type(b) is dict and all(type(b.get(k)) is int and b[k]==v for k,v in (('samples',576),('unique',576),('seek_pass',10),('native_1to1_rgba_seek_exact',10),('scaled_roi_rgba_seek_exact',10))))
+        require(type(b.get('geometry_changed')) is int and 300<=b['geometry_changed']<=575 and type(b.get('physical_changed')) is int and type(b.get('physical_samples')) is int and 300<=b['physical_changed']<=b['physical_samples']<=575 and b['physical_samples']==selected[0]['moving'])
+        require(b.get('canvas_readback_context') is True and type(b.get('canvas_contexts')) is int and b['canvas_contexts']>0 and type(b.get('source_frame_list_sha256')) is str and re.fullmatch(r'[0-9a-f]{64}',b['source_frame_list_sha256']))
+        for k,field in (('config_sha256','config_sha256'),('source_sha256','sha256_fonte_adaptada'),('origin_sha256','origem_sha256_declarado'),('context_sha256','context_sha256'),('index_sha256','index_sha256'),('brief_js_sha256','brief_js_sha256')):
+            require(type(r.get(field)) is str and re.fullmatch(r'[0-9a-f]{64}',r[field]) and checks.get(k)==b.get(k)==r[field])
     if r['motor']==MORPH:
         import nz_shape_morph_fixture as m
         cases=checks.get('cases')
@@ -238,6 +290,19 @@ def native_evidence(r):
             require(type(checks.get('contact_frames')) is int and checks['contact_frames']>=4)
             require(0<=finite(checks,'max_alpha')<=.31 and 0<=finite(checks,'max_stamp_gap')<1e-8 and finite(checks,'phase_travel_min')>150 and finite(checks,'window_travel_min')>80 and finite(checks,'window_step_min')>.20)
             require(finite(browser,'physical_min')>=1 and finite(browser,'final_min')>=1 and 0<=finite(browser,'flash_fraction_max')<=.08 and 0<=finite(browser,'flash_mean_max')<=10)
+        elif motor==ISO:
+            for k,v in (('samples',540),('seek_pass',10),('original_seek_pass',9),('physical_samples',540),('physics_gate_reports',3)):exact(browser,k,v)
+            exact(checks,'geometry',True);exact(checks,'physics_gate_reports',3)
+            require(hexstr(checks.get('state_sha256')) and hexstr(browser.get('motion_sha256')))
+            p=checks.get('physical');require(type(p) is dict)
+            exact(p,'frames',540);exact(p,'actual_seek_draw_state',False)
+            require(type(p.get('contactSamples')) is int and p['contactSamples']>700 and type(browser.get('contactSamples')) is int and browser['contactSamples']>700)
+            require(all(0<=finite(p,k)<1e-8 for k in ('maxRollingSlipSpeed','maxContactGroundError','maxPlantedSlipSpeed','maxPairAABBPenetration')))
+            require(finite(p,'bus_world_displacement')>2 and finite(p,'passenger_world_displacement')>.45 and finite(browser,'bus_world_displacement')>2 and finite(browser,'passenger_world_displacement')>.45 and p['fixed_projection']==[360,640,38])
+            require((checks.get('firstRow'),checks.get('firstCross')) in (([0,1,2,8,9],[]),([8,9],[0,1,2,3])))
+            for key,field in (('plan_sha256','sha256_plan_adaptado'),('renderer_sha256','sha256_renderer_adaptado'),('origin_sha256','sha256_peca_canonica')):
+                require(hexstr(r.get(field)) and checks.get(key)==browser.get(key)==r[field])
+            require(hexstr(r.get('sha256_scene_compilada')) and browser.get('compiled_sha256')==r['sha256_scene_compilada'])
         elif motor==GLOW:
             for k,v in (('samples',10),('seek_pass',10),('roi_samples',35)):exact(browser,k,v)
             for k,v in (('particles',2280),('landings',2280)):exact(checks,k,v)

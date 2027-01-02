@@ -24,7 +24,10 @@ import nz_ui_launch_fixture as ui_launch
 import nz_glitch_cut_fixture as glitch
 import nz_aurora_glass_fixture as aurora
 import nz_glow_particles_fixture as glow
-REEL_DATA={bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
+import nz_sticker_fixture as sticker
+import nz_isometric_fixture as iso
+import nz_liquid_motion_fixture as liquid
+REEL_DATA={liquid.MOTOR:liquid,iso.MOTOR:iso,sticker.MOTOR:sticker,bar.MOTOR:bar,graph.MOTOR:graph,timeline.MOTOR:timeline,versus.MOTOR:versus,code_live.MOTOR:code_live,kinetic.MOTOR:kinetic,map_route.MOTOR:map_route,logo.MOTOR:logo,stat.MOTOR:stat,quote.MOTOR:quote,ascii_route.MOTOR:ascii_route,math_manim.MOTOR:math_manim,morph.MOTOR:morph,dot_matrix.MOTOR:dot_matrix,cyber_hud.MOTOR:cyber_hud,probability.MOTOR:probability,flat_fish.MOTOR:flat_fish,ui_launch.MOTOR:ui_launch,glitch.MOTOR:glitch,aurora.MOTOR:aurora,glow.MOTOR:glow}
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 INBOX="geo/gateway/inbox"
@@ -171,7 +174,7 @@ def history_gate(x,previous):
   if q["motor"]==r["motor"]==map_route.MOTOR and oldh!=h:
    keys=("inicio_y","fim_y","rampa_frames")
    require(tuple(old["peca"]["parametros"][k] for k in keys)!=tuple(x["peca"]["parametros"][k] for k in keys),"Revisar originalidade: movimento Map Route já recebido com outros rótulos")
-  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR) and oldh!=h:
+  if q["motor"]==r["motor"] and r["motor"] in (flat_fish.MOTOR,probability.MOTOR,aurora.MOTOR,sticker.MOTOR,liquid.MOTOR) and oldh!=h:
    mod=REEL_DATA[r["motor"]];require(mod.signature(old)!=mod.signature(x),"Revisar originalidade: mesma trajetória")
   if q["motor"]==r["motor"]==morph.MOTOR and oldh!=h:
    require(morph.signature(old)!=morph.signature(x),"Revisar originalidade: mesma sequência Shape Morph com outra paleta")
@@ -255,7 +258,7 @@ def receipt(x):
  elif blocked:y["motivo"]="Motor já tem rota própria; integração do executor único ainda pendente"
  return y
 def stage(x,root,out):
- for mod,slug in ((stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud'),(ui_launch,'ui-launch'),(glitch,'glitch-cut'),(aurora,'aurora-glass'),(glow,'glow-particles')):
+ for mod,slug in ((iso,'isometric'),(stat,'stat-reveal'),(quote,'kinetic-quote'),(ascii_route,'ascii-art'),(dot_matrix,'dot-matrix-art'),(cyber_hud,'cyber-hud'),(ui_launch,'ui-launch'),(glitch,'glitch-cut'),(aurora,'aurora-glass'),(glow,'glow-particles')):
   if x["pedido"]["motor"]==mod.MOTOR:
    return mod.stage(x,root/"engines/reel"/(slug+"-gateway")/"pinned",out)
  if x["pedido"]["motor"]==logo.MOTOR:
