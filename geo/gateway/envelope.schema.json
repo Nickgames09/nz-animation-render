@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NZ Gateway unified v2 — 26 public-review candidate proof routes",
+  "title": "NZ Gateway unified v2 — 27 public-review candidate proof routes",
   "description": "Structural schema; Python authoritative for strict integer types, SHA-256 canonical hash, dimensions, increments, variation, totals, ratio, history and input safety. Other motors are blocked in this branch.",
   "type": "object",
   "additionalProperties": false,
@@ -85,7 +85,8 @@
             "reel-skills-isometric-2-5d",
             "reel-skills-liquid-motion",
             "reel-skills-pixel-16bit",
-            "reel-skills-single-line-art"
+            "reel-skills-single-line-art",
+            "reel-skills-cartoon-explainer"
           ]
         },
         "modo": {
@@ -1491,6 +1492,44 @@
                 "mar",
                 "atelie"
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-cartoon-explainer"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "acao"
+              ],
+              "properties": {
+                "acao": {
+                  "enum": [
+                    "guardar",
+                    "examinar",
+                    "transportar"
+                  ]
+                }
+              }
             }
           }
         }
@@ -2914,6 +2953,61 @@
                   "mar",
                   "atelie"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cartoon-explainer"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-cartoon-explainer"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "acao"
+                ],
+                "properties": {
+                  "acao": {
+                    "enum": [
+                      "guardar",
+                      "examinar",
+                      "transportar"
+                    ]
+                  }
+                }
               }
             }
           }
