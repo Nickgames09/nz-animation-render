@@ -31,7 +31,7 @@ def state_checked(r,**changes):
 
 class Unified(unittest.TestCase):
     def test_registry_exactly_twenty_five(self):
-        self.assertEqual(len(uni.ROUTES),27)
+        self.assertEqual(len(uni.ROUTES),28)
         self.assertEqual(set(gw.REEL_DATA),set(uni.ROUTES))
         self.assertNotIn('toon-pov',uni.ROUTES)
     def test_bar_validate(self):self.validate_route(0)

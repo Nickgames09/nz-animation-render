@@ -86,7 +86,8 @@
             "reel-skills-single-line-art",
             "reel-skills-cartoon-explainer",
             "reel-skills-blueprint",
-            "reel-skills-boil-line"
+            "reel-skills-boil-line",
+            "reel-skills-audio-viz"
           ]
         },
         "modo": {
@@ -1523,6 +1524,38 @@
               "enum": [
                 "leve",
                 "denso"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-audio-viz"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "espectro-calibrado"
+            },
+            "preset": {
+              "enum": [
+                "faixa-ampla",
+                "faixa-deslocada"
               ]
             }
           }
@@ -2995,6 +3028,55 @@
                 "enum": [
                   "leve",
                   "denso"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-audio-viz"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-audio-viz"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "espectro-calibrado"
+              },
+              "preset": {
+                "enum": [
+                  "faixa-ampla",
+                  "faixa-deslocada"
                 ]
               }
             }

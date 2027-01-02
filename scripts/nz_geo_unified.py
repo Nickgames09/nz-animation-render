@@ -1,4 +1,4 @@
-"""Closed 25-Reel-route candidate dispatch for the unified public-review gateway.
+"""Closed 28-Reel-route candidate dispatch for the unified public-review gateway.
 No renderer, network call or client-supplied executable. Python adapters remain authoritative.
 """
 import argparse
@@ -45,6 +45,7 @@ ROUTES = MappingProxyType({
     'reel-skills-liquid-motion': Route('ui-type-abstract/liquid-motion','nz_liquid_motion_fixture.py','liquid-motion-stage','liquid_motion_ready'),
     'reel-skills-single-line-art': Route('paper-and-print/single-line-art','nz_single_line_fixture.py','single-line-stage','single_line_ready'),
     'reel-skills-cartoon-explainer': Route('flat-and-sticker/cartoon-explainer','nz_cartoon_explainer_fixture.py','cartoon-explainer-stage','cartoon_explainer_ready'),
+    'reel-skills-audio-viz': Route('ui-type-abstract/audio-viz','nz_audio_viz_fixture.py','audio-viz-stage','audio_viz_ready'),
     'reel-skills-boil-line': Route('paper-and-print/boil-line','nz_boil_line_fixture.py','boil-line-stage','boil_line_ready'),
     'reel-skills-blueprint': Route('paper-and-print/blueprint','nz_blueprint_fixture.py','blueprint-stage','blueprint_ready'),
 })
@@ -72,9 +73,10 @@ SINGLE_LINE='reel-skills-single-line-art'
 CARTOON='reel-skills-cartoon-explainer'
 BLUEPRINT='reel-skills-blueprint'
 BOIL='reel-skills-boil-line'
+AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -101,7 +103,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,AUDIO_VIZ,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -124,6 +126,9 @@ def native_evidence(r):
     if r['motor']==CARTOON:
         import nz_cartoon_explainer_fixture as c
         c.verify_evidence_files(r)
+    if r['motor']==AUDIO_VIZ:
+        import nz_audio_viz_fixture as audio_viz
+        audio_viz.native_evidence(r)
     if r['motor']==BOIL:
         import nz_boil_line_fixture as boil
         boil.native_evidence(r)
