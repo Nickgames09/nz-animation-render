@@ -100,7 +100,8 @@
             "reel-skills-miniature-room",
             "reel-skills-liminal-horror",
             "reel-skills-cutaway-xray",
-            "reel-skills-glossy-space"
+            "reel-skills-glossy-space",
+            "reel-skills-pixel-science-3d"
           ]
         },
         "modo": {
@@ -2658,6 +2659,38 @@
                   ]
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-pixel-science-3d"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-rotor"
+            },
+            "perfil": {
+              "enum": [
+                "duas-formas",
+                "tres-formas"
+              ]
             }
           }
         }
@@ -5488,6 +5521,55 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-pixel-science-3d"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-pixel-science-3d"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-rotor"
+              },
+              "perfil": {
+                "enum": [
+                  "duas-formas",
+                  "tres-formas"
+                ]
               }
             }
           }

@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 EXPECTED={'escada-aberta':'53fb0c109bf3299b7d9fcd695290478d46e88738231f3c8bb31232c4b70c4825','contorno-fechado':'79ce18b97b2365a82538cf2d01efcb4ca8224601f5dd0910fc1d0e8ad0118994'}
 class VarietyOffice(unittest.TestCase):
  def test_registry_closed(self):
-  self.assertEqual(len(U.ROUTES),41);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
+  self.assertEqual(len(U.ROUTES),42);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text())
   self.assertEqual(set(schema['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
   self.assertEqual({x['properties']['motor']['const'] for x in schema['properties']['peca']['oneOf']},set(U.ROUTES))
