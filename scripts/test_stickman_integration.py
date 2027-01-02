@@ -7,7 +7,7 @@ import nz_stickman_fixture as s
 from test_stickman_technical import req,ROOT
 class Integration(unittest.TestCase):
  def test_registry(self):
-  self.assertEqual(len(u.ROUTES),36);self.assertEqual(set(u.ROUTES),set(gw.REEL_DATA));self.assertNotIn('reel-skills-case-file-moody',u.ROUTES)
+  self.assertEqual(len(u.ROUTES),37);self.assertEqual(set(u.ROUTES),set(gw.REEL_DATA));self.assertNotIn('reel-skills-case-file-moody',u.ROUTES)
   for motor in ('reel-skills-isometric-2-5d','reel-skills-pixel-16bit'):self.assertNotIn(motor,u.ROUTES)
   schema=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text());self.assertIn(s.MOTOR,schema['properties']['pedido']['properties']['motor']['enum'])
  def test_real_edit_kit(self):
