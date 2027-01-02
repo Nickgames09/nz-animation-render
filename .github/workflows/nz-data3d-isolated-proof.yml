@@ -1,8 +1,8 @@
-name: NZ Data3D isolated native data proof
+name: NZ Data3D isolated native motion proof V2
 on:
   push:
-    branches: [test/dot-data-3d-office-proof-20270102]
-    paths: [geo/gateway/inbox/unit-data-3d-proof-20270102.json]
+    branches: [test/dot-data-3d-physical-motion-v2-20270102]
+    paths: [geo/gateway/inbox/unit-data-3d-motion-v2-20270102.json]
 permissions:
   contents: read
 jobs:

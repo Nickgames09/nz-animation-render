@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1];REL=Path('engines/reel/data-3d-gateway'
 MOTOR='reel-skills-data-3d';STAGE='data-3d-stage';READY='data_3d_ready';FRAMES=540;FPS=60
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079';PROOF='99cf37ca9bb3f4c655bb3f0eb67fd93c75c50853';RUN=53023786725
 KIT='c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71'
-HASHES={'LICENSE':'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79','candidate.js':'e056e86f698c895e6a16b17b2e73d14cc5571a9df01bf9c4b3feb5c0390d7d25','r3-helpers.js':'bdcb6158321070ad4fa496ee83ab80b7facf3ab80096c637d19282fc8f622811','render.mjs':'91bb59a2f2225117323b50c36c150ac9535a6b710d3ae5f2038d5598e37efc75','scene-adapter.js':'790e9703e4924be1e8b2176448de542c0ea5bbf23cc0827e509f2b4506b38246'}
+HASHES={'LICENSE':'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79','candidate.js':'23843d705617ef467e0dd6c00cca674e23f6473630471dc613d1e579ec465e3d','r3-helpers.js':'bdcb6158321070ad4fa496ee83ab80b7facf3ab80096c637d19282fc8f622811','render.mjs':'91bb59a2f2225117323b50c36c150ac9535a6b710d3ae5f2038d5598e37efc75','scene-adapter.js':'1e55bc4be00995b5c533008d01a96aca55bcb59b7a9d50af222a094da88c4528'}
 EXAMPLES={'prismas':[3,1,5],'discos':[2,5,3,4]};KEYS=(0,66,114,147,204,270,315,390,480,539)
 SLUG=re.compile(r'[a-z][a-z0-9_-]{0,45}\Z');HEX=re.compile(r'[0-9a-f]{64}\Z')
 def require(ok,msg='Contrato Data3D rejeitado'):

@@ -2,8 +2,8 @@
 (()=>{
  const T=THREE, N=540, FPS=60, D=9, W=720,H=1280;
  const configs={
-   prismas:{shape:'bevel-box',xs:[-1.7,0,1.7],width:.94,height:.38,colors:['#317f9d','#d9a456','#7e88be']},
-   discos:{shape:'cylinder',xs:[-2.1,-.7,.7,2.1],width:.84,height:.31,colors:['#a067b1','#639d81','#d39b57','#558bb9']}
+   prismas:{shape:'bevel-box',xs:[-1.7,0,1.7],width:1.12,height:.60,dist:13.6,colors:['#317f9d','#d9a456','#7e88be']},
+   discos:{shape:'cylinder',xs:[-2.19,-.73,.73,2.19],width:.93,height:.48,dist:15.55,colors:['#a067b1','#639d81','#d39b57','#558bb9']}
  };
  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
  const fail=msg=>{throw Error(msg)};
@@ -15,22 +15,22 @@
   if(total<8||total>16)fail('total');
   const starts=values.map(()=>[]),tasks=[];for(let j=0;j<5;j++)for(let i=0;i<values.length;i++)if(j<values[i])tasks.push([i,j]);
   // Pure successive placements, previous block is seated before next reaches its own footprint.
-  const spacing=8.1/total,landing=Math.min(.42,spacing*.77);
-  tasks.forEach(([i,j],k)=>{starts[i][j]=.08+k*spacing});
+  const spacing=8.97/total,landing=spacing;
+  tasks.forEach(([i,j],k)=>{starts[i][j]=k*spacing});
   return Object.freeze({...c,values,starts,landing,profile:raw.profile,fps:FPS,duration:D,baseY:.18,frames:N});
  }
  function at(p,f){
   if(!Number.isSafeInteger(f)||f<0||f>=N)fail('frame');
-  const t=f/FPS,az=-.19+.38*t/D,dist=16.6-.35*Math.sin(t*.43);
-  const blocks=p.values.map((n,i)=>Array.from({length:n},(_,j)=>{const progress=smooth((t-p.starts[i][j])/p.landing);
-   return {visible:t>=p.starts[i][j],p:progress,y:p.baseY+(j+.5)*p.height+(1-progress)*.86};}));
+  const t=f/FPS,az=-.11+.22*t/D,dist=p.dist-.20*Math.sin(t*.43);
+  const blocks=p.values.map((n,i)=>Array.from({length:n},(_,j)=>{const elapsed=t-p.starts[i][j],progress=elapsed>=p.landing-1e-9?1:smooth(elapsed/p.landing);
+   return {visible:t>=p.starts[i][j],p:progress,y:p.baseY+(j+.5)*p.height+(1-progress)*2.5};}));
   const counts=blocks.map(a=>a.filter(b=>b.p===1).length);
-  return {f,t,blocks,counts,cam:{pos:[Math.sin(az)*dist,5.6+.25*Math.sin(t*.68),Math.cos(az)*dist],target:[0,1.5,0],fov:39}};
+  return {f,t,blocks,counts,cam:{pos:[Math.sin(az)*dist,5.6+.25*Math.sin(t*.68),Math.cos(az)*dist],target:[0,2.65,0],fov:39}};
  }
  function geometry(p){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,W/H,.08,100),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75});
   const floor=R3.box(14,.20,14,mat('#e4e7ed'),0,-.13,0);floor.castShadow=false;scene.add(floor);
-  const deck=R3.rbox(5.95,.18,2.30,.04,mat('#c6cbd9'),0,.06,0);scene.add(deck);
+  const deck=R3.rbox(p.xs.at(-1)-p.xs[0]+p.width+.35,.18,2.30,.04,mat('#c6cbd9'),0,.06,0);scene.add(deck);
   const bases=p.xs.map((x,i)=>{let m=R3.box(p.width+.17,.10,p.width+.17,mat('#a9b0bf'),x,.13,0);scene.add(m);return m});
   const blocks=p.values.map((n,i)=>Array.from({length:n},()=>{
    const m=p.shape==='cylinder'?R3.cyl(p.width/2,p.width/2,p.height,32,mat(p.colors[i]),p.xs[i],0,0):

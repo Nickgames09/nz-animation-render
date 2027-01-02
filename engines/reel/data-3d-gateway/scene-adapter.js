@@ -15,10 +15,9 @@
    r.render(g.scene,g.camera);r.getContext().finish();
    ctx.fillStyle=RS.vgrad(ctx,[[0,'#f3f6fb'],[1,'#d9e0e9']]);ctx.fillRect(0,0,720,1280);ctx.drawImage(r.domElement,0,0,720,1280);
    p.xs.forEach((x,i)=>{
-    const visible=last.blocks[i].filter(b=>b.visible);
-    const top=Math.max(p.baseY,...visible.map(b=>b.y+p.height/2));
-    const v=new T.Vector3(x,top+.2,0).project(g.camera);
-    RS.text(ctx,String(last.counts[i]),(v.x+1)*360,(1-v.y)*640-8,{font:'Arial',size:35,align:'center',weight:900,color:'#263342',stroke:'#ffffff',sw:5});
+    // Counts belong to each fixed base, not the incoming falling piece.
+    const v=new T.Vector3(x,p.baseY,p.width/2+.45).project(g.camera);
+    RS.text(ctx,String(last.counts[i]),(v.x+1)*360,(1-v.y)*640+15,{font:'Arial',size:35,align:'center',weight:900,color:'#263342',stroke:'#ffffff',sw:5});
    });
  }
  RS.cues=()=>[];
