@@ -11,7 +11,7 @@ def phys():
  return dict(frames=540,reverse=540,maxContactError=0,maxTreadGap=.0005,maxRollError=0,pathDistance=11,minCorridor=2,minCameraGap=5,maxCameraStep=.02,minDepth=8,maxPixelStep=.02,minActorHeight=300,minParallax30=40,maxSupportError=0,maxSupportGroundError=0,occludedFrames=0)
 class City(unittest.TestCase):
  def test_registry(self):
-  self.assertEqual(len(U.ROUTES),41);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
+  self.assertEqual(len(U.ROUTES),42);self.assertEqual(set(U.ROUTES),set(G.REEL_DATA))
   s=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text());self.assertEqual(set(s['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES))
   self.assertFalse({'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}.intersection(U.ROUTES))
  def test_decode_stage_edit_dispatch(self):
