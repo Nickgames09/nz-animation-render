@@ -1,7 +1,7 @@
 name: NZ Reel Cartoon 3D standalone neutral native calibration
 on:
   push:
-    branches: [test/dot-reel-cartoon-3d-native-20270102]
+    branches: [test/dot-reel-cartoon-3d-native-v3-20270102]
     paths: [engines/reel/cartoon-3d-native-calibration/proof-request.json]
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - name: Exact standalone branch, protected blobs and request
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/test/dot-reel-cartoon-3d-native-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-reel-cartoon-3d-native-v3-20270102
           test "${GITHUB_RUN_ATTEMPT:-}" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"

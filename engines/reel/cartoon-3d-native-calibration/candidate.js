@@ -4,7 +4,7 @@ const T=THREE,N=540,FPS=60,TAU=Math.PI*2,M={},A=[0,1.25,-.68],L=1.60,R=.29,H=.56
 // TOON_HELPERS_INSERT
 const req=(v,s)=>{if(!v)throw Error(s)},v=(...a)=>new T.Vector3(...a),smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function compile(x){req(x&&Object.keys(x).sort().join(',')==='duration,fps,profile,version'&&x.version===1&&x.fps===60&&x.duration===9&&['bloco','cilindro'].includes(x.profile),'closed configuration');return Object.freeze({...x});}
-function state(p,f){req(Number.isSafeInteger(f)&&f>=0&&f<N,'frame');const t=f/FPS,s=smooth(t/5.6),x=LEFT+(RIGHT-LEFT)*s,y=TOP+H/2+1.17*Math.sin(Math.PI*s)**1.35,attached=t<=5.6,pc=[attached?x:RIGHT,attached?y:TOP+H/2,Z],open=.19*smooth((t-5.6)/.65),lift=smooth((t-6.25)/.73),back=smooth((t-6.98)/2.02),w=[x+(0.15-RIGHT)*back,y+.55+.64*lift+.10*back,Z-.10*back];
+function state(p,f){req(Number.isSafeInteger(f)&&f>=0&&f<N,'frame');const t=f/FPS,s=smooth(t/5.6),x=LEFT+(RIGHT-LEFT)*s,y=TOP+H/2+1.17*Math.sin(Math.PI*s)**1.35,attached=t<=5.6,pc=[attached?x:RIGHT,attached?y:TOP+H/2,Z],open=.19*smooth((t-5.6)/.46),lift=smooth((t-5.64)/.70),back=smooth((t-6.25)/2.75),w=[x+(0.15-RIGHT)*back,y+.55+.64*lift+.10*back,Z-.10*back];
 const e=ik(A,w,L,L,[0,1,-.2]);return {f,t,pc,w,e,open,attached,cam:[2.65,3.1,9.85],look:[0,1.35,0]};}
 function build(p,outline=true){
  ramp=new T.DataTexture(new Uint8Array([105,165,225,255]),4,1,T.RedFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;for(const k of Object.keys(M))delete M[k];
@@ -27,7 +27,7 @@ function apply(p,g,f){const q=state(p,f),a=v(...A),e=v(...q.e),w=v(...q.w);
  g.piece.position.set(...q.pc);g.stripe.position.set(q.pc[0],q.pc[1]+.10,q.pc[2]+(p.profile==='cilindro'?R*.96:R+.011));g.camera.position.set(...q.cam);g.camera.lookAt(...q.look);g.camera.updateMatrixWorld(true);g.scene.updateMatrixWorld(true);return q;}
 const box=m=>new T.Box3().setFromObject(m,true);
 const corners=b=>[b.min.x,b.max.x].flatMap(x=>[b.min.y,b.max.y].flatMap(y=>[b.min.z,b.max.z].map(z=>v(x,y,z))));
-function check(p,g){const mat=g.link1.material;req(mat.type==='MeshToonMaterial'&&JSON.stringify(Array.from(mat.gradientMap.image.data))==='[105,165,225,255]'&&mat.gradientMap.minFilter===T.NearestFilter,'native cel bands');req(!g.visualOutline||g.link1.children.length>0,'native outline hull');let maxLinkError=0,maxGripError=0,maxSupportError=0,maxGroundError=0,minCrop=Infinity,minDepth=Infinity,minGripOverlap=Infinity,gripFrames=0,supportFrames=0,occluded=0,minStageMotion=Infinity,prev=null,history=[],landmarks=[];const ray=new T.Raycaster();
+function check(p,g){const mat=g.link1.material;req(mat.type==='MeshToonMaterial'&&JSON.stringify(Array.from(mat.gradientMap.image.data))==='[105,165,225,255]'&&mat.gradientMap.minFilter===T.NearestFilter,'native cel bands');req(!g.visualOutline||g.link1.children.length>0,'native outline hull');let maxLinkError=0,maxGripError=0,maxSupportError=0,maxGroundError=0,minCrop=Infinity,minDepth=Infinity,minGripOverlap=Infinity,gripFrames=0,supportFrames=0,occluded=0,minStageMotion=Infinity,prev=null,history=[],landmarks=[],releaseRef=null,releaseProjection=null,postSupportRef=null,maxPostSupportDrift=0,cameraRef=null;const ray=new T.Raycaster();
  function sig(q){return JSON.stringify([q,...[g.link1,g.link2,g.j1,g.j2,g.beam,g.jawL,g.jawR,g.piece,g.camera].map(m=>m.matrixWorld.elements)]);}
  function project(q){const p=q.clone().project(g.camera),d=-q.clone().applyMatrix4(g.camera.matrixWorldInverse).z;minDepth=Math.min(minDepth,d);return [(p.x+1)*360,(1-p.y)*640,d];}
  for(let f=0;f<N;f++){const q=apply(p,g,f),pb=box(g.piece),a=v(...A),e=v(...q.e),w=v(...q.w);
@@ -45,10 +45,21 @@ function check(p,g){const mat=g.link1.material;req(mat.type==='MeshToonMaterial'
  // Ray from actual camera to exposed specimen center: compare native first mesh intersection.
  const target=g.piece.getWorldPosition(v()),dir=target.clone().sub(g.camera.position);ray.set(g.camera.position,dir.normalize());const hit=ray.intersectObject(g.piece,false)[0];req(hit,'specimen ray');const blockers=ray.intersectObjects([g.padL,g.padR,g.base,g.post,g.link1,g.link2,g.beam,g.jawL,g.jawR],false);
  if(blockers.some(h=>h.distance<hit.distance-.02)){occluded++;req(false,'external specimen occlusion '+f);}
+ // Measured recurrence at V2 source freeze f328..368: compare actual projected geometry
+ // after deposit, not state-only targets or camera motion. Optical movement remains runner QA.
+ const camSig=JSON.stringify(g.camera.matrixWorld.elements);if(cameraRef===null)cameraRef=camSig;req(camSig===cameraRef,'fixed camera');
+ if(f===337)postSupportRef=g.piece.getWorldPosition(v());if(f>=337)maxPostSupportDrift=Math.max(maxPostSupportDrift,g.piece.getWorldPosition(v()).distanceTo(postSupportRef));
+ if(f===338||f===368){
+  const names=['j1','j2','beam','jawL','jawR','link1','link2','piece'],snap={centers:{},vertices:{}};
+  for(const n of names){const m=g[n],a=m.geometry.attributes.position;snap.centers[n]=project(m.getWorldPosition(v()));snap.vertices[n]=Array.from({length:a.count},(_,i)=>project(m.localToWorld(v(a.getX(i),a.getY(i),a.getZ(i)))));}
+  if(f===338)releaseRef=snap;else{const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),centers={},meanVertices={};for(const n of names){centers[n]=dist(releaseRef.centers[n],snap.centers[n]);meanVertices[n]=snap.vertices[n].reduce((s,q,i)=>s+dist(q,releaseRef.vertices[n][i]),0)/snap.vertices[n].length;}
+   releaseProjection={from:338,to:368,centers,meanVertices};req(centers.j2>=55&&centers.beam>=55&&centers.link2>=25&&Math.min(centers.jawL,centers.jawR)>=55&&meanVertices.link2>=25&&meanVertices.beam>=55&&centers.piece<=1e-6,'measured release projection');
+  }
+ }
  const lm=[project(w),project(e),project(target),project(g.jawL.getWorldPosition(v())),project(g.jawR.getWorldPosition(v()))];landmarks.push(lm);
  if(f>=30){let move=0;for(let i=f-29;i<=f;i++)move+=Math.max(...landmarks[i].map((a,j)=>Math.hypot(a[0]-landmarks[i-1][j][0],a[1]-landmarks[i-1][j][1])));minStageMotion=Math.min(minStageMotion,move);}
  history.push(sig(q));prev=q;}
- for(let f=N-1;f>=0;f--)req(sig(apply(p,g,f))===history[f],'exact reverse');req(gripFrames>300&&supportFrames>180&&minStageMotion>1,'contact/motion '+JSON.stringify({gripFrames,supportFrames,minStageMotion}));
- return {config:p,frames:N,reverse:N,occluded,gripFrames,supportFrames,maxLinkError,maxGripError,maxSupportError,maxGroundError,minCrop,minDepth,minGripOverlap,minStageMotion,celBands:4,outline:g.visualOutline};}
+ for(let f=N-1;f>=0;f--)req(sig(apply(p,g,f))===history[f],'exact reverse');req(gripFrames>300&&supportFrames>180&&minStageMotion>1&&releaseProjection&&maxPostSupportDrift<=1e-6,'contact/motion '+JSON.stringify({gripFrames,supportFrames,minStageMotion}));
+ return {config:p,frames:N,reverse:N,occluded,gripFrames,supportFrames,maxLinkError,maxGripError,maxSupportError,maxGroundError,minCrop,minDepth,minGripOverlap,minStageMotion,celBands:4,outline:g.visualOutline,releaseProjection,maxPostSupportDrift,cameraFixed:true};}
 globalThis.NZ_ARM={compile,state,build,apply,check};
 })();

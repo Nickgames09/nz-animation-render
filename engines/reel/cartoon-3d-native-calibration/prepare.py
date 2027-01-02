@@ -5,7 +5,7 @@ HERE=Path(__file__).resolve().parent
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079';KIT='c67da262b5484a2885c2f9abede164ac6f058aba6c356180a741438892d64f71'
 MOTOR='reel-skills-cartoon-3d';PROOF='90c23423b2a55ca21ab569724df4b64c05f341c0';RUN=52994962472
 KEYS=[0,66,179,222,246,280,349,426,480,539];PROFILES=('bloco','cilindro')
-HASHES={'LICENSE': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'r3-helpers.js': 'fc4cbe7a63f28c308a805ea1eec557c601e279bb1459e57350dc1714e55a86c6', 'toon-helpers.js': 'f29808e1d7f4c676b5c2f38dba2b6c6d96f3011c103c92b72d9b381c8a5e065a', 'render-original.mjs': '162ed899d321e7a6efcdb08ccfdd6f35e21a65290581f6cfd37bee1c14b5e360', 'candidate.js': 'dcfa82167fbb74978863aa03600b7fb8c7153a55a0acc97214d210d9e72fee73', 'scene-adapter.js': '51a5f88a466a6eae744a4329b76699937005d9592587122d13ff93800e09bd7b'}
+HASHES={'LICENSE': 'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79', 'r3-helpers.js': 'fc4cbe7a63f28c308a805ea1eec557c601e279bb1459e57350dc1714e55a86c6', 'toon-helpers.js': 'f29808e1d7f4c676b5c2f38dba2b6c6d96f3011c103c92b72d9b381c8a5e065a', 'render-original.mjs': '162ed899d321e7a6efcdb08ccfdd6f35e21a65290581f6cfd37bee1c14b5e360', 'candidate.js': '8a763f6c8762a82b3c33eb5a6519b0a065e00523f8abb102ff031af957e8737a', 'scene-adapter.js': '51a5f88a466a6eae744a4329b76699937005d9592587122d13ff93800e09bd7b'}
 def require(x,m='closed native proof rejected'):
  if not x:raise ValueError(m)
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -49,6 +49,13 @@ def physical(q,cfg):
  require(q['config']==cfg and q['frames']==q['reverse']==540 and q['occluded']==0 and q['gripFrames']==337 and q['supportFrames']==203 and q['celBands']==4 and type(q['outline'])is bool)
  for k in ('maxLinkError','maxGripError','maxSupportError','maxGroundError','minCrop','minDepth','minGripOverlap','minStageMotion'):require(type(q[k])in (int,float) and math.isfinite(q[k]))
  require(all(0<=q[k]<1e-6 for k in ('maxLinkError','maxGripError','maxSupportError','maxGroundError')) and q['minCrop']>0 and q['minDepth']>0 and q['minGripOverlap']>.17 and q['minStageMotion']>1)
+ require(q['cameraFixed'] is True and type(q['maxPostSupportDrift']) in (int,float) and math.isfinite(q['maxPostSupportDrift']) and 0<=q['maxPostSupportDrift']<=1e-6)
+ r=q['releaseProjection'];require(type(r)is dict and set(r)=={'from','to','centers','meanVertices'} and r['from']==338 and r['to']==368)
+ for field in ('centers','meanVertices'):
+  z=r[field];require(type(z)is dict and set(z)=={'j1','j2','beam','jawL','jawR','link1','link2','piece'})
+  require(all(type(v)in (int,float) and math.isfinite(v) and v>=0 for v in z.values()))
+ a,b=r['centers'],r['meanVertices'];require(a['j2']>=55 and a['beam']>=55 and a['link2']>=25 and min(a['jawL'],a['jawR'])>=55 and b['link2']>=25 and b['beam']>=55 and a['piece']<=1e-6,'measured release projection')
+
 def roi(rows):
  require(type(rows)is list and len(rows)==540)
  for f,r in enumerate(rows):
@@ -82,7 +89,7 @@ def verify_source(d):
  files=sorted((o/'frames').iterdir());require([p.name for p in files]==[f'f{i:04d}.jpg' for i in range(540)] and all(p.is_file() and not p.is_symlink() for p in files));require([sha(p.read_bytes()) for p in files]==f['hashes'])
  return r,dict(proof_only=True,gateway_ready=False,source_frame_list_sha256=sha('\n'.join(f['hashes']).encode()),source_roi_sha256=sha(rr),source_roi=report,native_geometry=a['cases'][2],native_seeks=10,actual_state_checks=540)
 def runner_guard():
- require(os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted' and os.environ.get('RUNNER_OS')=='Linux' and os.environ.get('GITHUB_REPOSITORY')=='Nickgames09/nz-animation-render' and os.environ.get('GITHUB_REF')=='refs/heads/test/dot-reel-cartoon-3d-native-20270102' and os.environ.get('GITHUB_RUN_ATTEMPT')=='1')
+ require(os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted' and os.environ.get('RUNNER_OS')=='Linux' and os.environ.get('GITHUB_REPOSITORY')=='Nickgames09/nz-animation-render' and os.environ.get('GITHUB_REF')=='refs/heads/test/dot-reel-cartoon-3d-native-v3-20270102' and os.environ.get('GITHUB_RUN_ATTEMPT')=='1')
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--kit',type=Path,required=True);p.add_argument('--request',type=Path,required=True);p.add_argument('--dest',type=Path,required=True);a=p.parse_args();runner_guard()
  require(subprocess.check_output(['git','-C',str(a.kit),'rev-parse','HEAD'],text=True).strip()==PIN);require(sha((a.kit/'LICENSE').read_bytes())==HASHES['LICENSE'])

@@ -6,7 +6,7 @@ import qa as Q
 def req(profile='cilindro'):
  q=dict(version=1,profile=profile,fps=60,duration=9);return dict(schema=1,motor=C.MOTOR,id='unit-reel-cartoon3d-native-20270102',tipo='prova',publicacao=False,peca=q,origem_sha256=C.sha(C.canonical(q)))
 def phys(profile='cilindro',outline=True):
- return dict(config=req(profile)['peca'],frames=540,reverse=540,occluded=0,gripFrames=337,supportFrames=203,maxLinkError=1e-10,maxGripError=1e-9,maxSupportError=1e-9,maxGroundError=1e-9,minCrop=12,minDepth=8,minGripOverlap=.39,minStageMotion=9,celBands=4,outline=outline)
+ return dict(config=req(profile)['peca'],frames=540,reverse=540,occluded=0,gripFrames=337,supportFrames=203,maxLinkError=1e-10,maxGripError=1e-9,maxSupportError=1e-9,maxGroundError=1e-9,minCrop=12,minDepth=8,minGripOverlap=.39,minStageMotion=9,celBands=4,outline=outline,cameraFixed=True,maxPostSupportDrift=0,releaseProjection=dict(**{'from':338,'to':368},centers=dict(j1=45,j2=84,beam=83,jawL=88,jawR=89,link1=22,link2=61,piece=0),meanVertices=dict(j1=45,j2=84,beam=83,jawL=88,jawR=89,link1=25,link2=65,piece=0)))
 def rows():return [dict(f=f,sampleCount=150064,opaqueMismatch=0,adjacent=.4 if f else None) for f in range(540)]
 class Proof(unittest.TestCase):
  def test_closed(self):
@@ -25,8 +25,12 @@ class Proof(unittest.TestCase):
    p=Path(t)/'r.mjs';p.write_bytes(s);subprocess.run(['node','--check',str(p)],check=True)
  def test_physical_fail_closed(self):
   a=phys();C.physical(a,req()['peca'])
-  for k,v in [('maxLinkError',.01),('maxGripError',.001),('occluded',1),('gripFrames',336),('supportFrames',202),('minCrop',-1),('minStageMotion',1),('celBands',3)]:
+  for k,v in [('maxLinkError',.01),('maxGripError',.001),('occluded',1),('gripFrames',336),('supportFrames',202),('minCrop',-1),('minStageMotion',1),('celBands',3),('cameraFixed',False),('maxPostSupportDrift',.01)]:
    with self.assertRaises(ValueError):C.physical(dict(a,**{k:v}),req()['peca'])
+  bad=copy.deepcopy(a);bad['releaseProjection']['centers']['j2']=.838
+  with self.assertRaises(ValueError):C.physical(bad,req()['peca'])
+  bad=copy.deepcopy(a);bad['releaseProjection']['meanVertices']['link2']=.655
+  with self.assertRaises(ValueError):C.physical(bad,req()['peca'])
  def test_roi_negative(self):
   self.assertEqual(C.roi(rows())['windows'],510)
   for k,v in [('opaqueMismatch',1),('adjacent',-1),('sampleCount',1)]:
