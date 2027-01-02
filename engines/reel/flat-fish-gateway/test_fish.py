@@ -13,6 +13,9 @@ class Fish(unittest.TestCase):
   block=code[start:end]
   self.assertNotIn("colorSpace:'srgb'",block)
   self.assertIn("willReadFrequently:true",block)
+ def test_renderer_probe_before_ffmpeg_install(self):
+  w=(HERE/'workflow.yml').read_text();self.assertGreater(w.index('sudo apt-get install'),w.index('node engines/reel/flat-fish-gateway/browser-render.mjs'))
+  js=(HERE/'browser-render.mjs').read_text();self.assertIn('probeNativeCanvas',js);self.assertIn("page.goto('./kit/nz/index.html'",js)
  def test_closed_request(self):
   for trail in F.TRACKS:
    x=request(trail);self.assertEqual(F.decode(F.canonical(x)),x)

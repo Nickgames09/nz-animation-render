@@ -1,7 +1,7 @@
 name: NZ • Biblioteca peixe Flat Vector • prova nativa
 on:
   push:
-    branches: [test/dot-nz-flat-fish-library-proof-v2-20270102]
+    branches: [test/dot-nz-flat-fish-library-proof-v3-20270102]
     paths: ['engines/reel/flat-fish-gateway/technical-render.json']
 permissions:
   contents: read
@@ -35,9 +35,7 @@ jobs:
           (cd engines/reel/flat-fish-gateway; python3 -m unittest -v test_fish) 2>&1 | tee gateway-out/unit.log
           node --check kit/nz/story.js
           command -v google-chrome
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update -qq && sudo apt-get install -qq -y --no-install-recommends ffmpeg
-          fi
+          google-chrome --version
       - name: Real independent native frames, exact reverse and animal ROI
         shell: bash
         run: |
@@ -47,6 +45,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -qq -y --no-install-recommends ffmpeg
+          fi
           ffmpeg -v error -y -framerate 60 -i fish-frames/f%04d.jpg -vf "scale=720:1280:in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p,colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:space=bt709:primaries=bt709:trc=bt709:range=tv:format=yuv420p,sidedata=mode=delete:type=ICC_PROFILE" -an -c:v libx264 -crf 16 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart+write_colr gateway-out/fish.mp4
           ffmpeg -v error -i gateway-out/fish.mp4 -vf 'fps=1,scale=144:256,tile=5x2' -frames:v 1 gateway-out/review.jpg
           python3 engines/reel/flat-fish-gateway/qa.py

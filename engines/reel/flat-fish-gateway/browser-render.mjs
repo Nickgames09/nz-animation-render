@@ -5,9 +5,31 @@ assert.equal(r.motor,'reel-skills-flat-vector');assert.equal(r.estado,'state_che
 for(const [f,k] of [['config.json','config_sha256'],['story.js','sha256_fonte_adaptada'],['brief.json','sha256_brief_canonica'],['request.json','sha256_envelope_canonico']])assert.equal(hash(fs.readFileSync('flat-fish-stage/'+f)),r[k]);
 assert.equal(hash(fs.readFileSync('kit/nz/story.js')),r.sha256_fonte_adaptada);assert.equal(hash(fs.readFileSync('kit/nz/context.js')),r.context_sha256);assert.equal(hash(fs.readFileSync('kit/nz/index.html')),r.index_sha256);
 const brief=JSON.parse(fs.readFileSync('flat-fish-stage/brief.json','utf8'));
-const page=await openPage('./kit/nz/index.html',{size:[720,1280],query:'scale=1'});
+const probeNativeCanvas=async(gpu)=>{
+ const page=await openPage(null,{size:[720,1280],gpu});
+ try{
+  const version=await page.send('Browser.getVersion');
+  const probe=await page.evaluate(`(()=>{
+   const make=(options)=>{const c=document.createElement('canvas');c.width=720;c.height=1280;document.body.append(c);
+    const g=c.getContext('2d',options);if(!g){c.remove();return {available:false};}
+    g.fillStyle='rgb(17,31,47)';g.fillRect(0,0,720,1280);const px=Array.from(g.getImageData(360,640,1,1).data),attr=g.getContextAttributes();c.remove();return {available:true,px,attr};};
+   return {plain:make({}),readback:make({willReadFrequently:true})};
+  })()`);
+  const result={gpu,product:version.product,probe};
+  console.log('Canvas probe '+JSON.stringify(result));
+  const ok=probe.readback.available&&probe.readback.attr.colorSpace==='srgb'&&JSON.stringify(probe.readback.px)==='[17,31,47,255]';
+  if(ok)return {page,result};await page.close();return {page:null,result};
+ }catch(e){await page.close();return {page:null,result:{gpu,error:e.message}};}
+};
+const diagnostics=[];let chosen=await probeNativeCanvas(false);diagnostics.push(chosen.result);
+if(!chosen.page){chosen=await probeNativeCanvas(true);diagnostics.push(chosen.result);}
+fs.writeFileSync('gateway-out/chrome-context-probe.json',JSON.stringify(diagnostics,null,2));
+assert.ok(chosen.page,'No actual native sRGB 2D context in audited Chrome modes');
+const page=chosen.page;
+
 fs.mkdirSync('fish-frames',{recursive:true});
 try{
+ await page.goto('./kit/nz/index.html','scale=1');
  assert.ok(await page.evaluate('document.readyState==="complete"&&window.__ready===true&&RS.story.fps===60&&RS.story.beats.length===6&&Math.abs(window.SHOWCASE.duration-9.6)<1e-9&&typeof window.nzFishState==="function"'));
  assert.deepEqual(await page.evaluate('RS.story.fish'),brief.fish);
  const context=await page.evaluate('document.getElementById("c").getContext("2d").getContextAttributes()');
@@ -45,7 +67,7 @@ try{
   await page.evaluate('window.renderAt(0)');const c=await page.evaluate(`window.__fishCapture(${i},'compare')`);
   assert.deepEqual(c.exact,{native:true,roi:true});assert.equal(hash(Buffer.from(c.jpeg.split(',')[1],'base64')),hashes[i]);assert.equal(hash(Buffer.from(c.roi,'base64')),roi[i]);assert.deepEqual(c.state,states[i]);
  }
- r.estado='native_rendered';r.check_nativo_browser={samples:576,unique:576,seek_pass:10,geometry_changed:moving,native_1to1_rgba_seek_exact:10,scaled_roi_rgba_seek_exact:10,source_frame_list_sha256:hash(hashes.join('\n')),canvas_readback_context:true};
+ r.estado='native_rendered';r.check_nativo_browser={samples:576,unique:576,seek_pass:10,geometry_changed:moving,native_1to1_rgba_seek_exact:10,scaled_roi_rgba_seek_exact:10,source_frame_list_sha256:hash(hashes.join('\n')),canvas_readback_context:true,chrome_backend:chosen.result.gpu?'default-angle':'swiftshader',chrome_product:chosen.result.product};
  fs.writeFileSync('gateway-out/native-hashes.txt',hashes.join('\n')+'\n');
  fs.writeFileSync('gateway-out/native-states.json',JSON.stringify(states));
  fs.writeFileSync(rp,JSON.stringify(r,null,2)+'\n');console.log('Native 576 JPEGs, 10 exact seeks and ROI '+moving+'/575');
