@@ -5,7 +5,10 @@ def run(args):return subprocess.check_output(args)
 def require(ok):
  if not ok:raise ValueError('QA técnico bloqueado')
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-boil-line'],default='reel-skills-bar-race');a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--candidate',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--motor',choices=['reel-skills-bar-race','reel-skills-line-graph','reel-skills-timeline-rail','reel-skills-versus','reel-skills-code-live-split','reel-skills-kinetic-black','reel-skills-map-route','reel-skills-math-manim','reel-skills-shape-morph','reel-skills-flat-vector','reel-skills-probability-physics','reel-skills-sticker-explainer','reel-skills-pixel-16bit','reel-skills-single-line-art','reel-skills-blueprint','reel-skills-boil-line','reel-skills-audio-viz'],default='reel-skills-bar-race');a=ap.parse_args()
+ if a.motor=='reel-skills-audio-viz':
+  from nz_audio_viz_office_qa import main as audio_viz_qa
+  return audio_viz_qa(a.candidate,a.out)
  v=a.candidate;o=a.out;receipt=o/'receipt.json';r=json.loads(receipt.read_bytes())
  frames=660 if a.motor=='reel-skills-pixel-16bit' else 570 if a.motor=='reel-skills-probability-physics' else 540 if a.motor=='reel-skills-kinetic-black' else 576
  require(r['motor']==a.motor and r['estado']=='checked' and r['operacao']=='render' and r['frames']==frames)

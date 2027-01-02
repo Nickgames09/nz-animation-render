@@ -1,0 +1,1 @@
+    before: (g, k) => { au = RS.audio(k.t); g.fillStyle = '#07071a'; g.fillRect(0, 0, 720, 1280); const b = (au.bands[2] + au.bands[4] + au.bands[6]) / 3, l = g.createRadialGradient(360, 500, 40, 360, 500, 560); l.addColorStop(0, `rgba(90,60,220,${0.15 + b * 0.5})`); l.addColorStop(1, 'rgba(7,7,26,0)'); g.fillStyle = l; g.fillRect(0, 0, 720, 1280); },

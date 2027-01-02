@@ -87,7 +87,8 @@
             "reel-skills-cartoon-explainer",
             "reel-skills-blueprint",
             "reel-skills-boil-line",
-            "reel-skills-stickman"
+            "reel-skills-stickman",
+            "reel-skills-audio-viz"
           ]
         },
         "modo": {
@@ -1556,6 +1557,38 @@
               "enum": [
                 "passos-curtos",
                 "passos-alternados"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-audio-viz"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "espectro-calibrado"
+            },
+            "preset": {
+              "enum": [
+                "faixa-ampla",
+                "faixa-deslocada"
               ]
             }
           }
@@ -3077,6 +3110,55 @@
                 "enum": [
                   "passos-curtos",
                   "passos-alternados"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-audio-viz"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-audio-viz"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "espectro-calibrado"
+              },
+              "preset": {
+                "enum": [
+                  "faixa-ampla",
+                  "faixa-deslocada"
                 ]
               }
             }
