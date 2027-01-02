@@ -22,6 +22,16 @@ class Process3D(unittest.TestCase):
   self.assertEqual({c['reverse_seeks'] for c in q},{540});self.assertEqual({c['state_unique'] for c in q},{540});self.assertEqual(len({c['state_sha256'] for c in q}),2)
   for c in q:self.assertLess(c['maxR'],3.05);self.assertLess(c['maxArmError'],1e-8);self.assertLess(c['dock'],c['clamp']);self.assertLess(c['clamp'],c['spin']);self.assertGreater(c['final_angle'],10)
   self.assertNotIn(b'catavento',f['story.js'].lower());self.assertNotIn(b'rocket',f['story.js'].lower())
+ def test_historical_warmup_shape(self):
+  # Execute the exact historical warmup source with a non-rendering VM stub.
+  js='''const fs=require("node:fs"),vm=require("node:vm");const calls=[],w={SHOWCASE:{fps:60,duration:9,canvas:"#c"},renderAt:t=>{calls.push(Math.round(t*60));}};
+  vm.runInNewContext(fs.readFileSync(process.argv[1],"utf8"),{window:w,document:{querySelector:()=>({toDataURL:()=>"data:image/png;base64,stub"})}});w.__ready=true;
+  if(w.__error)throw Error(w.__error);console.log(JSON.stringify({warmup:w.NZ_PROCESS_PREWARM,calls,ready:w.__ready}));'''
+  q=json.loads(subprocess.check_output(['node','-e',js,str(m.ROOT/m.REL/'warmup.js')]))
+  order=[0,1,95,199,291,300,420,539,539,420,300,291,199,95,1,0]
+  self.assertEqual(q,{'warmup':{'count':16,'order':order,'fps':60},'calls':order,'ready':True})
+  src=(m.ROOT/m.REL/'browser-check.mjs').read_text()
+  self.assertIn("assert.deepEqual(await page.evaluate('window.NZ_PROCESS_PREWARM'),{count:16,order,fps:60});",src)
  def test_exact_fragments(self):m.originals(m.ROOT);self.assertEqual(m.HASHES['LICENSE-upstream.txt'],m.LOCK['LICENSE'])
  def test_guard_actual_temporary_git(self):
   with tempfile.TemporaryDirectory() as t:

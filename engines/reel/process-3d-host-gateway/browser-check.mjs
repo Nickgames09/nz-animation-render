@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {openPage} from '../../../kit/scripts/lib/chrome.mjs';
-assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.env.GITHUB_REPOSITORY,'Nickgames09/nz-animation-render');assert.equal(process.env.GITHUB_REF,'refs/heads/test/dot-process-3d-host-office-proof-20270102');
+assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.env.GITHUB_REPOSITORY,'Nickgames09/nz-animation-render');assert.equal(process.env.GITHUB_REF,'refs/heads/test/dot-process-3d-host-office-proof-v3-20270102');
 const hash=x=>createHash('sha256').update(x).digest('hex'),rp='gateway-out/receipt.json',r=JSON.parse(fs.readFileSync(rp,'utf8'));
 assert.equal(r.motor,'reel-skills-process-3d-host');assert.equal(r.estado,'state_checked');assert.equal(r.kit_checkout,true);assert.equal(r.frames,540);assert.equal(r.operacao,'render');assert.equal(r.duration,9);
 for(const [f,k] of [['config.json','config_sha256'],['story.js','sha256_fonte_adaptada'],['brief.json','sha256_brief_canonica'],['request.json','sha256_envelope_canonico'],['context.js','context_sha256'],['warmup.js','warmup_sha256']])assert.equal(hash(fs.readFileSync('process-3d-host-stage/'+f)),r[k]);
@@ -14,7 +14,7 @@ try{
  await page.goto('./kit/nz/index.html','scale=1');
  assert.ok(await page.evaluate('document.readyState==="complete"&&window.__ready===true&&RS.story.fps===60&&RS.story.beats.length===3&&window.SHOWCASE.duration===9&&window.SHOWCASE.cues.length===0&&RS.def.step===60&&typeof NZ_PROCESS.qa==="function"'));
  assert.deepEqual(await page.evaluate('RS.story.process'),brief.process);
- assert.deepEqual(await page.evaluate('window.NZ_PROCESS_PREWARM'),{count:16,order});
+ assert.deepEqual(await page.evaluate('window.NZ_PROCESS_PREWARM'),{count:16,order,fps:60});
  const ctx=await page.evaluate('document.getElementById("c").getContext("2d").getContextAttributes()');assert.equal(ctx.willReadFrequently,true);assert.equal(ctx.colorSpace,'srgb');
  // Retain historical two complete exact forward/reverse PNG seek rounds.
  for(let round=0;round<2;round++){const first=new Map();for(const f of frames){const p=await page.evaluate('window.renderAt('+f+'/60);document.getElementById("c").toDataURL("image/png")');first.set(f,hash(Buffer.from(p.split(',')[1],'base64')));}assert.equal(new Set(first.values()).size,8);for(const f of [...frames].reverse()){const p=await page.evaluate('window.renderAt('+f+'/60);document.getElementById("c").toDataURL("image/png")');assert.equal(hash(Buffer.from(p.split(',')[1],'base64')),first.get(f));}}

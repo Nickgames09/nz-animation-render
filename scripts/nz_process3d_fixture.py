@@ -4,8 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 REL=Path('engines/reel/process-3d-host-gateway');MOTOR='reel-skills-process-3d-host';STAGE='process-3d-host-stage';FRAMES=540;FPS=60;DURATION=9
 PIN='abb8f8b0849714fe220bf7a8c49b4e00b6e96079';PROOF='4934c2a2991c3742e4671e061674e6b77234431a'
-BRANCH='refs/heads/test/dot-process-3d-host-office-proof-20270102';REQUEST=Path('geo/gateway/inbox/unit-process3d-proof-20270102.json')
-REQUEST_SHA='5ad591dd6f942dfeeaa45a025eb1de2ab2009a0684b765dc0ee407501ab56d55';PIECE_SHA='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
+BRANCH='refs/heads/test/dot-process-3d-host-office-proof-v3-20270102';REQUEST=Path('geo/gateway/inbox/unit-process3d-proof-v3-20270102.json')
+REQUEST_SHA='0ecb8b3148e761efacd59c7e681a366a6a15eec9052c703ed5576bbf5d945f10';PIECE_SHA='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
 STYLE='styles/3d-and-cinematic/process-3d-host/'
 LOCK={
  'LICENSE':'a7764df1f7d4e22ce497624051b3ab9f9b6defc166291052d10b3d41cfee4c79',
