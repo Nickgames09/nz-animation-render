@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "destino": "github-public-review",
+  "operacao": "render",
+  "pedido": {
+    "schema": 1,
+    "id": "dot-wave3-isometric-motion-v3-20270102",
+    "motor": "reel-skills-isometric-2-5d",
+    "peca": "dot-wave3-isometric-motion-v3",
+    "modo": "prova"
+  },
+  "peca": {
+    "motor": "reel-skills-isometric-2-5d",
+    "tipo": "prova",
+    "fps": 60,
+    "tema": "praca-isometrica",
+    "preset": "caminho"
+  },
+  "origem_sha256": "eba26cb0cd45e7bf0d01986b8230d7a4e4cee32f9d7ec95f75f5a1f83714a029"
+}
