@@ -4,9 +4,10 @@ const need=(x,m)=>{if(!x)throw Error(m)},TAU=2*Math.PI;
 const d=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 export function compile(p){need(p&&typeof p==='object'&&Object.keys(p).sort().join(',')==='duration,fps,profile'&&p.profile==='anchored-gesture-v1'&&p.fps===30&&p.duration===9,'closed profile');return Object.freeze({...p})}
 const stand=(t)=>{
- const a=TAU*t/3,b=TAU*t/4.5, c=TAU*t/9;
- const zero=[0,0,0],hand=(side,phase)=>[side*(.385+.055*Math.cos(phase)),1.20+.24*Math.sin(phase),.22+.045*Math.cos(phase)];
- return {pos:[0,0,0],yaw:0,hips:zero,drop:.044+.011*Math.sin(b),sway:[.022*Math.sin(b),.012*Math.cos(c)],spine:zero,chest:zero,neck:zero,head:[.07*Math.sin(a),.105*Math.cos(c),.025*Math.sin(b)],handL:hand(1,a),handR:hand(-1,a+Math.PI),elbowL:[.8,-.2,-.35],elbowR:[-.8,-.2,-.35],bendL:.15*Math.sin(a),bendR:.15*Math.cos(a),curlL:.43+.18*Math.sin(a),curlR:.43+.18*Math.cos(a),footL:[.13,0,.05],footR:[-.13,0,-.02],toeL:[.1,0],toeR:[-.1,0]};
+ const a=TAU*t/2.25,b=a/2,c=TAU*t/9;
+ const sway=[.065*Math.sin(b),.018*Math.cos(c)];
+ const zero=[0,0,0],hand=(side,phase)=>[side*(.415+.060*Math.cos(phase))+sway[0]*.25,1.22+.24*Math.sin(phase),.18+.045*Math.cos(phase)];
+ return {pos:[0,0,0],yaw:0,hips:zero,drop:.065+.037*Math.sin(a+Math.PI/4),sway,spine:zero,chest:zero,neck:zero,head:[.07*Math.sin(a),.105*Math.cos(c),.025*Math.sin(b)],handL:hand(1,a),handR:hand(-1,a+Math.PI/2),elbowL:[.8,-.2,-.35],elbowR:[-.8,-.2,-.35],bendL:.15*Math.sin(a),bendR:.15*Math.cos(a),curlL:.43+.18*Math.sin(a),curlR:.43+.18*Math.cos(a),footL:[.13,0,.05],footR:[-.13,0,-.02],toeL:[.1,0],toeR:[-.1,0]};
 };
 export function state(p,f){need(p.profile==='anchored-gesture-v1'&&Number.isInteger(f)&&f>=0&&f<N,'native frame');return stand(f/FPS)}
 export function anchors(P){

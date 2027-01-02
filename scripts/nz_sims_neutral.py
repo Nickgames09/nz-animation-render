@@ -3,14 +3,15 @@ import argparse,hashlib,json,math,os,re,shutil,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 REL=Path('engines/sims-neutral-native');ENGINE=ROOT/REL;OUT=ROOT/'sims-native-out';QOUT=ROOT/'sims-proof-out'
-BASE='b2db22558bc6463b3c68cc39b0d05b5fe2c3ffff'
+BASE='21adc21954b0122b6969dd3412134e9fe07e89a2'
 PIN='e225238a715e5533c0c8f1579eb159a2b849760a'
-BRANCH='test/dot-sims-neutral-proof-20270102';INBOX='geo/gateway/inbox/unit-sims-neutral-proof-20270102.json'
-APPROVED=dict(schema=1,id='unit-sims-neutral-proof-20270102',motor='sims',modo='prova',destino='github-public-review',operacao='render',profile='anchored-gesture-v1',fps=30,duration=9)
+BRANCH='test/dot-sims-neutral-v3-proof-20270102';INBOX='geo/gateway/inbox/unit-sims-neutral-v3-proof-20270102.json'
+APPROVED=dict(schema=1,id='unit-sims-neutral-v3-proof-20270102',motor='sims',modo='prova',destino='github-public-review',operacao='render',profile='anchored-gesture-v1',fps=30,duration=9)
 CORE_SHA='b209bd6777556c630c122e7b467c530280557f51244d3190a5b67c1376c99602'
 LICENSE_SHA='657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7'
 SOURCES=('LICENSE-MIT.txt','package.json','package-lock.json','index.html','rig-core.mjs','motion.mjs','scene.mjs','render.mjs','test-motion.mjs','verify-native.mjs')
 ALLOWED=tuple(str(REL/k) for k in SOURCES)+('scripts/nz_sims_neutral.py','scripts/nz_sims_neutral_encode.py','scripts/test_sims_neutral.py','.github/workflows/nz-sims-neutral-isolated-proof.yml')
+V3_CHANGED=(str(REL/'motion.mjs'),str(REL/'test-motion.mjs'),'scripts/nz_sims_neutral.py','.github/workflows/nz-sims-neutral-isolated-proof.yml')
 BROAD=('.github/workflows/nz-geo-gateway.yml','.github/workflows/nz-geo-gateway-unified.yml','scripts/nz_bar_race_qa.py','scripts/nz_geo_gateway.py','scripts/nz_geo_unified.py','geo/gateway/envelope.schema.json')
 def need(x,m='isolated proof rejected'):
  if not x:raise ValueError(m)
@@ -31,14 +32,14 @@ def source_hashes():
  need(blob((ENGINE/'package.json').read_bytes())=='baff2aaf783c9781f01fc330210eba260af616d9' and blob((ENGINE/'package-lock.json').read_bytes())=='0f5504a0218bc70074cc3972368cebf1f3eb6447','historical exact lock')
  return d
 def source_receipt(x):
- request(canonical(x));return dict(motor='sims',state='source_only',proof_only=True,gateway_ready=False,can_export=False,publicacao=False,render_executado=False,qa_tecnico='PENDENTE',qa_artistico='PENDENTE',audio='mudo',fps=30,frames=270,duration=9,source_pin=PIN,base=BASE,request_sha256=sha(canonical(x)),historical_template_sha256='b30a1bac1753f22e8b3393d197475cba625d6ca1ca5aef7d5c53b9f47aeef5bc',historical_prefix_sha256='f2efad09a1ee4ca56ca93ceeabaed56e803b90fc2ca8549cfd70509a5f657c16',historical_renderer_blob='9d6bd5a6341311831a661a855fa1da2e4adc17cc',source_hashes=source_hashes())
+ request(canonical(x));return dict(motor='sims',state='source_only',proof_revision='v3-alternating-load-transfer',proof_only=True,gateway_ready=False,can_export=False,publicacao=False,render_executado=False,qa_tecnico='PENDENTE',qa_artistico='PENDENTE',audio='mudo',fps=30,frames=270,duration=9,source_pin=PIN,base=BASE,request_sha256=sha(canonical(x)),historical_template_sha256='b30a1bac1753f22e8b3393d197475cba625d6ca1ca5aef7d5c53b9f47aeef5bc',historical_prefix_sha256='f2efad09a1ee4ca56ca93ceeabaed56e803b90fc2ca8549cfd70509a5f657c16',historical_renderer_blob='9d6bd5a6341311831a661a855fa1da2e4adc17cc',source_hashes=source_hashes())
 def git(*a):return subprocess.check_output(['git','-C',str(ROOT),*a],text=True).strip()
 def runner_identity():
  e={'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux','GITHUB_REPOSITORY':'Nickgames09/nz-animation-render','GITHUB_REF':'refs/heads/'+BRANCH,'GITHUB_JOB':'proof','GITHUB_RUN_ATTEMPT':'1','GITHUB_EVENT_NAME':'push'}
  need(all(os.getenv(k)==v for k,v in e.items()),'official isolated hosted proof only')
  head=git('rev-parse','HEAD');need(head==os.getenv('GITHUB_SHA'));parents=git('rev-list','--parents','-n','1','HEAD').split();need(len(parents)==2 and parents[1]==os.getenv('PREVIOUS'),'one request commit')
- need(git('rev-parse','HEAD~2')==BASE,'exact clean50 base');need(git('diff-tree','--no-commit-id','--name-status','-r','HEAD')=='A\t'+INBOX,'sole added request')
- need(set(git('diff','--name-status','--no-renames',BASE,'HEAD^').splitlines())=={'A\t'+k for k in ALLOWED},'only new exact standalone technical files')
+ need(git('rev-parse','HEAD~2')==BASE,'exact Sims V2 pretrigger base');need(git('diff-tree','--no-commit-id','--name-status','-r','HEAD')=='A\t'+INBOX,'sole added request')
+ need(set(git('diff','--name-status','--no-renames',BASE,'HEAD^').splitlines())=={'M\t'+k for k in V3_CHANGED},'only exact isolated V3 correction files')
  for k in BROAD:need(git('rev-parse',BASE+':'+k)==git('rev-parse','HEAD:'+k),'broad control changed')
  f=ROOT/INBOX;need(f.is_file() and not f.is_symlink());raw=f.read_bytes();need(raw==canonical(APPROVED));request(raw);need(re.fullmatch('[0-9]+',os.getenv('GITHUB_RUN_ID','')))
  return dict(branch=BRANCH,head=head,parent=parents[1],run=os.getenv('GITHUB_RUN_ID'),raw_sha256=sha(raw))
@@ -86,6 +87,7 @@ def native_evidence(n):
   need(all(len(h)==2 and all(num(k) for k in h) for h in hands))
   need(type(v.get('f'))is int and v['f']==i and hexhash(v.get('sha256')))
   need(v.get('adjacent') is None if i==0 else num(v.get('adjacent')) and v['adjacent']>0)
+  if i:need(max(math.dist(x,y) for x,y in zip(hands,rows[i-1]['handPixels']))>10,'actual projected wrist travel throughout frame grid')
   if i<15:need(v.get('lag15') is None)
   else:need(num(v.get('lag15')) and v['lag15']>.15 and max(math.dist(x,y) for x,y in zip(hands,rows[i-15]['handPixels']))>15,'actual subject movement')
  need(maxdrift<1e-6)

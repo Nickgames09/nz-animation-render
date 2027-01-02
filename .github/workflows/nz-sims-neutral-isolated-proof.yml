@@ -1,8 +1,8 @@
-name: NZ Sims neutral anchored gesture isolated native proof
+name: NZ Sims neutral alternating weight transfer V3 isolated native proof
 on:
   push:
-    branches: [test/dot-sims-neutral-proof-20270102]
-    paths: [geo/gateway/inbox/unit-sims-neutral-proof-20270102.json]
+    branches: [test/dot-sims-neutral-v3-proof-20270102]
+    paths: [geo/gateway/inbox/unit-sims-neutral-v3-proof-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
             /scripts/nz_sims_neutral_encode.py
             /scripts/test_sims_neutral.py
             /.github/workflows/nz-sims-neutral-isolated-proof.yml
-            /geo/gateway/inbox/unit-sims-neutral-proof-20270102.json
+            /geo/gateway/inbox/unit-sims-neutral-v3-proof-20270102.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

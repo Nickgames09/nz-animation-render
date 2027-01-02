@@ -10,4 +10,16 @@ assert.equal(q.frames,270);assert.equal(q.reverse,270);assert.equal(q.unique,270
 assert(q.maxLegReach<.841&&q.maxArmReach<.536&&q.minArmReach>.05);
 assert(q.minStanceMargin>.05&&q.maxFootDrift===0&&q.minHandSeparation>.55);
 assert(q.maxWristStep<.08&&q.minLag15>.065);
+// Calibrated against actual V2 projected wrist samples (max error 4e-13 px).
+const F=960/Math.tan(Math.PI/9),a=Math.PI/15,b=Math.PI/18,dist=F/620;
+const right=[Math.cos(a),0,-Math.sin(a)],up=[-Math.sin(b)*Math.sin(a),Math.cos(b),-Math.sin(b)*Math.cos(a)],forward=[Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)];
+const dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0),projection=v=>{const x=[v[0],v[1]-.94,v[2]],f=F/(dist-dot(x,forward));return [540+f*dot(x,right),960-f*dot(x,up)]};
+const pos=Array.from({length:270},(_,i)=>state(p,i));
+const projected=pos.map(s=>[projection(s.handL),projection(s.handR)]);
+const speeds=projected.slice(1).map((row,i)=>Math.max(...row.map((h,j)=>Math.hypot(h[0]-projected[i][j][0],h[1]-projected[i][j][1]))));
+const windows=[[17,36],[100,119],[158,181],[236,254]];
+for(const [a,b] of windows)assert(Math.min(...speeds.slice(a-1,b))>10,'genuine projected wrist travel throughout prior freeze');
+assert(Math.min(...speeds)>10,'no shared slow wrist phase');
+const range=xs=>Math.max(...xs)-Math.min(...xs);
+assert(range(pos.map(s=>s.drop))>=.07&&range(pos.map(s=>s.sway[0]))>=.125,'visible load transfer and knee flex');
 console.log(JSON.stringify(q));
