@@ -100,7 +100,10 @@
             "reel-skills-miniature-room",
             "reel-skills-liminal-horror",
             "reel-skills-cutaway-xray",
-            "reel-skills-glossy-space"
+            "reel-skills-glossy-space",
+            "reel-skills-pixel-science-3d",
+            "reel-skills-hero-object-doc",
+            "reel-skills-landing-replay"
           ]
         },
         "modo": {
@@ -2655,6 +2658,112 @@
                   "enum": [
                     "deriva-paralela",
                     "deriva-obliqua"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "perfil"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-pixel-science-3d"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-rotor"
+            },
+            "perfil": {
+              "enum": [
+                "duas-formas",
+                "tres-formas"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-hero-object-doc"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ciclo"
+              ],
+              "properties": {
+                "ciclo": {
+                  "enum": [
+                    "avance-curto",
+                    "recuo-longo"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "parametros"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-landing-replay"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "parametros": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "perfil"
+              ],
+              "properties": {
+                "perfil": {
+                  "enum": [
+                    "desacelerado",
+                    "acelerado"
                   ]
                 }
               }
@@ -5485,6 +5594,163 @@
                     "enum": [
                       "deriva-paralela",
                       "deriva-obliqua"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-pixel-science-3d"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "perfil"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-pixel-science-3d"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-rotor"
+              },
+              "perfil": {
+                "enum": [
+                  "duas-formas",
+                  "tres-formas"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-hero-object-doc"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-hero-object-doc"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ciclo"
+                ],
+                "properties": {
+                  "ciclo": {
+                    "enum": [
+                      "avance-curto",
+                      "recuo-longo"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-landing-replay"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "parametros"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-landing-replay"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "parametros": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "perfil"
+                ],
+                "properties": {
+                  "perfil": {
+                    "enum": [
+                      "desacelerado",
+                      "acelerado"
                     ]
                   }
                 }

@@ -8,7 +8,7 @@ def req(profile='anel-unico',op='validar'):
  return dict(schema=2,destino='github-public-review',operacao=op,pedido=dict(schema=1,id='unit-cutaway-xray',peca='unit-cutaway-xray',motor=D.MOTOR,modo='prova'),peca=p,origem_sha256=G.digest(G.canonical(p)))
 class CutawayXray(unittest.TestCase):
  def test_registry(self):
-  self.assertEqual(len(U.ROUTES),41);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES));self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
+  self.assertEqual(len(U.ROUTES),44);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES));self.assertEqual(len(G.NATIVE|G.PROPOSALS),6)
   s=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_text());self.assertEqual(set(s['properties']['pedido']['properties']['motor']['enum']),set(U.ROUTES));self.assertFalse({'reel-skills-isometric-2-5d','reel-skills-pixel-16bit','reel-skills-case-file-moody','reel-skills-crt-scanline'}&set(U.ROUTES))
  def test_stage_follow_and_hash(self):
   for op in ('validar','check','render'):

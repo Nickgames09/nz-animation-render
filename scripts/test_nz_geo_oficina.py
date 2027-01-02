@@ -114,6 +114,9 @@ class Oficina(unittest.TestCase):
         from nz_liminal_fixture import approved_envelope as liminal_envelope
         from test_cutaway_xray_office import req as cutaway_xray_envelope
         from test_nz_glossy_gateway import request as glossy_envelope
+        from test_pixel_science_3d_office import req as pixel_science_3d_envelope
+        from test_nz_hero_object_gateway import request as hero_envelope
+        from test_nz_landing_replay_gateway import request as landing_replay_envelope
         done=set()
         # Preserve the six real historical fixtures; add a synthetic Map fixture in memory.
         # Never create an inbox request merely to make unit tests pass.
@@ -121,7 +124,7 @@ class Oficina(unittest.TestCase):
         fixtures.append(g.canonical(map_envelope(op='validar', id='unit-map-office',slug='unit-map-office')))
         fixtures.append(g.canonical(logo_envelope()))
         fixtures.append(g.canonical(math_envelope()))
-        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope,data3d_envelope,pixel_diorama_envelope,collage_envelope,lego_envelope,billboard_envelope,miniature_room_envelope,liminal_envelope,cutaway_xray_envelope,glossy_envelope))
+        fixtures.extend(g.canonical(f()) for f in (stat_envelope,quote_envelope,ascii_envelope,morph_envelope,dot_envelope,cyber_envelope,prob_envelope,fish_envelope,ui_envelope,glitch_envelope,aurora_envelope,sticker_envelope,iso_envelope,liquid_envelope,pixel_envelope,single_envelope,cartoon_envelope,glow_envelope,blueprint_envelope,boil_envelope,stickman_envelope,audio_viz_envelope,chalkboard_envelope,variety_envelope,city_envelope,data3d_envelope,pixel_diorama_envelope,collage_envelope,lego_envelope,billboard_envelope,miniature_room_envelope,liminal_envelope,cutaway_xray_envelope,glossy_envelope,pixel_science_3d_envelope,hero_envelope,landing_replay_envelope))
         rejected=set()
         blocked={'reel-skills-isometric-2-5d','reel-skills-pixel-16bit'}
         for raw in fixtures:

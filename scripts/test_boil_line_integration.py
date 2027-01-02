@@ -8,7 +8,7 @@ from test_boil_line_gate import Gate
 
 class Integration(unittest.TestCase):
  def test_registry_schema_and_blocked(self):
-  self.assertEqual(set(gw.REEL_DATA),set(u.ROUTES));self.assertEqual(len(u.ROUTES),41)
+  self.assertEqual(set(gw.REEL_DATA),set(u.ROUTES));self.assertEqual(len(u.ROUTES),44)
   self.assertIn(b.MOTOR,u.ROUTES)
   for blocked in ('reel-skills-isometric-2-5d','reel-skills-pixel-16bit'):
    self.assertNotIn(blocked,u.ROUTES);self.assertNotIn(blocked,gw.REEL_DATA)

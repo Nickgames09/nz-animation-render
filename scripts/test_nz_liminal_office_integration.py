@@ -6,7 +6,7 @@ import nz_liminal_fixture as L
 ROOT=Path(__file__).resolve().parents[1]
 class Liminal(unittest.TestCase):
  def test_closed_registry(self):
-  self.assertEqual(len(U.ROUTES),41);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES))
+  self.assertEqual(len(U.ROUTES),44);self.assertEqual(set(G.REEL_DATA),set(U.ROUTES))
   self.assertEqual(set(G.NATIVE|G.PROPOSALS),{'toon-pov','toonshorts-roundfolk','corpo-por-dentro','reel-recorte-papel','low-poly-ps1','roblox-nativo'})
   self.assertFalse({'reel-skills-isometric-2-5d','reel-skills-pixel-16bit','reel-skills-case-file-moody'}&set(U.ROUTES))
   s=json.loads((ROOT/'geo/gateway/envelope.schema.json').read_bytes())
