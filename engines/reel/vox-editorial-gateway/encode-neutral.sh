@@ -4,7 +4,7 @@ test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "${RUNNER_OS:-}" = Linux
 test "${GITHUB_REPOSITORY:-}" = Nickgames09/nz-animation-render
-test "${GITHUB_REF:-}" = refs/heads/test/dot-vox-editorial-office-proof-20270102
+test "${GITHUB_REF:-}" = refs/heads/test/dot-vox-editorial-office-proof-v2-20270102
 cd "$(dirname "$0")"
 test "$(find out/frames -maxdepth 1 -name 'f*.jpg' | wc -l)" = 540
 python3 evidence-neutral.py out pre > out/native-bound.json
@@ -22,7 +22,7 @@ for post in "freezedetect=n=-50dB:d=0.5,blackdetect=d=0.15:pix_th=0.10" "scale=1
  ffmpeg -hide_banner -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -vf "$VF,$post" -an -f null - 2>"out/converted-${tag}.log"
  if grep -qE 'freeze_start|black_start' "out/converted-${tag}.log"; then exit 1; fi
 done
-ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -an -vf "$VF,scale=180:320:flags=area,extractplanes=y" -f rawvideo out/converted-scaled-y.raw
+ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -an -vf "$VF,scale=180:320:flags=area,format=yuv420p,extractplanes=y" -f rawvideo out/converted-scaled-y.raw
 python3 -c "import importlib.util,pathlib;spec=importlib.util.spec_from_file_location('ev','evidence-neutral.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);print(m.unique_md5(pathlib.Path('out/converted.md5')))"
 ffmpeg -v error -y -framerate 60 -i out/frames/f%04d.jpg -frames:v 540 -an -vf "$VF" -c:v libx264 -preset fast -crf 21 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/master.mp4
 ffmpeg -v error -y -i out/master.mp4 -an -c:v libx264 -preset fast -crf 23 -maxrate 2700k -bufsize 2700k -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart out/review.mp4
