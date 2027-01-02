@@ -84,7 +84,8 @@
             "reel-skills-sticker-explainer",
             "reel-skills-liquid-motion",
             "reel-skills-single-line-art",
-            "reel-skills-cartoon-explainer"
+            "reel-skills-cartoon-explainer",
+            "reel-skills-blueprint"
           ]
         },
         "modo": {
@@ -1460,6 +1461,38 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-blueprint"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "transmissao-didatica"
+            },
+            "preset": {
+              "enum": [
+                "ritmo",
+                "relacao"
+              ]
+            }
+          }
         }
       ]
     }
@@ -2832,6 +2865,55 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-blueprint"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-blueprint"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "transmissao-didatica"
+              },
+              "preset": {
+                "enum": [
+                  "ritmo",
+                  "relacao"
+                ]
               }
             }
           }

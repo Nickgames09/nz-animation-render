@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');globalThis.NZ_BP_TEST={};let def;const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,u)=>a+(b-a)*u;
+globalThis.RS={story:{beats:['vista','pedal','corrente','pinhao','roda','conjunto'].map(id=>({id}))},TAU:Math.PI*2,clamp,lerp,seg:(t,a,b,e='lin')=>{let u=clamp((t-a)/(b-a));return e==='io3'?(u<.5?4*u*u*u:1-(-2*u+2)**3/2):u},text:()=>{},line:()=>{},define:d=>def=d};
+vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'));const x=NZ_BP_TEST,{chain,world,drive,camera,TOTAL,L0,L1,L2,L3,SMALL,LARGE,DD,LINKS,t1,t2,b1,b2}=x;let error=0,maxSeam=0,maxCam=0,prev=null;
+for(const [v,centre,r] of [[t1,0,SMALL],[b1,0,SMALL],[t2,DD,LARGE],[b2,DD,LARGE]])error=Math.max(error,Math.abs(Math.hypot(v[0]-centre,v[1])-r));
+const boundaries=[0,L0,L0+L1,L0+L1+L2,TOTAL];for(const s of boundaries){const a=chain(s-1e-5),b=chain(s+1e-5);maxSeam=Math.max(maxSeam,Math.hypot(a[0]-b[0],a[1]-b[1]))}
+for(let i=0;i<576;i++){const t=i/60,c=camera(t),a=drive(t);assert(Math.abs(a.rear*SMALL-a.chain)<1e-8);assert(Math.abs(a.crank*LARGE-a.chain)<1e-8);assert(Object.values(c).every(Number.isFinite));if(prev)maxCam=Math.max(maxCam,Math.hypot(c.x-prev.x,c.y-prev.y));prev=c;for(let k=0;k<LINKS;k++){const p=chain(k*TOTAL/LINKS+a.chain),w=world(p);assert(w.every(Number.isFinite));assert(Math.hypot(p[0],p[1])>=SMALL-1e-6&&Math.hypot(p[0]-DD,p[1])>=LARGE-1e-6)}}
+assert(error<1e-8&&maxSeam<3e-5&&maxCam<5&&def.scenes.length===6);
+console.log(JSON.stringify({frames:576,links:LINKS,contactError:error,maxSeam,maxCam,chainLength:TOTAL,ratio:LARGE/SMALL,angularCoupling:'v=radius*omega'}));
