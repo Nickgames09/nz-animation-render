@@ -8,6 +8,10 @@ def request(a='guardar',op='check'):
  p={'motor':f.MOTOR,'tipo':'prova','fps':60,'parametros':{'acao':a}};return {'schema':2,'destino':'github-public-review','operacao':op,'pedido':{'schema':1,'id':'cartoon-offline-test','motor':f.MOTOR,'peca':'cartoon-offline-test','modo':'prova'},'peca':p,'origem_sha256':f.digest(f.canonical(p))}
 def digest_text(x):return hashlib.sha256(x.encode()).hexdigest()
 class Tests(unittest.TestCase):
+ def test_context_forwarding(self):
+  harness="const assert=require('node:assert/strict');globalThis.window=globalThis;globalThis.HTMLCanvasElement=class{getContext(type,opts){if(!['2d','webgl'].includes(type))return null;this.calls??=[];this.calls.push([type,opts]);return this.ctx??={};}};"
+  checks="const c=new HTMLCanvasElement(),ctx=c.getContext('2d',{alpha:false});assert.ok(ctx);assert.deepEqual(c.calls[0],['2d',{alpha:false,willReadFrequently:true}]);assert.equal(c.getContext('2d'),ctx);assert.equal(__cartoonContexts,1);const w=new HTMLCanvasElement();assert.ok(w.getContext('webgl',{alpha:true}));assert.deepEqual(w.calls[0],['webgl',{alpha:true}]);assert.equal(__cartoonContexts,1);"
+  subprocess.run(['node','-e',harness+f.CONTEXT_JS.decode()+checks],check=True)
  @classmethod
  def setUpClass(cls):
   cls.cases=[]
