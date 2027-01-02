@@ -31,6 +31,24 @@
 // 3) Mao-toco cortada: abertura/fecho de costas — cabeca, nuca com
 //    pelos em pe, ombros e maos inteiras segurando os ombros, tudo
 //    dentro do quadro, sem membro cortado na borda.
+//
+// REDESENHO-V2 (validacao do motor reprovou o redesenho ANTES do
+// render, 3 falhas; correcao pontual, microcenas/voz/legenda iguais):
+// a) "MILHOES DE PELOS" pos y38 (fora da zona y46-420) -> y54,
+//    acima da cabeca, alvo no ombro/mao (longe do rotulo).
+// b) HUD "MUSICA" sem rotulo: o acento NAO e o problema (mesma
+//    string passou em v1/v2/v3); o rotulo "MESMO BOTAO" comecava
+//    em q1300, ANTES do HUD (q1340-1563), e nenhum rotulo comecava
+//    dentro do HUD. Inicio volta p/ q1350 (como v1-v3, aprovado).
+// c) "FRIO PUXA SOBE" cobria o alvo (pos80,104/alvo135,196) ->
+//    pos14,56/alvo188,232 (alvo comprovado v1-v3, longe). Selos
+//    saem da faixa do topo (invisivel no zoom da volta q1585-1770,
+//    so aparecia no frame final) e viram 3 selos em arco sobre o
+//    cabelo, dentro da regiao visivel da volta, todos acesos ate
+//    q1582; cachecol gigante (104-176 x 192-272, cobria pescoco/
+//    bracos) encolhe p/ faixa estreita no pescoco.
+// d) Maos bola/toco -> palma com 4 dedos grossos separados por
+//    sulcos escuros + polegar, segurando os ombros.
 const NZAR = {
   pele: [C(244, 196, 160), C(232, 172, 134), C(214, 148, 112)],
   fundoIn: C(30, 58, 70), fundoInL: C(44, 80, 94),
@@ -256,14 +274,14 @@ const TEMA = {
   lapsos: [[560, "1 FRIO"], [700, "2 PUXA"], [840, "3 SOBE"], [1340, "MÚSICA"]],
   hudFim: "ARREPIO TOTAL",
   rotulos: [
-    { s: "MILHÕES DE PELOS", q: [10, 260], alvo: [158, 182], pos: [92, 38] },
+    { s: "MILHÕES DE PELOS", q: [10, 260], alvo: [186, 232], pos: [89, 54] },
     { s: "MÚSCULO NA PELE", q: [300, 540], alvo: [112, 285], pos: [14, 72] },
     { s: "PUXA O PELO", q: [575, 760], alvo: [135, 300], pos: [150, 64] },
     { s: "AR PRESO AQUI", q: [785, 900], alvo: [150, 228], pos: [140, 60] },
     { s: "PARECE MAIOR", q: [905, 1012], alvo: [216, 238], pos: [146, 64] },
     { s: "HERANÇA ANTIGA", q: [1040, 1265], alvo: [112, 240], pos: [14, 72] },
-    { s: "MESMO BOTÃO", q: [1300, 1545], alvo: [92, 232], pos: [138, 66] },
-    { s: "FRIO PUXA SOBE", q: [1585, 1770], alvo: [135, 196], pos: [80, 104] },
+    { s: "MESMO BOTÃO", q: [1350, 1545], alvo: [92, 232], pos: [138, 66] },
+    { s: "FRIO PUXA SOBE", q: [1585, 1770], alvo: [188, 232], pos: [14, 56] },
     { s: "COMENTA ARREPIO", q: [1785, 1965], alvo: [200, 234], pos: [80, 104] },
   ],
   fora: {
@@ -293,16 +311,35 @@ const TEMA = {
       // bracos: cotovelos laterais -> antebracos -> maos nos ombros
       carne(B, [[34, 282], [58, 268], [196, 224], [208, 244], [70, 306], [40, 304]], { vol: 9 });
       carne(B, [[236, 282], [212, 268], [74, 224], [62, 244], [200, 306], [230, 304]], { vol: 9 });
-      pinta(B, () => { // mangas teal nos cotovelos + maos inteiras
+      pinta(B, () => { // mangas teal nos cotovelos + maos com dedos
         fillPoly([[28, 268], [62, 256], [72, 300], [34, 312]], ...NZAR.camisa);
         fillPoly([[242, 268], [208, 256], [198, 300], [236, 312]], ...NZAR.camisa);
-        disc(202, 234, 14, C(120, 76, 58));
-        disc(202, 234, 12, C(238, 182, 144));
-        disc(68, 234, 14, C(120, 76, 58));
-        disc(68, 234, 12, C(238, 182, 144));
-        for (let i = 0; i < 4; i++) { // dedos sobre os ombros
-          line(196 + i * 5, 224, 198 + i * 5, 214, 196, 140, 110);
-          line(60 + i * 5, 224, 58 + i * 5, 214, 196, 140, 110);
+        // mao fechada segurando cada ombro: palma larga com contorno,
+        // 4 dedos grossos (segmentos claros separados por sulcos
+        // escuros, pontas arredondadas) + polegar na lateral interna.
+        // Nada cortado na borda: maos em x52-88 e x182-218.
+        for (const s of [1, -1]) { // s=1 mao direita (x~200), s=-1 esquerda
+          const cx = s > 0 ? 200 : 70;
+          const P = (dx, dy) => [cx + s * dx, dy];
+          fillPoly([P(-19, 228), P(-8, 217), P(9, 217), P(18, 228),
+                    P(16, 246), P(4, 254), P(-10, 253), P(-18, 244)],
+                   120, 76, 58); // contorno
+          fillPoly([P(-16, 229), P(-7, 220), P(8, 220), P(15, 229),
+                    P(13, 244), P(3, 251), P(-9, 250), P(-15, 243)],
+                   238, 182, 144); // palma
+          for (let i = 0; i < 4; i++) { // dedos sobre o ombro
+            const dx = -12 + i * 8, top = 222 + (i === 0 || i === 3 ? 3 : 0);
+            for (const o of [-2, -1, 0, 1, 2]) // dedo grosso claro
+              line(cx + s * (dx + o), top, cx + s * (dx + o - 1), 240,
+                   246, 196, 158);
+            disc(cx + s * dx, top, 3.2, C(246, 196, 158)); // ponta
+            if (i < 3) // sulco escuro entre dedos (le como dedo)
+              line(cx + s * (dx + 4), top + 2, cx + s * (dx + 3), 241,
+                   146, 92, 70);
+          }
+          line(cx - s * 14, 243, cx + s * 12, 243, 196, 140, 110); // dobra
+          disc(cx - s * 17, 242, 7.5, C(120, 76, 58)); // polegar contorno
+          disc(cx - s * 17, 242, 5.8, C(238, 182, 144)); // polegar
         }
       });
       pinta(B, () => { // pelos JA em pe: nuca + antebracos (frame 1)
@@ -326,35 +363,42 @@ const TEMA = {
       // vir do motor -> sem f, os 3 selos ja nascem acesos.
       const ff = (typeof f === "number") ? f : 9999;
       pinta(B, () => {
-        // faixa-cartao do checklist (topo escuro, fotografavel)
-        fillPoly([[0, 24], [270, 24], [270, 102], [0, 102]], 18, 62, 72);
-        fillPoly([[0, 98], [270, 98], [270, 104], [0, 104]], 255, 184, 64);
-        // cachecol teal no pescoco = "agora quentinho" (progresso)
-        fillPoly([[104, 192], [166, 192], [170, 216], [100, 216]], 255, 184, 64);
-        fillPoly([[104, 192], [166, 192], [167, 202], [103, 202]], 255, 226, 140);
-        fillPoly([[150, 214], [170, 214], [176, 262], [156, 262]], 255, 184, 64);
-        line(158, 262, 158, 272, 255, 184, 64);
-        line(166, 262, 166, 272, 255, 184, 64);
-        line(174, 262, 174, 272, 255, 184, 64);
-        // 3 selos GRANDES fotografaveis FRIO -> PUXA -> SOBE
-        const selos = [[48, 1585], [135, 1665], [222, 1745]];
-        for (const [sx, sf] of selos) {
+        // SEM faixa no topo: no zoom da volta (q1585-1770) o topo
+        // do mundo fica fora do quadro e os selos so apareciam no
+        // frame final. Selos agora em arco sobre o cabelo, dentro
+        // da regiao visivel da volta do inicio ao fim do fecho.
+        // cachecol ESTREITO no pescoco = "agora quentinho" (o
+        // anterior, 104-176 x 192-272, virava bloco amarelo gigante
+        // cobrindo pescoco/bracos no zoom da volta)
+        fillPoly([[110, 198], [160, 198], [162, 214], [108, 214]], 255, 184, 64);
+        fillPoly([[110, 198], [160, 198], [161, 205], [109, 205]], 255, 226, 140);
+        fillPoly([[148, 214], [160, 214], [163, 240], [151, 240]], 255, 184, 64);
+        line(153, 240, 153, 247, 255, 184, 64);
+        line(158, 240, 158, 247, 255, 184, 64);
+        line(162, 240, 162, 247, 255, 184, 64);
+        // 3 selos GRANDES FRIO -> PUXA -> SOBE em arco sobre o
+        // cabelo (x108/135/162, y138-146, r15): visiveis e legiveis
+        // ja em q1585-1770 (zoom da volta) e no quadro final, sem
+        // cobrir pescoco, bracos nem maos. Todos acesos ate q1582.
+        const selos = [[108, 146, 1562], [135, 138, 1572], [162, 146, 1582]];
+        for (const [sx, sy, sf] of selos) {
           if (ff < sf) { // ainda nao acendeu: contorno apagado
-            fillPoly(NZcirc(sx, 64, 24, 20), 120, 128, 132);
-            fillPoly(NZcirc(sx, 64, 19, 20), 168, 174, 178);
+            fillPoly(NZcirc(sx, sy, 15, 20), 120, 128, 132);
+            fillPoly(NZcirc(sx, sy, 11, 20), 168, 174, 178);
             continue;
           }
-          fillPoly(NZcirc(sx, 64, 25, 20), 26, 40, 48);
-          fillPoly(NZcirc(sx, 64, 22, 20), 255, 184, 64);
-          fillPoly(NZcirc(sx, 64, 17, 20), 255, 226, 140);
+          fillPoly(NZcirc(sx, sy, 16, 20), 26, 40, 48);
+          fillPoly(NZcirc(sx, sy, 14, 20), 255, 184, 64);
+          fillPoly(NZcirc(sx, sy, 10, 20), 255, 226, 140);
           for (const o of [-1, 0, 1]) { // check grosso
-            line(sx - 10 + o, 64, sx - 3 + o, 73, 26, 40, 48);
-            line(sx - 3 + o, 73, sx + 12 + o, 52, 26, 40, 48);
+            line(sx - 7 + o, sy, sx - 2 + o, sy + 6, 26, 40, 48);
+            line(sx - 2 + o, sy + 6, sx + 8 + o, sy - 7, 26, 40, 48);
           }
         }
-        // notas de musica subindo ao redor (coords fixas da cena)
-        for (let i = 0; i < 5; i++) {
-          const nx = 36 + i * 50, ny = 172 - ((ff * 0.55 + i * 31) % 44);
+        // notas de musica subindo nas laterais (longe dos selos)
+        for (let i = 0; i < 4; i++) {
+          const nx = i < 2 ? 36 + i * 24 : 210 + (i - 2) * 24;
+          const ny = 196 - ((ff * 0.55 + i * 31) % 52);
           fillPoly(NZcirc(nx, ny, 6, 12), 255, 184, 64);
           line(nx + 6, ny, nx + 6, ny - 20, 255, 184, 64);
           line(nx + 7, ny, nx + 7, ny - 20, 255, 226, 140);
