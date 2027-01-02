@@ -1,6 +1,7 @@
 // Technical proof only. Reuses the audited native Roblox renderer configuration.
 import {chromium} from 'playwright';
 import {checkPropsFrame} from './props-gate.mjs';
+import {checkMotion} from './motion-gate.mjs';
 import fs from 'node:fs';import path from 'node:path';
 import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';
 const base=path.dirname(new URL(import.meta.url).pathname),root=pathToFileURL(base+'/').href;
@@ -38,5 +39,6 @@ try{
   const h=hash(img);if(hashes.has(h))throw Error('Duplicate source frame '+f);hashes.add(h);frameHashes.push(h);all.push(m);
   if(f%60===0)console.log(f+'/'+count);
  }
- fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(all,null,2));fs.writeFileSync(path.join(folder,'source-frames.json'),JSON.stringify({frames:count,fps:FPS,unique:hashes.size,frame_sha256:frameHashes,browser_version:browserVersion,three_revision:'169',rendered:true,publication:false,art_approved:false},null,2));
+ fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(all,null,2));
+ fs.writeFileSync(path.join(folder,'acting-qa.json'),JSON.stringify(checkMotion(all),null,2));fs.writeFileSync(path.join(folder,'source-frames.json'),JSON.stringify({frames:count,fps:FPS,unique:hashes.size,frame_sha256:frameHashes,browser_version:browserVersion,three_revision:'169',rendered:true,publication:false,art_approved:false},null,2));
 }finally{await browser.close();}
