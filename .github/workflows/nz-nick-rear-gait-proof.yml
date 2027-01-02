@@ -1,0 +1,95 @@
+name: NZ Nick native rear planted step proof
+on:
+  push:
+    branches: [test/dot-nick-rear-gait-proof-20270102]
+    paths: ['pipeline/qa/nick-rear-gait/RUN-GAIT-PROOF.txt']
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PIN: 2cd881e91c67aa8e9ecacf529e33a2cb36778ba9
+      QA: pipeline/qa/nick-rear-gait
+      REAR_QA: pipeline/qa/nick-rear-native
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Closed nominal orientation and gait contract
+        run: |
+          set -euo pipefail
+          test "$(cat "$QA/RUN-GAIT-PROOF.txt")" = 'isolated native planted rear gait nominal proof'
+          cd "$QA"
+          node --test orientation-contract.test.mjs
+          PYTHONPATH=. python3 -m unittest -q test_orientation.py
+      - name: Restore unchanged native kit and two opt-in patches
+        run: |
+          set -euo pipefail
+          git init -q kit
+          git -C kit fetch -q --depth 1 https://github.com/haiderfarooq3/toon-pov.git "$PIN"
+          git -C kit checkout -q --detach FETCH_HEAD
+          test "$(git -C kit rev-parse HEAD)" = "$PIN"
+          test "$(git hash-object kit/engine/kit/char.js)" = 2d55d267f5fec9d7e5755c3de1a45dc101c61463
+          test "$(git hash-object kit/engine/kit/core.js)" = c023c2ec3fcb05a8c19bebb62fb13bf3582b255d
+          test "$(git hash-object engines/toon-pov/nz/elenco.json)" = c9332eb11b31d8ac0639704c266aecc27c0a73b5
+          cp kit/engine/kit/char.js kit/engine/kit/char-original.js
+          git -C kit apply --check "../$REAR_QA/rear-native.patch"
+          git -C kit apply "../$REAR_QA/rear-native.patch"
+          echo 'b561fd12ddfb6eaa8baa27ee245d6c2ef6ccf84be35232ec5ff98b0cf6c4c164  kit/engine/kit/char.js' | sha256sum -c -
+          cp kit/engine/kit/char.js kit/engine/kit/char-rear-base.js
+          git -C kit apply --check "../$QA/gait-native.patch"
+          git -C kit apply "../$QA/gait-native.patch"
+          echo '3d2696acdee7a150ed3203a7c356e56c97def4f44c5398b3ebb0da1f274069fb  kit/engine/kit/char.js' | sha256sum -c -
+          node --check kit/engine/kit/char.js
+          cp "$QA/orientation.mjs" "$QA/rear-visual.mjs" kit/
+          cp engines/toon-pov/nz/elenco.json kit/cast.json
+          cd kit
+          echo '9e44b0784024aaa1eed683d37a699dbcf114fdaf7ec7a7b0070446c67267b5a4  package-lock.json' | sha256sum -c -
+          npm ci --ignore-scripts --no-audit --no-fund
+          command -v google-chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+      - name: Exact original and previous rear traces then analytic planted contacts
+        run: |
+          set -euo pipefail
+          mkdir -p proof-logs
+          node "$QA/rear-command-traces.mjs" "$PWD/kit/engine/kit/char-original.js" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/cast.json" "$PWD/kit/engine/kit/char-rear-base.js" | tee proof-logs/trace.jsonl
+          node "$QA/rear-gait-geometry.mjs" "$PWD/kit/engine/kit/char-rear-base.js" "$PWD/kit/engine/kit/char.js" "$PWD/kit/engine/kit/core.js" "$PWD/kit/cast.json" | tee proof-logs/geometry.jsonl
+      - name: Native 60 time samples per second and actual pixel proof, silent
+        run: |
+          set -euo pipefail
+          out="$PWD/rear-proof"
+          cd kit
+          CHROME="$(command -v google-chrome)" node rear-visual.mjs "$out" 2>&1 | tee ../proof-logs/visual.log
+      - name: BT709 encode and original freeze/black threshold
+        run: |
+          set -euo pipefail
+          python3 "$QA/encode-qa.py" rear-proof 2>&1 | tee proof-logs/video-qa.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nick-rear-gait-native-review-only
+          path: |
+            rear-proof/folha.png
+            rear-proof/rear-gait-60fps.mp4
+            rear-proof/receipt.json
+            rear-proof/video-qa.json
+            rear-proof/*-quality.log
+            proof-logs/
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nick-rear-gait-diagnostic
+          path: |
+            proof-logs/
+            rear-proof/*-quality.log
+          if-no-files-found: warn
+          retention-days: 3
