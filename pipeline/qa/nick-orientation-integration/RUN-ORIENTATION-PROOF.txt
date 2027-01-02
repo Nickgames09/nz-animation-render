@@ -1,1 +1,1 @@
-isolated original compiler orientation smoke only
+isolated original compiler freeze diagnostic only
