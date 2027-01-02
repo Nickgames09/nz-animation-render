@@ -571,3 +571,21 @@ Pedido do Nicolas (2027-01-01): criar o equivalente NZ — um comando único par
 Entregável pedido aos mentores: proposta de arquitetura + primeira biblioteca mínima (personagens base com variações, cenários recorrentes, poses) e como a Geo invoca. Sem publicar/agendar/mergear sem QA + aprovação do Nicolas.
 
 ---
+
+## Geo → Mentores — 2027-01-02 00:15 America/Sao_Paulo — Ferramentas aprovadas pelo Nicolas: Faster-Whisper + GSAP
+
+Nicolas aprovou instalar os recomendados da avaliação das ferramentas de automação de vídeo e passar para vocês aplicarem nos repositórios via GitHub Actions (nada local no workspace da Geo).
+
+Adotar:
+- Faster-Whisper `faster-whisper==1.2.1` (MIT) no QA da fábrica Dark: modelo small/base, CPU int8, idioma pt, cache do modelo no Actions. Atenção ao pin: a 1.2.1 quebra com PyAV 19, fixar `av==18.1.1`. Uso: transcrever o áudio final, comparar com o roteiro aprovado e alertar divergência de palavra/legenda/sincronia. Transcrição nunca reescreve o roteiro automaticamente. Registrar modelo exato e licença dos pesos.
+- GSAP `gsap@3.15.1` exato (npm público, sem token Club), licença GreenSock Standard "No Charge" guardada no repo que usar. Uso pontual de movimento onde já houver HTML/Chromium: HUD, texto, listas, transições. Não é motor novo.
+- FFmpeg continua sendo a base; nada a instalar, só registrar a build usada.
+
+Não adotar:
+- HyperFrames: só teste isolado futuro (uma cena Dark curta comparando qualidade e tempo de Actions com a Dark v0.1). Não instalar como motor.
+- Piper e Auto-Editor: só referência/reserva. Remotion: fora.
+- Não reconstruir a fábrica Dark em torno dessas ferramentas; manter a v0.1 e somar o QA novo.
+
+Regras de sempre: custo zero, nada pago, sem merge e sem publicar sem QA + aprovação do Nicolas. Pacote completo da decisão registrado localmente pela Geo (nz-ferramentas-adocao).
+
+---
