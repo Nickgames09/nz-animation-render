@@ -1,0 +1,20 @@
+{
+  "historical_pin": "c1e9ef000ace2a9ed6153c61af820a36049bc04b",
+  "historical_run": 52984547523,
+  "historical_artifact": 18337767801,
+  "upstream_pin": "e225238a715e5533c0c8f1579eb159a2b849760a",
+  "upstream_template_blob": "0b181a7f03ef399ffcd9c4dbbed7d34221dbd93d",
+  "upstream_template_sha256": "a5cfe01654b5e204bd0cb190781f1e15b2fdc8eed600f85798e98ac24cf5982c",
+  "historical_timing_blob": "96e337ba634e69e57566fb2d01374c88f392651b",
+  "extraction": "Exact template lines1\u201345 (generic header, DOM, fonts),46\u201357 (native PBR environment/camera),61\u201393 (generic geometry/path/slab/faceUV/part),195\u2013208 (generic label DOM/projector); exact historical V2 per-mesh modelBounds helper extracted from timing.mjs before poseAt. New neutral primitives, actual anchors, clearance progression and ranked leader slots. No prior phone, batteries/text, imagery or old creative props. Existing lock from exact historical V2.",
+  "sha256": {
+    "native-header.html": "f535cf993a8c7172c9aa8b61629607916f86faa616d576fdf1bd06a72635da89",
+    "native-geometry.js": "31c0e27426e26e25779dc2e6729c1254a9e2b6c77ab93882c871e0364775ba9a",
+    "native-lighting.js": "0135b72766cc907a45eccad20aa8671297d29d51ea551d5c0e3a4d52d3669fb6",
+    "native-leader.js": "431e7154d76af0bbe74f9bb8ee48b77cd97512e67069a9318c4f383d2cbdc250",
+    "native-camera-bounds.js": "9d3d372ff455182f9276f397e9e85e4311b9dbbc978fb0037cf525ee2c3c44b6",
+    "LICENSE": "657b29541a91fe86079cfab018559d1c0bf6595ec30a5383f877f034928b21f7",
+    "package.json": "8026d2375799b135e87453f6b4e61564b389f9b9cca1cb5d33ec64cf2fb620c6",
+    "package-lock.json": "1fbeb50d499b17b8b5a7c5c38a019353dd379a76135b360a6566224dffbf057f"
+  }
+}
