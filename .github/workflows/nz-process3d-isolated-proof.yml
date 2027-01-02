@@ -1,13 +1,13 @@
 name: NZ Process 3D Host isolated neutral calibration proof
 on:
   push:
-    branches: [test/dot-process-3d-host-office-proof-v4-20270102]
-    paths: [geo/gateway/inbox/unit-process3d-proof-v4-20270102.json]
+    branches: [test/dot-process-3d-host-office-proof-v5-20270102]
+    paths: [geo/gateway/inbox/unit-process3d-proof-v5-20270102.json]
 permissions:
   contents: read
 jobs:
   proof:
-    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-process-3d-host-office-proof-v4-20270102'
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private && github.ref == 'refs/heads/test/dot-process-3d-host-office-proof-v5-20270102'
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     env:
@@ -28,17 +28,17 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$RUNNER_OS" = Linux
           test "$GITHUB_REPOSITORY" = Nickgames09/nz-animation-render
-          test "$GITHUB_REF" = refs/heads/test/dot-process-3d-host-office-proof-v4-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-process-3d-host-office-proof-v5-20270102
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$NZ_PUBLIC_REPO" = true
           test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD^)" = "$PREVIOUS"
-          REQ=geo/gateway/inbox/unit-process3d-proof-v4-20270102.json
+          REQ=geo/gateway/inbox/unit-process3d-proof-v5-20270102.json
           test "$(git diff --name-status --no-renames "$PREVIOUS" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$REQ")"
           test -f "$REQ" && test ! -L "$REQ"
-          RAW_SHA=9d7cd301a00f85e360633c05bdaeb9048f20c4cea5f8d2d3870d3e8b8727483b
+          RAW_SHA=7f9d2a9d09c17cbce54fd68297483d792d60ae88556b870b280c8d457f425d6c
           printf '%s  %s\n' "$RAW_SHA" "$REQ" | sha256sum -c -
           test "$(git show "$GITHUB_SHA:$REQ" | sha256sum | cut -d' ' -f1)" = "$RAW_SHA"
           test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
@@ -90,8 +90,8 @@ jobs:
           r=json.loads((root/'receipt.json').read_bytes())
           q=json.loads((root/'qa.json').read_bytes())
           v=root/'review.mp4'
-          req=Path('geo/gateway/inbox/unit-process3d-proof-v4-20270102.json')
-          raw_sha='9d7cd301a00f85e360633c05bdaeb9048f20c4cea5f8d2d3870d3e8b8727483b'
+          req=Path('geo/gateway/inbox/unit-process3d-proof-v5-20270102.json')
+          raw_sha='7f9d2a9d09c17cbce54fd68297483d792d60ae88556b870b280c8d457f425d6c'
           piece_sha='da9f34440f37c9ebc0edf8e4b74546476d2bf6de72758adacc6b6ed378f6f5d9'
           assert r['motor']=='reel-skills-process-3d-host' and r['id']==r['peca']==req.stem
           assert r['estado']=='rendered' and r['operacao']=='render' and r['modo']=='prova'

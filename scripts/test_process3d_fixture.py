@@ -41,8 +41,12 @@ class Process3D(unittest.TestCase):
   for q in rows:
    a=q['crop'];self.assertTrue(14<=a[0]<=a[2]<=706 and 265<=a[1]<=a[3]<=1035)
    self.assertEqual(q['over'],0);self.assertLess(q['maxR'],3.05)
-   self.assertEqual(len(q['metrics']),4)
-   for v,b in zip(q['metrics'],baseline[q['perfil']]):self.assertGreaterEqual(v['min'],2.5*b)
+   self.assertEqual(len(q['metrics']),5)
+   for v,b in zip(q['metrics'][:4],baseline[q['perfil']]):self.assertGreaterEqual(v['min'],2.5*b)
+   # Measured V4 source hold: frames 274..305, two 30-frame comparisons.
+   target=q['metrics'][4];self.assertEqual(target['range'],[274,305]);self.assertEqual(target['windows'],2)
+   v4min={'serial':668.3325985056281,'opostos':2503.918886655899}[q['perfil']]
+   self.assertGreaterEqual(target['min'],v4min*(1.35 if q['perfil']=='serial' else 1.10))
  def test_exact_fragments(self):m.originals(m.ROOT);self.assertEqual(m.HASHES['LICENSE-upstream.txt'],m.LOCK['LICENSE'])
  def test_guard_actual_temporary_git(self):
   with tempfile.TemporaryDirectory() as t:

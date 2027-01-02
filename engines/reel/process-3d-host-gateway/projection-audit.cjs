@@ -28,7 +28,7 @@ function projected(q){const eye=[q.cameraX,5.85,q.cameraZ],forward=norm(sub([0,3
 const overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const area=a=>Math.max(0,a[2]-a[0])*Math.max(0,a[3]-a[1]),sym=(a,b)=>area(a)+area(b)-2*area([Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.min(a[3],b[3])]);
 const median=v=>{let a=[...v].sort((a,b)=>a-b);return a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2;}
-const windows=[[0,45],[126,170],[170,229],[229,288]];
+const windows=[[0,45],[126,170],[170,229],[229,288],[274,305]];
 for(const perfil of ['serial','opostos']){
  const state=native.nativeModel({perfil}),s=Array.from({length:540},(_,f)=>projected(state(f/60)));let crop=[Infinity,Infinity,-Infinity,-Infinity],over=0,maxR=0;
  for(const q of s){for(const b of [q.modelbox,q.hostbox,q.glassbox])crop=[Math.min(crop[0],b[0]),Math.min(crop[1],b[1]),Math.max(crop[2],b[2]),Math.max(crop[3],b[3])];over+=overlap(q.modelbox,q.hostbox);maxR=Math.max(maxR,q.modelRadius)}
