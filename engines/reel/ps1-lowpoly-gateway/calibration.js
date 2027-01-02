@@ -1,10 +1,11 @@
 /* Neutral instrument calibration, no original story or characters. */
 (()=>{
-const T=THREE,N=540,R=.32,HALFW=.79,HA=.72,TAU=2*Math.PI;
+let T;
+const N=540,R=.32,HALFW=.79,HA=.72,TAU=2*Math.PI;
 const require=(v,s)=>{if(!v)throw Error(s)},v=(...a)=>new T.Vector3(...a),ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)};
 function compile(q){require(q&&Object.keys(q).sort().join(',')==='duration,fps,profile,version'&&q.version===1&&q.duration===9&&q.fps===60&&['bloco','cilindro'].includes(q.profile),'closed schema');return Object.freeze({...q});}
 function state(p,f){require(Number.isInteger(f)&&f>=0&&f<N,'frame');const t=f/60,u=Math.min(1,t/2.2),distance=1.7*t+.72*(t<=2.2?2.2*(u**3-.5*u**4):t-1.1),speed=1.7+.72*ease(u),z=9-distance,angle=-distance/R,a=1.30+.62*ease(t/9),radius=7.32+.25*ease(t/9);return {f,z,distance,speed,angle,cam:[radius*Math.sin(a),3.4+.45*ease(t/9),z+radius*Math.cos(a)],target:[0,.88,z]};}
-function build(p,mat){const scene=new T.Scene(),camera=new T.PerspectiveCamera(46,720/1280,.08,100),cart=new T.Group();scene.add(cart);const obstacles=[];
+function build(p,mat){T=globalThis.THREE;require(T?.REVISION==='160','Three revision');const scene=new T.Scene(),camera=new T.PerspectiveCamera(46,720/1280,.08,100),cart=new T.Group();scene.add(cart);const obstacles=[];
 const box=(g,w,h,d,color,x,y,z)=>{const m=R3.box(w,h,d,mat(color),x,y,z);g.add(m);return m};
 const cyl=(g,r,h,n,color,x,y,z)=>{const m=R3.cyl(r,r,h,n,mat(color),x,y,z);g.add(m);return m};
 const ground=box(scene,18,.2,43,'#676b72',0,-.3,0),zone=box(scene,3.3,.2,6.8,'#728387',0,-.10,0),lane=[zone,box(scene,3.3,.2,18.1,'#8d928f',0,-.10,-12.45),box(scene,3.3,.2,18.1,'#8d928f',0,-.10,12.45)];

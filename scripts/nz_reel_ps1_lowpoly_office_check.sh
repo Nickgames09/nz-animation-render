@@ -14,6 +14,7 @@ git -C ps1-kit checkout -q --detach FETCH_HEAD
 python3 scripts/nz_reel_ps1_lowpoly_fixture.py prepare --kit ps1-kit --stage "$S" --receipt gateway-out/receipt.json
 node --check ps1-kit/nz/story.js
 node --check ps1-kit/scripts/nz-ps1-native.mjs
+node scripts/nz_reel_ps1_bootstrap_test.cjs ps1-kit "$S"
 cp ps1-kit/kit/vendor/three.min.js "$S/three-r160.cjs"
 for p in bloco cilindro; do
  printf '{"version":1,"profile":"%s","fps":60,"duration":9}\n' "$p" > "$S/profile-$p.json"

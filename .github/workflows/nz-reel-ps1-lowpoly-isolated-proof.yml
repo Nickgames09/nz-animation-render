@@ -1,8 +1,8 @@
 name: NZ Reel PS1 Lowpoly isolated native roller proof
 on:
   push:
-    branches: [test/dot-reel-ps1-lowpoly-native-20270102]
-    paths: [geo/gateway/inbox/unit-reel-ps1-lowpoly-native-20270102.json]
+    branches: [test/dot-reel-ps1-lowpoly-native-v2-20270102]
+    paths: [geo/gateway/inbox/unit-reel-ps1-lowpoly-native-v2-20270102.json]
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       PREVIOUS: ${{ github.event.before }}
       PYTHONDONTWRITEBYTECODE: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      PROOF_PATH: geo/gateway/inbox/unit-reel-ps1-lowpoly-native-20270102.json
+      PROOF_PATH: geo/gateway/inbox/unit-reel-ps1-lowpoly-native-v2-20270102.json
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,7 +27,7 @@ jobs:
       - name: Closed original route and blocked routes regressions
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/test/dot-reel-ps1-lowpoly-native-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-reel-ps1-lowpoly-native-v2-20270102
           test "${GITHUB_RUN_ATTEMPT:-}" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
@@ -35,7 +35,7 @@ jobs:
           test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
           test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
           test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
-          printf '%s  %s\n' 9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4 "$PROOF_PATH" | sha256sum -c -
+          printf '%s  %s\n' 49416b24fa3d3615624b9f029507dffafa7443fd5e0277580833735deb625c6f "$PROOF_PATH" | sha256sum -c -
           PYTHONPATH=scripts python3 -m unittest test_reel_ps1_lowpoly_office test_cutaway_xray_office test_miniature_room_office test_data3d_office test_chalkboard_office test_boil_line_integration test_nz_rejected_office_routes test_nz_geo_unified
           bash scripts/test_blueprint_encode_size.sh
           bash scripts/test_boil_line_encode_size.sh
@@ -46,8 +46,8 @@ jobs:
           from pathlib import Path
           r=json.load(open('gateway-out/receipt.json'))
           raw=Path(os.environ['PROOF_PATH']).read_bytes()
-          assert hashlib.sha256(raw).hexdigest() == r['request_sha256'] == '9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4'
-          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-20270102'
+          assert hashlib.sha256(raw).hexdigest() == r['request_sha256'] == '49416b24fa3d3615624b9f029507dffafa7443fd5e0277580833735deb625c6f'
+          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-v2-20270102'
           assert r['git_commit']==os.environ['GITHUB_SHA']
           assert r['operacao']=='render' and r['motor']=='reel-skills-ps1-lowpoly' and r['modo']=='prova'
           assert r['config']=={'version':1,'profile':'cilindro','fps':60,'duration':9}
@@ -64,8 +64,8 @@ jobs:
           python3 - <<'PY'
           import json
           r=json.load(open('gateway-out/receipt.json'))
-          assert r['request_sha256']=='9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4' and r['origem_sha256_declarado']=='0bb7afbfde25de2bf6c953e643f777935295134778942744019d58dd456c97c8'
-          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-20270102'
+          assert r['request_sha256']=='49416b24fa3d3615624b9f029507dffafa7443fd5e0277580833735deb625c6f' and r['origem_sha256_declarado']=='0bb7afbfde25de2bf6c953e643f777935295134778942744019d58dd456c97c8'
+          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-v2-20270102'
           assert r['motor']=='reel-skills-ps1-lowpoly' and r['config']=={'version':1,'profile':'cilindro','fps':60,'duration':9}
           assert r['frames']==540 and r['fps']==60 and r['publicacao'] is False
           assert r['estado']=='rendered' and r['render_executado'] is True and r['qa_tecnico']=='PASS' and r['qa_artistico']=='PENDENTE'
