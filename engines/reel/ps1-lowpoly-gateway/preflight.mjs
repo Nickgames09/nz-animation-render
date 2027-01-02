@@ -1,0 +1,10 @@
+import fs from 'node:fs';import vm from 'node:vm';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';import path from 'node:path';
+const [request,three,helper]=process.argv.slice(2);
+if(!request||!three)throw Error('request and exact upstream Three file required');
+const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+if(hash(three)!=='170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa')throw Error('Three package pin');
+const T=createRequire(import.meta.url)(path.resolve(three));if(T.REVISION!=='160')throw Error('Three revision');
+const c={THREE:T,RS:{TAU:Math.PI*2},window:null};c.window=c;vm.createContext(c);
+const file=helper||new URL('r3-helpers.js',import.meta.url);vm.runInContext(fs.readFileSync(file,'utf8'),c);vm.runInContext(fs.readFileSync(new URL('calibration.js',import.meta.url),'utf8'),c);
+const p=c.NZ_PS_LIB.compile(JSON.parse(fs.readFileSync(request))),g=c.NZ_PS_LIB.build(p,color=>new T.MeshBasicMaterial({color}));
+console.log(JSON.stringify({profile:p.profile,source_only:true,three_revision:T.REVISION,three_sha256:hash(three),...c.NZ_PS_LIB.check(p,g)},null,2));

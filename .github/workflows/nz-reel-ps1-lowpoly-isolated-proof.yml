@@ -1,0 +1,89 @@
+name: NZ Reel PS1 Lowpoly isolated native roller proof
+on:
+  push:
+    branches: [test/dot-reel-ps1-lowpoly-native-20270102]
+    paths: [geo/gateway/inbox/unit-reel-ps1-lowpoly-native-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PAPER_PIN: abb8f8b0849714fe220bf7a8c49b4e00b6e96079
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PROOF_PATH: geo/gateway/inbox/unit-reel-ps1-lowpoly-native-20270102.json
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Closed original route and blocked routes regressions
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/test/dot-reel-ps1-lowpoly-native-20270102
+          test "${GITHUB_RUN_ATTEMPT:-}" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$PREVIOUS" = "$(git rev-parse HEAD^)"
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$PROOF_PATH")"
+          test "$(git hash-object .github/workflows/nz-geo-gateway.yml)" = b24176c89a43c64621921eafa812b759e58770de
+          test "$(git hash-object .github/workflows/nz-geo-gateway-unified.yml)" = 244f2e8dda49a37f223d3e3cb62bdb70580e47f9
+          test "$(git hash-object scripts/nz_bar_race_qa.py)" = 27fb65195d8df4e086df4e0ad310155deeb2dc83
+          printf '%s  %s\n' 9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4 "$PROOF_PATH" | sha256sum -c -
+          PYTHONPATH=scripts python3 -m unittest test_reel_ps1_lowpoly_office test_cutaway_xray_office test_miniature_room_office test_data3d_office test_chalkboard_office test_boil_line_integration test_nz_rejected_office_routes test_nz_geo_unified
+          bash scripts/test_blueprint_encode_size.sh
+          bash scripts/test_boil_line_encode_size.sh
+          python3 scripts/nz_geo_gateway.py --before "$PREVIOUS" --only-motor reel-skills-ps1-lowpoly --out gateway-out
+          python3 scripts/nz_geo_unified.py dispatch --receipt gateway-out/receipt.json
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          r=json.load(open('gateway-out/receipt.json'))
+          raw=Path(os.environ['PROOF_PATH']).read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == r['request_sha256'] == '9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4'
+          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-20270102'
+          assert r['git_commit']==os.environ['GITHUB_SHA']
+          assert r['operacao']=='render' and r['motor']=='reel-skills-ps1-lowpoly' and r['modo']=='prova'
+          assert r['config']=={'version':1,'profile':'cilindro','fps':60,'duration':9}
+          assert r['sha256_peca_canonica']==r['origem_sha256_declarado']=='0bb7afbfde25de2bf6c953e643f777935295134778942744019d58dd456c97c8'
+          assert r['frames']==540 and r['fps']==60 and r['render_interval']=={'start_frame':0,'frames':540,'shot_id':None}
+          assert r['publicacao'] is False and r['render_executado'] is False and r['audio']=='mudo' and r['qa_artistico']=='PENDENTE'
+          PY
+      - name: Pinned original Three r160 and native state/browser
+        run: bash scripts/nz_reel_ps1_lowpoly_office_check.sh
+      - name: Native single capture existing frames and strict decoded gates
+        run: |
+          set -euo pipefail
+          bash scripts/nz_reel_ps1_lowpoly_office_render.sh
+          python3 - <<'PY'
+          import json
+          r=json.load(open('gateway-out/receipt.json'))
+          assert r['request_sha256']=='9b0e58e11b6e2a96edddb3f860be9b56ae389a37c321b4681e4841b7bbb131b4' and r['origem_sha256_declarado']=='0bb7afbfde25de2bf6c953e643f777935295134778942744019d58dd456c97c8'
+          assert r['id']==r['peca']=='unit-reel-ps1-lowpoly-native-20270102'
+          assert r['motor']=='reel-skills-ps1-lowpoly' and r['config']=={'version':1,'profile':'cilindro','fps':60,'duration':9}
+          assert r['frames']==540 and r['fps']==60 and r['publicacao'] is False
+          assert r['estado']=='rendered' and r['render_executado'] is True and r['qa_tecnico']=='PASS' and r['qa_artistico']=='PENDENTE'
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-reel-ps1-lowpoly-office-proof
+          path: gateway-out/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-reel-ps1-lowpoly-office-diagnostic
+          path: |
+            gateway-out/receipt.json
+            gateway-out/*.log
+            gateway-out/*.md5
+          retention-days: 3
+          if-no-files-found: warn

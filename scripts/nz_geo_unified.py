@@ -52,6 +52,7 @@ ROUTES = MappingProxyType({
     'reel-skills-pixel-diorama': Route('game-and-retro/pixel-diorama','nz_pixel_diorama_fixture.py','pixel-diorama-stage','pixel_diorama_ready','scripts/nz_pixel_diorama_office_check.sh','scripts/nz_pixel_diorama_office_render.sh'),
     'reel-skills-data-3d': Route('data-and-charts/data-3d','nz_data3d_fixture.py','data-3d-stage','data_3d_ready','scripts/nz_data3d_office_check.sh','scripts/nz_data3d_office_render.sh'),
     'reel-skills-low-poly-city': Route('game-and-retro/low-poly-city','nz_low_poly_city_fixture.py','low-poly-city-stage','low_poly_city_ready','scripts/nz_low_poly_city_office_check.sh','scripts/nz_low_poly_city_office_render.sh'),
+    'reel-skills-ps1-lowpoly': Route('game-and-retro/ps1-lowpoly','nz_reel_ps1_lowpoly_fixture.py','ps1-lowpoly-stage','reel_ps1_lowpoly_ready','scripts/nz_reel_ps1_lowpoly_office_check.sh','scripts/nz_reel_ps1_lowpoly_office_render.sh'),
     'reel-skills-variety-captions': Route('flat-and-sticker/variety-captions','nz_variety_captions_fixture.py','variety-captions-stage','variety_captions_ready'),
     'reel-skills-collage-annotated': Route('paper-and-print/collage-annotated','nz_collage_annotated_fixture.py','collage-annotated-stage','collage_annotated_ready'),
     'reel-skills-chalkboard': Route('paper-and-print/chalkboard','nz_chalkboard_fixture.py','chalkboard-stage','chalkboard_ready'),
@@ -89,6 +90,7 @@ CHALK='reel-skills-chalkboard'
 COLLAGE='reel-skills-collage-annotated'
 VARIETY='reel-skills-variety-captions'
 CITY='reel-skills-low-poly-city'
+REEL_PS1='reel-skills-ps1-lowpoly'
 DATA3D='reel-skills-data-3d'
 LEGO_BRICK='reel-skills-lego-brick'
 LIMINAL='reel-skills-liminal-horror'
@@ -102,7 +104,7 @@ STICKMAN='reel-skills-stickman'
 AUDIO_VIZ='reel-skills-audio-viz'
 MANUAL=(STAT,QUOTE,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW)
 def frames_for(motor):
-    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (GLOSSY,CUTAWAY_XRAY,LIMINAL,BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
+    return 600 if motor==MINIATURE_ROOM else 360 if motor==AUDIO_VIZ else 660 if motor==PIXEL16 else 570 if motor==PROB else 540 if motor in (GLOSSY,CUTAWAY_XRAY,LIMINAL,REEL_PS1,BILLBOARD,LEGO_BRICK,PIXEL_DIORAMA,DATA3D,CITY,CHALK,STICKMAN,LIQUID,ISO,KINETIC,LOGO,ASCII,DOT,CYBER,UI,GLITCH,AURORA,GLOW) else 576
 
 OPS = frozenset(('validar', 'check', 'render'))
 PIN = 'abb8f8b0849714fe220bf7a8c49b4e00b6e96079'
@@ -129,7 +131,7 @@ def receipt_route(r):
             and r.get('publicacao') is False and r.get('qa_artistico') == 'PENDENTE'
             and r.get('render_executado') is False and r.get('audio') == 'mudo'
             and r.get('source_pin') == PIN)
-    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,LIMINAL,CUTAWAY_XRAY,GLOSSY,*MANUAL):
+    if r['motor'] in (KINETIC,LOGO,MATH,MORPH,PROB,FISH,STICKER,LIQUID,SINGLE_LINE,CARTOON,BLUEPRINT,BOIL,STICKMAN,AUDIO_VIZ,CHALK,VARIETY,CITY,DATA3D,PIXEL_DIORAMA,COLLAGE,LEGO_BRICK,BILLBOARD,MINIATURE_ROOM,LIMINAL,CUTAWAY_XRAY,GLOSSY,REEL_PS1,*MANUAL):
         require(type(r['frames']) is int and r.get('render_interval')==({'start_frame':0,'frames':frames_for(r['motor']),'shot_id':None} if r['operacao']=='render' else None))
     return ROUTES[r['motor']]
 
@@ -189,6 +191,9 @@ def native_evidence(r):
     if r['motor']==DATA3D:
         import nz_data3d_fixture as data3d
         data3d.native_evidence(r)
+    if r['motor']==REEL_PS1:
+        import nz_reel_ps1_lowpoly_fixture as reel_ps1
+        reel_ps1.native_evidence(r)
     if r['motor']==CITY:
         import nz_low_poly_city_fixture as city
         city.native_evidence(r)

@@ -100,7 +100,8 @@
             "reel-skills-miniature-room",
             "reel-skills-liminal-horror",
             "reel-skills-cutaway-xray",
-            "reel-skills-glossy-space"
+            "reel-skills-glossy-space",
+            "reel-skills-ps1-lowpoly"
           ]
         },
         "modo": {
@@ -2658,6 +2659,38 @@
                   ]
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motor",
+            "tipo",
+            "fps",
+            "tema",
+            "preset"
+          ],
+          "properties": {
+            "motor": {
+              "const": "reel-skills-ps1-lowpoly"
+            },
+            "tipo": {
+              "const": "prova"
+            },
+            "fps": {
+              "const": 60,
+              "type": "integer"
+            },
+            "tema": {
+              "const": "calibracao-roletes"
+            },
+            "preset": {
+              "enum": [
+                "bloco",
+                "cilindro"
+              ]
             }
           }
         }
@@ -5488,6 +5521,55 @@
                     ]
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pedido": {
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ps1-lowpoly"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peca": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "motor",
+              "tipo",
+              "fps",
+              "tema",
+              "preset"
+            ],
+            "properties": {
+              "motor": {
+                "const": "reel-skills-ps1-lowpoly"
+              },
+              "tipo": {
+                "const": "prova"
+              },
+              "fps": {
+                "const": 60,
+                "type": "integer"
+              },
+              "tema": {
+                "const": "calibracao-roletes"
+              },
+              "preset": {
+                "enum": [
+                  "bloco",
+                  "cilindro"
+                ]
               }
             }
           }
