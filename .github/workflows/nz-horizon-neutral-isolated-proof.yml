@@ -1,0 +1,76 @@
+name: NZ Horizon neutral arc rolling isolated native proof
+on:
+  push:
+    branches: [test/dot-horizon-neutral-proof-20270102]
+    paths: [geo/gateway/inbox/unit-horizon-neutral-proof-20270102.json]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'Nickgames09/nz-animation-render' && github.run_attempt == 1 && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PREVIOUS: ${{ github.event.before }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            /engines/horizon-neutral-native/
+            /scripts/nz_horizon_neutral.py
+            /scripts/nz_horizon_neutral_encode.py
+            /scripts/test_horizon_neutral.py
+            /.github/workflows/nz-horizon-neutral-isolated-proof.yml
+            /geo/gateway/inbox/unit-horizon-neutral-proof-20270102.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact standalone request and protected controls
+        run: |
+          set -euo pipefail
+          python3 scripts/nz_horizon_neutral.py identity
+          PYTHONPATH=scripts python3 -m unittest test_horizon_neutral
+          node engines/horizon-neutral-native/test-motion.mjs
+          PYTHONPATH=scripts python3 -c 'import nz_horizon_neutral as n; print(n.source_hashes())'
+      - name: Exact historical audited lock and original native WebGL2 capture
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          (cd engines/horizon-neutral-native && npm ci --ignore-scripts --no-audit --no-fund)
+          python3 scripts/nz_horizon_neutral.py prepare
+          node engines/horizon-neutral-native/test-motion.mjs > horizon-proof-out/source-geometry.json
+          CHROME="$(command -v google-chrome)" node engines/horizon-neutral-native/render.mjs 2>&1 | tee horizon-proof-out/native.log
+          python3 scripts/nz_horizon_neutral.py finish
+      - name: Exact conversion and historical and stronger native source decoded QA
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg
+          fi
+          python3 scripts/nz_horizon_neutral_encode.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: nz-horizon-neutral-native-proof
+          path: |
+            horizon-proof-out/
+            horizon-native-out/native.json
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: nz-horizon-neutral-native-diagnostic
+          path: |
+            horizon-proof-out/*.json
+            horizon-proof-out/*.log
+            horizon-proof-out/*.md5
+            horizon-native-out/native.json
+          retention-days: 3
+          if-no-files-found: warn
