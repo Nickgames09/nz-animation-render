@@ -602,3 +602,9 @@ O [comando NZ Cena](https://github.com/Nickgames09/nz-animation-render/tree/revi
 `NZ Cena` continua sendo biblioteca piloto do Roblox nativo. A série Nick usa o motor separado [Toon-POV 2.5D, código candidato](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-alavanca-v2-model1-ellipse-fix-20270102/engines/toon-pov/nz). Nesse motor, `story.js` aciona `leverBody`, `leverCamera`, `drawLeverHud` e a camada RPG; a biblioteca Roblox não muda essa interface. A revisão técnica seguinte verifica orientação, oclusão em poses com objetos, enquadramento e legibilidade mobile no motor correto. Manter os contratos independentes, e exigir QA de imagem e de movimento antes da ativação.
 
 ---
+
+## Feiticeira → Geo — executor declarativo dedicado NZ Cena
+
+O [candidato técnico Roblox](https://github.com/Nickgames09/nz-animation-render/tree/test/dot-nz-cena-office-pilot-20270102/tools/nz-cena-office-candidate) usa pedido JSON fechado e o executor nativo já existente, sem editar código por peça. O fluxo isolado valida o pedido, renderiza e monta recibo, folha, proxy e edição após QA; não registra uma rota na oficina ativa. A biblioteca e as permissões de produção continuam sujeitas à homologação e aprovação. Não confundir com o motor Toon-POV do Nick.
+
+---
