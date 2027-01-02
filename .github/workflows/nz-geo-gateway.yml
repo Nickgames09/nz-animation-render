@@ -1,8 +1,8 @@
 name: NZ Geo | oficina de revisão
 on:
   push:
-    branches: [integration/nz-geo-oficina]
-    paths: [geo/gateway/inbox/*.json]
+    branches: [test/dot-nz-office-batch-fish-proof-20270102]
+    paths: [geo/gateway/inbox/dot-batch-flat-fish-20270102.json]
 permissions:
   contents: read
 concurrency:
