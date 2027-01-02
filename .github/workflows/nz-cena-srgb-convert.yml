@@ -1,0 +1,73 @@
+name: NZ Cena — conversão sRGB real do proxy
+on:
+  push:
+    branches: ['test/dot-nz-cena-library-srgb-20270102']
+    paths: ['engines/claude-roblox-gallery/.nz-cena-srgb-once']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nz-cena-prova-tecnica
+          run-id: 53236888113
+          github-token: ${{ github.token }}
+          path: original
+      - name: Source identity and original sRGB ICC confirmed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          mkdir -p out
+          echo '7de93b43b7ed977da3f4d310c76a1affe496a3f226e502a79c1e33f502022a62  original/nz-cena.mp4' | sha256sum -c
+          ffprobe -v error -show_streams -of json original/nz-cena.mp4 >out/original-stream.json
+          python3 - <<'PY'
+          import json,hashlib,struct
+          from pathlib import Path
+          data=Path('original/nz-cena.mp4').read_bytes()
+          i=data.find(b'colrprof'); assert i>=4
+          size=struct.unpack_from('>I',data,i-4)[0]; profile=data[i+8:i-4+size]
+          assert hashlib.sha256(profile).hexdigest()=='12afb4d9953adee0607d347daee5b78b18d6b3cab2d572b88970703f5edb37bc'
+          s=json.loads(Path('out/original-stream.json').read_text())['streams'][0]
+          assert s['color_space']=='bt709' and s['color_range']=='tv' and s.get('color_transfer') is None
+          print('Source ICC exact Google sRGB; YUV BT709 matrix, TV range; transfer not signaled.')
+          PY
+      - name: Convert actual transfer function, remove outdated ICC, no rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -i original/nz-cena.mp4 -map 0:v:0 -an -map_metadata -1 -vf "colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:space=bt709:primaries=bt709:trc=bt709:range=tv:format=yuv420p,sidedata=mode=delete:type=ICC_PROFILE" -c:v libx264 -crf 16 -preset veryfast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart+write_colr out/nz-cena.mp4
+          ffprobe -v error -show_streams -of json out/nz-cena.mp4 >out/converted-stream.json
+          ffmpeg -v error -i original/nz-cena.mp4 -f framemd5 out/original.framemd5
+          ffmpeg -v error -i out/nz-cena.mp4 -f framemd5 out/converted.framemd5
+          python3 - <<'PY'
+          from pathlib import Path
+          def read(f):
+              lines=[x.strip().split(',') for x in Path(f).read_text().splitlines() if not x.startswith('#')]
+              return [tuple(a.strip() for a in x[:5]) for x in lines], [x[-1].strip() for x in lines]
+          a,ah=read('out/original.framemd5');b,bh=read('out/converted.framemd5')
+          assert a==b and len(a)==240 and len(set(ah))==240 and len(set(bh))==240
+          print('240 decoded unique before/after; same sequence, timing and sample sizes; transfer intentionally changed.')
+          PY
+          ffmpeg -v error -i out/nz-cena.mp4 -vf 'fps=1,scale=180:320,tile=4x1' -frames:v 1 out/review.jpg
+          cp original/{motion,determinism,source-frames,preparacao}.json out/
+          python3 engines/claude-roblox-gallery/qa_cena.py out/nz-cena.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-cena-conversao-srgb-qa
+          path: |
+            out/*.json
+            out/*.framemd5
+            out/*.log
+            out/review.jpg
+            out/nz-cena.mp4
+          if-no-files-found: warn
+          retention-days: 3
