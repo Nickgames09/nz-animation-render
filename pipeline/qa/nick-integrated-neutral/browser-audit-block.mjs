@@ -1,6 +1,6 @@
 // Exact isolated proof browser witness; original renderer entry point is copied, never replaced.
 if(cmd!=='integrated-neutral-witness'||pos.length!==2||FORMAT!=='9:16'||PIECE_DIR!==path.resolve('nick-integrated-piece'))throw Error('closed integrated proof command');
-if(process.env.GITHUB_ACTIONS!=='true'||process.env.RUNNER_ENVIRONMENT!=='github-hosted'||process.env.RUNNER_OS!=='Linux'||process.env.GITHUB_REPOSITORY!=='Nickgames09/nz-animation-render'||process.env.GITHUB_RUN_ATTEMPT!=='1'||process.env.GITHUB_REF!=='refs/heads/test/dot-nick-integrated-neutral-v2-20270102')throw Error('closed free runner proof');
+if(process.env.GITHUB_ACTIONS!=='true'||process.env.RUNNER_ENVIRONMENT!=='github-hosted'||process.env.RUNNER_OS!=='Linux'||process.env.GITHUB_REPOSITORY!=='Nickgames09/nz-animation-render'||process.env.GITHUB_RUN_ATTEMPT!=='1'||process.env.GITHUB_REF!=='refs/heads/test/dot-nick-integrated-neutral-v4-20270102')throw Error('closed free runner proof');
 if(PIECE.music!==false||PIECE.bloom!==false||fs.existsSync(path.join(PIECE_DIR,'voice','voice.wav')))throw Error('closed silent neutral proof');
 const E=await start(),report={kind:'native_integrated_neutral_witness',native_pin:'2cd881e91c67aa8e9ecacf529e33a2cb36778ba9',approval:false,publication:false,production:false,encoded:false,audio:false,visual_QA:'PENDING_ARTISTIC',right_safe_margin:'not specified; proof design text restricted left',forward:0,reverse:0,ab:[],actorMotion:[],plantChecks:0,failures:[]};
 const need=(v,m)=>{if(!v)throw Error(m)};

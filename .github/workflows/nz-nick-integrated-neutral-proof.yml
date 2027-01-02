@@ -1,8 +1,8 @@
 name: NZ Nick isolated integrated neutral proof, review only
 on:
   push:
-    branches: [test/dot-nick-integrated-neutral-v2-20270102]
-    paths: ['pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V2.txt']
+    branches: [test/dot-nick-integrated-neutral-v4-20270102]
+    paths: ['pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V4.txt']
 permissions:
   contents: read
 jobs:
@@ -29,12 +29,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true && test "$RUNNER_ENVIRONMENT" = github-hosted && test "$RUNNER_OS" = Linux
-          test "$GITHUB_REF" = refs/heads/test/dot-nick-integrated-neutral-v2-20270102
+          test "$GITHUB_REF" = refs/heads/test/dot-nick-integrated-neutral-v4-20270102
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$PREVIOUS" = "$(git rev-parse HEAD^)"
-          test "$(git rev-parse HEAD~2)" = 349a6f07443287a00fa342beba32f569cad51bbd
-          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$INTEGRATED/RUN-INTEGRATED-V2.txt")"
+          test "$(git rev-parse HEAD~2)" = 59fc1292d8d75a283cf0564fd9dcbed89e67eea6
+          test "$(git diff --name-status --no-renames "$PREVIOUS" HEAD)" = "$(printf 'A\t%s' "$INTEGRATED/RUN-INTEGRATED-V4.txt")"
           test ! -e .github/workflows/nz-geo-gateway.yml
           test ! -e .github/workflows/nz-geo-gateway-unified.yml
           test ! -e scripts/nz_bar_race_qa.py
@@ -49,14 +49,14 @@ jobs:
           test "$(git hash-object "$ADAPTER/provisioned-chrome.test.mjs")" = 9da5f9f1c3e3761a6276aa457ff9928cace44277
           test "$(git hash-object "$ADAPTER/resource-qa.test.mjs")" = 908c9c4859dcd0ca6b838192daec568020b1b32c
           sha256sum -c <<'PINS'
-          b8d4b2e0a5ebd5e2b0f45c7375b75449dad04de1e71ebfeb4346cbb127d72fb5  pipeline/qa/nick-integrated-neutral/story.js
-          5384b02f6872b2d3bd4bcefeed256ff8f402be387baeff9a57387e84f5c98281  pipeline/qa/nick-integrated-neutral/proof-layout.mjs
-          55d34e237e9b8b012befe4191b4932543d1693c18c1338a070ad00d2f9c45110  pipeline/qa/nick-integrated-neutral/layout.test.mjs
+          03831ac4332d1695c0898d9d1185530f37ec64f30d1b701f46b469f761007254  pipeline/qa/nick-integrated-neutral/story.js
+          bb03c9927e84402d9e7d7502c0869a738f9e22fb79de1c1eb4b79fa171de62f6  pipeline/qa/nick-integrated-neutral/proof-layout.mjs
+          1ac420c0066b670059463393b4e3b0a589fd6af27312097383413e95beab93e7  pipeline/qa/nick-integrated-neutral/layout.test.mjs
           e803604edb5502061fa766a23875201b80b0df30289606e4a761f274312553a7  pipeline/qa/nick-integrated-neutral/piece.json
           192c2c528163f649f5d8daeff8f1ddab7a3e99871129d0c905b1bf07b1d3cfe9  pipeline/qa/nick-integrated-neutral/voice.json
-          16e7d09f9f64aaea9cf1dc6fd0c1055ef740ea3bbf035c1b0714b91ffa33e096  pipeline/qa/nick-integrated-neutral/browser-audit-block.mjs
+          ba92a6b4b61be7c1fc8829c46280e5613d197023ad16f0c9d92454fe39786b7f  pipeline/qa/nick-integrated-neutral/browser-audit-block.mjs
           ff9edcf11664c7320bdb13fa2c3fb707d071e3e76af88f4cef81fdce97563117  pipeline/qa/nick-integrated-neutral/qa.py
-          bc45fa72222d37a3d2af359b6d21ebecf1ce7b297dcfceda1543d081e24d6e14  pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V2.txt
+          0471bccee89d4130ec6a9c4198e2995eb688accf62f2d684fd36cc46e6791d2c  pipeline/qa/nick-integrated-neutral/RUN-INTEGRATED-V4.txt
           PINS
           node -e 'if(+process.versions.node.split(".")[0]<22)process.exit(1)'
           mkdir proof-out nick-integrated-piece

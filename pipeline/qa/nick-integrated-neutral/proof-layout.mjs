@@ -13,20 +13,20 @@ export function assertScreenFrame(actor,head){
  if(!rect(actor)||!rect(head)||!fitIn(head,[0,0,W,H]))throw Error('native head/clipping outside render');
  if(clear(actor,[0,0,W,H])>=0)throw Error('native actor absent');
 }
-export function chooseTextLayout(frames,captionInk,tagInk){
+export function chooseTextLayout(frames,captionInk,tagInk,stackAbove=false){
  if(!Array.isArray(frames)||!frames.length||!rect(captionInk)||!rect(tagInk))throw Error('invalid native proof geometry');
  for(const f of frames)assertScreenFrame(f.actor,f.head);
  // Explicit single stable placement over ALL actual frames in a shot, or fail; no per-frame jitter.
- const boxes=(r)=>{
+ const boxes=(r,extraY=null)=>{
    const width=r[2]-r[0],height=r[3]-r[1],left=Math.ceil(LEFT[0]),right=Math.floor(LEFT[2]-width);
    const top=Math.ceil(LEFT[1]),bottom=Math.floor(LEFT[3]-height);
    if(left>right||top>bottom)return [];
    const xs=Array.from(new Set([left,Math.round((left+right)/2),right]));
-   const ys=Array.from(new Set([top,Math.ceil(top+(bottom-top)*.25),Math.round((top+bottom)/2),Math.floor(top+(bottom-top)*.75),bottom]));
+   const ys=Array.from(new Set([top,Math.ceil(top+(bottom-top)*.25),Math.round((top+bottom)/2),Math.floor(top+(bottom-top)*.75),bottom,...(extraY===null?[]:[extraY])]));
    return ys.flatMap(y=>xs.map(x=>({x:x-r[0],y:y-r[1],box:[x,y,x+width,y+height]}))).filter(v=>fitIn(v.box,LEFT));
  };
  const free=r=>frames.every(f=>clear(r,f.actor)>=GAP&&clear(r,f.head)>=GAP&&(f.prop===undefined||(rect(f.prop)&&clear(r,f.prop)>=GAP)));
- const cap=boxes(captionInk).filter(v=>free(v.box)),tag=boxes(tagInk).filter(v=>free(v.box));
+ const cap=boxes(captionInk,stackAbove?Math.ceil(TOP+tagInk[3]-tagInk[1]+GAP):null).filter(v=>free(v.box)),tag=boxes(tagInk).filter(v=>free(v.box));
  const candidates=cap.flatMap(c=>tag.filter(t=>clear(c.box,t.box)>=GAP).map(t=>({caption:c,tag:t})));
  if(!candidates.length)throw Error('no clear left text placement for all native frames');
  // Caption lower, name/level higher. Geometry chooses a single deterministic pair; no claim of official right margin.
@@ -45,7 +45,7 @@ export function assertOverlayBox(layout,actualCaption,actualTag,frame){
 }
 
 // Native portrait layout requires the head-centre in [.30,.70]. Keep head at .65 and reserve the left lane.
-export function rearTrackingCamera(hb){
+export function rearTrackingCamera(hb,stackAbove=false){
  if(!hb||!finite(hb.cx))throw Error('native rear head centre unavailable');
- const h=295;return {x:hb.cx-(.65-.5)*W*h/H,y:-87,h,rot:0};
+ const h=295;return {x:hb.cx-(.65-.5)*W*h/H,y:stackAbove?-112:-87,h,rot:0};
 }

@@ -60,7 +60,7 @@ for(const row of rows){row.start=offset;offset+=row.n;scenes[row.key]=S=>{
   S.cam.keys([[0,{x:-40,y:-83,h:245,rot:0}],[1.5,{x:-37,y:-101,h:230,rot:0}],[3,{x:-35,y:-110,h:220,rot:0}]]);
  }else if(rear){
   A.move({to:[row.x+row.dx,0],t0:.1,t1:2.1,gait:'walk'});
-  S.cam.fn(t=>rearTrackingCamera(A.headBox(t)));
+  S.cam.fn(t=>rearTrackingCamera(A.headBox(t),row.key==='rear_left'));
  }else{
   A.pose('hips',.1,.75);A.pose('down',.95,.8);A.head({tilt:-5},0,.8);A.head({tilt:4},1,.8);
   S.cam.keys([[0,{x:-6,y:-90,h:350,rot:0}],[2,{x:-6,y:-90,h:322,rot:0}]])
@@ -77,7 +77,7 @@ for(const row of rows){row.start=offset;offset+=row.n;scenes[row.key]=S=>{
  e.geom=geom;
  if(!Array.from(document.fonts).some(f=>f.family==='ToonHead'&&f.status==='loaded'))throw Error('font ToonHead absent');
  const c=makeCanvas().getContext('2d');core.setLook(S.lookName,S.lookOver);
- try{S.cam.get(0);e.layout=chooseTextLayout(Array.from({length:row.n},(_,n)=>geom(n/30)),ink(c,row.words),tagInk)}finally{core.setLook('day')}
+ try{S.cam.get(0);e.layout=chooseTextLayout(Array.from({length:row.n},(_,n)=>geom(n/30)),ink(c,row.words),tagInk,row.key==='rear_left')}finally{core.setLook('day')}
  entries.set(row.key,e);S.layer(3,c=>paint(c,e),{screen:true,post:true})
 }}
 if(offset!==300)throw Error('integrated native timeline mismatch');

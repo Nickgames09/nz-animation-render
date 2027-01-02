@@ -28,3 +28,17 @@ for(const sign of [-1,1])for(let n=0;n<75;n++){
 }
 assert.throws(()=>rearTrackingCamera({cx:NaN}),/centre unavailable/);
 console.log('rear tracked-head replay and 150 trajectory states passed (source-only; actual native bounds pending)');
+
+// V3 actual measured rear-left unions; round ink extents outward, do not weaken clearance.
+const witness={actor:[418.1,398,996.9,1548.4],head:[586.6065,403.51732,817.3935,746.13985]};
+const longInk=[-230,-88,230,87],nameInk=[-144.5,-37,144.5,37];
+assert.throws(()=>chooseTextLayout([witness],longInk,nameInk),/no clear/);
+const shift=25*1920/295,down=r=>r.map((v,i)=>v+(i%2?shift:0)),moved={actor:down(witness.actor),head:down(witness.head)};
+assert(moved.actor[3]<1920&&moved.head[3]<1920*.8);
+const stacked=chooseTextLayout([moved],longInk,nameInk,true);
+assert.deepEqual(stacked.tag.box,[64,231,353,305]);
+assert.deepEqual(stacked.caption.box,[64,335,524,510]);
+assert.equal(assertOverlayBox(stacked,stacked.caption.box,stacked.tag.box,moved),true);
+assert.equal(rearTrackingCamera({cx:0},true).y,-112);
+assert.equal(rearTrackingCamera({cx:0}).y,-87);
+console.log('V3 measured conservative rear-left union regression passed; V4 native all-frame QA pending');
