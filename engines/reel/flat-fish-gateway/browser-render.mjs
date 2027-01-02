@@ -13,8 +13,8 @@ try{
  const context=await page.evaluate('document.getElementById("c").getContext("2d").getContextAttributes()');
  assert.equal(context.willReadFrequently,true);assert.equal(context.colorSpace,'srgb');
  const seeks=Array.from({length:10},(_,i)=>Math.round(575*i/9)).reverse(),set=new Set(seeks);
- await page.evaluate(`window.__fishSmall=document.createElement('canvas');window.__fishG=window.__fishSmall.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});
- window.__fishFull=document.createElement('canvas');window.__fishF=window.__fishFull.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});
+ await page.evaluate(`window.__fishSmall=document.createElement('canvas');window.__fishG=window.__fishSmall.getContext('2d',{willReadFrequently:true});
+ window.__fishFull=document.createElement('canvas');window.__fishF=window.__fishFull.getContext('2d',{willReadFrequently:true});
  window.__fishSaved=new Map();
  window.__fishCapture=(i,mode)=>{
   window.renderAt(i/60);const c=document.getElementById('c');

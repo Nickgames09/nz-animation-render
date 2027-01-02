@@ -8,7 +8,13 @@ LOCK={k:v for k,v in BAR_LOCK.items() if not k.startswith('styles/')}
 LOCK.update({STYLE+'story.js':F.UPSTREAM_SHA,STYLE+'SKILL.md':'cf5be2c5e3340abae02c48722c9989d494659d60219328fb425e167ec01806d6'})
 CONTEXT=b'''(function preferReadback(){
  const native=HTMLCanvasElement.prototype.getContext;
- HTMLCanvasElement.prototype.getContext=function(type,options){return native.call(this,type==='2d'?{...(options||{}),willReadFrequently:true,colorSpace:'srgb'}:options);};
+ const seen=new WeakSet();window.__fishReadbackContexts=0;
+ HTMLCanvasElement.prototype.getContext=function(type,options){
+  const result=native.call(this,type==='2d'?{...(options||{}),willReadFrequently:true}:options);
+  if(type==='2d'&&!result)throw Error('Native 2D context unavailable: '+(this.id||'offscreen')+' '+JSON.stringify(options||{}));
+  if(type==='2d'&&result&&!seen.has(result)){seen.add(result);window.__fishReadbackContexts++;}
+  return result;
+ };
 })();\n'''
 def main():
  kit=Path('kit');verify_pinned_kit(kit,None,LOCK,F.PIN,STYLE+'story.js')

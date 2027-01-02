@@ -6,6 +6,13 @@ def request(trajeto='ondas'):
  p={'motor':'reel-skills-flat-vector','tipo':'prova','fps':60,'parametros':{'especie':'peixe-voador','acao':'nadar','trajeto':trajeto}}
  return {'schema':2,'destino':'github-public-review','operacao':'check','pedido':{'schema':1,'id':'nz-peixe-nativo-teste','motor':p['motor'],'peca':'nz-peixe-nativo-teste','modo':'prova'},'peca':p,'origem_sha256':F.digest(F.canonical(p))}
 class Fish(unittest.TestCase):
+ def test_context_wrapper_does_not_force_color_space(self):
+  code=(HERE/'prepare.py').read_text()
+  start=code.index("CONTEXT=b")
+  end=code.index("def main()",start)
+  block=code[start:end]
+  self.assertNotIn("colorSpace:'srgb'",block)
+  self.assertIn("willReadFrequently:true",block)
  def test_closed_request(self):
   for trail in F.TRACKS:
    x=request(trail);self.assertEqual(F.decode(F.canonical(x)),x)
